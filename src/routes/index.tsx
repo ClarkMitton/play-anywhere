@@ -7,14 +7,15 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { generateCode } from "@/lib/codes";
 import { Button } from "@/components/ui/button";
+import { CATEGORIES, LEVELS, hasLevels, filterLessons } from "@/lib/categories";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Immersive Learning · Bradford College" },
+      { title: "Digital Learning Portal" },
       { name: "description", content: "Launcher for immersive lessons across Host and Touch Screens." },
-      { property: "og:title", content: "Immersive Learning · Bradford College" },
-      { property: "og:description", content: "Launch Bradford College immersive lessons across the host and touch screens." },
+      { property: "og:title", content: "Digital Learning Portal" },
+      { property: "og:description", content: "Launch immersive lessons across the host and touch screens." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -28,6 +29,8 @@ type Lesson = {
   description: string | null;
   estimated_duration_mins: number;
   featured: boolean;
+  category: string | null;
+  level: string | null;
 };
 
 function Launcher() {
@@ -35,15 +38,22 @@ function Launcher() {
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [loading, setLoading] = useState(true);
   const [launching, setLaunching] = useState<string | null>(null);
+  const [category, setCategory] = useState("All");
+  const [level, setLevel] = useState("All");
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase
-        .from("lessons")
-        .select("id, title, description, estimated_duration_mins, featured")
-        .order("featured", { ascending: false })
-        .order("created_at", { ascending: false });
-      setLessons((data ?? []) as Lesson[]);
+      const load = (cols: string) =>
+        supabase
+          .from("lessons")
+          .select(cols)
+          .order("featured", { ascending: false })
+          .order("created_at", { ascending: false });
+      const base = "id, title, description, estimated_duration_mins, featured";
+      let { data, error } = await load(`${base}, category, level`);
+      // Before the lesson_categories SQL has run there are no category/level columns.
+      if (error) ({ data } = await load(base));
+      setLessons(((data ?? []) as unknown as Lesson[]).map((l) => ({ ...l, category: l.category ?? null, level: l.level ?? null })));
       setLoading(false);
     })();
   }, []);
@@ -70,16 +80,20 @@ function Launcher() {
     navigate({ to: "/host", search: { session: data.id } as never });
   };
 
-  const featured = lessons.filter((l) => l.featured);
+  const filtered = filterLessons(lessons, category, level);
+  const featured = category === "All" ? lessons.filter((l) => l.featured) : [];
   const showHero = featured.length > 0;
-  const displayList = showHero ? featured : lessons;
+  const displayList = showHero ? featured : filtered;
+  const pill = (active: boolean) =>
+    `h-12 px-6 rounded-full text-base font-semibold border-2 transition-colors ${
+      active ? "bg-primary text-primary-foreground border-primary" : "bg-card/60 border-border hover:border-primary"
+    }`;
 
   return (
     <div className="min-h-screen bg-immersive bg-grid">
       <header className="flex items-center justify-between p-8">
         <div>
-          <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">Bradford College</div>
-          <h1 className="text-4xl font-extrabold mt-1 text-glow">Immersive Learning</h1>
+          <h1 className="text-4xl font-extrabold mt-1 text-glow">Digital Learning Portal</h1>
         </div>
         <div className="flex gap-3">
           <Link to="/day">
@@ -96,6 +110,31 @@ function Launcher() {
       </header>
 
       <main className="px-8 pb-16 max-w-5xl mx-auto">
+        {!loading && lessons.length > 0 && (
+          <div className="mb-8 space-y-3">
+            <div className="flex flex-wrap gap-3" role="group" aria-label="Category">
+              {["All", ...CATEGORIES].map((c) => (
+                <button key={c} type="button" aria-pressed={category === c} className={pill(category === c)}
+                  onClick={() => { setCategory(c); setLevel("All"); }}>
+                  {c}
+                </button>
+              ))}
+            </div>
+            {hasLevels(category) && (
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Level">
+                {["All", ...LEVELS].map((lv) => (
+                  <button key={lv} type="button" aria-pressed={level === lv}
+                    className={`${pill(level === lv)} h-10 px-5 text-sm`} onClick={() => setLevel(lv)}>
+                    {lv === "All" ? "All levels" : lv}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        {!loading && lessons.length > 0 && !showHero && filtered.length === 0 && (
+          <div className="text-muted-foreground text-center py-16 text-xl">No lessons in this category yet.</div>
+        )}
         {loading ? (
           <div className="text-muted-foreground text-center py-24 text-xl">Loading…</div>
         ) : lessons.length === 0 ? (

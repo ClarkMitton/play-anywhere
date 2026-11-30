@@ -384,7 +384,7 @@ export function buildPlanMarkdown(lesson: PlanLesson, slots: PlanSlot[]): string
 
   out.push(`# ${lesson.title}`);
   out.push("");
-  out.push("Bradford College · immersive learning room (Host + 2 touch screens)");
+  out.push("Digital Learning Portal (Host + 2 touch screens)");
   out.push("");
   if (lesson.description) out.push(lesson.description, "");
 

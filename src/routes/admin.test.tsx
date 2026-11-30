@@ -18,9 +18,9 @@ function stampCloud(c: unknown, slot: { id?: string }): unknown {
 export const Route = createFileRoute("/admin/test")({
   head: () => ({ meta: [
     { title: "Test Mode · Admin" },
-    { name: "description", content: "Test Bradford College lesson activities on the host and both student screens." },
+    { name: "description", content: "Test lesson activities on the host and both student screens." },
     { property: "og:title", content: "Test Mode · Admin" },
-    { property: "og:description", content: "Test Bradford College lesson activities on the host and both student screens." },
+    { property: "og:description", content: "Test lesson activities on the host and both student screens." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
@@ -181,7 +181,7 @@ function TestMode() {
   // ── Setup screen ──
   if (!session) {
     return (
-      <div className="min-h-screen bg-immersive bg-grid p-8">
+      <div className="min-h-screen bg-background p-8">
         <header className="flex items-center justify-between mb-10">
           <div>
             <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">
@@ -237,7 +237,7 @@ function TestMode() {
   const s2Url = `/screen/2?code=${session.screen2_code}`;
 
   return (
-    <div className="min-h-screen bg-immersive bg-grid flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <header className="flex items-center justify-between px-6 py-3 border-b border-border/60 shrink-0">
         <div className="flex items-center gap-4">
           <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">

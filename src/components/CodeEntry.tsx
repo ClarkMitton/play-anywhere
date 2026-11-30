@@ -20,7 +20,7 @@ export function CodeEntry({
     <div className="min-h-screen bg-immersive bg-grid flex items-center justify-center p-6">
       <div className="w-full max-w-xl text-center animate-slot-in">
         <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)] mb-3">
-          Bradford College · Immersive Learning
+          Digital Learning Portal
         </div>
         <h1 className="text-5xl md:text-6xl font-extrabold mb-2 text-glow">{screenLabel}</h1>
         <p className="text-muted-foreground mb-10 text-lg">Enter the 6-character code shown on the Host display.</p>

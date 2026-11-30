@@ -34,10 +34,10 @@ import { DEPARTMENTS, LEVELS, type Brief, type GeneratedSession } from "@/lib/se
 
 export const Route = createFileRoute("/admin/generate")({
   head: () => ({ meta: [
-    { title: "Generate a session · Immersive Learning" },
-    { name: "description", content: "Review AI-authored drafts for Bradford College immersive teaching sessions." },
-    { property: "og:title", content: "Generate a session · Immersive Learning" },
-    { property: "og:description", content: "Review AI-authored drafts for Bradford College immersive teaching sessions." },
+    { title: "Generate a session · Digital Learning Portal" },
+    { name: "description", content: "Review AI-authored drafts for immersive teaching sessions." },
+    { property: "og:title", content: "Generate a session · Digital Learning Portal" },
+    { property: "og:description", content: "Review AI-authored drafts for immersive teaching sessions." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
@@ -348,7 +348,7 @@ function GeneratePage() {
 
   // ── Form ──
   return (
-    <div className="min-h-screen bg-immersive bg-grid">
+    <div className="min-h-screen bg-background">
       <header className="max-w-3xl mx-auto px-6 pt-8 pb-4">
         <Link
           to="/admin"
@@ -356,9 +356,6 @@ function GeneratePage() {
         >
           ← Admin
         </Link>
-        <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)] mt-4">
-          Bradford College
-        </div>
         <h1 className="text-4xl font-extrabold text-glow mt-1">Generate a session</h1>
         <p className="text-muted-foreground mt-2 text-sm max-w-xl">
           Describe the lesson and the AI will design it across all three screens using the room's

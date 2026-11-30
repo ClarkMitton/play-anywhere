@@ -23,10 +23,10 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 export const Route = createFileRoute("/host")({
   head: () => ({
     meta: [
-      { title: "Host · Immersive Learning" },
-      { name: "description", content: "Host display for Bradford College Immersive Learning." },
-      { property: "og:title", content: "Host · Immersive Learning" },
-      { property: "og:description", content: "Host display for Bradford College Immersive Learning." },
+      { title: "Host · Digital Learning Portal" },
+      { name: "description", content: "Host display for Digital Learning Portal." },
+      { property: "og:title", content: "Host · Digital Learning Portal" },
+      { property: "og:description", content: "Host display for Digital Learning Portal." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -765,9 +765,9 @@ Cancel: keep this lesson running until then.`,
       <header className="flex items-center justify-between mb-4">
         <div>
           <div className="text-[10px] uppercase tracking-[0.4em] text-[color:var(--cyan)]">
-            Bradford College · Host
+            Host
           </div>
-          <h1 className="text-2xl font-extrabold mt-0.5 text-glow">Immersive Learning</h1>
+          <h1 className="text-2xl font-extrabold mt-0.5 text-glow">Digital Learning Portal</h1>
         </div>
         <div className="text-right">
           <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Session</div>

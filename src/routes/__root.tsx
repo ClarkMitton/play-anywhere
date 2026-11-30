@@ -74,27 +74,27 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
+      { title: "Digital Learning Portal" },
       {
         name: "description",
         content:
-          "Play Anywhere is a web application enabling users to log in from multiple devices and access interactive learning content.",
+          "Digital Learning Portal: interactive lessons across the host and touch screens.",
       },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
+      { property: "og:title", content: "Digital Learning Portal" },
       {
         property: "og:description",
         content:
-          "Play Anywhere is a web application enabling users to log in from multiple devices and access interactive learning content.",
+          "Digital Learning Portal: interactive lessons across the host and touch screens.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:title", content: "Lovable App" },
+      { name: "twitter:title", content: "Digital Learning Portal" },
       {
         name: "twitter:description",
         content:
-          "Play Anywhere is a web application enabling users to log in from multiple devices and access interactive learning content.",
+          "Digital Learning Portal: interactive lessons across the host and touch screens.",
       },
       {
         property: "og:image",
@@ -108,6 +108,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
     ],
     links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" },
       {
         rel: "stylesheet",
         href: appCss,

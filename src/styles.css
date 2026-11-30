@@ -4,7 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Immersive Learning — Bradford College brand tokens */
+/* Digital Learning Portal — brand tokens */
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
@@ -34,61 +34,58 @@
   --color-cyan: var(--cyan);
   --color-orange: var(--orange);
   --color-success: var(--success);
-  --font-display: "Inter", system-ui, sans-serif;
+  --font-display: "Lexend", system-ui, sans-serif;
 }
 
 :root {
-  --radius: 0.75rem;
-  /* Deep navy */
-  --background: oklch(0.16 0.04 270);
-  --foreground: oklch(0.98 0.005 240);
-  --card: oklch(0.21 0.05 270);
-  --card-foreground: oklch(0.98 0.005 240);
-  --popover: oklch(0.21 0.05 270);
-  --popover-foreground: oklch(0.98 0.005 240);
-  /* Electric cyan = primary */
-  --primary: oklch(0.82 0.18 220);
-  --primary-foreground: oklch(0.16 0.04 270);
-  --secondary: oklch(0.28 0.05 270);
-  --secondary-foreground: oklch(0.98 0.005 240);
-  --muted: oklch(0.28 0.05 270);
-  --muted-foreground: oklch(0.72 0.03 250);
-  --accent: oklch(0.30 0.06 270);
-  --accent-foreground: oklch(0.98 0.005 240);
-  --destructive: oklch(0.65 0.24 25);
-  --destructive-foreground: oklch(0.98 0.005 240);
-  --border: oklch(0.32 0.05 270);
-  --input: oklch(0.28 0.05 270);
-  --ring: oklch(0.82 0.18 220);
-  /* Brand accents */
-  --cyan: oklch(0.82 0.18 220);
-  --orange: oklch(0.72 0.20 45);
-  --success: oklch(0.72 0.20 145);
+  --radius: 1.25rem;
+  --background: oklch(0.2 0.07 262);
+  --foreground: oklch(0.95 0.015 80);
+  --card: oklch(0.25 0.075 262);
+  --card-foreground: oklch(0.95 0.015 80);
+  --popover: oklch(0.25 0.075 262);
+  --popover-foreground: oklch(0.95 0.015 80);
+  --primary: oklch(0.78 0.16 70);
+  --primary-foreground: oklch(0.2 0.07 262);
+  --secondary: oklch(0.5 0.18 260);
+  --secondary-foreground: oklch(0.97 0.01 80);
+  --muted: oklch(0.3 0.07 262);
+  --muted-foreground: oklch(0.8 0.03 260);
+  --accent: oklch(0.33 0.09 262);
+  --accent-foreground: oklch(0.95 0.015 80);
+  --destructive: oklch(0.64 0.21 35);
+  --destructive-foreground: oklch(0.98 0.01 80);
+  --border: oklch(0.38 0.08 262);
+  --input: oklch(0.3 0.07 262);
+  --ring: oklch(0.78 0.16 70);
+  --cyan: oklch(0.6 0.19 258);
+  --orange: oklch(0.67 0.2 40);
+  --success: oklch(0.74 0.16 150);
 }
 
 .dark {
-  --background: oklch(0.16 0.04 270);
-  --foreground: oklch(0.98 0.005 240);
-  --card: oklch(0.21 0.05 270);
-  --card-foreground: oklch(0.98 0.005 240);
-  --popover: oklch(0.21 0.05 270);
-  --popover-foreground: oklch(0.98 0.005 240);
-  --primary: oklch(0.82 0.18 220);
-  --primary-foreground: oklch(0.16 0.04 270);
-  --secondary: oklch(0.28 0.05 270);
-  --secondary-foreground: oklch(0.98 0.005 240);
-  --muted: oklch(0.28 0.05 270);
-  --muted-foreground: oklch(0.72 0.03 250);
-  --accent: oklch(0.30 0.06 270);
-  --accent-foreground: oklch(0.98 0.005 240);
-  --destructive: oklch(0.65 0.24 25);
-  --destructive-foreground: oklch(0.98 0.005 240);
-  --border: oklch(0.32 0.05 270);
-  --input: oklch(0.28 0.05 270);
-  --ring: oklch(0.82 0.18 220);
-  --cyan: oklch(0.82 0.18 220);
-  --orange: oklch(0.72 0.20 45);
-  --success: oklch(0.72 0.20 145);
+  --background: oklch(0.2 0.07 262);
+  --foreground: oklch(0.95 0.015 80);
+  --card: oklch(0.25 0.075 262);
+  --card-foreground: oklch(0.95 0.015 80);
+  --popover: oklch(0.25 0.075 262);
+  --popover-foreground: oklch(0.95 0.015 80);
+  --primary: oklch(0.78 0.16 70);
+  --primary-foreground: oklch(0.2 0.07 262);
+  --secondary: oklch(0.5 0.18 260);
+  --secondary-foreground: oklch(0.97 0.01 80);
+  --muted: oklch(0.3 0.07 262);
+  --muted-foreground: oklch(0.8 0.03 260);
+  --accent: oklch(0.33 0.09 262);
+  --accent-foreground: oklch(0.95 0.015 80);
+  --destructive: oklch(0.64 0.21 35);
+  --destructive-foreground: oklch(0.98 0.01 80);
+  --border: oklch(0.38 0.08 262);
+  --input: oklch(0.3 0.07 262);
+  --ring: oklch(0.78 0.16 70);
+  --cyan: oklch(0.6 0.19 258);
+  --orange: oklch(0.67 0.2 40);
+  --success: oklch(0.74 0.16 150);
 }
 
 @layer base {
@@ -96,7 +93,8 @@
   html, body { background-color: var(--color-background); color: var(--color-foreground); }
   body {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 500;
+    letter-spacing: 0.005em;
     -webkit-font-smoothing: antialiased;
   }
 }
@@ -104,15 +102,18 @@
 /* Animated grid background — used on waiting/idle states so nothing ever feels dead */
 .bg-immersive {
   background-color: var(--color-background);
-  background-image:
-    radial-gradient(ellipse 80% 50% at 50% -20%, color-mix(in oklab, var(--cyan) 25%, transparent), transparent),
-    radial-gradient(ellipse 60% 50% at 100% 100%, color-mix(in oklab, var(--orange) 15%, transparent), transparent);
+  background-image: url("/learning_background.jpg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
 }
-.bg-grid {
-  background-image:
-    linear-gradient(color-mix(in oklab, var(--cyan) 8%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--cyan) 8%, transparent) 1px, transparent 1px);
-  background-size: 56px 56px;
+.bg-grid { }
+
+/* Softer headings and labels: no shouty capitals or wide letter spacing */
+h1, h2, h3, .font-extrabold { font-weight: 700; }
+.uppercase.tracking-widest, .uppercase.tracking-wider, .uppercase.tracking-\[0\.3em\] {
+  text-transform: none;
+  letter-spacing: 0.01em;
 }
 
 /* Punchy entrance animations */
@@ -160,7 +161,7 @@
 .animate-shake { animation: shake 0.5s ease-in-out; }
 
 .text-glow {
-  text-shadow: 0 0 24px color-mix(in oklab, var(--cyan) 60%, transparent);
+  text-shadow: 0 2px 12px color-mix(in oklab, var(--background) 70%, transparent);
 }
 
 .code-display {

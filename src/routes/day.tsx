@@ -21,7 +21,7 @@ import {
 export const Route = createFileRoute("/day")({
   head: () => ({
     meta: [
-      { title: "Plan the day · Immersive Learning" },
+      { title: "Plan the day · Digital Learning Portal" },
       { name: "description", content: "Set the room's lessons and when the screens turn over." },
     ],
   }),
@@ -122,9 +122,6 @@ function DayBuilder() {
     <div className="min-h-screen bg-immersive bg-grid">
       <header className="flex items-center justify-between p-8">
         <div>
-          <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">
-            Bradford College
-          </div>
           <h1 className="text-4xl font-extrabold mt-1 text-glow">Plan the day</h1>
         </div>
         <Link to="/">

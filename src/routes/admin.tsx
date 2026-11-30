@@ -29,6 +29,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { CATEGORIES, LEVELS, hasLevels, filterLessons } from "@/lib/categories";
 
 const ADMIN_PIN = "4158";
 
@@ -53,6 +54,8 @@ type Lesson = {
   slots: unknown;
   resource_bucket: ResourceFile[] | null;
   featured: boolean;
+  category: string | null;
+  level: string | null;
   created_at: string;
   updated_at: string;
   run_count?: number;
@@ -83,9 +86,9 @@ type ResponseRow = {
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Lesson admin · Bradford College Immersive Learning" },
-      { name: "description", content: "Manage Bradford College immersive lessons, agent drafts and session reports." },
-      { property: "og:title", content: "Lesson admin · Bradford College Immersive Learning" },
+      { title: "Lesson admin · Digital Learning Portal" },
+      { name: "description", content: "Manage immersive lessons, agent drafts and session reports." },
+      { property: "og:title", content: "Lesson admin · Digital Learning Portal" },
       { property: "og:description", content: "Manage immersive lessons, agent drafts and session reports." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -162,10 +165,10 @@ function PinEntry({ onUnlock }: { onUnlock: () => void }) {
   }, [press, backspace]);
 
   return (
-    <div className="min-h-screen bg-immersive bg-grid flex items-center justify-center p-8">
+    <div className="min-h-screen bg-background flex items-center justify-center p-8">
       <div className="text-center animate-slot-in">
         <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)] mb-3">
-          Bradford College · Admin
+          Admin
         </div>
         <h1 className="text-5xl font-extrabold text-glow mb-14">Enter PIN</h1>
 
@@ -227,13 +230,13 @@ function PadBtn({
 // ─────────────────────────────────────────────
 function AdminPanel() {
   return (
-    <div className="min-h-screen bg-immersive bg-grid">
+    <div className="min-h-screen bg-background">
       <header className="flex items-center justify-between px-8 py-6 border-b border-border/60">
         <div>
           <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">
-            Bradford College · Admin
+            Admin
           </div>
-          <h1 className="text-3xl font-extrabold mt-1 text-glow">Immersive Learning</h1>
+          <h1 className="text-3xl font-extrabold mt-1 text-glow">Digital Learning Portal</h1>
         </div>
         <div className="flex items-center gap-3">
           <a
@@ -289,6 +292,8 @@ function LessonsTab() {
   const [createOpen, setCreateOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Lesson | null>(null);
   const [uploadingFor, setUploadingFor] = useState<string | null>(null);
+  const [catFilter, setCatFilter] = useState("All");
+  const [levelFilter, setLevelFilter] = useState("All");
 
   const loadLessons = useCallback(async () => {
     const [{ data }, { data: runs }] = await Promise.all([
@@ -395,8 +400,31 @@ function LessonsTab() {
           </Button>
         </div>
       ) : (
+        <>
+        <div className="mb-4 space-y-2">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Category">
+            {["All", ...CATEGORIES, "No category"].map((c) => {
+              const count = c === "All" ? lessons.length : c === "No category" ? lessons.filter((l) => !l.category).length : lessons.filter((l) => l.category === c).length;
+              return (
+                <Button key={c} size="sm" variant={catFilter === c ? "default" : "outline"} aria-pressed={catFilter === c}
+                  onClick={() => { setCatFilter(c); setLevelFilter("All"); }}>
+                  {c} ({count})
+                </Button>
+              );
+            })}
+          </div>
+          {hasLevels(catFilter) && (
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Level">
+              {["All", ...LEVELS].map((lv) => (
+                <Button key={lv} size="sm" variant={levelFilter === lv ? "secondary" : "ghost"} aria-pressed={levelFilter === lv} onClick={() => setLevelFilter(lv)}>
+                  {lv === "All" ? "All levels" : lv}
+                </Button>
+              ))}
+            </div>
+          )}
+        </div>
         <div className="grid gap-4">
-          {lessons.map((lesson) => (
+          {(catFilter === "No category" ? lessons.filter((l) => !l.category) : filterLessons(lessons, catFilter, levelFilter)).map((lesson) => (
             <LessonCard
               key={lesson.id}
               lesson={lesson}
@@ -411,6 +439,7 @@ function LessonsTab() {
             />
           ))}
         </div>
+        </>
       )}
 
       <CreateLessonModal
@@ -494,6 +523,14 @@ function LessonCard({
     onReload();
   };
 
+  const saveCategory = async (category: string | null, level: string | null) => {
+    await supabase
+      .from("lessons")
+      .update({ category, level: hasLevels(category) ? level : null })
+      .eq("id", lesson.id);
+    onReload();
+  };
+
   const [renaming, setRenaming] = useState(false);
   const [newTitle, setNewTitle] = useState(lesson.title);
   const saveTitle = async () => {
@@ -551,6 +588,16 @@ function LessonCard({
           )}
           <div className="flex items-center gap-5 mt-3 text-xs uppercase tracking-widest text-muted-foreground flex-wrap">
             <span>{lesson.estimated_duration_mins}m</span>
+            <select aria-label="Category" value={lesson.category ?? ""} onChange={(e) => saveCategory(e.target.value || null, lesson.level)} className="bg-background border border-border rounded-md px-2 py-1 normal-case tracking-normal text-foreground">
+              <option value="">No category</option>
+              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+            {hasLevels(lesson.category) && (
+              <select aria-label="Level" value={lesson.level ?? ""} onChange={(e) => saveCategory(lesson.category, e.target.value || null)} className="bg-background border border-border rounded-md px-2 py-1 normal-case tracking-normal text-foreground">
+                <option value="">No level</option>
+                {LEVELS.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            )}
             {fileCount > 0 && (
               <span>
                 {fileCount} file{fileCount !== 1 ? "s" : ""}
@@ -738,6 +785,8 @@ function CreateLessonModal({
   const [description, setDescription] = useState("");
   const [duration, setDuration] = useState("30");
   const [formUrl, setFormUrl] = useState("");
+  const [category, setCategory] = useState("");
+  const [level, setLevel] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -767,6 +816,8 @@ function CreateLessonModal({
         description: description.trim() || null,
         estimated_duration_mins: parseInt(duration) || 30,
         ms_form_url: formUrl.trim() || null,
+        category: category || null,
+        level: hasLevels(category) ? level || null : null,
         slots: [],
         resource_bucket: [],
       })
@@ -827,6 +878,25 @@ function CreateLessonModal({
               max={240}
               className="bg-background/60 border-border focus-visible:border-[color:var(--cyan)] focus-visible:ring-[color:var(--cyan)]"
             />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Label className="text-xs text-muted-foreground">Category</Label>
+              <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full h-9 bg-background border border-border rounded-md px-2">
+                <option value="">No category</option>
+                {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            {hasLevels(category) && (
+              <div className="space-y-2">
+                <Label className="text-xs text-muted-foreground">Level</Label>
+                <select value={level} onChange={(e) => setLevel(e.target.value)} className="w-full h-9 bg-background border border-border rounded-md px-2">
+                  <option value="">No level</option>
+                  {LEVELS.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </div>
+            )}
           </div>
 
           <div className="space-y-2">

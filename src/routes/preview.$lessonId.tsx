@@ -24,10 +24,10 @@ import {
 
 export const Route = createFileRoute("/preview/$lessonId")({
   head: () => ({ meta: [
-    { title: "Lesson preview · Immersive Learning" },
-    { name: "description", content: "Preview Bradford College lesson activities across the host and both touch screens." },
-    { property: "og:title", content: "Lesson preview · Immersive Learning" },
-    { property: "og:description", content: "Preview Bradford College lesson activities across the host and both touch screens." },
+    { title: "Lesson preview · Digital Learning Portal" },
+    { name: "description", content: "Preview lesson activities across the host and both touch screens." },
+    { property: "og:title", content: "Lesson preview · Digital Learning Portal" },
+    { property: "og:description", content: "Preview lesson activities across the host and both touch screens." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),

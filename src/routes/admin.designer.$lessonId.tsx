@@ -181,9 +181,9 @@ export const Route = createFileRoute("/admin/designer/$lessonId")({
     agentSource: typeof search.agentSource === "string" ? search.agentSource : undefined,
   }),
   head: () => ({ meta: [
-    { title: "Stage Designer · Bradford College Immersive Learning" },
+    { title: "Stage Designer · Digital Learning Portal" },
     { name: "description", content: "Edit and arrange your immersive lesson screens and activities." },
-    { property: "og:title", content: "Stage Designer · Bradford College Immersive Learning" },
+    { property: "og:title", content: "Stage Designer · Digital Learning Portal" },
     { property: "og:description", content: "Edit and arrange immersive lesson screens and activities." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
@@ -603,7 +603,7 @@ function DesignerPage() {
 
   return (
     <div
-      className="h-screen flex flex-col bg-immersive overflow-hidden"
+      className="h-screen flex flex-col bg-background overflow-hidden"
       onDragOver={(e) => e.preventDefault()}
     >
       {/* Header */}

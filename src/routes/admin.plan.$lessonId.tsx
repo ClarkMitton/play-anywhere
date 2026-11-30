@@ -27,10 +27,10 @@ import {
 
 export const Route = createFileRoute("/admin/plan/$lessonId")({
   head: () => ({ meta: [
-    { title: "Lesson plan · Immersive Learning" },
-    { name: "description", content: "Review and print a Bradford College immersive teaching plan." },
-    { property: "og:title", content: "Lesson plan · Immersive Learning" },
-    { property: "og:description", content: "Review and print a Bradford College immersive teaching plan." },
+    { title: "Lesson plan · Digital Learning Portal" },
+    { name: "description", content: "Review and print a immersive teaching plan." },
+    { property: "og:title", content: "Lesson plan · Digital Learning Portal" },
+    { property: "og:description", content: "Review and print a immersive teaching plan." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
@@ -152,7 +152,7 @@ function PlanPage() {
         <div className="plan-page">
           {/* ── Header ── */}
           <header className="plan-header">
-            <div className="plan-eyebrow">Bradford College · Immersive Learning Room</div>
+            <div className="plan-eyebrow">Digital Learning Portal</div>
             <h1>{lesson.title}</h1>
             {lesson.description && <p className="plan-desc">{lesson.description}</p>}
 

@@ -16,10 +16,10 @@ import { activityFor, startTimes } from "@/lib/teacherPlan";
 
 export const Route = createFileRoute("/card/$lessonId")({
   head: () => ({ meta: [
-    { title: "Lesson card · Immersive Learning" },
-    { name: "description", content: "Review and share the running order of a Bradford College immersive lesson." },
-    { property: "og:title", content: "Lesson card · Immersive Learning" },
-    { property: "og:description", content: "Review and share the running order of a Bradford College immersive lesson." },
+    { title: "Lesson card · Digital Learning Portal" },
+    { name: "description", content: "Review and share the running order of a immersive lesson." },
+    { property: "og:title", content: "Lesson card · Digital Learning Portal" },
+    { property: "og:description", content: "Review and share the running order of a immersive lesson." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
@@ -106,7 +106,7 @@ function CardPage() {
 
       <div className="card-page">
         <header>
-          <div className="card-eyebrow">Bradford College · Immersive Learning Room</div>
+          <div className="card-eyebrow">Digital Learning Portal</div>
           <h1>{lesson.title}</h1>
           {lesson.description && <p className="card-desc">{lesson.description}</p>}
           <div className="card-meta">
