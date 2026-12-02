@@ -1,16 +1,16 @@
 # Ohm's Law, Level 1 · Canva Code prompt: "Ohm's Law Lab"
 
-Used in steps 5 and 6 of [ohms-law-level-1.sql](ohms-law-level-1.sql):
+Used in steps 7 and 8 of [ohms-law-level-1.sql](ohms-law-level-1.sql):
 
-- **Step 5, on the big screen:** the tutor sets up 12 V and 6 Ω and asks each table to predict before the ammeter is revealed.
-- **Step 6, on both touch screens:** two runners per table take the readings for Mission 1 and Mission 2 and carry the numbers back to their table.
+- **Step 7, on the big screen:** the tutor sets up 12 V and 6 Ω and asks each table to predict before the ammeter is revealed.
+- **Step 8, on both touch screens:** two runners per table take the readings for Mission 1 and Mission 2 and carry the numbers back to their table.
 
 **How to use it:**
 
 1. Open Canva, choose Canva Code, paste everything in the box below.
 2. Check the result with the test list further down, on a touch screen if you can (a portrait screen too).
 3. Publish it so it has a public page address. Open that address in a private window to be sure it needs no login.
-4. The published lab's Canva embed address is already in steps 5 and 6 of the lesson SQL (`https://www.canva.com/design/DAHbvxV-5pg/Oa621D8W9XA7tEvO2yZyFA/view?embed`). If you republish under a new address, change it in the Stage Designer.
+4. The published lab's Canva embed address is already in steps 7 and 8 of the lesson SQL (`https://www.canva.com/design/DAHbvxV-5pg/Oa621D8W9XA7tEvO2yZyFA/view?embed`). If you republish under a new address, change it in the Stage Designer.
 
 ---
 

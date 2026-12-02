@@ -16,10 +16,10 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 
 - **Built:** 2 December 2026
 - **For:** a Level 1 Engineering class (electrical), taught to a skeptical tutor
-- **Length:** 60 minutes, 19 steps: Launch 6, Establish 24, Apply 15, Demonstrate 15
+- **Length:** about 66 minutes, 25 steps: Launch 6, Establish 29, Apply 17, Demonstrate 14
 - **Source:** none; built from the brief "Ohm's law, Level 1: understand the mathematical relationship between voltage, current and resistance"
-- **Lesson file:** [ohms-law-level-1.sql](ohms-law-level-1.sql), with the lab's Canva embed address already in steps 5 and 6
-- **Canva Code:** [ohms-law-canva-code-prompt.md](ohms-law-canva-code-prompt.md), the circuit lab used in steps 5 and 6
+- **Lesson file:** [ohms-law-level-1.sql](ohms-law-level-1.sql), with the lab's Canva embed address already in steps 7 and 8
+- **Canva Code:** [ohms-law-canva-code-prompt.md](ohms-law-canva-code-prompt.md), the circuit lab used in steps 7 and 8
 - **Pictures:** five diagrams drawn for the lesson (UK symbols, no people) in `public/lessons/ohms-law/` and the media storage
 - **Table packs:** none. Whiteboard tables yes, nothing printed. Plan: [ohms-law-level-1-plan.md](ohms-law-level-1-plan.md).
 
@@ -28,8 +28,10 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 - **Predict, then test, then find the rule.** Learners guess the ammeter, predict eight currents on the table, runners take the real readings from the lab, and the tables graph them. The straight line (current against voltage) and the falling curve (current against resistance) are the relationship, built from their own evidence.
 - **Runners, not the room.** The lab visits the touch screens through two runners per table while everyone else predicts at the table. The whole class moves twice, to the screens for drawing on the circuit and the hotspot race, and back.
 - **Written for a skeptic.** A fixed resistor, not a lamp, and "at constant temperature" said once. Mains figures (230 V, 46 ohms) appear. The finish is fault finding: a wrong ammeter reading is diagnosed with the sum, where two faults have two possible answers and the voltmeter decides.
+- **Two videos, both with questions on the touch screens.** Clips were chosen from YouTube search results and cut from their captions: Smarter Sparky (water in a pipe, 0:29 to 2:56) for voltage, current and resistance, and The Engineering Mindset (worked sums, voltage doubling, resistance doubling, 3:26 to 6:39). Each has a Watch for slide first, the same questions on both touch screens while it plays, and a Talk step after it. Neither has been watched start to end here.
+- **A Wordwall found by search and played first.** A Group sort, Current, Voltage and Resistance (nine cards into three groups), on the touch screens. A rejected quiz marked I = V / R wrong and V = R x I right, which an electrician would spot, so look at every item before using one.
 - **Existing activities for everything else.** A touch-screen whiteboard over a circuit with a gap in the wire, a hotspot race on a learner's eight worked answers (four wrong, four right, one using 230 V as a trap), a rotation-timer fault swap, a shared board for each table's rule. The only new thing is the Canva Code lab.
-- **Checked before anyone runs it.** All 19 steps passed the app's content rules, the SQL ran against a real database engine, and every picture loads from the media storage.
+- **Checked before anyone runs it.** All 25 steps passed the app's content rules, the SQL ran against a real database engine, and every picture loads from the media storage.
 
 ### Even better if (build)
 
