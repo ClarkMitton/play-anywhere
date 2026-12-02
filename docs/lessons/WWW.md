@@ -12,6 +12,40 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 
 ---
 
+## Chill Café: lunchtime wind-down
+
+- **Built:** 2 December 2026
+- **For:** Skills for Life, Entry 1 and Entry 2 together, at lunch time. Not a lesson: a room that is nice to be in.
+- **Length:** 60 minutes, 6 steps, drop in and out
+- **Source:** none; built from the brief "very relaxing session, games and relaxing, big music on the big screen, activities on the side screens"
+- **Lesson file:** [chill-cafe.sql](chill-cafe.sql)
+- **Pictures:** four drawn for the lesson (a café scene and the same scene with five differences, a menu board for a tap-what-you-like hotspot, a tall tablecloth to draw an order on) in `public/lessons/chill-cafe/` and the media storage. No Canva credits, no people pictured.
+- **Table packs:** none. Whiteboard tables and pens only, nothing printed.
+
+### WWW in the build
+
+- **Design agreed in chat first.** Clark decided: theme it (a rainy-day café), three things always on (chill, tables, touch screens), nobody has to move or choose a "turn", sitting and eating is allowed because it is lunch, light café vocabulary and nothing taught, no printing.
+- **No objective, no outcome, no feedback.** The usual standard (Bloom's, LEAD, a product) was dropped on purpose. No confidence checks, no scores, no timers, no closing round.
+- **Big screen carries the room.** An hour-plus of café jazz and rain from YouTube (Calmed By Nature, "No Mid Roll Ads", about 8 hours), so the video does not end and move the lesson on.
+- **Touch screens change every 12 to 14 minutes** when the tutor presses Next: a café words Wordwall, tap what you would like (tea, coffee, juice, cake, sandwich, soup), draw your order on a tablecloth, and Spot the Difference (five differences). Both touch screens carry the same activity.
+- **Vocabulary is hidden in play.** The tutor models "Would you like tea?", "Can I have a...?", "How much is it?" in conversation, never drilling.
+- **Tutor role written down:** host, not teach. Wipe the touch screens and tables at the end.
+- **Checked before anyone runs it.** All steps passed the app's content rules, the five differences were checked on the pictures, every JSON block in the SQL parses, and all four pictures load from the media storage.
+
+### Even better if (build)
+
+- **The music has not been listened to** and the Wordwall (At the café, a text Match up) could not be played from here. Check both in Preview.
+- **Spot the Difference takes over the big screen**, so the music pauses while it is open. Put it last, or play a playlist from a speaker.
+- **The lesson was not played through in the preview.** Click through all six steps once.
+
+### WWW in the room
+
+- **What went well:**
+- **Even better if:**
+- **Tutor feedback:**
+
+---
+
 ## Basic Engines, Level 1: What Each Part Does
 
 - **Built:** 2 December 2026
