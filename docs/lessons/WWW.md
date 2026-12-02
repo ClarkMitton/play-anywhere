@@ -12,6 +12,49 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 
 ---
 
+## Basic Engines, Level 1: What Each Part Does
+
+- **Built:** 2 December 2026
+- **For:** a Level 1 Motor Vehicle class, taught by a teacher using the room for the first time
+- **Length:** 60 minutes, 19 steps: Launch 8, Establish 23, Apply 11, Demonstrate 18
+- **Source:** none; built from the brief "basic engines, Level 1, main engine parts"
+- **Lesson file:** [engines-level-1.sql](engines-level-1.sql), plus [engines-level-1-links.sql](engines-level-1-links.sql) for the two Canva Code links
+- **Canva Code:** [engines-canva-code-prompts.md](engines-canva-code-prompts.md), Engine Explorer (steps 3 and 7) and Engine Detective (step 17)
+- **Pictures:** five engine diagrams drawn for the lesson (a numbered cutaway, the same labelled, the same with the air and fuel path, a tall numbered one to write on, and a tall one for the hotspot) in `public/lessons/engines-level-1/` and the media storage
+- **Table packs:** none. Whiteboard tables yes, nothing printed.
+
+### WWW in the build
+
+- **One objective, as chosen:** name the main parts of a petrol engine and say what each does. It climbs to analyse: a symptom is traced back to the failed part.
+- **Two Canva Code pages, built to push what the room can do.** Engine Explorer is an animated cutaway driven by real crank geometry, with the valves, camshafts and spark timed to the four strokes, a tap-a-part mode and a name-it quiz. Engine Detective is eight fault cases, one per part: find the part, then say why. Both prompts say exactly what to test, because Tiny AI's Canva Code version froze.
+- **The Explorer does three jobs:** the hook on the big screen, the runners' lookup tool during the job cards, and a model to check against.
+- **Predict, then check.** Learners name the parts on a numbered engine before being taught, write job cards from memory, send runners to the Explorer, and correct their cards in a second colour.
+- **Two videos with questions on the touch screens**, found by searching YouTube and cut from the captions: Animagraffs (parts, 0:00 to 2:35) and Engineering & Tech Lab (the four strokes, 1:28 to 4:19). The clips say intake where the workshop says inlet, and the Talk steps use that on purpose.
+- **A Wordwall found by search and played end to end:** ENGINE PARTS, a picture Match up. It is the only one of eight that passed: others used a diesel photo for a spark plug, "outlet valve", or an arguable answer.
+- **Existing activities for the rest:** touch-screen whiteboard over the numbered engine (name the parts, draw the air and fuel path), a hotspot race to tap the six moving parts (two parts, the cylinder and spark plug, stay still), a rotation-timer fault swap, a shared board to explain a part to a customer.
+- **Checked before anyone runs it.** All 19 steps passed the app's content rules, the SQL ran against a real database engine, every picture loads from the media storage, and both videos allow embedding.
+
+### Even better if (build)
+
+- **Neither clip has been watched start to finish, and the lesson was not played through in the preview.** Do both once the Canva links are in.
+- **The Wordwall is imperfect:** it includes engine block, cylinder head and timing belts (not among the eight), says spark plugs in the plural, has no valves, and has a dark spooky theme. A better Wordwall of exactly the eight parts, with inlet and exhaust valves, would replace it.
+- **The Engineering & Tech Lab clip comes from a small, new channel with a synthetic-sounding voice.** The captions are accurate, but a motor vehicle tutor should watch it.
+- **The diagrams show one cylinder with two camshafts.** A workshop engine may have one; say so.
+- **The class moves three times, which is more than the usual two.** Fold the Wordwall into the first screen trip to cut it to two.
+- Neither Canva Code page saves anything; the tutor asks each screen for its score aloud.
+
+### WWW in the room
+
+_To fill in after the lesson has been taught._
+
+-
+
+### Even better if (room)
+
+-
+
+---
+
 ## Ohm's Law, Level 1
 
 - **Built:** 2 December 2026
