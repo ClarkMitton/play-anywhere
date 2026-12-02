@@ -19,7 +19,7 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 - **Length:** 60 minutes, 6 steps, drop in and out
 - **Source:** none; built from the brief "very relaxing session, games and relaxing, big music on the big screen, activities on the side screens"
 - **Lesson file:** [chill-cafe.sql](chill-cafe.sql)
-- **Pictures:** four drawn for the lesson (a café scene and the same scene with five differences, a menu board for a tap-what-you-like hotspot, a tall tablecloth to draw an order on) in `public/lessons/chill-cafe/` and the media storage. No Canva credits, no people pictured.
+- **Pictures:** four drawn for the lesson (a café scene and the same scene with five differences, a menu board for a tap-what-you-like hotspot, a tall tablecloth to draw an order on) and two Canva AI stills with no writing (welcome and closing), in `public/lessons/chill-cafe/` and the media storage. Two Canva credits for pictures, no video.
 - **Table packs:** none. Whiteboard tables and pens only, nothing printed.
 
 ### WWW in the build
@@ -29,8 +29,9 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 - **Big screen carries the room.** An hour-plus of café jazz and rain from YouTube (Calmed By Nature, "No Mid Roll Ads", about 8 hours), so the video does not end and move the lesson on.
 - **Touch screens change every 12 to 14 minutes** when the tutor presses Next: a café words Wordwall, tap what you would like (tea, coffee, juice, cake, sandwich, soup), draw your order on a tablecloth, and Spot the Difference (five differences). Both touch screens carry the same activity.
 - **Vocabulary is hidden in play.** The tutor models "Would you like tea?", "Can I have a...?", "How much is it?" in conversation, never drilling.
+- **Inclusive stills, checked as a set.** Welcome shows five adults at a table (a Black woman, a Sikh man in a turban, a woman in a hijab, a white man using a wheelchair, an older East Asian woman); closing shows three (an older Black man, a young East Asian woman, a young white man with a walking cane). Women and men, ages from the twenties to the sixties, disabled people as ordinary diners. A chalkboard with scribbles at the edge of the welcome still was cropped out.
 - **Tutor role written down:** host, not teach. Wipe the touch screens and tables at the end.
-- **Checked before anyone runs it.** All steps passed the app's content rules, the five differences were checked on the pictures, every JSON block in the SQL parses, and all four pictures load from the media storage.
+- **Checked before anyone runs it.** All steps passed the app's content rules, the five differences were checked on the pictures, every JSON block in the SQL parses, and all six pictures load from the media storage.
 
 ### Even better if (build)
 
