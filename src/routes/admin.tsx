@@ -13,6 +13,7 @@ import { SendTab } from "@/components/admin/SendTab";
 import { UsageTab } from "@/components/admin/UsageTab";
 import { ImpactReport } from "@/components/admin/ImpactReport";
 import { runHousekeeping } from "@/lib/usage";
+import { shrinkPicture } from "@/lib/pictures";
 import { buildConfidenceReport, confidenceReportCsv, scaleMaxFromContent, type SessionSummary } from "@/lib/confidenceReport";
 import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -275,7 +276,9 @@ function LessonsTab() {
     setUploadingFor(lesson.id);
     const uploaded: ResourceFile[] = [];
 
-    for (const file of Array.from(files)) {
+    for (const original of Array.from(files)) {
+      // Pictures are shrunk to big-screen size first (lib/pictures.ts); other files go as they are.
+      const file = await shrinkPicture(original);
       // Sanitise filename to avoid storage path issues
       const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
       const path = `lessons/${lesson.id}/${safeName}`;
@@ -288,7 +291,7 @@ function LessonsTab() {
         const {
           data: { publicUrl },
         } = supabase.storage.from("lesson-media").getPublicUrl(path);
-        uploaded.push({ name: file.name, url: publicUrl, type: file.type, size: file.size, path });
+        uploaded.push({ name: original.name, url: publicUrl, type: file.type, size: file.size, path });
       }
     }
 

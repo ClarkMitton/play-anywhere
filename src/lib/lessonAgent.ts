@@ -324,7 +324,8 @@ function drawScaled(img: HTMLImageElement, max: number): HTMLCanvasElement {
 export async function prepareImage(file: File): Promise<{ blob: Blob; previewDataUrl: string }> {
   const img = await loadImage(file);
   const blob = await new Promise<Blob>((resolve, reject) =>
-    drawScaled(img, IMAGE_MAX).toBlob((b) => (b ? resolve(b) : reject(new Error("Could not read the picture"))), "image/jpeg", 0.88),
+    // Same quality as every other big-screen picture (lib/pictures.ts PICTURE_RULES.host).
+    drawScaled(img, IMAGE_MAX).toBlob((b) => (b ? resolve(b) : reject(new Error("Could not read the picture"))), "image/jpeg", 0.8),
   );
   const previewDataUrl = drawScaled(img, PREVIEW_MAX).toDataURL("image/jpeg", 0.7);
   return { blob, previewDataUrl };

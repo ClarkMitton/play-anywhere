@@ -15,6 +15,7 @@ import { AudioImageRenderer, type AudioImageContent } from "@/components/AudioIm
 import { DesignedSlide, type DesignedSlideContent } from "@/components/DesignedSlide";
 import { useEmbedSrc } from "@/lib/wordwall";
 import { toast } from "sonner";
+import { db } from "@/lib/account";
 import { TabletHazardHotspots, TabletQuestionsAnswers, TabletQuestionsAnswersHost, TabletSpotDifference } from "@/components/TabletActivities";
 import { latestPerLearner, sendMessage, submitResponse, TEAM, useHostClass, useTablet } from "@/lib/tablet";
 import { TabletThanks } from "@/components/TabletScreens";
@@ -1000,7 +1001,19 @@ function WheelSpinnerRenderer({ content, screen, sessionId }: {
 }) {
   // Only the Host (or a room touch screen) spins; tablets watch.
   const tablet = useTablet();
-  const items = (content.items ?? []).filter(Boolean);
+  const contentItems = useMemo(() => (content.items ?? []).filter(Boolean), [content.items]);
+  // In a tablet class the Host can spin the class list instead: everyone who
+  // has joined (not removed), each picked once before anyone comes round again.
+  const tabletClass = useHostClass().mode === "tablet" && screen === "host";
+  const [useClass, setUseClass] = useState(false);
+  const [classNames, setClassNames] = useState<string[]>([]);
+  const [picked, setPicked] = useState<string[]>([]);
+  // What the wheel shows: the slide's items, or the names the Host last spun.
+  const [spunItems, setSpunItems] = useState<string[] | null>(null);
+  const classPool = classNames.filter((n) => !picked.includes(n));
+  // What the next spin picks from; the wheel keeps showing the last spin's names until then.
+  const pool = useClass ? (classPool.length ? classPool : classNames) : contentItems;
+  const items = spunItems ?? pool;
   // With a prompt the wheel is allocating a task, not picking a winner: keep
   // the question up, show the result plainly and leave it until the next spin.
   const prompt = content.prompt?.trim();
@@ -1051,15 +1064,26 @@ function WheelSpinnerRenderer({ content, screen, sessionId }: {
     channelRef.current = ch;
     ch.on("broadcast", { event: "wheel_spin" },
       ({ payload }: { payload: { items: string[]; result: string } }) => {
+        setSpunItems(payload.items);
         triggerSpin(payload.items, payload.result);
       }).subscribe();
     return () => { supabase.removeChannel(ch); channelRef.current = null; };
   }, [sessionId, triggerSpin]);
 
   const handleSpin = () => {
-    if (spinning || items.length === 0 || !channelRef.current) return;
-    const winner = items[Math.floor(Math.random() * items.length)];
-    channelRef.current.send({ type: "broadcast", event: "wheel_spin", payload: { items, result: winner } });
+    if (spinning || pool.length === 0 || !channelRef.current) return;
+    const winner = pool[Math.floor(Math.random() * pool.length)];
+    channelRef.current.send({ type: "broadcast", event: "wheel_spin", payload: { items: pool, result: winner } });
+    if (useClass) setPicked((p) => (classPool.length ? [...p, winner] : [winner]));
+  };
+
+  const loadClass = async () => {
+    if (!sessionId) return;
+    const { data } = await db().from("participants").select("name, removed").eq("session_id", sessionId).order("join_no");
+    setClassNames(((data ?? []) as { name: string; removed: boolean }[]).filter((p) => !p.removed).map((p) => p.name));
+    setPicked([]);
+    setSpunItems(null);
+    setUseClass(true);
   };
 
   const sectorDeg = items.length > 0 ? 360 / items.length : 360;
@@ -1104,6 +1128,9 @@ function WheelSpinnerRenderer({ content, screen, sessionId }: {
       {result && prompt && (
         <div className="animate-slot-in text-5xl md:text-7xl font-extrabold text-glow text-center">{result}</div>
       )}
+      {result && tablet && result === tablet.me.name && (
+        <div className="animate-slot-in text-3xl md:text-5xl font-extrabold text-[color:var(--orange)]">It's you!</div>
+      )}
       {result && !prompt && (
         <>
           <Confetti />
@@ -1113,13 +1140,28 @@ function WheelSpinnerRenderer({ content, screen, sessionId }: {
           </div>
         </>
       )}
-      {items.length > 0 && !tablet && (
+      {pool.length > 0 && !tablet && (
         <Button onClick={handleSpin} disabled={spinning}
           className={`h-16 px-14 text-xl uppercase tracking-widest font-extrabold disabled:opacity-50 ${spinning ? "animate-pulse" : ""}`}>
           {spinning ? "Spinning…" : "Spin!"}
         </Button>
       )}
-      {items.length === 0 && <div className="text-sm text-muted-foreground uppercase tracking-widest">No items configured</div>}
+      {items.length === 0 && <div className="text-sm text-muted-foreground uppercase tracking-widest">{useClass ? "Nobody has joined yet" : "No items configured"}</div>}
+      {tabletClass && (
+        <div className="flex items-center gap-3 text-sm">
+          {useClass ? (
+            <>
+              <span className="text-muted-foreground">
+                Class list: {classPool.length || classNames.length} of {classNames.length} still to pick
+              </span>
+              <Button variant="outline" size="sm" onClick={() => void loadClass()}>Refresh list</Button>
+              {contentItems.length > 0 && <Button variant="ghost" size="sm" onClick={() => { setUseClass(false); setSpunItems(null); }}>Use the slide's list</Button>}
+            </>
+          ) : (
+            <Button variant="outline" size="sm" onClick={() => void loadClass()}>Spin the class list</Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

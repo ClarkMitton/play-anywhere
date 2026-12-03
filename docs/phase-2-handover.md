@@ -625,6 +625,12 @@ Blue v Red with the buzzer (Host decides the winner from `buzz` messages; tablet
 
 Entra single sign-on. Hiding screen codes from the public key. Wheel that picks from the class roster.
 
+**Status (3 Dec 2026).**
+- **Pictures shrunk on upload (added at Clark's request):** `src/lib/pictures.ts` `shrinkPicture(file, target)`. Big screen: longest side 1920 px, JPEG 0.8. Learner side (room touch screens are portrait, tablets about 1280 px): 1280 px, JPEG 0.75. See-through PNG/WebP stays see-through (WebP). GIF and SVG untouched. Keeps the original if shrinking would not make it smaller. Used by the designer's uploads (the box being edited decides the target through `PictureTargetContext`; spot the hazard and the reference picture are "host", the spot-the-difference comparison picture is "learner"), the Admin lesson resources upload, and the agent (`prepareImage`, quality now 0.8). The 50 MB limit no longer applies to pictures, since they are shrunk first. Measured in the browser on a worst-case noisy 4000x3000 photo: 9.5 MB to 485 KB (host) and 155 KB (learner). Pictures already in storage are not changed.
+- **Wheel from the class list:** in a tablet class the Host's wheel has "Spin the class list" (joined learners, not removed). Each name is picked once before anyone comes round again; "Refresh list" picks up late joiners. The spin carries the names, so tablets show the same wheel, and the picked learner's tablet says "It's you!".
+- **Entra:** not started. Clark said not to add the button yet (3 Dec 2026).
+- **Hiding screen codes:** not done, on purpose. The gain is small: anyone may already add answers to an active session (section 6), which is all a touch-screen code allows. The fix would change how room touch screens read their session (they read the whole row and use postgres_changes as the public key), so it must be built and tested in the room: move the codes to a table only the session's tutor can read (like `session_join`), keep `screen_connect` as the only way in, and give screens a function or column list that leaves the codes out.
+
 ### 7.10 What "done" means for tablets
 
 Tablet mode is not ready for a class until: the load test passes, the app has run on the real tablet model on the real classroom wifi, IT has confirmed WebView updates, and Lovable has confirmed the realtime limits or the project has been shown to work with realtime off.

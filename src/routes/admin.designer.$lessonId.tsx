@@ -5,7 +5,7 @@
 
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { tabletIssues } from "@/lib/tabletCheck";
-import { useState, useEffect, useCallback, useRef } from "react";
+import { createContext, useState, useEffect, useCallback, useContext, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +27,7 @@ import { rotationTotalSecs } from "@/components/RotationTimer";
 import type { Hotspot } from "@/components/HazardHotspots";
 import { HotspotEditorDialog } from "@/components/HotspotEditor";
 import { differenceScreens } from "@/lib/spotDifference";
+import { shrinkPicture, type PictureTarget } from "@/lib/pictures";
 import { questionReady, type QAQuestion } from "@/lib/questionsAnswers";
 import { DesignedSlideEditor, NEW_DESIGNED_SLIDE } from "@/components/DesignedSlideEditor";
 import type { DesignedSlideContent } from "@/components/DesignedSlide";
@@ -332,10 +333,16 @@ function AiDraftBanner({ notes }: { notes: AiNotes | null }) {
   );
 }
 
+/** Which screen the box being edited is for, so pictures are shrunk to fit it (lib/pictures.ts). */
+const PictureTargetContext = createContext<PictureTarget>("host");
+
 async function uploadToStorage(
-  file: File,
+  original: File,
   lessonId: string,
+  target: PictureTarget = "host",
 ): Promise<{ url: string; file_name: string } | null> {
+  // Pictures are shrunk to the screen they are shown on; other files go as they are.
+  const file = await shrinkPicture(original, target);
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
   const path = `lessons/${lessonId}/${Date.now()}_${safeName}`;
   const { error } = await supabase.storage.from("lesson-media").upload(path, file);
@@ -344,7 +351,7 @@ async function uploadToStorage(
     return null;
   }
   const { data } = supabase.storage.from("lesson-media").getPublicUrl(path);
-  return { url: data.publicUrl, file_name: file.name };
+  return { url: data.publicUrl, file_name: original.name };
 }
 
 // ─────────────────────────────────────────────
@@ -1890,17 +1897,19 @@ function SlotEditorPanel({
         )}
 
         {/* Content type configuration form */}
-        <ContentTypeForm
-          content={screenContent}
-          screen={activeScreen}
-          lessonId={lessonId}
-          onChange={onContentUpdate}
-          onOpenQuestionModal={(existing) => {
-            setEditingQuestion(existing ?? null);
-            setQuestionModalOpen(true);
-          }}
-          onReplicateForFinal={onReplicateForFinal}
-        />
+        <PictureTargetContext.Provider value={activeScreen === "host" ? "host" : "learner"}>
+          <ContentTypeForm
+            content={screenContent}
+            screen={activeScreen}
+            lessonId={lessonId}
+            onChange={onContentUpdate}
+            onOpenQuestionModal={(existing) => {
+              setEditingQuestion(existing ?? null);
+              setQuestionModalOpen(true);
+            }}
+            onReplicateForFinal={onReplicateForFinal}
+          />
+        </PictureTargetContext.Provider>
 
         {/* Mirror Host content to all 3 screens */}
         {activeScreen === "host" && (
@@ -2967,10 +2976,10 @@ function SpotDifferenceForm({ content, lessonId, onChange }: {
   return <div className="space-y-3">
     <Label htmlFor="difference-title">Title (optional)</Label>
     <Input id="difference-title" value={String(content.title ?? "")} onChange={(e) => onChange({ title: e.target.value })} placeholder="Spot the Difference" />
-    <FileUploadField label="Original / reference image (Host)" accept="image/png,image/jpeg,image/webp" lessonId={lessonId} maxSizeMb={50}
+    <FileUploadField label="Original / reference image (Host)" accept="image/png,image/jpeg,image/webp" lessonId={lessonId} maxSizeMb={50} target="host"
       currentFileName={content.reference_file_name ? String(content.reference_file_name) : undefined}
       onUpload={(url, file_name) => onChange({ reference_url: url, reference_file_name: file_name })} />
-    <FileUploadField label="Comparison image (both side screens)" accept="image/png,image/jpeg,image/webp" lessonId={lessonId} maxSizeMb={50}
+    <FileUploadField label="Comparison image (both side screens)" accept="image/png,image/jpeg,image/webp" lessonId={lessonId} maxSizeMb={50} target="learner"
       currentFileName={content.comparison_file_name ? String(content.comparison_file_name) : undefined}
       onUpload={(url, file_name) => onChange({ comparison_url: url, comparison_file_name: file_name })} />
     <Label htmlFor="difference-total">Total number of differences</Label>
@@ -3015,6 +3024,7 @@ function HazardHotspotsForm({
         currentFileName={content.file_name ? String(content.file_name) : undefined}
         lessonId={lessonId}
         maxSizeMb={50}
+        target="host"
         onUpload={(u, file_name) => onChange({ url: u, file_name })}
       />
       <div className="space-y-1.5">
@@ -3067,27 +3077,32 @@ function FileUploadField({
   lessonId,
   maxSizeMb,
   onUpload,
+  target,
 }: {
   label: string;
   accept: string;
   currentFileName?: string;
+  /** Overrides the box's screen, for a picture shown somewhere else (e.g. shared by all three). */
+  target?: PictureTarget;
   lessonId: string;
   maxSizeMb: number;
   onUpload: (url: string, file_name: string) => void;
 }) {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const boxTarget = useContext(PictureTargetContext);
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > maxSizeMb * 1024 * 1024) {
+    // A big photo is fine: it is shrunk before upload. The limit is for other files.
+    if (!file.type.startsWith("image/") && file.size > maxSizeMb * 1024 * 1024) {
       setUploadError(`File too large (max ${maxSizeMb} MB)`);
       return;
     }
     setUploadError(null);
     setUploading(true);
-    const result = await uploadToStorage(file, lessonId);
+    const result = await uploadToStorage(file, lessonId, target ?? boxTarget);
     setUploading(false);
     if (!result) {
       setUploadError("Upload failed — try again");
