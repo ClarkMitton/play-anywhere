@@ -14,8 +14,8 @@
 // Temporary passwords are returned once for the admin to pass on and are not
 // stored. The person must choose their own the first time they sign in.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { json, preflight } from "../_shared/cors.ts";
+import { requireAdmin } from "../_shared/requireAdmin.ts";
 
 const ROLES = new Set(["admin", "staff"]);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -38,20 +38,9 @@ Deno.serve(async (req) => {
   if (pre) return pre;
   if (req.method !== "POST") return json({ ok: false, error: "POST only." }, 405);
 
-  const admin = createClient(
-    Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-    { auth: { persistSession: false, autoRefreshToken: false } },
-  );
-
-  // Who is asking?
-  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
-  const { data: who } = token ? await admin.auth.getUser(token) : { data: { user: null } };
-  const caller = who?.user;
-  if (!caller) return json({ ok: false, error: "Sign in first." }, 401);
-  const { data: callerRoles } = await admin.from("user_roles").select("role").eq("user_id", caller.id);
-  if (!(callerRoles ?? []).some((r: { role: string }) => r.role === "admin"))
-    return json({ ok: false, error: "Only admins can manage people." }, 403);
+  const who = await requireAdmin(req);
+  if ("error" in who) return who.error;
+  const { admin, caller } = who;
 
   // deno-lint-ignore no-explicit-any
   let body: any;

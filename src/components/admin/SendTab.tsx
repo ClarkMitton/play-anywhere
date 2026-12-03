@@ -23,7 +23,7 @@ export function SendTab() {
 
   const load = useCallback(async () => {
     const [{ data: ls }, { data: profiles }, { data: roles }, { data: asg }] = await Promise.all([
-      db().from("lessons").select("id, title, category, level").order("title"),
+      db().from("lessons").select("id, title, category, level").eq("archived", false).order("title"),
       db().from("profiles").select("id, email, display_name, active"),
       db().from("user_roles").select("user_id, role"),
       db().from("lesson_assignments").select("lesson_id, user_id"),

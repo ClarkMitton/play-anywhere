@@ -48,6 +48,16 @@ export function isAllowedOrigin(req: Request): boolean {
   return allowed.split(",").map((o) => o.trim()).includes(origin);
 }
 
+/**
+ * True when an admin has switched AI off on the admin page (app_settings).
+ * Missing table or row (before package 3's SQL) means AI stays on.
+ */
+// deno-lint-ignore no-explicit-any
+export async function aiSwitchedOff(supabase: any): Promise<boolean> {
+  const { data, error } = await supabase.from("app_settings").select("ai_enabled").maybeSingle();
+  return !error && data?.ai_enabled === false;
+}
+
 // deno-lint-ignore no-explicit-any
 export async function isOverDailyCap(
   supabase: any,

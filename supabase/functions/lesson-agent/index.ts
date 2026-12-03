@@ -21,6 +21,7 @@ import { readAnthropicStream, readChatCompletion, streamEventsResponse, type Too
 import {
   getClientIp,
   isAllowedOrigin,
+  aiSwitchedOff,
   isOverDailyCap,
   isRateLimited,
   recordUsage,
@@ -264,6 +265,9 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
+    if (await aiSwitchedOff(supabase)) {
+      return json({ ok: false, error: "AI is switched off by the admin team." }, 503);
+    }
     if (await isOverDailyCap(supabase, EVENT, DAILY_CALLS)) {
       return json({ ok: false, error: "The daily limit for the lesson agent has been reached." }, 429);
     }

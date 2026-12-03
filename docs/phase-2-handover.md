@@ -425,7 +425,18 @@ Original scope:
 
 Done when: an admin can create a tutor, send them a lesson, and that tutor can sign in on a room PC, launch it and run it with both touch screens; a tutor cannot open `/admin`; a signed-out visitor sees no lesson list.
 
-### Package 3: clean-up, summaries, usage, limits
+### Package 3: clean-up, summaries, usage, limits. BUILT 3 December 2026, not yet pushed
+
+Built:
+- **SQL:** `docs/sql/phase2/03-cleanup-summaries-usage.sql` (plus rollback, mirrored in `supabase/migrations/20261203120000_cleanup_summaries_usage.sql`). It adds `app_settings`, `sessions.summary` and `cleared_at`, and `lessons.archived`. It adds the `responses_guard` trigger (answers only while a session is active, capped per class) and a 4,000-byte size check (NOT VALID, so it applies to new rows only). It re-creates `create_session` with the "most lessons at once" limit and `can_run_lesson`, which now ignores archived lessons. It adds `session_summary()`, which uses the same rules as `buildConfidenceReport`, plus `housekeeping_prepare` and `housekeeping_finish` (service role only) and `admin_usage()`. A trigger drops a session's summary if a day plan reopens it.
+- **Edge functions:** `supabase/functions/housekeeping` (admin only; skips if it ran in the last hour unless forced; deletes drawings through the Storage API) and `_shared/requireAdmin.ts`, which `admin-users` now uses too. `lesson-agent` and AI pictures in `fetch-image` check `app_settings.ai_enabled`.
+- **App:** the Usage tab (`src/components/admin/UsageTab.tsx`, helpers in `src/lib/usage.ts`) replaces the empty Settings tab. Opening `/admin` triggers housekeeping. The Data tab and confidence report read `summary` when present (tests in `src/lib/confidenceReport.test.ts`). Lesson cards show the date last run and an Archive button. Archived lessons are hidden from `/staff`, Send and day plans.
+
+Safety: answers are deleted only for live sessions that already have a summary. Practice runs (`preview`, `test`) older than a day are removed. Sessions left `waiting` or `active` for 14 hours are ended. Nothing is deleted when the SQL runs; deletion happens only when housekeeping runs.
+
+Not checked here (needs the SQL, the function and a signed-in admin): the Usage tab, a clean-up run, Archive, and that a summarised class shows the same figures in the report before and after its answers are cleared. pg_cron was not used, because opening the admin page is enough at current use.
+
+Original scope:
 
 - Edge function `housekeeping` (service key; callable by admins, and safe to call often): end sessions left `waiting` or `active` for over 12 hours; write `sessions.summary` for ended sessions that lack one (learners joined, answers by type, confidence before and after averages on the percentage scale used in `src/lib/confidenceReport.ts`, slides reached, start and end times, lesson title, tutor); for sessions ended more than `keep_days` ago delete their `responses`, `participants` and files under `session-uploads/<sessionId>/` and `lesson-media/whiteboards/<sessionId>/`, and set `state` to `{}`; delete `preview` and `test` sessions after one day.
 - Delete files through the Storage API, never by deleting rows from `storage.objects`; that leaves the files behind.

@@ -1,6 +1,6 @@
 // Admin panel — Step 7
 // Admins only (signed in with the admin role). Tabs: Lessons, Send, People,
-// Rooms, Data, Settings. A tutor may open /admin/plan/$lessonId only.
+// Rooms, Data, Usage. A tutor may open /admin/plan/$lessonId only.
 // Stage designer navigation wires to /admin/designer/$lessonId (created in Step 8).
 
 import { deleteLessonCompletely } from "@/lib/lessonCleanup";
@@ -10,7 +10,9 @@ import { RequireAccess } from "@/components/RequireAccess";
 import { PeopleTab } from "@/components/admin/PeopleTab";
 import { RoomsTab } from "@/components/admin/RoomsTab";
 import { SendTab } from "@/components/admin/SendTab";
-import { buildConfidenceReport, confidenceReportCsv, scaleMaxFromContent } from "@/lib/confidenceReport";
+import { UsageTab } from "@/components/admin/UsageTab";
+import { runHousekeeping } from "@/lib/usage";
+import { buildConfidenceReport, confidenceReportCsv, scaleMaxFromContent, type SessionSummary } from "@/lib/confidenceReport";
 import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -65,6 +67,8 @@ type Lesson = {
   created_at: string;
   updated_at: string;
   run_count?: number;
+  last_run?: string | null;
+  archived?: boolean;
 };
 
 type SessionRow = {
@@ -74,6 +78,7 @@ type SessionRow = {
   ended_at: string | null;
   status: string;
   lessonTitle?: string;
+  summary?: SessionSummary | null;
 };
 
 type ResponseRow = {
@@ -121,6 +126,11 @@ function AdminPage() {
 // ADMIN PANEL SHELL
 // ─────────────────────────────────────────────
 function AdminPanel() {
+  // Clean-up runs when an admin opens this page; the function itself skips if
+  // it ran in the last hour, so this costs nothing most of the time.
+  useEffect(() => {
+    runHousekeeping().catch((e) => console.warn("Clean-up did not run:", e));
+  }, []);
   return (
     <div className="min-h-screen bg-background">
       <header className="flex items-center justify-between px-8 py-6 border-b border-border/60">
@@ -171,8 +181,8 @@ function AdminPanel() {
             <TabsTrigger value="data" className="uppercase tracking-widest text-sm px-6">
               Data
             </TabsTrigger>
-            <TabsTrigger value="settings" className="uppercase tracking-widest text-sm px-6">
-              Settings
+            <TabsTrigger value="usage" className="uppercase tracking-widest text-sm px-6">
+              Usage
             </TabsTrigger>
           </TabsList>
 
@@ -191,8 +201,8 @@ function AdminPanel() {
           <TabsContent value="data">
             <DataTab />
           </TabsContent>
-          <TabsContent value="settings">
-            <SettingsTab />
+          <TabsContent value="usage">
+            <UsageTab />
           </TabsContent>
         </Tabs>
       </div>
@@ -217,11 +227,18 @@ function LessonsTab() {
     // not just the first 1,000 the database returns in one go.
     const [{ data }, { data: runs }] = await Promise.all([
       supabase.from("lessons").select("*").order("created_at", { ascending: false }),
-      fetchLiveSessions<{ lesson_id: string | null }>("lesson_id"),
+      fetchLiveSessions<{ lesson_id: string | null; created_at: string }>("lesson_id, created_at"),
     ]);
     const counts = new Map<string, number>();
-    for (const r of runs) if (r.lesson_id) counts.set(r.lesson_id, (counts.get(r.lesson_id) ?? 0) + 1);
-    setLessons(((data ?? []) as Lesson[]).map((l) => ({ ...l, run_count: counts.get(l.id) ?? 0 })));
+    const lastRun = new Map<string, string>(); // newest first, so the first seen is the latest
+    for (const r of runs) {
+      if (!r.lesson_id) continue;
+      counts.set(r.lesson_id, (counts.get(r.lesson_id) ?? 0) + 1);
+      if (!lastRun.has(r.lesson_id)) lastRun.set(r.lesson_id, r.created_at);
+    }
+    setLessons(
+      ((data ?? []) as Lesson[]).map((l) => ({ ...l, run_count: counts.get(l.id) ?? 0, last_run: lastRun.get(l.id) ?? null })),
+    );
     setLoading(false);
   }, []);
 
@@ -352,6 +369,15 @@ function LessonsTab() {
                 window.location.href = `/admin/designer/${lesson.id}`;
               }}
               onDelete={() => setDeleteTarget(lesson)}
+              onArchive={async () => {
+                // Archived lessons stay in the database but tutors no longer see or run them.
+                const { error } = await supabase
+                  .from("lessons")
+                  .update({ archived: !lesson.archived } as never)
+                  .eq("id", lesson.id);
+                if (error) alert(error.message);
+                else loadLessons();
+              }}
               onUpload={(files) => handleBatchUpload(lesson, files)}
               uploading={uploadingFor === lesson.id}
               onReload={loadLessons}
@@ -401,6 +427,7 @@ function LessonCard({
   onFeatured,
   onEdit,
   onDelete,
+  onArchive,
   onUpload,
   uploading,
   onReload,
@@ -409,6 +436,7 @@ function LessonCard({
   onFeatured: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  onArchive: () => void;
   onUpload: (files: FileList) => void;
   uploading: boolean;
   onReload: () => void;
@@ -501,6 +529,9 @@ function LessonCard({
           <div className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">
             Created {new Date(lesson.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
             {" · "}Run {lesson.run_count ?? 0} {lesson.run_count === 1 ? "time" : "times"}
+            {lesson.last_run &&
+              `, last ${new Date(lesson.last_run).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`}
+            {lesson.archived && <span className="ml-2 text-[color:var(--orange)]">· Archived</span>}
           </div>
           {lesson.description && (
             <p className="text-muted-foreground mt-1 text-sm max-w-2xl">{lesson.description}</p>
@@ -633,6 +664,16 @@ function LessonCard({
             className="uppercase tracking-widest text-xs h-9 px-3"
           >
             Edit
+          </Button>
+
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={onArchive}
+            className="uppercase tracking-widest text-xs h-9 px-3"
+            title={lesson.archived ? "Show to tutors again" : "Hide from tutors without deleting"}
+          >
+            {lesson.archived ? "Unarchive" : "Archive"}
           </Button>
 
           <Button
@@ -873,7 +914,7 @@ function DataTab() {
       // Real classes only, and every row: one plain select stops at 1,000 rows,
       // which silently dropped older sessions from the confidence report.
       const [sessRes, allResp, lessRes] = await Promise.all([
-        fetchLiveSessions<SessionRow>("id, lesson_id, created_at, ended_at, status, state"),
+        fetchLiveSessions<SessionRow>("id, lesson_id, created_at, ended_at, status, state, summary"),
         fetchAllResponses<ResponseRow>(),
         supabase.from("lessons").select("id, title"),
       ]);
@@ -973,7 +1014,8 @@ function DataTab() {
                   ? new Date(s.ended_at).getTime() - new Date(s.created_at).getTime()
                   : null;
                 const durationMins = durationMs !== null ? Math.round(durationMs / 60000) : null;
-                const respCount = responses.filter((r) => r.session_id === s.id).length;
+                // After clean-up the answers are gone; the kept summary has the count.
+                const respCount = s.summary?.answers_total ?? responses.filter((r) => r.session_id === s.id).length;
                 return (
                   <tr
                     key={s.id}
@@ -1027,26 +1069,6 @@ function DataTab() {
           </div>
         </section>
       )}
-    </div>
-  );
-}
-
-// ─────────────────────────────────────────────
-// SETTINGS TAB
-// ─────────────────────────────────────────────
-function SettingsTab() {
-  return (
-    <div className="flex items-center justify-center min-h-[50vh] animate-slot-in">
-      <div className="text-center max-w-md">
-        <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--orange)] mb-4">
-          Settings
-        </div>
-        <h2 className="text-5xl font-extrabold text-glow mb-5">Coming soon</h2>
-        <p className="text-muted-foreground leading-relaxed">
-          Volume controls, PIN change, screen layout preferences, and Supabase connection
-          diagnostics land here in a future step.
-        </p>
-      </div>
     </div>
   );
 }

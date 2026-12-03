@@ -1,5 +1,23 @@
 export type CCResponse = { session_id: string | null; slot_id?: string | null; response_type: string; response_data: unknown; created_at: string };
-export type CCSession = { id: string; created_at: string; lessonTitle?: string };
+/**
+ * The kept record of a finished class (sessions.summary), written by the
+ * session_summary SQL function. Its confidence figures follow the same rules
+ * as buildConfidenceReport below, so a class reads the same before and after
+ * its answers are cleared.
+ */
+export type SessionSummary = {
+  version?: number;
+  lesson_title?: string | null;
+  started_at?: string;
+  ended_at?: string | null;
+  slides_reached?: number;
+  slide_count?: number;
+  answers_total?: number;
+  answers_by_type?: Record<string, number>;
+  confidence?: { start_avg: number | null; final_avg: number | null; start_count: number; final_count: number } | null;
+};
+
+export type CCSession = { id: string; created_at: string; lessonTitle?: string; summary?: SessionSummary | null };
 
 export type ConfidenceReportRow = {
   sessionId: string;
@@ -12,6 +30,9 @@ export type ConfidenceReportRow = {
   finalCount: number;
   participants: number;
 };
+
+const fmtDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 
 const avg = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 
@@ -47,13 +68,30 @@ export function buildConfidenceReport(
   }
   const rows: ConfidenceReportRow[] = [];
   for (const s of sessions) {
+    const c = s.summary?.confidence;
+    if (s.summary) {
+      // Answers may already be cleared: the summary is the record.
+      if (!c || c.start_count + c.final_count === 0) continue;
+      rows.push({
+        sessionId: s.id,
+        date: fmtDate(s.created_at),
+        lessonTitle: s.lessonTitle ?? s.summary.lesson_title ?? "—",
+        startAvg: c.start_avg,
+        finalAvg: c.final_avg,
+        change: c.start_avg !== null && c.final_avg !== null ? c.final_avg - c.start_avg : null,
+        startCount: c.start_count,
+        finalCount: c.final_count,
+        participants: Math.max(c.start_count, c.final_count),
+      });
+      continue;
+    }
     const g = bySession.get(s.id);
     if (!g) continue;
     const startAvg = avg(g.start);
     const finalAvg = avg(g.final);
     rows.push({
       sessionId: s.id,
-      date: new Date(s.created_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
+      date: fmtDate(s.created_at),
       lessonTitle: s.lessonTitle ?? "—",
       startAvg, finalAvg,
       change: startAvg !== null && finalAvg !== null ? finalAvg - startAvg : null,

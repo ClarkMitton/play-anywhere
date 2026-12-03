@@ -19,7 +19,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { preflight, json } from "../_shared/cors.ts";
-import { getClientIp, isAllowedOrigin, isRateLimited } from "../_shared/rateLimit.ts";
+import { aiSwitchedOff, getClientIp, isAllowedOrigin, isRateLimited } from "../_shared/rateLimit.ts";
 
 // Model id for image generation on the Lovable gateway. Overridable by env so a
 // rename does not need a code change.
@@ -189,6 +189,11 @@ serve(async (req) => {
     }
 
     if (source !== "stock" && source !== "ai") return badRequest("source must be stock or ai.");
+    // AI pictures cost credits; the admin team can switch AI off (app_settings).
+    if (source === "ai") {
+      const settings = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
+      if (await aiSwitchedOff(settings)) return json({ ok: false, error: "AI is switched off by the admin team." }, 503);
+    }
 
     const prompt = source === "ai" && drawing
       ? [

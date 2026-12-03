@@ -331,8 +331,10 @@ export function useLessons() {
   const [lessons, setLessons] = useState<Lesson[]>([]);
   useEffect(() => {
     (async () => {
-      const { data } = await supabase.from("lessons").select("id, title").order("title");
-      let list = (data ?? []) as Lesson[];
+      // Archived lessons are left out; before package 3's SQL there is no such column.
+      const first = await supabase.from("lessons").select("id, title, archived" as "id, title").order("title");
+      const data = first.error ? (await supabase.from("lessons").select("id, title").order("title")).data : first.data;
+      let list = ((data ?? []) as (Lesson & { archived?: boolean })[]).filter((l) => !l.archived);
       const { data: admin, error } = await db().rpc("is_admin");
       if (!error && admin !== true) {
         const { data: mine } = await db().from("lesson_assignments").select("lesson_id");

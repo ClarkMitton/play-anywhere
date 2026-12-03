@@ -57,13 +57,13 @@ function StaffHome() {
       const cols = "id, title, description, estimated_duration_mins, category, level";
       let list: Lesson[] = [];
       if (isAdmin) {
-        const { data } = await db().from("lessons").select(cols).order("title");
+        const { data } = await db().from("lessons").select(cols).eq("archived", false).order("title");
         list = (data ?? []) as Lesson[];
       } else {
         const { data: asg } = await db().from("lesson_assignments").select("lesson_id").eq("user_id", account.id);
         const ids = ((asg ?? []) as { lesson_id: string }[]).map((a) => a.lesson_id);
         if (ids.length) {
-          const { data } = await db().from("lessons").select(cols).in("id", ids).order("title");
+          const { data } = await db().from("lessons").select(cols).in("id", ids).eq("archived", false).order("title");
           list = (data ?? []) as Lesson[];
         }
       }
