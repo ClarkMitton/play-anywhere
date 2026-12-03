@@ -17,7 +17,8 @@ export type CheckSlot = {
 export type TabletIssue = {
   slide: number; // 1-based, as tutors count
   name: string | null;
-  level: "stop" | "warn";
+  /** stop: will not work. warn: probably not what you meant. info: a tip (data use), shown in the designer only. */
+  level: "stop" | "warn" | "info";
   message: string;
 };
 
@@ -59,6 +60,18 @@ export function tabletIssues(slots: CheckSlot[]): TabletIssue[] {
       });
       return;
     }
+    const hasPicture = (c: unknown) => {
+      const x = (c ?? {}) as { type?: string; image_url?: string };
+      return x.type === "image" || (x.type === "designed_slide" && !!x.image_url);
+    };
+    if (hasPicture(s.screen1_content) || (grouping !== "everyone" && hasPicture(s.screen2_content))) {
+      // Every tablet downloads its own copy of a picture: 40 copies per slide.
+      // Pictures on the big screen cost nothing per learner.
+      out.push({
+        slide, name, level: "info",
+        message: "A picture on the tablets is downloaded by every tablet. Keep it on the big screen unless learners need it in their hands.",
+      });
+    }
     const media = shown.find((t) => MEDIA_TYPES.has(t));
     if (media)
       out.push({
@@ -74,7 +87,7 @@ export function tabletIssues(slots: CheckSlot[]): TabletIssue[] {
   return out;
 }
 
-/** One line per issue, for a confirm box or a list. */
+/** One line per issue, for a confirm box or a list. Tips (info) are left out: they are for the designer. */
 export function describeIssues(issues: TabletIssue[]): string {
-  return issues.map((x) => `Slide ${x.slide}${x.name ? ` (${x.name})` : ""}: ${x.message}`).join("\n");
+  return issues.filter((x) => x.level !== "info").map((x) => `Slide ${x.slide}${x.name ? ` (${x.name})` : ""}: ${x.message}`).join("\n");
 }

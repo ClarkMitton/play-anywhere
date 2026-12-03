@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TabletDemoRouteImport } from './routes/tablet-demo'
 import { Route as StaffRouteImport } from './routes/staff'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as PlayRouteImport } from './routes/play'
@@ -28,6 +29,11 @@ import { Route as AdminAgentRouteImport } from './routes/admin.agent'
 import { Route as AdminPlanLessonIdRouteImport } from './routes/admin.plan.$lessonId'
 import { Route as AdminDesignerLessonIdRouteImport } from './routes/admin.designer.$lessonId'
 
+const TabletDemoRoute = TabletDemoRouteImport.update({
+  id: '/tablet-demo',
+  path: '/tablet-demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StaffRoute = StaffRouteImport.update({
   id: '/staff',
   path: '/staff',
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/play': typeof PlayRoute
   '/sign-in': typeof SignInRoute
   '/staff': typeof StaffRoute
+  '/tablet-demo': typeof TabletDemoRoute
   '/admin/agent': typeof AdminAgentRoute
   '/admin/test': typeof AdminTestRoute
   '/card/$lessonId': typeof CardLessonIdRoute
@@ -149,6 +156,7 @@ export interface FileRoutesByTo {
   '/play': typeof PlayRoute
   '/sign-in': typeof SignInRoute
   '/staff': typeof StaffRoute
+  '/tablet-demo': typeof TabletDemoRoute
   '/admin/agent': typeof AdminAgentRoute
   '/admin/test': typeof AdminTestRoute
   '/card/$lessonId': typeof CardLessonIdRoute
@@ -170,6 +178,7 @@ export interface FileRoutesById {
   '/play': typeof PlayRoute
   '/sign-in': typeof SignInRoute
   '/staff': typeof StaffRoute
+  '/tablet-demo': typeof TabletDemoRoute
   '/admin/agent': typeof AdminAgentRoute
   '/admin/test': typeof AdminTestRoute
   '/card/$lessonId': typeof CardLessonIdRoute
@@ -192,6 +201,7 @@ export interface FileRouteTypes {
     | '/play'
     | '/sign-in'
     | '/staff'
+    | '/tablet-demo'
     | '/admin/agent'
     | '/admin/test'
     | '/card/$lessonId'
@@ -212,6 +222,7 @@ export interface FileRouteTypes {
     | '/play'
     | '/sign-in'
     | '/staff'
+    | '/tablet-demo'
     | '/admin/agent'
     | '/admin/test'
     | '/card/$lessonId'
@@ -232,6 +243,7 @@ export interface FileRouteTypes {
     | '/play'
     | '/sign-in'
     | '/staff'
+    | '/tablet-demo'
     | '/admin/agent'
     | '/admin/test'
     | '/card/$lessonId'
@@ -253,6 +265,7 @@ export interface RootRouteChildren {
   PlayRoute: typeof PlayRoute
   SignInRoute: typeof SignInRoute
   StaffRoute: typeof StaffRoute
+  TabletDemoRoute: typeof TabletDemoRoute
   CardLessonIdRoute: typeof CardLessonIdRoute
   PreviewLessonIdRoute: typeof PreviewLessonIdRoute
   RemoteSessionIdRoute: typeof RemoteSessionIdRoute
@@ -262,6 +275,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/tablet-demo': {
+      id: '/tablet-demo'
+      path: '/tablet-demo'
+      fullPath: '/tablet-demo'
+      preLoaderRoute: typeof TabletDemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/staff': {
       id: '/staff'
       path: '/staff'
@@ -417,6 +437,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlayRoute: PlayRoute,
   SignInRoute: SignInRoute,
   StaffRoute: StaffRoute,
+  TabletDemoRoute: TabletDemoRoute,
   CardLessonIdRoute: CardLessonIdRoute,
   PreviewLessonIdRoute: PreviewLessonIdRoute,
   RemoteSessionIdRoute: RemoteSessionIdRoute,

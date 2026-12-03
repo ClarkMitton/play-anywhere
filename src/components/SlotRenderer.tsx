@@ -16,6 +16,7 @@ import { DesignedSlide, type DesignedSlideContent } from "@/components/DesignedS
 import { useEmbedSrc } from "@/lib/wordwall";
 import { toast } from "sonner";
 import { latestPerLearner, sendMessage, submitResponse, useTablet } from "@/lib/tablet";
+import { TabletThanks } from "@/components/TabletScreens";
 
 // ─────────────────────────────────────────────
 // CONFETTI — celebratory burst (wheel result, confidence improvement)
@@ -679,6 +680,11 @@ function ConfidenceCheckerInput({ content, screen, sessionId, slotId }: {
     );
   }
 
+  // A tablet is one learner: no "next person", just thanks and a way to change it.
+  if (tablet && phase === "confirm")
+    return <TabletThanks detail={score ? `You chose ${mode === "emoji" ? EMOJI_FACES[score - 1] : score}` : undefined}
+      onChange={() => setPhase("input")} />;
+
   // Just submitted — choose to take the next person or finish the round.
   if (phase === "confirm") {
     return (
@@ -709,7 +715,7 @@ function ConfidenceCheckerInput({ content, screen, sessionId, slotId }: {
 
   return (
     <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-8 gap-7 animate-slot-in">
-      <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--cyan)]">Person {personNum}</div>
+      {!tablet && <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--cyan)]">Person {personNum}</div>}
       <div className="text-2xl md:text-3xl font-bold text-center max-w-lg leading-snug whitespace-pre-line">
         {content.prompt || "How confident are you?"}
       </div>
@@ -1135,15 +1141,7 @@ function QuestionRendererTS2({ content, sessionId, slotId, screen = "screen2" }:
     return (
       <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-8 gap-8 animate-slot-in">
         <div className="text-2xl md:text-3xl font-bold text-center max-w-lg">{(content as { text: string }).text || "True or False?"}</div>
-        <div className="flex gap-6">
-          {(["true", "false"] as const).map(v => (
-            <button key={v} onClick={() => setAnswer(v)}
-              className={`w-36 h-20 rounded-2xl text-2xl font-extrabold border-2 uppercase tracking-widest transition-all duration-150
-                ${answer === v ? "border-[color:var(--cyan)] bg-[color:var(--cyan)]/20 text-[color:var(--cyan)] scale-105" : "border-border text-muted-foreground hover:border-[color:var(--cyan)]/50"}`}>
-              {v}
-            </button>
-          ))}
-        </div>
+        <TrueFalseButtons answer={answer} setAnswer={setAnswer} />
         <Button onClick={handleSubmit} disabled={answer === null || submitting}
           className="h-14 px-12 text-lg uppercase tracking-widest font-extrabold disabled:opacity-30">
           {submitting ? "Submitting…" : "Submit"}
@@ -1157,15 +1155,7 @@ function QuestionRendererTS2({ content, sessionId, slotId, screen = "screen2" }:
   return (
     <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-8 gap-6 animate-slot-in">
       <div className="text-2xl md:text-3xl font-bold text-center max-w-lg">{(content as { text: string }).text || "Question"}</div>
-      <div className="flex flex-col gap-3 w-full max-w-lg">
-        {opts.map((opt, i) => (
-          <button key={i} onClick={() => setAnswer(i)}
-            className={`w-full px-6 py-4 rounded-2xl text-left text-lg font-semibold border-2 transition-all duration-150
-              ${answer === i ? "border-[color:var(--cyan)] bg-[color:var(--cyan)]/20 text-[color:var(--cyan)]" : "border-border text-foreground hover:border-[color:var(--cyan)]/50"}`}>
-            <span className="mr-3 text-muted-foreground font-bold">{String.fromCharCode(65 + i)}.</span>{opt}
-          </button>
-        ))}
-      </div>
+      <OptionButtons options={opts} answer={answer} setAnswer={setAnswer} />
       <Button onClick={handleSubmit} disabled={answer === null || submitting}
         className="h-14 px-12 text-lg uppercase tracking-widest font-extrabold disabled:opacity-30">
         {submitting ? "Submitting…" : "Submit"}
@@ -1382,29 +1372,72 @@ type RoundState = { index: number; revealed: boolean };
 function QuestionInputUI({ question, answer, setAnswer }: {
   question: RoundQ; answer: number | string | null; setAnswer: (a: number | string) => void;
 }) {
-  if (question.type === "true_or_false") {
-    return (
-      <div className="flex gap-6">
-        {(["true", "false"] as const).map(v => (
+  if (question.type === "true_or_false") return <TrueFalseButtons answer={answer} setAnswer={setAnswer} />;
+  return <OptionButtons options={question.options ?? []} answer={answer} setAnswer={setAnswer} />;
+}
+
+/**
+ * True / False. On the room's touch screens, the two small buttons as always.
+ * On a tablet or phone, two big tiles (green and red) that fill the width, so
+ * they are easy to hit and look like an answer, not a form.
+ */
+function TrueFalseButtons({ answer, setAnswer }: { answer: number | string | null; setAnswer: (a: number | string) => void }) {
+  const tablet = useTablet();
+  return (
+    <div className={tablet ? "flex gap-4 w-full max-w-2xl" : "flex gap-6"}>
+      {(["true", "false"] as const).map(v => {
+        const tone = v === "true" ? "var(--success)" : "var(--destructive)";
+        return tablet ? (
+          <button key={v} onClick={() => setAnswer(v)} aria-pressed={answer === v}
+            className="flex-1 rounded-3xl border-4 font-extrabold uppercase tracking-widest transition-all duration-150 active:scale-[0.97]"
+            style={{
+              height: "clamp(6rem, 22vmin, 11rem)", fontSize: "clamp(1.6rem, 6vmin, 3.2rem)", color: tone, borderColor: tone,
+              background: `color-mix(in oklab, ${tone} ${answer === v ? 38 : 14}%, transparent)`,
+              transform: answer === v ? "scale(1.04)" : undefined,
+            }}>
+            {v === "true" ? "✓ True" : "✕ False"}
+          </button>
+        ) : (
           <button key={v} onClick={() => setAnswer(v)}
             className={`w-36 h-20 rounded-2xl text-2xl font-extrabold border-2 uppercase tracking-widest transition-all duration-150
               ${answer === v ? "border-[color:var(--cyan)] bg-[color:var(--cyan)]/20 text-[color:var(--cyan)] scale-105" : "border-border text-muted-foreground hover:border-[color:var(--cyan)]/50"}`}>
             {v}
           </button>
-        ))}
-      </div>
-    );
-  }
-  const opts = question.options ?? [];
+        );
+      })}
+    </div>
+  );
+}
+
+/** Multiple-choice answers: the room's list, or on a tablet or phone big colour-coded tiles. */
+function OptionButtons({ options, answer, setAnswer }: { options: string[]; answer: number | string | null; setAnswer: (a: number | string) => void }) {
+  const tablet = useTablet();
   return (
-    <div className="flex flex-col gap-3 w-full max-w-lg">
-      {opts.map((opt, i) => (
-        <button key={i} onClick={() => setAnswer(i)}
-          className={`w-full px-6 py-4 rounded-2xl text-left text-lg font-semibold border-2 transition-all duration-150
-            ${answer === i ? "border-[color:var(--cyan)] bg-[color:var(--cyan)]/20 text-[color:var(--cyan)]" : "border-border text-foreground hover:border-[color:var(--cyan)]/50"}`}>
-          <span className="mr-3 text-muted-foreground font-bold">{String.fromCharCode(65 + i)}.</span>{opt}
-        </button>
-      ))}
+    <div className={`flex flex-col w-full ${tablet ? "gap-3 max-w-2xl" : "gap-3 max-w-lg"}`}>
+      {options.map((opt, i) => {
+        if (!tablet)
+          return (
+            <button key={i} onClick={() => setAnswer(i)}
+              className={`w-full px-6 py-4 rounded-2xl text-left text-lg font-semibold border-2 transition-all duration-150
+                ${answer === i ? "border-[color:var(--cyan)] bg-[color:var(--cyan)]/20 text-[color:var(--cyan)]" : "border-border text-foreground hover:border-[color:var(--cyan)]/50"}`}>
+              <span className="mr-3 text-muted-foreground font-bold">{String.fromCharCode(65 + i)}.</span>{opt}
+            </button>
+          );
+        const tone = VOTE_PALETTE[i % VOTE_PALETTE.length];
+        return (
+          <button key={i} onClick={() => setAnswer(i)} aria-pressed={answer === i}
+            className="w-full flex items-center gap-4 rounded-3xl border-4 px-5 text-left font-bold transition-all duration-150 active:scale-[0.98]"
+            style={{
+              minHeight: "clamp(3.5rem, 11vmin, 6rem)", fontSize: "clamp(1.1rem, 3.4vmin, 1.9rem)", borderColor: tone,
+              background: `color-mix(in oklab, ${tone} ${answer === i ? 34 : 12}%, transparent)`,
+              transform: answer === i ? "scale(1.02)" : undefined,
+            }}>
+            <span className="shrink-0 grid place-items-center rounded-full font-extrabold"
+              style={{ width: "1.9em", height: "1.9em", background: tone, color: "#0b1020" }}>{String.fromCharCode(65 + i)}</span>
+            <span className="min-w-0 break-words">{opt}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -1927,6 +1960,9 @@ function VotingInput({ question, options, screen, sessionId, slotId }: {
     );
   }
 
+  if (tablet && phase === "confirm")
+    return <TabletThanks detail={picked !== null ? `You voted: ${options[picked]}` : undefined} onChange={() => { setPicked(null); setPhase("input"); }} />;
+
   if (phase === "confirm") {
     return (
       <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center gap-8 p-10 animate-slot-in">
@@ -1946,7 +1982,7 @@ function VotingInput({ question, options, screen, sessionId, slotId }: {
 
   return (
     <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-8 gap-8 animate-slot-in">
-      <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--cyan)]">Person {personNum}</div>
+      {!tablet && <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--cyan)]">Person {personNum}</div>}
       <div className="text-2xl md:text-4xl font-bold text-center max-w-2xl whitespace-pre-line">{question || "Cast your vote"}</div>
       <div className={`grid gap-4 w-full max-w-3xl ${options.length <= 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2"}`}>
         {options.map((opt, i) => (
@@ -2347,6 +2383,48 @@ async function hideResponses(ids: string[]) {
   return true;
 }
 
+/**
+ * How many answers the big screen shows at once. With a class of 30+ tablets,
+ * 30 drawings or notes on a wall is unreadable, so the tutor chooses: the
+ * latest few, pages of a few, one at a time, or everything.
+ */
+type ShowMode = "latest" | "pages" | "one" | "all";
+const SHOW_LABEL: Record<ShowMode, string> = { latest: "Latest", pages: "A few at a time", one: "One at a time", all: "All" };
+
+function ShowControls({ modes, mode, setMode, page, pages, setPage, total }: {
+  modes: ShowMode[]; mode: ShowMode; setMode: (m: ShowMode) => void;
+  page: number; pages: number; setPage: (p: number) => void; total: number;
+}) {
+  const paged = mode === "pages" || mode === "one";
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-2 shrink-0 text-sm">
+      <div className="flex rounded-full border border-border overflow-hidden">
+        {modes.map(m => (
+          <button key={m} type="button" onClick={() => { setMode(m); setPage(0); }}
+            className={`px-3 py-1.5 font-semibold ${mode === m ? "bg-[color:var(--cyan)] text-black" : "bg-card/60"}`}>{SHOW_LABEL[m]}</button>
+        ))}
+      </div>
+      {paged && pages > 1 && (
+        <div className="flex items-center gap-2">
+          <button type="button" className="rounded-full border border-border px-3 py-1.5 disabled:opacity-30 bg-card/60" disabled={page <= 0} onClick={() => setPage(page - 1)}>← Back</button>
+          <span className="tabular-nums text-muted-foreground">{mode === "one" ? `${page + 1} of ${total}` : `Page ${page + 1} of ${pages}`}</span>
+          <button type="button" className="rounded-full border border-border px-3 py-1.5 disabled:opacity-30 bg-card/60" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Next →</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Which of `items` to show for a mode. `per` is the page size for "pages" and the count for "latest". */
+function showSlice<T>(items: T[], mode: ShowMode, page: number, per: number): { shown: T[]; pages: number; page: number } {
+  if (mode === "all") return { shown: items, pages: 1, page: 0 };
+  if (mode === "latest") return { shown: items.slice(-per), pages: 1, page: 0 };
+  const size = mode === "one" ? 1 : per;
+  const pages = Math.max(1, Math.ceil(items.length / size));
+  const p = Math.min(page, pages - 1);
+  return { shown: items.slice(p * size, p * size + size), pages, page: p };
+}
+
 function WordCloudHost({ content, sessionId, slotId }: {
   content: { title?: string; prompt?: string };
   sessionId?: string; slotId?: string;
@@ -2537,6 +2615,8 @@ function PadletHost({ content, sessionId, slotId }: {
   sessionId?: string; slotId?: string;
 }) {
   const [notes, setNotes] = useState<{ id: string; text: string }[]>([]);
+  const [mode, setMode] = useState<ShowMode>("latest");
+  const [page, setPage] = useState(0);
   const key = padKey(content);
 
   useEffect(() => {
@@ -2565,19 +2645,26 @@ function PadletHost({ content, sessionId, slotId }: {
     return () => { cancelled = true; supabase.removeChannel(ch); };
   }, [sessionId, slotId, key]);
 
+  // Up to 12 notes at a time (one at a time in "One at a time").
+  const shownNotes = showSlice(notes, mode, page, 12);
   return (
     <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col p-8 gap-6 animate-slot-in">
       <div className="text-center shrink-0">
         <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)] mb-2">Padlet · Live</div>
         <div className="text-3xl md:text-5xl font-extrabold text-glow max-w-5xl mx-auto whitespace-pre-line">{content.question || "Answer wall"}</div>
         <div className="text-sm text-muted-foreground uppercase tracking-widest mt-3">{notes.length} response{notes.length === 1 ? "" : "s"}</div>
+        {notes.length > 8 && (
+          <div className="mt-3">
+            <ShowControls modes={["latest", "pages", "one", "all"]} mode={mode} setMode={setMode} page={shownNotes.page} pages={shownNotes.pages} setPage={setPage} total={notes.length} />
+          </div>
+        )}
       </div>
       <div className="flex-1 min-h-0 overflow-auto">
         {notes.length === 0 && (
           <div className="h-full flex items-center justify-center text-2xl text-muted-foreground">Waiting for responses…</div>
         )}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 max-w-7xl mx-auto">
-          {notes.map((n, i) => {
+        <div className={mode === "one" ? "grid grid-cols-1 gap-4 max-w-3xl mx-auto" : "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 max-w-7xl mx-auto"}>
+          {shownNotes.shown.map((n, i) => {
             const c = PADLET_COLORS[i % PADLET_COLORS.length];
             const rot = ((i * 37) % 7) - 3; // -3° … +3°
             return (
@@ -2628,6 +2715,8 @@ function WhiteboardHost({ content, sessionId }: { content: WhiteboardContent; se
   const [shownIds, setShownIds] = useState<Set<string>>(new Set());
   const [names, setNames] = useState<Record<string, string>>({});
   const [big, setBig] = useState<BoardShot | null>(null);
+  const [mode, setMode] = useState<ShowMode>("pages");
+  const [page, setPage] = useState(0);
   const key = boardKey(content);
 
   useEffect(() => {
@@ -2681,9 +2770,12 @@ function WhiteboardHost({ content, sessionId }: { content: WhiteboardContent; se
   const hide = async (id: string) => { if (await hideResponses([id])) setShots(p => p.filter(x => x.id !== id)); };
   const tabletShots = shots.filter(x => x.participant);
 
-  // A tablet class: every drawing in a grid, held until shown, tap to enlarge.
+  // A tablet class: a few drawings at a time (or one, or all), held until
+  // shown, tap to enlarge. 30 drawings at once cannot be read from the back.
   if (tabletShots.length > 0) {
     const held = tabletShots.filter(x => !shownIds.has(x.id)).length;
+    const view = showSlice(tabletShots, mode, page, 6);
+    const one = mode === "one";
     return (
       <div className="h-screen w-full bg-immersive bg-grid flex flex-col px-6 pt-[3vh] pb-28 gap-3 overflow-hidden">
         <div className="flex items-center justify-between gap-4 shrink-0">
@@ -2692,14 +2784,16 @@ function WhiteboardHost({ content, sessionId }: { content: WhiteboardContent; se
             <Button onClick={() => setShownIds(new Set(tabletShots.map(x => x.id)))}>Show all ({held} held)</Button>
           )}
         </div>
-        <div className="flex-1 min-h-0 overflow-auto grid gap-3 content-start" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))" }}>
-          {tabletShots.map((shot) => {
+        <ShowControls modes={["pages", "one", "all"]} mode={mode} setMode={setMode} page={view.page} pages={view.pages} setPage={setPage} total={tabletShots.length} />
+        <div className={`flex-1 min-h-0 grid gap-3 ${one ? "grid-cols-1" : mode === "all" ? "overflow-auto content-start" : "grid-cols-3 grid-rows-2"}`}
+          style={mode === "all" ? { gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))" } : undefined}>
+          {view.shown.map((shot) => {
             const isShown = shownIds.has(shot.id);
             return (
-              <div key={shot.id} className="group relative aspect-[4/3] rounded-xl overflow-hidden bg-white border-2 border-[color:var(--cyan)]/50">
-                <img src={shot.url} alt="" onClick={() => isShown && setBig(shot)}
-                  className={`w-full h-full object-contain ${isShown ? "cursor-zoom-in" : "blur-xl"}`} />
-                <div className="absolute bottom-0 inset-x-0 bg-black/70 text-white text-sm px-2 py-1 truncate">
+              <div key={shot.id} className={`group relative min-h-0 rounded-xl overflow-hidden bg-white border-2 border-[color:var(--cyan)]/50 ${mode === "all" ? "aspect-[4/3]" : ""}`}>
+                <img src={shot.url} alt="" onClick={() => isShown && !one && setBig(shot)}
+                  className={`w-full h-full object-contain ${isShown ? (one ? "" : "cursor-zoom-in") : "blur-xl"}`} />
+                <div className={`absolute bottom-0 inset-x-0 bg-black/70 text-white px-3 py-1 truncate ${one ? "text-2xl" : "text-sm"}`}>
                   {names[shot.participant!] ?? "A learner"}
                 </div>
                 {!isShown && (
@@ -2784,6 +2878,8 @@ type BoardStroke = { color: string; size: number; erase: boolean; points: { x: n
  * for fingers. Several people can draw at once, each finger its own stroke.
  */
 const WHITEBOARD_MAX_PX = 1280;
+const WHITEBOARD_TABLET_MAX_PX = 1024;
+const WHITEBOARD_TABLET_JPEG_QUALITY = 0.6;
 const DRAWINGS_BUCKET = "session-uploads";
 const WHITEBOARD_JPEG_QUALITY = 0.7;
 
@@ -2926,7 +3022,9 @@ function WhiteboardCanvas({ content, screen, sessionId }: {
     }
     // 1280 px and quality 0.7 keep a drawing to roughly a third of its old
     // size; with a class of 40 tablets every send counts towards storage.
-    const k = Math.min(1, WHITEBOARD_MAX_PX / Math.max(crop.w, crop.h));
+    // Tablet and phone drawings are only ever seen as tiles in a grid (or one at a
+    // time), so they are sent smaller still: 40 learners x a few drawings adds up.
+    const k = Math.min(1, (tablet ? WHITEBOARD_TABLET_MAX_PX : WHITEBOARD_MAX_PX) / Math.max(crop.w, crop.h));
     const out = document.createElement("canvas");
     out.width = Math.round(crop.w * k);
     out.height = Math.round(crop.h * k);
@@ -2937,7 +3035,7 @@ function WhiteboardCanvas({ content, screen, sessionId }: {
     if (hasPicture && img) ctx.drawImage(img, 0, 0, out.width, out.height);
     ctx.drawImage(cvs, crop.x, crop.y, crop.w, crop.h, 0, 0, out.width, out.height);
     return new Promise((resolve) => {
-      try { out.toBlob((b) => resolve(b), "image/jpeg", WHITEBOARD_JPEG_QUALITY); }
+      try { out.toBlob((b) => resolve(b), "image/jpeg", tablet ? WHITEBOARD_TABLET_JPEG_QUALITY : WHITEBOARD_JPEG_QUALITY); }
       catch { resolve(null); } // picture from a site that forbids copying
     });
   };

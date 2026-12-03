@@ -10,6 +10,8 @@ import { deviceId, deviceLabel, engineTooOld, readToken, saveToken, type JoinTok
 
 export const Route = createFileRoute("/join")({
   head: () => ({ meta: [{ title: "Join a class · Digital Learning Portal" }] }),
+  // /join?code=123456 (from the big screen's QR code) fills the code in and joins.
+  validateSearch: (s: Record<string, unknown>) => ({ code: typeof s.code === "string" ? s.code : undefined }),
   component: JoinPage,
 });
 
@@ -22,6 +24,7 @@ const REASONS: Record<string, string> = {
 };
 
 function JoinPage() {
+  const { code: linked } = Route.useSearch();
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +33,12 @@ function JoinPage() {
   useEffect(() => {
     if (engineTooOld()) return setTooOld(true);
     deviceLabel(); // remember ?label= from the Android app
-    if (readToken()) window.location.replace("/play");
+    if (readToken()) return void window.location.replace("/play");
+    if (linked && /^\d{6}$/.test(linked)) {
+      setCode(linked);
+      void join(linked);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const join = async (c: string) => {

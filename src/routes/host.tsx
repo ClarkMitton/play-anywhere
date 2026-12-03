@@ -17,7 +17,7 @@ import { HostTimerOverlay, hostTimer } from "@/components/HostTimerOverlay";
 import { SessionHandover, readDayPlan, writeDayPlan, atToday, fmtTime } from "@/components/SessionHandover";
 import { Button } from "@/components/ui/button";
 import { Notice, RequireAccess, useSignedIn } from "@/components/RequireAccess";
-import { TabletLobby, TabletPanel, useRoster } from "@/components/TabletRoster";
+import { EndCheckHost, TabletLobby, TabletPanel, useRoster } from "@/components/TabletRoster";
 import { QRCodeSVG } from "qrcode.react";
 
 import type { RealtimeChannel } from "@supabase/supabase-js";
@@ -69,6 +69,8 @@ type SessionRow = {
     slot?: { host?: SlotContent; screen1?: SlotContent; screen2?: SlotContent };
     tablet_grouping?: string;
     input_paused?: boolean;
+    /** The tutor pressed End in a tablet class: the class is answering two quick questions. */
+    end_check?: boolean;
   };
 };
 
@@ -461,6 +463,7 @@ function HostScreen() {
         host_type: (row.state?.slot?.host as { type?: string } | undefined)?.type ?? null,
         grouping: row.state?.tablet_grouping ?? "everyone",
         input_paused: !!row.state?.input_paused,
+        end_check: !!row.state?.end_check,
       },
     });
   };
@@ -647,8 +650,25 @@ function HostScreen() {
     return () => window.clearInterval(id);
   }, [dayStart]);
 
+  // In a tablet class End first asks the class two quick questions (how much
+  // they learned, how it was), kept in the session summary for impact reports.
+  const setEndCheck = async (on: boolean) => {
+    if (!session) return;
+    await supabase
+      .from("sessions")
+      .update({ state: { ...session.state, end_check: on } as never })
+      .eq("id", session.id)
+      .select(SLIDE_COLS)
+      .single()
+      .then((r) => {
+        tellTablets(r.data as Partial<SessionRow> | null);
+        return r;
+      });
+  };
+
   const endSession = async () => {
     if (!session) return;
+    if (session.mode === "tablet" && !session.state?.end_check) return setEndCheck(true);
     // With a next session planned, ending would send every screen home and
     // nobody would be there to start the next one. Offer to move on instead.
     const next = readDayPlan(session.id)?.steps[0];
@@ -734,7 +754,7 @@ Cancel: keep this lesson running until then.`,
 
   // ── Tablet class waiting to start ───────────────
   if (isTablet && session?.status === "waiting") {
-    return <TabletLobby roster={roster} lessonTitle={lessonMeta?.title} onStart={launch} onEnd={endNow} />;
+    return <TabletLobby roster={roster} lessonTitle={lessonMeta?.title} startedAt={session.created_at} onStart={launch} onEnd={endNow} />;
   }
 
   // ── Active (one_screen_mode split) ─────────────
@@ -835,6 +855,14 @@ Cancel: keep this lesson running until then.`,
         <HostTimerOverlay channel={channelRef.current} slotIndex={session.current_slot_index} autoSeconds={(session.state?.slot?.host as { timer_secs?: number } | undefined)?.timer_secs} />
         {isTablet && !inPreview && (
           <TabletPanel roster={roster} paused={!!session.state?.input_paused} onPause={(v) => void setPaused(v)} />
+        )}
+        {isTablet && session.state?.end_check && (
+          <EndCheckHost
+            sessionId={session.id}
+            joined={roster.people.filter((p) => !p.removed).length}
+            onFinish={endNow}
+            onBack={() => void setEndCheck(false)}
+          />
         )}
         <SessionHandover
           sessionId={session.id}

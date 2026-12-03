@@ -104,7 +104,7 @@ function StaffHome() {
         .eq("lesson_id", lessonId)
         .is("session_id", null)
         .order("order_index");
-      const issues = tabletIssues((slots ?? []) as CheckSlot[]);
+      const issues = tabletIssues((slots ?? []) as CheckSlot[]).filter((x) => x.level !== "info");
       if (
         issues.length &&
         !window.confirm(`Some slides will not work as planned on tablets:
@@ -183,6 +183,7 @@ Run with tablets anyway?`)
       </header>
 
       <main className="px-8 pb-16 max-w-5xl mx-auto space-y-12">
+        {!loading && <HowItWorks firstTime={recent.length === 0} />}
         {loading ? (
           <div className="text-muted-foreground text-center py-24 text-xl">Loading…</div>
         ) : lessons.length === 0 ? (
@@ -295,5 +296,40 @@ Run with tablets anyway?`)
         )}
       </main>
     </div>
+  );
+}
+
+const STEPS = [
+  { n: 1, title: "Pick a lesson", body: "Find your lesson below and press Run (or Run with tablets). A page opens: put it on the big screen." },
+  { n: 2, title: "Learners join", body: "With tablets or phones they type the code on the big screen, or scan it. In the room they use the two touch screens." },
+  { n: 3, title: "Press Start", body: "Then press Next slide, or the right arrow key. Your phone can be the remote: scan the small code on the big screen." },
+  { n: 4, title: "Press End", body: "With tablets, the class answers two quick questions first. Those answers show the impact of your session." },
+];
+
+/** Four plain steps. Open for a tutor's first lesson, tucked away after that. */
+function HowItWorks({ firstTime }: { firstTime: boolean }) {
+  const list = (
+    <ol className="grid gap-3 md:grid-cols-4">
+      {STEPS.map((s) => (
+        <li key={s.n} className="rounded-xl bg-card/60 border border-border p-4">
+          <div className="flex items-center gap-2 font-bold">
+            <span className="grid place-items-center w-7 h-7 rounded-full bg-[color:var(--cyan)] text-black text-sm">{s.n}</span>
+            {s.title}
+          </div>
+          <p className="text-sm text-muted-foreground mt-2">{s.body}</p>
+        </li>
+      ))}
+    </ol>
+  );
+  return firstTime ? (
+    <section className="rounded-2xl border-2 border-[color:var(--cyan)]/40 bg-card/30 p-5 space-y-3">
+      <h2 className="text-lg font-extrabold">Your first lesson: 4 steps</h2>
+      {list}
+    </section>
+  ) : (
+    <details className="rounded-2xl border border-border bg-card/30 p-4">
+      <summary className="cursor-pointer font-bold">How it works (4 steps)</summary>
+      <div className="mt-3">{list}</div>
+    </details>
   );
 }

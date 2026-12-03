@@ -1,0 +1,119 @@
+// Development-only gallery of the learner screens, for checking layout at
+// phone, tablet-portrait and tablet-landscape sizes (use the browser's
+// viewport tool). It reads and writes nothing: no session, no database. In
+// the published app it shows only a short notice.
+//
+//   /tablet-demo                 index
+//   /tablet-demo?s=<name>        one screen
+
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { SlotRenderer, type SlotContent } from "@/components/SlotRenderer";
+import { Centre, EndCheck, Finished, TabletStage, Thanks, WaitingRoom } from "@/components/TabletScreens";
+import { TabletContext, type Me } from "@/lib/tablet";
+import { EndCheckHost, TabletLobby } from "@/components/TabletRoster";
+
+export const Route = createFileRoute("/tablet-demo")({
+  validateSearch: (s: Record<string, unknown>) => ({
+    s: typeof s.s === "string" ? s.s : undefined,
+    /** "WxH": show every screen in a frame of that size (for the layout audit). */
+    audit: typeof s.audit === "string" ? s.audit : undefined,
+  }),
+  component: Demo,
+});
+
+const me: Me = { participant_id: "demo", name: "Brave Otter", icon: "Otter", team: "blue", pair_no: 1, pair_role: "a" };
+
+const long =
+  "Always wash your hands before you touch a patient, after you touch a patient, and after you touch anything around them. Then check the gloves.";
+
+// Made-up learners for the Host screens.
+const NAMES: [string, string][] = [["Brave", "Otter"], ["Quick", "Fox"], ["Calm", "Panda"], ["Lucky", "Owl"], ["Bold", "Tiger"], ["Happy", "Koala"], ["Kind", "Penguin"], ["Swift", "Dolphin"], ["Wise", "Hedgehog"], ["Merry", "Frog"], ["Sunny", "Bee"], ["Zesty", "Llama"], ["Cosy", "Seal"], ["Nimble", "Rabbit"]];
+const NOW = Date.now();
+const demoRoster = {
+  people: NAMES.map(([a, b], i) => ({
+    id: String(i), name: `${a} ${b}`, icon: b, team: i % 2 ? "red" : "blue", removed: false, device_label: `Tablet ${i + 1}`,
+    last_seen_at: new Date(NOW).toISOString(), joined_at: new Date(NOW - 120000 + i * 9000).toISOString(), lobby_taps: Math.max(0, 140 - i * 11),
+  })),
+  code: "404165", locked: false, namesMode: "choose" as const, events: [], reload: async () => {},
+  setLocked: async () => {}, setNamesMode: async () => {}, remove: () => {}, rename: () => {},
+} as unknown as Parameters<typeof TabletLobby>[0]["roster"];
+
+const SLIDES: Record<string, SlotContent> = {
+  text: { type: "text_slide", text: "What is a micro-organism?", title: "Starter" },
+  textlong: { type: "text_slide", text: long, subtitle: "Read it, then tell the person next to you." },
+  designed: { type: "designed_slide", layout: "statement", look: "bold", title: "Cross infection", body: "Germs travel on hands, tools and surfaces." } as SlotContent,
+  image: { type: "image", url: "https://placehold.co/1200x800/png", title: "Hand washing" },
+  confidence: { type: "confidence_checker", prompt: "How confident are you about cleaning a surgery?", scale_mode: "emoji", checkpoint: "start" },
+  confidence10: { type: "confidence_checker", prompt: "Rate your confidence", scale_mode: "numbers", max: 10, optional_qualitative: true },
+  voting: { type: "voting", question: "Which one spreads germs fastest?", options: ["Door handles", "Pens", "Phones", "Taps"] },
+  mc: { type: "multiple_choice", text: "Which of these is a micro-organism?", options: ["Bacteria", "Gloves", "Soap", "Mirror"], correct: 0 },
+  tf: { type: "true_or_false", text: "Hot water alone kills every germ on your hands.", correct_tf: false },
+  round: {
+    type: "question_round",
+    questions: [
+      { type: "multiple_choice", text: "How long should you wash your hands?", options: ["5 seconds", "20 seconds", "2 minutes", "1 second"], correct: 1 },
+      { type: "true_or_false", text: "Gloves mean you never need to wash.", correct_tf: false },
+    ],
+  } as SlotContent,
+  wordcloud: { type: "word_cloud", title: "One word", prompt: "One word for how a dirty surgery feels", max_words: 3 },
+  padlet: { type: "padlet", title: "Your ideas", question: "What is one thing you will do differently on placement?" },
+  whiteboard: { type: "whiteboard", title: "Draw the route a germ takes" },
+  countdown: { type: "countdown_timer", label: "Discuss in pairs", duration_secs: 120 },
+  wheel: { type: "wheel_spinner", items: ["Ava", "Ben", "Chen", "Dana"], prompt: "Who answers next?" },
+  embed: { type: "embed", url: "https://example.com", description: "A game" },
+  roomonly: { type: "quiz_buzzer", question: "Who was first?" },
+};
+
+function Demo() {
+  const { s, audit } = Route.useSearch();
+  if (!import.meta.env.DEV)
+    return (
+      <Centre>
+        <p className="text-muted-foreground">Not available.</p>
+      </Centre>
+    );
+
+  const names = ["waiting", "endcheck", "thanks", "finished", "hostlobby", "hostend", ...Object.keys(SLIDES)];
+  const size = audit?.match(/^(\d+)x(\d+)$/);
+  if (size)
+    return (
+      <div className="p-2 flex flex-wrap gap-3 bg-black">
+        {names.map((n) => (
+          <iframe key={n} data-screen={n} title={n} src={`/tablet-demo?s=${n}`} width={size[1]} height={size[2]} className="border border-white/30 bg-black" />
+        ))}
+      </div>
+    );
+  if (!s)
+    return (
+      <div className="p-6 space-y-2">
+        <h1 className="text-2xl font-bold">Learner screens (development only)</h1>
+        <ul className="grid grid-cols-2 md:grid-cols-4 gap-2">
+          {names.map((n) => (
+            <li key={n}>
+              <Link to="/tablet-demo" search={{ s: n, audit: undefined }} className="underline">{n}</Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+
+  const tablet = { secret: "demo", me, inputPaused: false };
+  let body;
+  if (s === "waiting") body = <WaitingRoom lessonTitle="Patient Zero" me={me} namesMode="choose" secret="demo" onRenamed={() => {}} />;
+  else if (s === "endcheck") body = <EndCheck me={me} secret="demo" sessionId="demo" onDone={() => {}} />;
+  else if (s === "thanks") body = <Thanks me={me} />;
+  else if (s === "hostlobby")
+    body = <TabletLobby roster={demoRoster} lessonTitle="Patient Zero: Micro-organisms, Cross Infection and Patient Safety" startedAt={new Date(NOW - 130000).toISOString()} onStart={() => {}} onEnd={() => {}} />;
+  else if (s === "hostend") body = <EndCheckHost sessionId="demo" joined={14} onFinish={() => {}} onBack={() => {}} />;
+  else if (s === "finished") body = <Finished me={me} />;
+  else if (s === "roomonly")
+    body = (
+      <Centre>
+        <div className="text-6xl mb-4">👀</div>
+        <h1 className="text-3xl font-extrabold text-glow">Your tutor is running this one at the front</h1>
+      </Centre>
+    );
+  else body = <TabletStage><SlotRenderer content={SLIDES[s]} screen="screen1" /></TabletStage>;
+
+  return <TabletContext.Provider value={tablet}>{body}</TabletContext.Provider>;
+}

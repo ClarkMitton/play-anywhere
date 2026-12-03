@@ -15,6 +15,17 @@ export type SessionSummary = {
   answers_total?: number;
   answers_by_type?: Record<string, number>;
   confidence?: { start_avg: number | null; final_avg: number | null; start_count: number; final_count: number } | null;
+  // Tablet and phone classes (session_summary_extra in the package 5 and 5c SQL).
+  mode?: "room" | "tablet";
+  learners_joined?: number;
+  learners_removed?: number;
+  blocked_attempts?: number;
+  items_hidden?: number;
+  /** Seconds after the code appeared that the middle learner joined. */
+  median_join_secs?: number | null;
+  answers_per_learner?: number | null;
+  /** The two end-of-class questions: learned 1-5, enjoyed 1-3. */
+  end_check?: { answered: number; learned_avg: number; enjoyed_avg: number; enjoyed_positive: number; learned_good: number } | null;
 };
 
 export type CCSession = { id: string; created_at: string; lessonTitle?: string; summary?: SessionSummary | null };

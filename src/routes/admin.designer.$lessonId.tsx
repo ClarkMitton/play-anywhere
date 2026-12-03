@@ -217,13 +217,24 @@ function slotPx(_mins: number): number {
  * tutor presses Run with tablets.
  */
 function TabletCheckBanner({ slots, delivery }: { slots: SlotDef[]; delivery: "tablet" | "both" }) {
-  const issues = tabletIssues(slots);
+  const all = tabletIssues(slots);
+  const issues = all.filter((i) => i.level !== "info");
+  const tips = all.filter((i) => i.level === "info");
   return (
     <div className="mx-5 mt-3 rounded-xl border border-[color:var(--cyan)]/40 bg-[color:var(--cyan)]/5 px-4 py-3 text-sm">
       <div className="font-bold">
         📱 Made for {delivery === "both" ? "the room and tablets" : "tablets"}: every tablet shows the Touch Screen 1 box.
         {delivery === "tablet" && " Keep Screen 2 the same (Mirror TS1 → TS2) so the lesson also runs in the room."}
       </div>
+      {tips.length > 0 && (
+        <details className="mt-1 text-muted-foreground">
+          <summary className="cursor-pointer">Data tip: {tips.length} slide{tips.length === 1 ? " has" : "s have"} a picture on the tablets</summary>
+          <p className="mt-1">
+            Every tablet downloads its own copy (about 250 KB each, so around 10 MB for a class of 40, per picture). Pictures
+            on the big screen cost nothing per learner. Slides: {tips.map((t) => t.slide).join(", ")}.
+          </p>
+        </details>
+      )}
       {issues.length === 0 ? (
         <div className="text-[color:var(--success)] mt-1">Tablet check: every slide works on tablets.</div>
       ) : (

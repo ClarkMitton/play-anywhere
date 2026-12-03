@@ -4,6 +4,14 @@ import { describeIssues, tabletIssues } from "./tabletCheck";
 
 const text = (t: string) => ({ type: "text_slide", text: t });
 
+test("a picture on the tablets is a tip, not a warning, and stays out of the run-time box", () => {
+  const issues = tabletIssues([
+    { host_content: { type: "image", url: "x" }, screen1_content: { type: "image", url: "x" }, screen2_content: { type: "image", url: "x" } },
+  ]);
+  assert.deepEqual(issues.map((i) => i.level), ["info"]);
+  assert.equal(describeIssues(issues), "");
+});
+
 test("a mirrored lesson of core activities has no issues", () => {
   const vote = { type: "voting", question: "Q", options: ["a", "b"] };
   assert.deepEqual(

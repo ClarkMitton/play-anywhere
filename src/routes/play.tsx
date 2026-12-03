@@ -13,8 +13,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { db } from "@/lib/account";
 import { fetchSessionRev } from "@/lib/sessionSync";
 import { SlotRenderer, type SlotContent } from "@/components/SlotRenderer";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   engineTooOld,
   iconFor,
@@ -24,8 +22,8 @@ import {
   type JoinToken,
   type Me,
 } from "@/lib/tablet";
-import { checkProfanity, PROFANITY_MESSAGE } from "@/lib/profanity";
 import { ROOM_ONLY_TYPES } from "@/lib/tabletCheck";
+import { Centre, EndCheck, endCheckKey, Finished, TabletStage, Thanks, WaitingRoom } from "@/components/TabletScreens";
 
 export const Route = createFileRoute("/play")({
   head: () => ({ meta: [{ title: "My lesson · Digital Learning Portal" }] }),
@@ -42,6 +40,8 @@ type PlayState = {
   host_type: string | null;
   grouping: "everyone" | "teams" | "pairs";
   input_paused: boolean;
+  end_check?: boolean;
+  lobby_taps?: number;
   lesson_title?: string | null;
   names_mode?: "choose" | "auto" | null;
   me: Me;
@@ -57,6 +57,7 @@ function PlayPage() {
   const [state, setState] = useState<PlayState | null>(null);
   const [gone, setGone] = useState<"removed" | "ended" | null>(null);
   const [tooOld, setTooOld] = useState(false);
+  const [endCheckDone, setEndCheckDone] = useState(false);
   const revRef = useRef(-1);
   const liveRef = useRef(false);
 
@@ -165,21 +166,32 @@ function PlayPage() {
       </Centre>
     );
 
-  if (gone === "ended")
-    return (
-      <Centre>
-        <div className="text-7xl mb-4">{state ? iconFor(state.me.icon) : "⭐"}</div>
-        <h1 className="text-4xl font-extrabold text-glow">Lesson finished</h1>
-        <p className="text-xl text-muted-foreground mt-4">Well done{state ? `, ${state.me.name}` : ""}!</p>
-        <Button className="mt-10 h-14 px-8 text-lg" onClick={() => window.location.replace("/join")}>
-          Join another class
-        </Button>
-      </Centre>
-    );
+  if (gone === "ended") return <Finished me={state?.me ?? null} />;
 
   if (!token || !state) return <Centre>Joining…</Centre>;
 
-  if (state.status === "waiting") return <Lobby state={state} secret={token.secret} onRenamed={(name) => setState({ ...state, me: { ...state.me, name } })} />;
+  if (state.status === "waiting")
+    return (
+      <WaitingRoom
+        lessonTitle={state.lesson_title}
+        me={state.me}
+        namesMode={state.names_mode}
+        secret={token.secret}
+        initialTaps={state.lobby_taps ?? 0}
+        onRenamed={(name) => setState({ ...state, me: { ...state.me, name } })}
+      />
+    );
+
+  // The tutor has opened the two end-of-class questions.
+  if (state.end_check) {
+    let done = endCheckDone;
+    try { done = done || localStorage.getItem(endCheckKey(state.session_id)) === "1"; } catch { /* fine */ }
+    return done ? (
+      <Thanks me={state.me} />
+    ) : (
+      <EndCheck me={state.me} secret={token.secret} sessionId={state.session_id} onDone={() => setEndCheckDone(true)} />
+    );
+  }
 
   // Which side of the slide this tablet shows. Teams and pairs come later;
   // until then every tablet shows the Screen 1 side.
@@ -193,7 +205,7 @@ function PlayPage() {
 
   return (
     <TabletContext.Provider value={{ secret: token.secret, me: state.me, inputPaused: state.input_paused }}>
-      <div className="relative min-h-screen">
+      <TabletStage>
         {roomOnly ? (
           <Centre>
             <div className="text-6xl mb-4">👀</div>
@@ -211,82 +223,7 @@ function PlayPage() {
             Sending is paused
           </div>
         )}
-      </div>
+      </TabletStage>
     </TabletContext.Provider>
-  );
-}
-
-function Lobby({ state, secret, onRenamed }: { state: PlayState; secret: string; onRenamed: (name: string) => void }) {
-  const [editing, setEditing] = useState(false);
-  const [name, setName] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  const save = async () => {
-    const n = name.trim();
-    if (!n) return;
-    if (!checkProfanity(n).ok) return setError(PROFANITY_MESSAGE);
-    setBusy(true);
-    const { data } = await db().rpc("rename_participant", { p_secret: secret, p_name: n });
-    setBusy(false);
-    const r = data as { name?: string; error?: string } | null;
-    if (r?.name) {
-      onRenamed(r.name);
-      setEditing(false);
-      setError(null);
-    } else
-      setError(
-        r?.error === "blocked"
-          ? PROFANITY_MESSAGE
-          : r?.error === "auto_only"
-            ? "Your tutor has turned off changing names."
-            : "Use letters only.",
-      );
-  };
-
-  return (
-    <Centre>
-      <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)] mb-4">{state.lesson_title ?? "You're in"}</div>
-      <div className="text-8xl mb-2">{iconFor(state.me.icon)}</div>
-      <div className="text-lg text-muted-foreground">You are</div>
-      <h1 className="text-5xl font-extrabold text-glow mb-6">{state.me.name}</h1>
-      {editing ? (
-        <div className="space-y-3 max-w-xs mx-auto">
-          <Input
-            autoFocus
-            maxLength={20}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Your first name"
-            className="h-14 text-2xl text-center"
-          />
-          {error && <p className="text-[color:var(--orange)]">{error}</p>}
-          <div className="flex gap-3 justify-center">
-            <Button variant="outline" onClick={() => setEditing(false)}>
-              Keep {state.me.name}
-            </Button>
-            <Button disabled={busy || !name.trim()} onClick={() => void save()}>
-              Save
-            </Button>
-          </div>
-        </div>
-      ) : (
-        state.names_mode !== "auto" && (
-          <Button variant="outline" className="h-12 px-6" onClick={() => setEditing(true)}>
-            Use my first name instead
-          </Button>
-        )
-      )}
-      <p className="mt-10 text-xl">Waiting for your tutor to start…</p>
-      <p className="mt-6 text-sm text-muted-foreground">Your tutor can see who sends what.</p>
-    </Centre>
-  );
-}
-
-function Centre({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="min-h-screen bg-immersive bg-grid flex items-center justify-center p-6 text-center">
-      <div className="w-full max-w-lg">{children}</div>
-    </div>
   );
 }

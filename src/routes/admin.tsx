@@ -11,6 +11,7 @@ import { PeopleTab } from "@/components/admin/PeopleTab";
 import { RoomsTab } from "@/components/admin/RoomsTab";
 import { SendTab } from "@/components/admin/SendTab";
 import { UsageTab } from "@/components/admin/UsageTab";
+import { ImpactReport } from "@/components/admin/ImpactReport";
 import { runHousekeeping } from "@/lib/usage";
 import { buildConfidenceReport, confidenceReportCsv, scaleMaxFromContent, type SessionSummary } from "@/lib/confidenceReport";
 import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
@@ -1076,6 +1077,7 @@ function DataTab() {
         </div>
       </section>
 
+      <ImpactReport sessions={sessions} />
       <ConfidenceReport sessions={sessions} responses={responses} />
       {void confidenceGroups}
 
