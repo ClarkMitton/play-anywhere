@@ -8,8 +8,13 @@
 // then the same session moves to the next lesson's first slide. The touch
 // screens follow the session row, so nobody re-enters codes.
 //
-// The plan lives in this browser (localStorage, keyed by session id) because the
-// Host PC is the one clock that drives the change; a reload keeps it.
+// The Host PC is the one clock that drives the change, so it keeps its own copy
+// of the plan (localStorage, keyed by session id) and runs from that. Every save
+// also goes to the database (session_plans, docs/sql/phase2/07-control-room.sql)
+// so the control room can see and change it; the Host takes a newer database
+// copy within 60 seconds (useDayPlanSync). Each save bumps a version number and
+// the Host only takes a version newer than the one it last saved or took, so a
+// save that failed here can never bring back a step it has already run.
 
 import { useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
@@ -32,6 +37,25 @@ export type DayPlan = {
 const WARN_SECS = 120;
 const GO_COUNTDOWN_SECS = 15;
 const key = (sessionId: string) => `handover:${sessionId}`;
+const verKey = (sessionId: string) => `handover:${sessionId}:v`;
+const dirtyKey = (sessionId: string) => `handover:${sessionId}:dirty`;
+const SYNC_MS = 60_000;
+
+function readNum(k: string): number {
+  try {
+    return Number(localStorage.getItem(k)) || 0;
+  } catch {
+    return 0;
+  }
+}
+function writeKey(k: string, v: string | null) {
+  try {
+    if (v === null) localStorage.removeItem(k);
+    else localStorage.setItem(k, v);
+  } catch {
+    /* private window */
+  }
+}
 
 export function readDayPlan(sessionId: string | undefined): DayPlan | null {
   if (!sessionId) return null;
@@ -47,7 +71,7 @@ export function readDayPlan(sessionId: string | undefined): DayPlan | null {
   }
 }
 
-export function writeDayPlan(sessionId: string, plan: DayPlan | null) {
+export function writeDayPlan(sessionId: string, plan: DayPlan | null, opts: { remote?: boolean } = {}) {
   try {
     if (plan && (plan.steps.length || plan.startAt))
       localStorage.setItem(key(sessionId), JSON.stringify(plan));
@@ -55,6 +79,67 @@ export function writeDayPlan(sessionId: string, plan: DayPlan | null) {
   } catch {
     /* private window: the plan just won't survive a reload */
   }
+  if (opts.remote !== false) void pushDayPlan(sessionId);
+}
+
+/** Saves this browser's plan to the database. Marked to retry if it fails (or before script 07). */
+async function pushDayPlan(sessionId: string): Promise<boolean> {
+  writeKey(dirtyKey(sessionId), "1");
+  const plan = readDayPlan(sessionId) ?? { steps: [] };
+  const { data, error } = await db().rpc("save_session_plan", { p_session: sessionId, p_plan: plan });
+  if (error || typeof data !== "number") return false;
+  writeKey(verKey(sessionId), String(data));
+  writeKey(dirtyKey(sessionId), null);
+  return true;
+}
+
+/**
+ * Takes the database's plan when it is newer than the one this browser last
+ * saved or took (a change made in the control room). Returns true if it did.
+ */
+export async function pullDayPlan(sessionId: string): Promise<boolean> {
+  const { data, error } = await db()
+    .from("session_plans")
+    .select("plan, version")
+    .eq("session_id", sessionId)
+    .maybeSingle();
+  if (error || !data) return false;
+  const row = data as { plan: DayPlan | null; version: number };
+  if (row.version <= readNum(verKey(sessionId))) return false;
+  writeKey(verKey(sessionId), String(row.version));
+  writeKey(dirtyKey(sessionId), null);
+  // Steps already past are dropped: the control room only saves future times,
+  // so a past one is a step this Host has already run (and failed to report).
+  const plan = row.plan && Array.isArray(row.plan.steps)
+    ? { ...row.plan, steps: row.plan.steps.filter((x) => atToday(x.at) > Date.now() - 60_000) }
+    : null;
+  writeDayPlan(sessionId, plan, { remote: false });
+  window.dispatchEvent(new Event("day-plan-changed"));
+  return true;
+}
+
+/** On the Host page: keeps this browser's plan and the database's in step, every 60 seconds. */
+export function useDayPlanSync(sessionId: string | undefined, active: boolean) {
+  useEffect(() => {
+    if (!sessionId || !active) return;
+    let busy = false;
+    const sync = async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        // A control-room change wins over an unsaved one here; otherwise retry the save.
+        // A plan made before the database copy existed is sent up once too.
+        if (await pullDayPlan(sessionId)) return;
+        const neverSaved = !readNum(verKey(sessionId)) && readDayPlan(sessionId) !== null;
+        if (readNum(dirtyKey(sessionId)) || neverSaved) await pushDayPlan(sessionId);
+      } finally {
+        busy = false;
+      }
+    };
+    void sync();
+    const id = window.setInterval(sync, SYNC_MS);
+    return () => window.clearInterval(id);
+  }, [sessionId, active]);
 }
 
 /** Today's date at HH:MM, as epoch ms. */

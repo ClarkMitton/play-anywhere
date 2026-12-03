@@ -14,7 +14,8 @@ import { StatusDot } from "@/components/StatusDot";
 import { SlotRenderer, type SlotContent } from "@/components/SlotRenderer";
 import { SessionEndScreen } from "@/components/SessionEndScreen";
 import { HostTimerOverlay, hostTimer } from "@/components/HostTimerOverlay";
-import { SessionHandover, readDayPlan, writeDayPlan, atToday, fmtTime } from "@/components/SessionHandover";
+import { db } from "@/lib/account";
+import { SessionHandover, readDayPlan, writeDayPlan, atToday, fmtTime, useDayPlanSync } from "@/components/SessionHandover";
 import { Button } from "@/components/ui/button";
 import { Notice, RequireAccess, useSignedIn } from "@/components/RequireAccess";
 import { EndCheckHost, TabletLobby, TabletPanel, useRoster } from "@/components/TabletRoster";
@@ -628,9 +629,31 @@ function HostScreen() {
   const [dayStart, setDayStart] = useState<{ at: string; title?: string } | null>(null);
   useEffect(() => {
     if (session?.status !== "waiting") return setDayStart(null);
-    const p = readDayPlan(session.id);
-    setDayStart(p?.startAt ? { at: p.startAt, title: p.firstTitle } : null);
+    const id = session.id;
+    const read = () => {
+      const p = readDayPlan(id);
+      setDayStart(p?.startAt ? { at: p.startAt, title: p.firstTitle } : null);
+    };
+    read();
+    // The control room may change the plan (useDayPlanSync below).
+    window.addEventListener("day-plan-changed", read);
+    return () => window.removeEventListener("day-plan-changed", read);
   }, [session?.id, session?.status]);
+
+  // The day plan is also kept in the database so the control room can see and
+  // change it; this page stays the clock (components/SessionHandover.tsx).
+  const running = !!session && session.status !== "ended";
+  useDayPlanSync(session?.id, running);
+
+  // "Host page open" for the control room, every 30 seconds. Its own table, so
+  // it never touches the session row the screens follow.
+  useEffect(() => {
+    if (!session?.id || !running) return;
+    const beat = () => void db().rpc("host_heartbeat", { p_session: session.id }).then(() => {}, () => {});
+    beat();
+    const id = window.setInterval(beat, 30_000);
+    return () => window.clearInterval(id);
+  }, [session?.id, running]);
   const autoLaunchRef = useRef<() => void>(() => {});
   autoLaunchRef.current = () => {
     if (!session || session.status !== "waiting") return;

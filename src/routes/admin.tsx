@@ -144,6 +144,12 @@ function AdminPanel() {
         </div>
         <div className="flex items-center gap-3">
           <a
+            href="/control"
+            className="text-xs uppercase tracking-widest h-10 px-4 inline-flex items-center rounded-md border border-[color:var(--cyan)]/50 text-[color:var(--cyan)] hover:bg-[color:var(--cyan)]/10 transition-colors"
+          >
+            Control room
+          </a>
+          <a
             href="/admin/test"
             className="text-xs uppercase tracking-widest h-10 px-4 inline-flex items-center rounded-md border border-[color:var(--orange)]/50 text-[color:var(--orange)] hover:bg-[color:var(--orange)]/10 transition-colors"
           >
