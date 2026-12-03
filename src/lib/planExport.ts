@@ -316,6 +316,12 @@ export function describeContent(content: ContentDef | null | undefined): {
         ].filter(Boolean),
       };
 
+    case "questions_answers":
+      return {
+        label: "Questions & Answers",
+        detail: (Array.isArray(c.questions) ? (c.questions as { prompt?: unknown }[]) : []).map((q, i) => `${i + 1}. ${str(q.prompt)}`),
+      };
+
     case "spot_difference":
       return {
         label: "Spot the Difference",

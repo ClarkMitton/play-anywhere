@@ -8,6 +8,8 @@ import { RotationTimerRenderer, type RotationTimerContent } from "@/components/R
 import { HazardHotspotsRenderer, type HazardHotspotsContent } from "@/components/HazardHotspots";
 import { SpotDifferenceRenderer } from "@/components/SpotDifference";
 import type { SpotDifferenceContent } from "@/lib/spotDifference";
+import { QuestionsAnswersRenderer } from "@/components/QuestionsAnswers";
+import type { QAContent } from "@/lib/questionsAnswers";
 import { AudioImageRenderer, type AudioImageContent } from "@/components/AudioImage";
 import { DesignedSlide, type DesignedSlideContent } from "@/components/DesignedSlide";
 import { useEmbedSrc } from "@/lib/wordwall";
@@ -86,6 +88,7 @@ export type SlotContent =
   | RotationTimerContent
   | HazardHotspotsContent
   | SpotDifferenceContent
+  | QAContent
   | AudioImageContent
   | { type: string; [k: string]: unknown };
 
@@ -276,6 +279,9 @@ export function SlotRenderer({
 
     case "spot_difference":
       return <SpotDifferenceRenderer content={content as SpotDifferenceContent} screen={screen} sessionId={sessionId} slotId={slotId} />;
+
+    case "questions_answers":
+      return <QuestionsAnswersRenderer content={content as QAContent} screen={screen} sessionId={sessionId} slotId={slotId} />;
 
     case "host_timer": {
       if (screen !== "host") return <Waiting screen={screen} />;

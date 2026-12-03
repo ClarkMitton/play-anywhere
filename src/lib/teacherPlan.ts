@@ -431,6 +431,16 @@ export function describeForTeacher(content: ContentDef | null | undefined): Teac
         doing: ["A slide everyone reads. Talk it through, then press Next."],
       };
 
+    case "questions_answers": {
+      const qs = Array.isArray(c.questions) ? (c.questions as { prompt?: unknown }[]) : [];
+      return {
+        title: "Questions & Answers",
+        summary: `${qs.length} questions answered separately by each touch screen; the host reveals both answers once both teams reply.`,
+        items: qs.map((q, i) => `${i + 1}. ${str(q.prompt)}`),
+        doing: ["Wait for both screens to answer, then press Next Question on the host."],
+      };
+    }
+
     case "spot_difference":
       return {
         title: "Spot the Difference",

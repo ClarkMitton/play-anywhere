@@ -26,6 +26,7 @@ import { rotationTotalSecs } from "@/components/RotationTimer";
 import type { Hotspot } from "@/components/HazardHotspots";
 import { HotspotEditorDialog } from "@/components/HotspotEditor";
 import { differenceScreens } from "@/lib/spotDifference";
+import { questionReady, type QAQuestion } from "@/lib/questionsAnswers";
 import { DesignedSlideEditor, NEW_DESIGNED_SLIDE } from "@/components/DesignedSlideEditor";
 import type { DesignedSlideContent } from "@/components/DesignedSlide";
 
@@ -76,6 +77,7 @@ const CONTENT_TYPES_HOST = [
   { value: "rotation_timer", label: "Rotation Timer (carousel)" },
   { value: "hazard_hotspots", label: "Spot the Hazard (tap image)" },
   { value: "spot_difference", label: "Spot the Difference" },
+  { value: "questions_answers", label: "Questions & Answers" },
   { value: "host_timer", label: "Host Timer (Host only)" },
 ];
 const CONTENT_TYPES_SCREEN1 = [
@@ -99,6 +101,7 @@ const CONTENT_TYPES_SCREEN1 = [
   { value: "rotation_timer", label: "Rotation Timer (carousel)" },
   { value: "hazard_hotspots", label: "Spot the Hazard (tap image)" },
   { value: "spot_difference", label: "Spot the Difference" },
+  { value: "questions_answers", label: "Questions & Answers" },
 ];
 // Interactive question types. Authored via the question modal; on insert they
 // populate Host (live results, with a Reveal button) + TS2 (student answering).
@@ -1666,6 +1669,10 @@ function SlotEditorPanel({
       else onUpdate({ screen2_content: fresh });
       return;
     }
+    if (type === "questions_answers") {
+      onUpdate(differenceScreens({ type, title: "", questions: [newQAQuestion()] }));
+      return;
+    }
     if (type === "spot_difference") {
       onUpdate(differenceScreens({ type, reference_url: "", comparison_url: "", total_differences: 1, hotspots: [] }));
       return;
@@ -1676,7 +1683,7 @@ function SlotEditorPanel({
   };
 
   const onContentUpdate = (patch: Record<string, unknown>) => {
-    if (screenContent.type === "spot_difference") {
+    if (screenContent.type === "spot_difference" || screenContent.type === "questions_answers") {
       onUpdate(differenceScreens({ ...screenContent, ...patch }));
       return;
     }
@@ -2703,6 +2710,9 @@ function ContentTypeForm({
     case "hazard_hotspots":
       return <HazardHotspotsForm content={content} lessonId={lessonId} onChange={onChange} />;
 
+    case "questions_answers":
+      return <QuestionsAnswersForm content={content} onChange={onChange} />;
+
     case "spot_difference":
       return <SpotDifferenceForm content={content} lessonId={lessonId} onChange={onChange} />;
 
@@ -2802,6 +2812,59 @@ function RotationTimerForm({
 // ─────────────────────────────────────────────
 // HAZARD HOTSPOTS FORM
 // ─────────────────────────────────────────────
+
+const newQAQuestion = (): QAQuestion => ({ id: crypto.randomUUID(), kind: "multiple_choice", prompt: "", options: ["", "", ""], correct_index: 0 });
+
+function QuestionsAnswersForm({ content, onChange }: { content: ContentDef; onChange: (patch: Record<string, unknown>) => void }) {
+  const questions = Array.isArray(content.questions) ? (content.questions as QAQuestion[]) : [];
+  const set = (next: QAQuestion[]) => onChange({ questions: next });
+  const edit = (i: number, patch: Partial<QAQuestion>) => set(questions.map((q, j) => (j === i ? { ...q, ...patch } : q)));
+  const move = (i: number, by: number) => {
+    const j = i + by; if (j < 0 || j >= questions.length) return;
+    const next = [...questions]; [next[i], next[j]] = [next[j]!, next[i]!]; set(next);
+  };
+  return <div className="space-y-3">
+    <Label htmlFor="qa-title">Title (optional)</Label>
+    <Input id="qa-title" value={String(content.title ?? "")} onChange={(e) => onChange({ title: e.target.value })} placeholder="Questions & Answers" />
+    {questions.map((q, i) => {
+      const options = q.options ?? [];
+      return <div key={q.id} className="rounded-md border border-border p-3 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-bold text-sm">Question {i + 1}</span>
+          <div className="flex gap-1">
+            <Button size="sm" variant="ghost" aria-label={`Move question ${i + 1} up`} disabled={i === 0} onClick={() => move(i, -1)}>↑</Button>
+            <Button size="sm" variant="ghost" aria-label={`Move question ${i + 1} down`} disabled={i === questions.length - 1} onClick={() => move(i, 1)}>↓</Button>
+            <Button size="sm" variant="ghost" aria-label={`Delete question ${i + 1}`} onClick={() => set(questions.filter((_, j) => j !== i))}>✕</Button>
+          </div>
+        </div>
+        <Textarea aria-label={`Question ${i + 1} text`} value={q.prompt} onChange={(e) => edit(i, { prompt: e.target.value })} placeholder="Type the question" rows={2} />
+        <select aria-label={`Question ${i + 1} type`} className="w-full h-9 rounded-md border border-border bg-background px-2 text-sm" value={q.kind}
+          onChange={(e) => edit(i, e.target.value === "typed" ? { kind: "typed", answer: q.answer ?? "", alternatives: q.alternatives ?? [] } : { kind: "multiple_choice", options: options.length ? options : ["", "", ""], correct_index: q.correct_index ?? 0 })}>
+          <option value="multiple_choice">Multiple choice</option>
+          <option value="typed">Typed answer</option>
+        </select>
+        {q.kind === "multiple_choice" ? <div className="space-y-1.5">
+          <p className="text-xs text-muted-foreground">Tick the correct answer (up to 6 choices).</p>
+          {options.map((o, k) => <div key={k} className="flex items-center gap-2">
+            <input type="radio" name={`qa-correct-${q.id}`} aria-label={`Choice ${k + 1} is correct`} checked={q.correct_index === k} onChange={() => edit(i, { correct_index: k })} />
+            <Input aria-label={`Choice ${k + 1}`} value={o} onChange={(e) => edit(i, { options: options.map((x, m) => (m === k ? e.target.value : x)) })} placeholder={`Choice ${k + 1}`} />
+            <Button size="sm" variant="ghost" aria-label={`Remove choice ${k + 1}`} disabled={options.length <= 2}
+              onClick={() => { const ci = q.correct_index ?? 0; edit(i, { options: options.filter((_, m) => m !== k), correct_index: ci === k ? 0 : ci > k ? ci - 1 : ci }); }}>✕</Button>
+          </div>)}
+          {options.length < 6 && <Button size="sm" variant="outline" onClick={() => edit(i, { options: [...options, ""] })}>+ Add choice</Button>}
+        </div> : <div className="space-y-1.5">
+          <Label htmlFor={`qa-answer-${q.id}`}>Correct answer</Label>
+          <Input id={`qa-answer-${q.id}`} value={q.answer ?? ""} onChange={(e) => edit(i, { answer: e.target.value })} placeholder="e.g. Germany" />
+          <Label htmlFor={`qa-alt-${q.id}`}>Other accepted answers (optional, comma separated)</Label>
+          <Input id={`qa-alt-${q.id}`} value={(q.alternatives ?? []).join(", ")} onChange={(e) => edit(i, { alternatives: e.target.value.split(",").map((x) => x.trimStart()) })} placeholder="e.g. Deutschland" />
+          <p className="text-xs text-muted-foreground">Capitals, spaces, plurals and small spelling slips are accepted automatically.</p>
+        </div>}
+        {!questionReady(q) && <p role="status" className="text-xs text-destructive">This question needs its text and a correct answer.</p>}
+      </div>;
+    })}
+    <Button variant="outline" className="w-full" onClick={() => set([...questions, newQAQuestion()])}>+ Add question</Button>
+  </div>;
+}
 
 function SpotDifferenceForm({ content, lessonId, onChange }: {
   content: ContentDef; lessonId: string; onChange: (patch: Record<string, unknown>) => void;

@@ -181,6 +181,9 @@ function ThumbContent({
       return <img src={url} alt={role === "host" ? "Reference image" : "Comparison image"} className="absolute inset-0 w-full h-full object-contain bg-background" loading="lazy" />;
     }
 
+    case "questions_answers":
+      return <Label icon="?" label={`Q&A · ${Array.isArray(c.questions) ? c.questions.length : 0} questions`} />;
+
     case "host_timer":
     case "countdown_timer":
       return (

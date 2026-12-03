@@ -288,6 +288,7 @@ function contentForRole(session: SessionRow, role: "screen1" | "screen2"): SlotC
   const slot = session.state?.slot;
   if (slot?.host?.type === "hazard_hotspots") return slot.host;
   if (slot?.host?.type === "spot_difference") return slot.host;
+  if (slot?.host?.type === "questions_answers") return slot.host;
   return (role === "screen1" ? slot?.screen1 : slot?.screen2) ?? { type: "waiting" };
 }
 
