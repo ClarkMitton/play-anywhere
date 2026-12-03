@@ -1,8 +1,9 @@
 // Front door — /
-// Staff sign in to run lessons (/staff). The two touch screens in an immersive
-// room open their own pages and enter the code the Host shows. Lessons are no
-// longer listed or launched here: anyone could start a session from this page.
-// Learners on tablets use "Join a class" (/join).
+// Staff sign in to run lessons (/staff). Learners on tablets and phones use
+// "Join a class" (/join). Lessons are not listed or launched here: anyone could
+// start a session from this page. The immersive room's two touch screens are
+// not linked from here either (learners tapped them by mistake): each touch
+// screen PC keeps /screen/1 or /screen/2 as a bookmark or start page.
 
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
@@ -33,22 +34,6 @@ function FrontDoor() {
         <a href="/staff">
           <Button variant="outline" className="w-full h-24 text-2xl uppercase tracking-widest font-extrabold">Staff sign in</Button>
         </a>
-      </div>
-
-      <div className="text-center space-y-4">
-        <div className="text-xs uppercase tracking-[0.4em] text-muted-foreground">Room touch screens</div>
-        <div className="flex gap-4 justify-center">
-          <a href="/screen/1">
-            <Button variant="outline" className="h-14 px-8 text-lg uppercase tracking-widest">
-              Touch screen 1
-            </Button>
-          </a>
-          <a href="/screen/2">
-            <Button variant="outline" className="h-14 px-8 text-lg uppercase tracking-widest">
-              Touch screen 2
-            </Button>
-          </a>
-        </div>
       </div>
     </div>
   );

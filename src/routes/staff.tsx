@@ -12,6 +12,7 @@ import { db, personName, readStaffRoom, signOut, STAFF_ROOM_KEY, startSession } 
 import { CATEGORIES, LEVELS, hasLevels, filterLessons } from "@/lib/categories";
 import type { Room } from "@/components/admin/RoomsTab";
 import { describeIssues, tabletIssues, type CheckSlot } from "@/lib/tabletCheck";
+import { fmtTime, type DayPlan } from "@/components/SessionHandover";
 
 export const Route = createFileRoute("/staff")({
   head: () => ({ meta: [{ title: "My lessons · Digital Learning Portal" }] }),
@@ -48,6 +49,8 @@ function StaffHome() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [roomId, setRoomId] = useState("");
   const [recent, setRecent] = useState<RecentSession[]>([]);
+  // Today's plans for the sessions this tutor has running (session_plans, script 07).
+  const [plans, setPlans] = useState<Record<string, DayPlan>>({});
   const [loading, setLoading] = useState(true);
   const [launching, setLaunching] = useState<string | null>(null);
   const [category, setCategory] = useState("All");
@@ -81,8 +84,16 @@ function StaffHome() {
       ]);
       setLessons(list);
       setRooms((rs ?? []) as Room[]);
-      setRecent((mine ?? []) as RecentSession[]);
+      const recentRows = (mine ?? []) as RecentSession[];
+      setRecent(recentRows);
       setLoading(false);
+      // Only this tutor's own sessions: the database lets them read no others' plans.
+      const running = recentRows.filter((r) => r.status !== "ended" && Date.now() - Date.parse(r.created_at) < 18 * 3600_000);
+      if (running.length) {
+        const { data: sp, error } = await db().from("session_plans").select("session_id, plan").in("session_id", running.map((r) => r.id));
+        if (!error)
+          setPlans(Object.fromEntries(((sp ?? []) as { session_id: string; plan: DayPlan }[]).map((r) => [r.session_id, r.plan])));
+      }
     })();
   }, [account.id, isAdmin]);
 
@@ -126,6 +137,10 @@ Run with tablets anyway?`)
   };
 
   const titleOf = (id: string | null) => lessons.find((l) => l.id === id)?.title ?? "A lesson";
+  // Sessions still running from today show under "Your day"; older ones under recent.
+  const isToday = (r: RecentSession) => r.status !== "ended" && Date.now() - Date.parse(r.created_at) < 18 * 3600_000;
+  const today = recent.filter(isToday);
+  const past = recent.filter((r) => !isToday(r));
   const filtered = filterLessons(lessons, category, level);
   const pill = (active: boolean) =>
     `h-10 px-5 rounded-full text-sm font-semibold border-2 transition-colors ${
@@ -184,6 +199,13 @@ Run with tablets anyway?`)
 
       <main className="px-8 pb-16 max-w-5xl mx-auto space-y-12">
         {!loading && <HowItWorks firstTime={recent.length === 0} />}
+        {!loading && (
+          <YourDay
+            sessions={today}
+            plans={plans}
+            titleOf={(id) => titleOf(id)}
+          />
+        )}
         {loading ? (
           <div className="text-muted-foreground text-center py-24 text-xl">Loading…</div>
         ) : lessons.length === 0 ? (
@@ -267,11 +289,11 @@ Run with tablets anyway?`)
           </section>
         )}
 
-        {recent.length > 0 && (
+        {past.length > 0 && (
           <section>
             <h2 className="text-sm font-extrabold uppercase tracking-widest mb-4 text-[color:var(--cyan)]">Your recent sessions</h2>
             <div className="rounded-xl border border-border divide-y divide-border/40 bg-card/40">
-              {recent.map((s) => (
+              {past.map((s) => (
                 <div key={s.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
                   <span>
                     <span className="font-semibold">{titleOf(s.lesson_id)}</span>
@@ -296,6 +318,58 @@ Run with tablets anyway?`)
         )}
       </main>
     </div>
+  );
+}
+
+/**
+ * "Your day": the sessions this tutor has running now and when the screens
+ * turn over next. Read-only here; the plan is changed from the Host page's
+ * ⏭ button (or by an admin in the control room). Other rooms are never shown.
+ */
+function YourDay({ sessions, plans, titleOf }: {
+  sessions: RecentSession[]; plans: Record<string, DayPlan>; titleOf: (id: string | null) => string;
+}) {
+  if (sessions.length === 0) return null;
+  const now = new Date();
+  const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  return (
+    <section className="space-y-3">
+      <h2 className="text-sm font-extrabold uppercase tracking-widest text-[color:var(--cyan)]">Your day</h2>
+      {sessions.map((s) => {
+        const plan = plans[s.id];
+        const steps = (plan?.steps ?? []).filter((x) => x.at >= hhmm);
+        const waiting = s.status === "waiting";
+        return (
+          <div key={s.id} className="rounded-2xl border-2 border-[color:var(--cyan)]/50 bg-card/60 p-5 flex flex-col md:flex-row md:items-center gap-4">
+            <div className="flex-1 min-w-0">
+              <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                {waiting ? (plan?.startAt ? `Starts at ${fmtTime(plan.startAt)}` : "Ready to start") : "On now"}
+              </div>
+              <div className="text-xl font-extrabold">{waiting && plan?.firstTitle ? plan.firstTitle : titleOf(s.lesson_id)}</div>
+              {steps.length > 0 ? (
+                <ol className="mt-2 space-y-0.5 text-sm">
+                  {steps.map((x, i) => (
+                    <li key={i}>
+                      <span className="font-mono tabular-nums text-[color:var(--cyan)]">{fmtTime(x.at)}</span>
+                      {" · "}
+                      {x.end ? "End of the day: the screens go home" : x.lessonTitle}
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <div className="mt-1 text-sm text-muted-foreground">No more changes planned today.</div>
+              )}
+              <div className="mt-2 text-xs text-muted-foreground">
+                The Host page runs these times, so keep it open. To change them, use the ⏭ button on the Host page.
+              </div>
+            </div>
+            <Link to="/host" search={{ session: s.id } as never}>
+              <Button className="h-12 px-6 uppercase tracking-widest font-extrabold">Open the Host page</Button>
+            </Link>
+          </div>
+        );
+      })}
+    </section>
   );
 }
 
