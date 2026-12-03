@@ -25,11 +25,44 @@ export type Me = {
 export type JoinToken = Me & { secret: string; session_id: string; names_mode: "choose" | "auto" };
 
 /** What a tablet knows about itself, for the activities it shows. */
-export type TabletInfo = { secret: string; me: Me; inputPaused: boolean };
+export type TabletInfo = {
+  secret: string;
+  me: Me;
+  inputPaused: boolean;
+  /** False when an admin switched tablet realtime off: live activities (the buzzer) cannot run. */
+  realtime?: boolean;
+};
 
 export const TabletContext = createContext<TabletInfo | null>(null);
 /** Inside a tablet's lesson: who this learner is. Null on room screens and the Host. */
 export const useTablet = () => useContext(TabletContext);
+
+/** On the Host page: whether this class is on tablets, so activities can label Blue and Red. */
+export type HostClass = { mode: "room" | "tablet" };
+export const HostClassContext = createContext<HostClass>({ mode: "room" });
+export const useHostClass = () => useContext(HostClassContext);
+
+/** Team colours on tablets and on the Host in a tablet class. */
+export const TEAM = {
+  blue: { name: "Blue team", colour: "#3b82f6" },
+  red: { name: "Red team", colour: "#ef4444" },
+} as const;
+
+/**
+ * Pairs: learners sit with whoever is next to them and each presses "I'm 1"
+ * or "I'm 2" on the first Pairs slide. Partner 1 sees the Screen 1 box and
+ * Partner 2 the Screen 2 box. Kept on this tablet for the class; they can change it.
+ */
+export type PairRole = "1" | "2";
+const pairKey = (sessionId: string) => `tablet:pair:${sessionId}`;
+export function readPairRole(sessionId: string): PairRole | null {
+  const v = store()?.getItem(pairKey(sessionId));
+  return v === "1" || v === "2" ? v : null;
+}
+export function savePairRole(sessionId: string, role: PairRole | null) {
+  if (role) store()?.setItem(pairKey(sessionId), role);
+  else store()?.removeItem(pairKey(sessionId));
+}
 
 // ── This tablet ────────────────────────────────────────────────────────────
 

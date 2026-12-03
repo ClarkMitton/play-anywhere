@@ -16,14 +16,17 @@ import { SlotRenderer, type SlotContent } from "@/components/SlotRenderer";
 import {
   engineTooOld,
   iconFor,
+  readPairRole,
+  savePairRole,
   readToken,
   saveToken,
   TabletContext,
   type JoinToken,
   type Me,
+  type PairRole,
 } from "@/lib/tablet";
 import { ROOM_ONLY_TYPES } from "@/lib/tabletCheck";
-import { Centre, EndCheck, endCheckKey, Finished, TabletStage, Thanks, WaitingRoom } from "@/components/TabletScreens";
+import { ChoosePartner, Centre, EndCheck, endCheckKey, Finished, GroupBanner, TabletStage, Thanks, WaitingRoom } from "@/components/TabletScreens";
 
 export const Route = createFileRoute("/play")({
   head: () => ({ meta: [{ title: "My lesson · Digital Learning Portal" }] }),
@@ -58,6 +61,11 @@ function PlayPage() {
   const [gone, setGone] = useState<"removed" | "ended" | null>(null);
   const [tooOld, setTooOld] = useState(false);
   const [endCheckDone, setEndCheckDone] = useState(false);
+  const [realtime, setRealtime] = useState(true);
+  // Pairs: "1" or "2", chosen on the tablet (lib/tablet.ts readPairRole), and
+  // whether the chooser is open again after pressing Change.
+  const [pairRole, setPairRole] = useState<PairRole | null>(null);
+  const [choosing, setChoosing] = useState(false);
   const revRef = useRef(-1);
   const liveRef = useRef(false);
 
@@ -108,7 +116,8 @@ function PlayPage() {
 
     (async () => {
       const { data: settings } = await db().from("app_settings").select("tablet_realtime_enabled").maybeSingle();
-      if (stopped || settings?.tablet_realtime_enabled === false) return;
+      if (stopped) return;
+      if (settings?.tablet_realtime_enabled === false) return setRealtime(false);
       ch = supabase.channel(`session:${token.session_id}`, { config: { broadcast: { self: false } } });
       ch.on("broadcast", { event: "slide" }, ({ payload }) => {
         const p = payload as Omit<PlayState, "me">;
@@ -150,6 +159,15 @@ function PlayPage() {
       if (ch) void supabase.removeChannel(ch);
     };
   }, [token, load]);
+
+  useEffect(() => {
+    if (token) setPairRole(readPairRole(token.session_id));
+  }, [token]);
+  const choosePair = (r: PairRole) => {
+    if (token) savePairRole(token.session_id, r);
+    setPairRole(r);
+    setChoosing(false);
+  };
 
   if (tooOld)
     return (
@@ -193,28 +211,45 @@ function PlayPage() {
     );
   }
 
-  // Which side of the slide this tablet shows. Teams and pairs come later;
-  // until then every tablet shows the Screen 1 side.
+  // Which side of the slide this tablet shows: Blue team and Partner 1 see the
+  // Screen 1 box, Red team and Partner 2 the Screen 2 box, everyone else Screen 1.
   const side: "screen1" | "screen2" =
-    (state.grouping === "teams" && state.me.team === "red") || (state.grouping === "pairs" && state.me.pair_role === "b")
+    (state.grouping === "teams" && state.me.team === "red") || (state.grouping === "pairs" && pairRole === "2")
       ? "screen2"
       : "screen1";
   const content = (side === "screen2" ? state.screen2 : state.screen1) ?? ({ type: "waiting" } as SlotContent);
   const type = (content as { type?: string }).type ?? "waiting";
-  const roomOnly = ROOM_ONLY.has(type) || ROOM_ONLY.has(state.host_type ?? "");
+  // The buzzer needs realtime; with it switched off it runs at the front only.
+  const buzzer = type === "quiz_buzzer" || state.host_type === "quiz_buzzer";
+  const roomOnly = ROOM_ONLY.has(type) || ROOM_ONLY.has(state.host_type ?? "") || (buzzer && !realtime);
+  const banner: "teams" | "pairs" | null =
+    roomOnly ? null : state.grouping === "pairs" ? "pairs" : state.grouping === "teams" || buzzer ? "teams" : null;
+
+  // Pairs: choose 1 or 2 first (once per class, or again after Change).
+  if (banner === "pairs" && (!pairRole || choosing))
+    return (
+      <TabletStage>
+        <ChoosePartner current={pairRole} onChoose={choosePair} />
+      </TabletStage>
+    );
 
   return (
-    <TabletContext.Provider value={{ secret: token.secret, me: state.me, inputPaused: state.input_paused }}>
+    <TabletContext.Provider value={{ secret: token.secret, me: state.me, inputPaused: state.input_paused, realtime }}>
       <TabletStage>
-        {roomOnly ? (
-          <Centre>
-            <div className="text-6xl mb-4">👀</div>
-            <h1 className="text-3xl font-extrabold text-glow">Your tutor is running this one at the front</h1>
-            <p className="text-lg text-muted-foreground mt-3">Work it out with the people next to you.</p>
-          </Centre>
-        ) : (
-          <SlotRenderer key={state.current_slot_index} content={content} screen={side} sessionId={state.session_id} />
-        )}
+        <div className="h-full flex flex-col">
+          {banner && <GroupBanner kind={banner} me={state.me} role={pairRole} onChange={() => setChoosing(true)} />}
+          <div className="flex-1 min-h-0 relative">
+            {roomOnly ? (
+              <Centre>
+                <div className="text-6xl mb-4">👀</div>
+                <h1 className="text-3xl font-extrabold text-glow">Your tutor is running this one at the front</h1>
+                <p className="text-lg text-muted-foreground mt-3">Work it out with the people next to you.</p>
+              </Centre>
+            ) : (
+              <SlotRenderer key={state.current_slot_index} content={content} screen={side} sessionId={state.session_id} />
+            )}
+          </div>
+        </div>
         <div className="fixed bottom-2 left-2 z-40 rounded-full bg-black/60 text-white text-sm px-3 py-1 pointer-events-none">
           {iconFor(state.me.icon)} {state.me.name}
         </div>

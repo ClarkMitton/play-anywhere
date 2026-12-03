@@ -196,4 +196,4 @@ h1, h2, h3, .font-extrabold { font-weight: 700; }
    it is fitted to the visible screen, which on a phone is shorter than 100vh
    while the browser bars show. Nothing on a learner's screen scrolls. */
 .tablet-fit { height: 100dvh; width: 100%; overflow: hidden; position: relative; }
-.tablet-fit .h-screen, .tablet-fit .min-h-screen { height: 100%; min-height: 0; }
+.tablet-fit .h-screen, .tablet-fit .min-h-screen, .tablet-fit .h-dvh { height: 100%; min-height: 0; }

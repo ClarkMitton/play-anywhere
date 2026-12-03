@@ -172,7 +172,7 @@ type CtxMenuState = {
   x: number;
   y: number;
   slotId: string;
-  sub: "end_behaviour" | "screen_delay" | null;
+  sub: "end_behaviour" | "screen_delay" | "grouping" | null;
 } | null;
 
 type SaveStatus = "saved" | "saving" | "unsaved";
@@ -422,6 +422,9 @@ function DesignerPage() {
             lead_phase: s.lead_phase,
             name: s.name,
             screen_delay_secs: s.screen_delay_secs,
+            // Every row carries it (a batch with some rows missing a column
+            // would write NULL into those). The column exists since script 05.
+            tablet_grouping: (s.tablet_grouping ?? "everyone") as never,
             host_content: s.host_content as never,
             screen1_content: s.screen1_content as never,
             screen2_content: s.screen2_content as never,
@@ -766,6 +769,11 @@ function DesignerPage() {
           }}
           onSetScreenDelay={(v) => {
             updateSlot(ctxMenu.slotId, { screen_delay_secs: v });
+            closeCtx();
+          }}
+          forTablets={lesson?.delivery === "tablet" || lesson?.delivery === "both"}
+          onSetGrouping={(v) => {
+            updateSlot(ctxMenu.slotId, { tablet_grouping: v });
             closeCtx();
           }}
         />
@@ -1268,6 +1276,12 @@ function ContentPip({ type, label }: { type: string; label: string }) {
 // CONTEXT MENU
 // ─────────────────────────────────────────────
 
+const TABLET_GROUPINGS = [
+  { value: "everyone", label: "Everyone", hint: "Every tablet shows the Screen 1 box" },
+  { value: "teams", label: "Blue v Red", hint: "Blue team: Screen 1 box. Red team: Screen 2 box" },
+  { value: "pairs", label: "Pairs", hint: "Learners pick 1 or 2. Partner 1: Screen 1 box. Partner 2: Screen 2 box" },
+];
+
 function ContextMenu({
   x,
   y,
@@ -1280,21 +1294,25 @@ function ContextMenu({
   onInsertFeedbackAfter,
   onSetEndBehaviour,
   onSetScreenDelay,
+  forTablets,
+  onSetGrouping,
 }: {
   x: number;
   y: number;
-  sub: "end_behaviour" | "screen_delay" | null;
+  sub: "end_behaviour" | "screen_delay" | "grouping" | null;
   currentSlot?: SlotDef;
-  onSetSub: (s: "end_behaviour" | "screen_delay" | null) => void;
+  onSetSub: (s: "end_behaviour" | "screen_delay" | "grouping" | null) => void;
   onDuplicate: () => void;
   onDelete: () => void;
   onInsertFeedbackBefore: () => void;
   onInsertFeedbackAfter: () => void;
   onSetEndBehaviour: (v: string) => void;
   onSetScreenDelay: (v: number) => void;
+  forTablets?: boolean;
+  onSetGrouping: (v: string) => void;
 }) {
   const left = Math.min(x, (typeof window !== "undefined" ? window.innerWidth : 800) - 228);
-  const top = Math.min(y, (typeof window !== "undefined" ? window.innerHeight : 600) - 320);
+  const top = Math.min(y, (typeof window !== "undefined" ? window.innerHeight : 600) - 360);
 
   return (
     <div
@@ -1332,6 +1350,28 @@ function ContextMenu({
           </div>
         )}
       </div>
+
+      {/* Tablet lessons: who sees which box on this slide */}
+      {forTablets && (
+        <div className="relative">
+          <CtxItem onClick={() => onSetSub(sub === "grouping" ? null : "grouping")} arrow active={sub === "grouping"}>
+            On tablets
+          </CtxItem>
+          {sub === "grouping" && (
+            <div className="absolute left-full top-0 w-64 bg-card border border-border rounded-xl shadow-2xl py-1 ml-1">
+              {TABLET_GROUPINGS.map((g) => (
+                <CtxItem key={g.value} onClick={() => onSetGrouping(g.value)}
+                  checked={(currentSlot?.tablet_grouping ?? "everyone") === g.value}>
+                  <span className="flex flex-col">
+                    <span>{g.label}</span>
+                    <span className="text-[11px] text-muted-foreground">{g.hint}</span>
+                  </span>
+                </CtxItem>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="my-1 border-t border-border/50" />
       <CtxItem onClick={onDelete} danger>

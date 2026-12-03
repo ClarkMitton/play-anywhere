@@ -8,7 +8,7 @@
 
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SlotRenderer, type SlotContent } from "@/components/SlotRenderer";
-import { Centre, EndCheck, Finished, TabletStage, Thanks, WaitingRoom } from "@/components/TabletScreens";
+import { ChoosePartner, Centre, EndCheck, Finished, GroupBanner, TabletStage, Thanks, WaitingRoom } from "@/components/TabletScreens";
 import { TabletContext, type Me } from "@/lib/tablet";
 import { EndCheckHost, TabletLobby } from "@/components/TabletRoster";
 
@@ -61,7 +61,8 @@ const SLIDES: Record<string, SlotContent> = {
   countdown: { type: "countdown_timer", label: "Discuss in pairs", duration_secs: 120 },
   wheel: { type: "wheel_spinner", items: ["Ava", "Ben", "Chen", "Dana"], prompt: "Who answers next?" },
   embed: { type: "embed", url: "https://example.com", description: "A game" },
-  roomonly: { type: "quiz_buzzer", question: "Who was first?" },
+  roomonly: { type: "rotation_timer" } as unknown as SlotContent,
+  buzzer: { type: "quiz_buzzer", questions: ["Name one way germs spread from patient to patient", "What should you do before putting on gloves?"] } as SlotContent,
 };
 
 function Demo() {
@@ -73,7 +74,7 @@ function Demo() {
       </Centre>
     );
 
-  const names = ["waiting", "endcheck", "thanks", "finished", "hostlobby", "hostend", ...Object.keys(SLIDES)];
+  const names = ["waiting", "endcheck", "thanks", "finished", "hostlobby", "hostend", "findpartner", "teamslide", "pairslide", ...Object.keys(SLIDES)];
   const size = audit?.match(/^(\d+)x(\d+)$/);
   if (size)
     return (
@@ -106,6 +107,17 @@ function Demo() {
     body = <TabletLobby roster={demoRoster} lessonTitle="Patient Zero: Micro-organisms, Cross Infection and Patient Safety" startedAt={new Date(NOW - 130000).toISOString()} onStart={() => {}} onEnd={() => {}} />;
   else if (s === "hostend") body = <EndCheckHost sessionId="demo" joined={14} onFinish={() => {}} onBack={() => {}} />;
   else if (s === "finished") body = <Finished me={me} />;
+  else if (s === "findpartner")
+    body = <TabletStage><ChoosePartner current={null} onChoose={() => {}} /></TabletStage>;
+  else if (s === "teamslide" || s === "pairslide")
+    body = (
+      <TabletStage>
+        <div className="h-full flex flex-col">
+          <GroupBanner kind={s === "teamslide" ? "teams" : "pairs"} me={me} role="1" onChange={() => {}} />
+          <div className="flex-1 min-h-0 relative"><SlotRenderer content={SLIDES.voting} screen="screen1" /></div>
+        </div>
+      </TabletStage>
+    );
   else if (s === "roomonly")
     body = (
       <Centre>

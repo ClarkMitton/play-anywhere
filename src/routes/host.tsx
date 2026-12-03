@@ -15,6 +15,7 @@ import { SlotRenderer, type SlotContent } from "@/components/SlotRenderer";
 import { SessionEndScreen } from "@/components/SessionEndScreen";
 import { HostTimerOverlay, hostTimer } from "@/components/HostTimerOverlay";
 import { db } from "@/lib/account";
+import { HostClassContext } from "@/lib/tablet";
 import { SessionHandover, readDayPlan, writeDayPlan, atToday, fmtTime, useDayPlanSync } from "@/components/SessionHandover";
 import { Button } from "@/components/ui/button";
 import { Notice, RequireAccess, useSignedIn } from "@/components/RequireAccess";
@@ -856,14 +857,16 @@ Cancel: keep this lesson running until then.`,
     return (
       <div className="relative">
         <AmbientMusic url={lessonMeta?.ambient_url} hostType={(content as { type?: string }).type} />
-        <SlotRenderer
-          content={content}
-          screen="host"
-          muted={false}
-          sessionId={session.id}
-          channel={channelRef.current ?? undefined}
-          onMediaEnded={advanceAfterVideo}
-        />
+        <HostClassContext.Provider value={{ mode: session.mode === "tablet" ? "tablet" : "room" }}>
+          <SlotRenderer
+            content={content}
+            screen="host"
+            muted={false}
+            sessionId={session.id}
+            channel={channelRef.current ?? undefined}
+            onMediaEnded={advanceAfterVideo}
+          />
+        </HostClassContext.Provider>
         {/* Floating slot navigation bar */}
         <div className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-50 ${inPreview ? "hidden" : ""}`}>
           <SlotNavBar

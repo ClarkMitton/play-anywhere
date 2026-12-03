@@ -22,14 +22,17 @@ export type TabletIssue = {
   message: string;
 };
 
-/** Activities that need the room's two touch screens; tablets show "your tutor is running this one". */
-export const ROOM_ONLY_TYPES = new Set(["quiz_buzzer", "rotation_timer", "hazard_hotspots", "spot_difference", "questions_answers"]);
+/**
+ * Activities that need the room's two touch screens; tablets show "your tutor
+ * is running this one". The quiz buzzer left this list in package 9: on
+ * tablets it is Blue v Red, each learner with their own buzzer.
+ */
+export const ROOM_ONLY_TYPES = new Set(["rotation_timer", "hazard_hotspots", "spot_difference", "questions_answers"]);
 /** 40 copies of a video or sound at once is too much for classroom wifi and too loud. */
 const MEDIA_TYPES = new Set(["youtube", "video", "audio", "audio_image"]);
 
 const typeOf = (c: unknown) => ((c ?? {}) as { type?: string }).type ?? "waiting";
 const ROOM_ONLY_NAMES: Record<string, string> = {
-  quiz_buzzer: "the quiz buzzer",
   rotation_timer: "the rotation timer",
   hazard_hotspots: "spot the hazard",
   spot_difference: "spot the difference",

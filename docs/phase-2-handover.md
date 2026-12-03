@@ -267,7 +267,7 @@ Routes: `/join` (code entry and name) and `/play` (the lesson). Keep the join to
 This answers Clark's question about needing two design skills. There is one format, one designer and one agent. A lesson has a "Made for" setting (`lessons.delivery`).
 
 - **Storage does not change.** In a tablet lesson `screen1_content` is "the tablet". `screen2_content` is the second side, used only when a slide's grouping needs one; otherwise it mirrors `screen1_content`, so a tablet lesson still runs in the immersive room.
-- **Designer** (`src/routes/admin.designer.$lessonId.tsx`): for a tablet lesson show two boxes per slide, Host and Tablet, plus a Grouping picker: Everyone, Blue v Red, Pairs. The second learner box appears only for Blue v Red ("Red team sees") and Pairs ("Partner B sees"). Saving a slide with grouping Everyone writes the tablet content to both learner columns.
+- **Designer** (`src/routes/admin.designer.$lessonId.tsx`): for a tablet lesson show two boxes per slide, Host and Tablet, plus a Grouping picker: Everyone, Blue v Red, Pairs. The second learner box appears only for Blue v Red ("Red team sees") and Pairs ("Partner 2 sees"). Saving a slide with grouping Everyone writes the tablet content to both learner columns.
 - **Existing lessons.** Most mirror the two touch screens already and can be marked `both` once they pass the tablet check.
 - **Tablet check** (a pure function with tests, shown in the designer and enforced at launch): lists slides that would not work on tablets today, using the table in section 4.3: room-only types, video or audio on the learner side, and slides whose two learner sides differ while grouping is Everyone.
 - **Lesson agent** (`supabase/functions/lesson-agent/prompt.ts`): add the question "immersive room or tablets" to the page's opening questions and a tablet variant of the screen rules. Keep `_shared/lessonPromptBlocks.ts` identical to the canonical blocks, as `AGENTS.md` requires. The memory rule "every screen does something" still applies to the tablet: it always carries a prompt or a task, never "look at the big screen".
@@ -280,11 +280,11 @@ Every learner gets `team`, `pair_no` and `pair_role` at join, whether or not the
 |---|---|---|
 | `everyone` | `screen1_content` | Nothing extra. |
 | `teams` | Blue: `screen1_content`. Red: `screen2_content` | A coloured banner: "You are on the Blue team". |
-| `pairs` | Partner A: `screen1_content`. Partner B: `screen2_content` | "Find your partner: pair 7" with both names, then each partner's own side. This is the "one has the information, one does the task" pattern. |
+| `pairs` | Partner 1: `screen1_content`. Partner 2: `screen2_content` | Each learner presses "I'm 1" or "I'm 2" for the person they sit with (changeable), then sees their own side. This is the "one has the information, one does the task" pattern. |
 
 Render through the existing `SlotRenderer` by passing `screen="screen1"` or `screen="screen2"` to match the side shown, and give tablet-only facts (participant id, name, team, session mode) through a React context. That way every existing component keeps working and only the ones in section 4.3 need tablet branches.
 
-Build order: `everyone` in package 5; `teams` with the buzzer and team scores, then `pairs`, in package 9. Odd numbers: the last learner joins the previous pair as a second Partner A. Pairs are fixed at join; if a partner is absent the tutor regroups by hand.
+Build order: `everyone` in package 5; `teams` with the buzzer and team scores, then `pairs`, in package 9. Pairs are chosen on the tablets by seating, not fixed at join (changed in package 9a); a group of three has two learners choosing the same number.
 
 ### 6.7 Answers
 
@@ -603,6 +603,16 @@ Done when: the APK installed on a real college tablet joins a class, survives th
 ### Package 9: groupings and the room-only activities
 
 Blue v Red with the buzzer (Host decides the winner from `buzz` messages; tablets never broadcast state), team scores and the team banner; then pairs. Then per-tablet versions of hotspots, spot the difference and Questions & Answers. Each one moves from "room only" to allowed in the tablet check as it lands.
+
+**Status: 9a built (teams, buzzer, pairs); 9b not started (per-tablet hotspots, spot the difference, Questions & Answers).**
+- Designer: right-click a slide, "On tablets": Everyone, Blue v Red, Pairs (lessons made for tablets or both). Saved as `slots.tablet_grouping` on every row of the batch (a batch with the column missing on some rows would write NULL).
+- Tablets (`/play`): a Blue v Red slide shows a team strip ("You are on the Blue team") and the Red team gets the Screen 2 box. Team strip colours are `TEAM` in `lib/tablet.ts`.
+- Pairs (Clark, 3 Dec 2026): pairs are NOT assigned by join order, because learners do not sit in join order. On the first Pairs slide each learner sees "Work with the person next to you. Decide who is 1 and who is 2" and presses "I'm 1" or "I'm 2". Partner 1 gets the Screen 1 box, Partner 2 the Screen 2 box, under a strip "You are Partner 1" with a Change button. The choice is kept on the tablet for the class (`readPairRole`/`savePairRole`, `tablet:pair:<session>`); no SQL. `participants.pair_no`/`pair_role` from join are unused.
+- Buzzer: left the room-only list. On a tablet it is always Blue v Red (team from join). The tablet only sends `buzz` {team, name, q} on `quiz:<session>`; the Host alone decides who was first, ignores a buzz for another question, and broadcasts `quiz_state` with `by` (the learner's name). Host replies to `quiz_sync_request` at most once per 500 ms (`useThrottledReply` in `SlotRenderer.tsx`; use it in the other shared-state activities in 9b). Tablets ask for the state 0.2 to 1.7 s after joining the channel. With tablet realtime switched off, the buzzer shows "Your tutor is running this one at the front". The Host labels the sides Blue team and Red team in a tablet class (`HostClassContext`).
+- No SQL script in this package.
+- Agent prompt (`supabase/functions/lesson-agent/prompt.ts`, TABLET_RULES): quiz_buzzer allowed on tablets; groupings are set by admins in the designer. Needs the edge function redeployed to take effect.
+- Not done: Host results split by team ("Blue team / Red team" labels on votes and confidence), and team scores outside the buzzer.
+- Checked: type check, 41 tests, no-scroll audit of the 1-or-2 chooser, team strip, pair strip and the buzzer at 800x1280, 1280x800 and 390x844. Not checked: a real class (buzz timing with 40 tablets).
 
 ### Package 10: later
 

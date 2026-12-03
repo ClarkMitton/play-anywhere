@@ -108,12 +108,15 @@ screens, so there are no "trips to the touch screens": everyone takes part at on
 - screen1 is "the tablet". Every tablet shows screen1. Make screen2 identical to screen1.
 - Every tablet step still gives the learner something to do (a vote, a word, an answer, a drawing,
   a task in large words). Never "look at the big screen".
-- Never use quiz_buzzer, rotation_timer, hazard_hotspots, spot_difference or questions_answers:
-  they need the room's two touch screens. Use question_round, voting, word_cloud or a whiteboard.
+- Never use rotation_timer, hazard_hotspots, spot_difference or questions_answers: they need the
+  room's two touch screens. Use question_round, voting, word_cloud or a whiteboard.
+- quiz_buzzer works on tablets: the class is split Blue v Red automatically and every learner has
+  their own buzzer. Leave team1_name and team2_name empty for a tablet lesson.
 - Video and sound go on the big screen only (host). The tablets show what to listen or watch for.
 - A Wordwall or Canva Code game on the tablets is fine: each learner plays their own copy.
 - Word clouds and boards fill quickly with 30+ learners: one word each is plenty; keep prompts short.
-- Pairs and teams are not available yet; say "with the person next to you" for talk tasks.
+- Pair and team slides (Partner 1 and 2 see different boxes) are set by an admin in the designer,
+  not by you; for talk tasks say "with the person next to you".
 For "Both", follow these rules: they also work in the immersive room.
 ═══════════════════════════════════════════════════════════════`;
 

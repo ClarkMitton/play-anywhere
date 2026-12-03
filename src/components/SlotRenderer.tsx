@@ -15,7 +15,7 @@ import { AudioImageRenderer, type AudioImageContent } from "@/components/AudioIm
 import { DesignedSlide, type DesignedSlideContent } from "@/components/DesignedSlide";
 import { useEmbedSrc } from "@/lib/wordwall";
 import { toast } from "sonner";
-import { latestPerLearner, sendMessage, submitResponse, useTablet } from "@/lib/tablet";
+import { latestPerLearner, sendMessage, submitResponse, TEAM, useHostClass, useTablet } from "@/lib/tablet";
 import { TabletThanks } from "@/components/TabletScreens";
 
 // ─────────────────────────────────────────────
@@ -2071,34 +2071,91 @@ type QuizState = {
   buzzed: "team1" | "team2" | null;
   scores: { team1: number; team2: number };
   currentQuestion: number;
+  /** In a tablet class: the learner who buzzed first. */
+  by?: string | null;
 };
+
+/**
+ * Replies to "*_sync_request" at most once every 500 ms, however many screens
+ * ask: 40 tablets joining a channel at once would otherwise get 40 replies each.
+ */
+function useThrottledReply(send: () => void) {
+  const last = useRef(0);
+  const timer = useRef<number | null>(null);
+  const sendRef = useRef(send);
+  sendRef.current = send;
+  useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); }, []);
+  return useCallback(() => {
+    const wait = 500 - (Date.now() - last.current);
+    if (wait <= 0) {
+      last.current = Date.now();
+      sendRef.current();
+    } else if (!timer.current) {
+      timer.current = window.setTimeout(() => {
+        timer.current = null;
+        last.current = Date.now();
+        sendRef.current();
+      }, wait);
+    }
+  }, []);
+}
 
 function QuizBuzzerRenderer({ content, screen, sessionId }: {
   content: { question?: string; questions?: string[]; team1_name?: string; team2_name?: string };
   screen: "host" | "screen1" | "screen2";
   sessionId?: string;
 }) {
-  const team1Name = content.team1_name?.trim() || "Team 1";
-  const team2Name = content.team2_name?.trim() || "Team 2";
-  // Build question list — prefer `questions` array, else fall back to single `question`.
-  const questions = (content.questions && content.questions.length > 0)
-    ? content.questions
-    : (content.question ? [content.question] : []);
-  const [state, setState] = useState<QuizState>({ buzzed: null, scores: { team1: 0, team2: 0 }, currentQuestion: 0 });
+  const tablet = useTablet();
+  if (tablet) return <TabletBuzzer content={content} sessionId={sessionId} />;
+  return <RoomBuzzer content={content} screen={screen} sessionId={sessionId} />;
+}
+
+function buzzQuestions(content: { question?: string; questions?: string[] }): string[] {
+  return content.questions && content.questions.length > 0 ? content.questions : content.question ? [content.question] : [];
+}
+
+function RoomBuzzer({ content, screen, sessionId }: {
+  content: { question?: string; questions?: string[]; team1_name?: string; team2_name?: string };
+  screen: "host" | "screen1" | "screen2";
+  sessionId?: string;
+}) {
+  // In a tablet class the two sides are the Blue and Red teams.
+  const tabletClass = useHostClass().mode === "tablet";
+  const team1Name = tabletClass ? TEAM.blue.name : content.team1_name?.trim() || "Team 1";
+  const team2Name = tabletClass ? TEAM.red.name : content.team2_name?.trim() || "Team 2";
+  const colourOf = (t: "team1" | "team2") =>
+    tabletClass ? (t === "team1" ? TEAM.blue.colour : TEAM.red.colour) : t === "team1" ? "var(--cyan)" : "var(--orange)";
+  const questions = buzzQuestions(content);
+  const [state, setState] = useState<QuizState>({ buzzed: null, scores: { team1: 0, team2: 0 }, currentQuestion: 0, by: null });
   const stateRef = useRef(state);
   const channelRef = useRef<RealtimeChannel | null>(null);
   useEffect(() => { stateRef.current = state; }, [state]);
+  const replyState = useThrottledReply(() =>
+    channelRef.current?.send({ type: "broadcast", event: "quiz_state", payload: stateRef.current }));
 
   useEffect(() => {
     if (!sessionId) return;
     const ch = supabase.channel(`quiz:${sessionId}`, { config: { broadcast: { self: true } } });
     channelRef.current = ch;
     ch.on("broadcast", { event: "quiz_state" }, ({ payload }: { payload: QuizState }) => {
-      setState({ ...payload, buzzed: payload.buzzed ?? null, scores: payload.scores ?? { team1: 0, team2: 0 }, currentQuestion: payload.currentQuestion ?? 0 });
+      const next = { ...payload, buzzed: payload.buzzed ?? null, scores: payload.scores ?? { team1: 0, team2: 0 }, currentQuestion: payload.currentQuestion ?? 0, by: payload.by ?? null };
+      stateRef.current = next;
+      setState(next);
     });
     if (screen === "host") {
-      ch.on("broadcast", { event: "quiz_sync_request" }, () => {
-        ch.send({ type: "broadcast", event: "quiz_state", payload: stateRef.current });
+      ch.on("broadcast", { event: "quiz_sync_request" }, () => replyState());
+      // Tablets only say "I buzzed". The Host alone decides who was first and
+      // tells everyone, so forty tablets can never disagree about the winner.
+      ch.on("broadcast", { event: "buzz" }, ({ payload }) => {
+        const p = (payload ?? {}) as { team?: string; name?: string; q?: number };
+        const cur = stateRef.current;
+        const team = p.team === "blue" ? "team1" : p.team === "red" ? "team2" : null;
+        if (!team || cur.buzzed || p.q !== cur.currentQuestion) return;
+        const next: QuizState = { ...cur, buzzed: team, by: String(p.name ?? "").slice(0, 40) || null };
+        stateRef.current = next; // a second buzz in the same moment now loses
+        setState(next);
+        ch.send({ type: "broadcast", event: "quiz_state", payload: next });
+        sounds.questionReveal();
       });
     }
     ch.subscribe(() => {
@@ -2116,7 +2173,7 @@ function QuizBuzzerRenderer({ content, screen, sessionId }: {
 
   const buzz = (team: "team1" | "team2") => {
     if (state.buzzed) return;
-    const next = { ...state, buzzed: team };
+    const next = { ...state, buzzed: team, by: null };
     broadcast(next);
     sounds.questionReveal();
   };
@@ -2128,7 +2185,7 @@ function QuizBuzzerRenderer({ content, screen, sessionId }: {
   if (screen === "screen1" || screen === "screen2") {
     const team = screen === "screen1" ? "team1" : "team2";
     const name = team === "team1" ? team1Name : team2Name;
-    const color = team === "team1" ? "var(--cyan)" : "var(--orange)";
+    const color = colourOf(team);
     const isMe = state.buzzed === team;
     const other = state.buzzed && !isMe;
     return (
@@ -2167,15 +2224,15 @@ function QuizBuzzerRenderer({ content, screen, sessionId }: {
   }
 
   // ── Host view: question, scores, controls
-  const resetBuzz = () => broadcast({ ...state, buzzed: null });
+  const resetBuzz = () => broadcast({ ...state, buzzed: null, by: null });
   const award = (team: "team1" | "team2", n: number) => {
     const scores = { ...state.scores, [team]: Math.max(0, state.scores[team] + n) };
-    broadcast({ ...state, scores, buzzed: null });
+    broadcast({ ...state, scores, buzzed: null, by: null });
   };
-  const resetScores = () => broadcast({ ...state, buzzed: null, scores: { team1: 0, team2: 0 } });
+  const resetScores = () => broadcast({ ...state, buzzed: null, by: null, scores: { team1: 0, team2: 0 } });
   const goQuestion = (delta: number) => {
     const next = Math.max(0, Math.min(questions.length - 1, state.currentQuestion + delta));
-    broadcast({ ...state, currentQuestion: next, buzzed: null });
+    broadcast({ ...state, currentQuestion: next, buzzed: null, by: null });
   };
 
   return (
@@ -2187,7 +2244,7 @@ function QuizBuzzerRenderer({ content, screen, sessionId }: {
       <div className="grid grid-cols-2 gap-8 w-full max-w-4xl">
         {(["team1", "team2"] as const).map((t) => {
           const isBuzzed = state.buzzed === t;
-          const color = t === "team1" ? "var(--cyan)" : "var(--orange)";
+          const color = colourOf(t);
           const name = t === "team1" ? team1Name : team2Name;
           return (
             <div key={t}
@@ -2196,6 +2253,7 @@ function QuizBuzzerRenderer({ content, screen, sessionId }: {
               <div className="text-sm uppercase tracking-[0.3em]" style={{ color }}>{name}</div>
               <div className="text-8xl font-black tabular-nums" style={{ color }}>{state.scores[t]}</div>
               {isBuzzed && <div className="text-2xl font-extrabold uppercase tracking-widest animate-pulse" style={{ color }}>BUZZED IN!</div>}
+              {isBuzzed && state.by && <div className="text-3xl font-extrabold">{state.by}</div>}
               <div className="flex gap-2 mt-2">
                 <Button onClick={() => award(t, 1)} className="h-10 px-4 text-sm font-bold">+1</Button>
                 <Button onClick={() => award(t, 5)} variant="outline" className="h-10 px-4 text-sm font-bold">+5</Button>
@@ -2225,6 +2283,96 @@ function QuizBuzzerRenderer({ content, screen, sessionId }: {
           className="h-12 px-6 text-sm uppercase tracking-widest font-bold border-destructive/40 text-destructive hover:bg-destructive/10">
           Reset Scores
         </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The buzzer on a learner's own tablet: Blue v Red, the team fixed at join.
+ * The tablet only sends "buzz" (with its team, name and the question number);
+ * the Host decides who was first and sends the result to everyone.
+ */
+function TabletBuzzer({ content, sessionId }: {
+  content: { question?: string; questions?: string[] };
+  sessionId?: string;
+}) {
+  const tablet = useTablet()!;
+  const questions = buzzQuestions(content);
+  const mine = tablet.me.team === "blue" ? "team1" : "team2";
+  const colour = TEAM[tablet.me.team].colour;
+  const [state, setState] = useState<QuizState>({ buzzed: null, scores: { team1: 0, team2: 0 }, currentQuestion: 0, by: null });
+  const [pressedQ, setPressedQ] = useState<number | null>(null);
+  const channelRef = useRef<RealtimeChannel | null>(null);
+
+  useEffect(() => {
+    if (!sessionId) return;
+    const ch = supabase.channel(`quiz:${sessionId}`, { config: { broadcast: { self: false } } });
+    channelRef.current = ch;
+    ch.on("broadcast", { event: "quiz_state" }, ({ payload }: { payload: QuizState }) => {
+      setState({ buzzed: payload.buzzed ?? null, scores: payload.scores ?? { team1: 0, team2: 0 }, currentQuestion: payload.currentQuestion ?? 0, by: payload.by ?? null });
+    });
+    let t: number | undefined;
+    ch.subscribe((status) => {
+      // Spread forty tablets' "what's the score?" over a second and a half.
+      if (status === "SUBSCRIBED")
+        t = window.setTimeout(() => ch.send({ type: "broadcast", event: "quiz_sync_request", payload: {} }), 200 + Math.random() * 1500);
+    });
+    return () => { window.clearTimeout(t); supabase.removeChannel(ch); channelRef.current = null; };
+  }, [sessionId]);
+
+  const q = state.currentQuestion;
+  const pressed = pressedQ === q;
+  const press = () => {
+    if (state.buzzed || pressed || tablet.inputPaused) return;
+    setPressedQ(q);
+    channelRef.current?.send({ type: "broadcast", event: "buzz", payload: { team: tablet.me.team, name: tablet.me.name, q } });
+  };
+
+  const other = mine === "team1" ? "red" : "blue";
+  const status = state.buzzed
+    ? state.buzzed === mine
+      ? state.by === tablet.me.name
+        ? "You buzzed first!"
+        : `${state.by ?? "Your team"} buzzed first for the ${TEAM[tablet.me.team].name}`
+      : `The ${TEAM[other].name} buzzed first`
+    : pressed
+      ? "Buzzed. Waiting…"
+      : "";
+  const won = state.buzzed === mine;
+
+  return (
+    <div className="h-screen w-full bg-immersive flex flex-col p-[2.5vmin] gap-[2vmin] overflow-hidden">
+      <div className="text-center shrink-0">
+        <div className="text-[clamp(11px,1.8vmin,15px)] uppercase tracking-[0.4em] text-muted-foreground">
+          {questions.length > 1 ? `Question ${q + 1} of ${questions.length}` : "Quiz"}
+        </div>
+        {questions[q] && <div className="text-[clamp(18px,3.6vmin,36px)] font-bold mt-1 leading-snug line-clamp-3">{questions[q]}</div>}
+      </div>
+      <button
+        type="button"
+        onClick={press}
+        disabled={Boolean(state.buzzed) || pressed || tablet.inputPaused}
+        className="flex-1 min-h-0 rounded-[6vmin] border-[1vmin] font-black uppercase tracking-[0.3em] text-[clamp(40px,13vmin,140px)] transition-transform active:scale-[0.97] disabled:opacity-60"
+        style={{
+          borderColor: colour,
+          background: won || pressed ? colour : `color-mix(in oklab, ${colour} 22%, #0b1020)`,
+          color: won || pressed ? "#fff" : colour,
+        }}
+      >
+        {state.buzzed ? (won ? "✓" : "Locked") : pressed ? "✓" : "Buzz"}
+      </button>
+      <div className="shrink-0 text-center min-h-[1.5em] text-[clamp(16px,3vmin,28px)] font-extrabold">{status}</div>
+      <div className="shrink-0 grid grid-cols-2 gap-[2vmin] text-center">
+        {(["team1", "team2"] as const).map((t) => {
+          const team = t === "team1" ? TEAM.blue : TEAM.red;
+          return (
+            <div key={t} className="rounded-2xl border-2 py-[1.2vmin] bg-[#0b1020]" style={{ borderColor: team.colour }}>
+              <div className="text-[clamp(10px,1.6vmin,14px)] uppercase tracking-widest text-muted-foreground">{team.name}</div>
+              <div className="text-[clamp(24px,5vmin,48px)] font-extrabold tabular-nums" style={{ color: team.colour }}>{state.scores[t]}</div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

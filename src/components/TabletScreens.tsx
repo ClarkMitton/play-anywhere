@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { db } from "@/lib/account";
 import { checkProfanity, PROFANITY_MESSAGE } from "@/lib/profanity";
-import { iconFor, sendMessage, submitResponse, type Me } from "@/lib/tablet";
+import { iconFor, sendMessage, submitResponse, TEAM, type Me, type PairRole } from "@/lib/tablet";
 
 /** Holds a lesson slide on a learner's screen, fitted to the visible area (styles.css .tablet-fit). */
 export function TabletStage({ children }: { children: ReactNode }) {
@@ -300,6 +300,64 @@ export function Finished({ me }: { me: Me | null }) {
       <h1 className="font-extrabold text-glow mt-2" style={{ fontSize: "clamp(1.8rem, 7vmin, 3.4rem)" }}>Lesson finished</h1>
       <p className="text-muted-foreground mt-2" style={{ fontSize: "clamp(1rem, 3vmin, 1.5rem)" }}>Well done{me ? `, ${me.name}` : ""}!</p>
       <Button className="mt-6 h-14 px-8 text-lg" onClick={() => window.location.replace("/join")}>Join another class</Button>
+    </Centre>
+  );
+}
+
+// ── Teams and pairs ──────────────────────────────────────────────────────
+
+/** A thin strip above the slide: which team, or which partner (with a way to change it). */
+export function GroupBanner({ kind, me, role, onChange }: {
+  kind: "teams" | "pairs"; me: Me; role?: PairRole | null; onChange?: () => void;
+}) {
+  if (kind === "teams") {
+    const t = TEAM[me.team];
+    return (
+      <div className="shrink-0 text-center font-extrabold text-white py-[1.2dvh] text-[clamp(14px,2.6vmin,24px)] tracking-wide"
+        style={{ background: t.colour }}>
+        You are on the {t.name}
+      </div>
+    );
+  }
+  return (
+    <div className="shrink-0 flex items-center justify-center gap-3 py-[1vh] px-3 text-[clamp(14px,2.6vmin,24px)] font-extrabold bg-[color:var(--cyan)] text-black">
+      <span>You are Partner {role ?? "?"}</span>
+      {onChange && (
+        <button type="button" onClick={onChange}
+          className="rounded-full bg-black/80 text-white px-[2vmin] py-[0.6vmin] text-[clamp(12px,2vmin,18px)] font-bold">
+          Change
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Pair work: the learner and the person they sit with decide who is 1 and who
+ * is 2, and each presses their number. Shown on the first Pairs slide and
+ * whenever they press Change. Partner 1 and 2 see different things.
+ */
+export function ChoosePartner({ current, onChoose }: { current: PairRole | null; onChoose: (r: PairRole) => void }) {
+  return (
+    <Centre>
+      <div className="text-[clamp(12px,2vmin,16px)] uppercase tracking-[0.4em] text-[color:var(--cyan)]">Pair work</div>
+      <h1 className="text-[clamp(26px,5.5vmin,52px)] font-extrabold text-glow mt-2 leading-tight">
+        Work with the person next to you
+      </h1>
+      <p className="text-[clamp(15px,2.8vmin,24px)] text-muted-foreground mt-[2dvh]">
+        Decide who is 1 and who is 2. You will each see different things, so talk to each other.
+      </p>
+      <div className="mt-[4dvh] grid grid-cols-2 gap-[3vmin] max-w-[70vmin] mx-auto">
+        {(["1", "2"] as const).map((r) => (
+          <button key={r} type="button" onClick={() => onChoose(r)}
+            className={`rounded-[4vmin] border-[0.8vmin] py-[4vmin] font-black transition-transform active:scale-95 ${
+              current === r ? "bg-[color:var(--cyan)] text-black border-[color:var(--cyan)]" : "bg-[#0b1020] border-[color:var(--cyan)]/60 text-[color:var(--cyan)]"
+            }`}>
+            <div className="text-[clamp(14px,2.6vmin,22px)] font-bold">I'm</div>
+            <div className="text-[clamp(56px,14vmin,140px)] leading-none">{r}</div>
+          </button>
+        ))}
+      </div>
     </Centre>
   );
 }
