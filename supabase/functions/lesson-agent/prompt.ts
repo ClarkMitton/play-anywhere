@@ -99,6 +99,24 @@ SCREEN RULES
 - host_timer and audio are host-only.
 ═══════════════════════════════════════════════════════════════`;
 
+// Agent-only (not in _shared/lessonPromptBlocks.ts): tablet lessons.
+const TABLET_RULES = `
+═══════════════════════════════════════════════════════════════
+IF IT RUNS ON TABLETS (the teacher picked "Tablets" or "Both" for "Where will it run?")
+Every learner has a tablet and the class shares one big screen. There are no walk-up touch
+screens, so there are no "trips to the touch screens": everyone takes part at once, from their seat.
+- screen1 is "the tablet". Every tablet shows screen1. Make screen2 identical to screen1.
+- Every tablet step still gives the learner something to do (a vote, a word, an answer, a drawing,
+  a task in large words). Never "look at the big screen".
+- Never use quiz_buzzer, rotation_timer, hazard_hotspots, spot_difference or questions_answers:
+  they need the room's two touch screens. Use question_round, voting, word_cloud or a whiteboard.
+- Video and sound go on the big screen only (host). The tablets show what to listen or watch for.
+- A Wordwall or Canva Code game on the tablets is fine: each learner plays their own copy.
+- Word clouds and boards fill quickly with 30+ learners: one word each is plenty; keep prompts short.
+- Pairs and teams are not available yet; say "with the person next to you" for talk tasks.
+For "Both", follow these rules: they also work in the immersive room.
+═══════════════════════════════════════════════════════════════`;
+
 const MEDIA_RULES = `
 ═══ USING THE TEACHER'S RESOURCES ═══
 - Be honest about what you have. If anything is listed under COULD NOT READ, say so in the first
@@ -514,6 +532,7 @@ Finding videos:
 
 ${ROOM_BLOCK}
 ${CATALOGUE}
+${TABLET_RULES}
 ${MEDIA_RULES}
 ${BRIEF}
 ${WAYS}
@@ -538,6 +557,7 @@ ${briefBlock(brief)}
 
 ${ROOM_BLOCK}
 ${CATALOGUE}
+${TABLET_RULES}
 ${MEDIA_RULES}
 ${WAYS}
 ${CHECKLIST}

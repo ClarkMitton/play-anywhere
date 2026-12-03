@@ -648,7 +648,7 @@ function AgentPage() {
     if (!draft || working) return;
     setBusy("saving");
     try {
-      const id = await saveAgentLesson(draft);
+      const id = await saveAgentLesson(draft, deliveryFromChat(messages));
       try {
         setHistory(writeAgentConversation(localStorage, conversation([...createdLessonIds, id])));
         setCreatedLessonIds((ids) => [...ids, id]);
@@ -909,9 +909,31 @@ function AgentPage() {
 // ── The essentials, asked before the first plan ──
 // The page asks these itself (no AI, so it always happens), and only the ones
 // the teacher's first message has not already answered.
+const WHERE_Q = "Where will it run?";
+const WHERE_ROOM = "Immersive room (big screen + 2 touch screens)";
+const WHERE_TABLETS = "Tablets (big screen + a tablet each)";
+const WHERE_BOTH = "Both";
+
+/** What the teacher said about where the lesson runs, for lessons.delivery. */
+function deliveryFromChat(messages: AgentMessage[]): "room" | "tablet" | "both" {
+  const said = messages.filter((m) => m.role === "user").map((m) => m.content).join("\n");
+  // The choices card sends "Where will it run?" then "- <answer>" on the next line.
+  const at = said.lastIndexOf(WHERE_Q);
+  const picked = at >= 0 ? said.slice(at + WHERE_Q.length).trim().split("\n")[0].replace(/^-\s*/, "").trim() : "";
+  if (picked === WHERE_BOTH) return "both";
+  if (picked === WHERE_TABLETS) return "tablet";
+  if (picked === WHERE_ROOM) return "room";
+  if (/\b(on|with|using) (the )?tablets\b/i.test(said))
+    return /immersive room|touch screens? too|\bboth\b/i.test(said) ? "both" : "tablet";
+  return "room";
+}
+
 const FEATURES = ["Wordwall or games on the touch screens", "Buzzer quiz (two teams)", "Wheel spinner", "Drawing on the whiteboard", "Vote or word cloud", "Video clips", "Tasks at the tables", "Background music"];
 
 const ESSENTIALS: { test: RegExp; q: string; options: string[]; multi?: boolean }[] = [
+  // Where it runs decides the screen rules (TABLETS in the agent's prompt) and
+  // what the lesson is marked as made for (deliveryFromChat).
+  { test: /\btablets?\b|immersive room/i, q: WHERE_Q, options: [WHERE_ROOM, WHERE_TABLETS, WHERE_BOTH] },
   { test: /\b\d+\s*(min|mins|minute|minutes|hour|hours|hr|hrs)\b|\bhalf an hour\b|\ban hour\b/i, q: "How long is the session?",
     options: ["20 minutes", "30 minutes", "45 minutes", "1 hour", "1 hour 30", "2 hours"] },
   { test: /pre-?entry|\bentry\s*[123e]\b|\bE[123]\b|\blevel\s*[1-3l]\b|\bL[1-3]\b|\bGCSE\b|functional skills|\bHE\b/i, q: "What level are the learners?",

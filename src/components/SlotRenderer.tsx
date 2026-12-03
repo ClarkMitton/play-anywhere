@@ -2663,7 +2663,19 @@ function WhiteboardHost({ content, sessionId }: { content: WhiteboardContent; se
           void supabase.from("participants" as never).select("id,name").eq("id" as never, shot.participant as never).maybeSingle()
             .then(({ data: p }) => { const x = p as { id: string; name: string } | null; if (x) setNames(n => ({ ...n, [x.id]: x.name })); });
       }).subscribe();
-    return () => { cancelled = true; supabase.removeChannel(ch); };
+    // The tutor's phone remote can show or hide drawings after previewing them
+    // privately (components/DrawingsRemote.tsx).
+    const ctl = supabase.channel(`board-control:${sessionId}`);
+    ctl.on("broadcast", { event: "board_show" }, ({ payload }) => {
+      const ids = (payload as { ids?: string[] })?.ids ?? [];
+      setShownIds(prev => new Set([...prev, ...ids]));
+    });
+    ctl.on("broadcast", { event: "board_hide" }, ({ payload }) => {
+      const id = (payload as { id?: string })?.id;
+      if (id) setShots(prev => prev.filter(x => x.id !== id));
+    });
+    ctl.subscribe();
+    return () => { cancelled = true; supabase.removeChannel(ch); supabase.removeChannel(ctl); };
   }, [sessionId, key]);
 
   const hide = async (id: string) => { if (await hideResponses([id])) setShots(p => p.filter(x => x.id !== id)); };

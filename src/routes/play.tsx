@@ -25,6 +25,7 @@ import {
   type Me,
 } from "@/lib/tablet";
 import { checkProfanity, PROFANITY_MESSAGE } from "@/lib/profanity";
+import { ROOM_ONLY_TYPES } from "@/lib/tabletCheck";
 
 export const Route = createFileRoute("/play")({
   head: () => ({ meta: [{ title: "My lesson · Digital Learning Portal" }] }),
@@ -46,8 +47,8 @@ type PlayState = {
   me: Me;
 };
 
-/** Activities that need the room's two touch screens; tablets support them in a later step. */
-const ROOM_ONLY = new Set(["quiz_buzzer", "rotation_timer", "hazard_hotspots", "spot_difference", "questions_answers"]);
+/** Activities that need the room's two touch screens (see lib/tabletCheck.ts). */
+const ROOM_ONLY = ROOM_ONLY_TYPES;
 
 const jitter = () => Math.random() * 2000;
 

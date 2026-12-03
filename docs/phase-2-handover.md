@@ -477,7 +477,7 @@ One SQL script with a rollback script, run after packages 1 to 3 are live and ch
 
 Done when: with only the public key, a script cannot delete or edit a lesson, cannot create a session, cannot upload to `lesson-media`, and cannot call the lesson agent; the room, the remote and the day plan all still work for a signed-in tutor.
 
-### Package 5: tablet mode, core. 5a BUILT 3 December 2026, not yet pushed; 5b still to do
+### Package 5: tablet mode, core. 5a BUILT and pushed 3 December 2026 (`129c433`); 5b BUILT, not yet pushed
 
 Clark has not run 04b (the lock) yet; 5a works with or without it.
 
@@ -506,13 +506,23 @@ Clark has not run 04b (the lock) yet; 5a works with or without it.
 
 **Checked:** type check, build, 32 tests, and in the browser the `/join` keypad at tablet size, `/play` without a class going back to `/join`, and a code failing politely before the SQL. **Not checked:** a real tablet class, which needs the SQL and a signed-in tutor; nothing after joining has been seen working.
 
-**5b, still to do:**
-- The designer's two-box tablet view and grouping picker.
-- The tablet check (a pure function with tests) enforced at launch.
-- The lesson agent's tablet question and rules.
-- Drawings previewed on the phone before showing.
-- Teams and pairs (package 9).
-- Then the package 6 load test, before any real class.
+**5b, built 3 December 2026 (no new SQL):**
+- **Tablet check.** `src/lib/tabletCheck.ts`, with tests, is the one set of rules.
+  - "Stop" for room-only types on any side tablets see, or on the Host (hotspots, spot the difference and Q&A drive the screens from the Host).
+  - "Warn" for video or sound on the tablet side.
+  - "Warn" for different Screen 1 and Screen 2 content with grouping `everyone`.
+  - It is used by a banner in the Stage Designer for lessons made for tablets or both, and by a confirm box on "Run with tablets". `/play` uses its `ROOM_ONLY_TYPES`.
+- **Designer.** The banner says every tablet shows the Touch Screen 1 box. Design Screen 1 as the tablet and mirror it to Screen 2. A separate two-box editor was not built: the existing three boxes plus the banner do the job without restructuring a 3,200-line file.
+- **Lesson agent.**
+  - The page asks "Where will it run?" (room, tablets or both) with the other essentials. `deliveryFromChat` sets `lessons.delivery` on save.
+  - The agent prompt has `TABLET_RULES`: screen1 is the tablet, screen2 is the same, no room-only types, media on the Host only, and no pairs or teams yet. It is agent-only and kept out of `_shared/lessonPromptBlocks.ts`, which must stay identical to the canonical blocks.
+- **Drawings on the phone.** During a whiteboard slide in a tablet class, the remote shows every drawing unblurred with the learner's name. Show (one or all) and Hide act on the Host grid through broadcasts on `board-control:<session>` (`src/components/DrawingsRemote.tsx`, with the listener in `WhiteboardHost`).
+
+**Not checked** (needs sign-in and a live class): the designer banner, the Run warning, the agent question, and the remote drawings.
+
+**Still to do after 5b:**
+- A grouping picker in the designer (only useful once package 9 brings teams and pairs).
+- The package 6 load test, before any real class.
 
 Original scope:
 

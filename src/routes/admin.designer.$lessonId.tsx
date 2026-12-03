@@ -4,6 +4,7 @@
 // All slot mutations auto-save after 1.5 s idle, plus an explicit Save button.
 
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { tabletIssues } from "@/lib/tabletCheck";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -144,6 +145,7 @@ type SlotDef = {
   lead_phase: string | null;
   name: string | null;
   screen_delay_secs: number;
+  tablet_grouping?: string;
   host_content: ContentDef;
   screen1_content: ContentDef;
   screen2_content: ContentDef;
@@ -161,6 +163,7 @@ type LessonRow = {
   title: string;
   ai_generated?: boolean;
   ai_notes?: AiNotes | null;
+  delivery?: "room" | "tablet" | "both";
 };
 
 type ActiveScreen = "host" | "screen1" | "screen2";
@@ -206,6 +209,40 @@ function slotPx(_mins: number): number {
 // ─────────────────────────────────────────────
 // AI draft banner
 // ─────────────────────────────────────────────
+
+/**
+ * For a lesson made for tablets. Every tablet shows the Screen 1 box (Screen 2
+ * is only used once teams and pairs arrive), so design Screen 1 as "the
+ * tablet". Lists what the tablet check finds; it is checked again when a
+ * tutor presses Run with tablets.
+ */
+function TabletCheckBanner({ slots, delivery }: { slots: SlotDef[]; delivery: "tablet" | "both" }) {
+  const issues = tabletIssues(slots);
+  return (
+    <div className="mx-5 mt-3 rounded-xl border border-[color:var(--cyan)]/40 bg-[color:var(--cyan)]/5 px-4 py-3 text-sm">
+      <div className="font-bold">
+        📱 Made for {delivery === "both" ? "the room and tablets" : "tablets"}: every tablet shows the Touch Screen 1 box.
+        {delivery === "tablet" && " Keep Screen 2 the same (Mirror TS1 → TS2) so the lesson also runs in the room."}
+      </div>
+      {issues.length === 0 ? (
+        <div className="text-[color:var(--success)] mt-1">Tablet check: every slide works on tablets.</div>
+      ) : (
+        <details className="mt-1">
+          <summary className="cursor-pointer">
+            Tablet check: {issues.filter((i) => i.level === "stop").length} won't work, {issues.filter((i) => i.level === "warn").length} to look at
+          </summary>
+          <ul className="mt-2 space-y-1">
+            {issues.map((i, n) => (
+              <li key={n} className={i.level === "stop" ? "text-[color:var(--orange)]" : "text-muted-foreground"}>
+                Slide {i.slide}{i.name ? ` (${i.name})` : ""}: {i.message}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}
 
 function AiDraftBanner({ notes }: { notes: AiNotes | null }) {
   const [open, setOpen] = useState(false);
@@ -335,7 +372,7 @@ function DesignerPage() {
       const [{ data: l }, { data: s }] = await Promise.all([
         supabase
           .from("lessons")
-          .select("id, title, ai_generated, ai_notes")
+          .select("id, title, ai_generated, ai_notes, delivery" as "id, title, ai_generated, ai_notes")
           .eq("id", lessonId)
           .single(),
         supabase
@@ -620,6 +657,9 @@ function DesignerPage() {
 
       {/* AI draft notice — a label, not a gate: the lesson can still be taught */}
       {lesson?.ai_generated && <AiDraftBanner notes={lesson.ai_notes ?? null} />}
+
+      {/* Lessons made for tablets: what each tablet shows, and what will not work */}
+      {(lesson?.delivery === "tablet" || lesson?.delivery === "both") && <TabletCheckBanner slots={slots} delivery={lesson.delivery} />}
 
       {/* Screen mockups */}
       <ScreenMockupsRow

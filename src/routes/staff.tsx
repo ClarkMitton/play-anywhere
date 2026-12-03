@@ -11,6 +11,7 @@ import { RequireAccess, useSignedIn } from "@/components/RequireAccess";
 import { db, personName, readStaffRoom, signOut, STAFF_ROOM_KEY, startSession } from "@/lib/account";
 import { CATEGORIES, LEVELS, hasLevels, filterLessons } from "@/lib/categories";
 import type { Room } from "@/components/admin/RoomsTab";
+import { describeIssues, tabletIssues, type CheckSlot } from "@/lib/tabletCheck";
 
 export const Route = createFileRoute("/staff")({
   head: () => ({ meta: [{ title: "My lessons · Digital Learning Portal" }] }),
@@ -95,6 +96,25 @@ function StaffHome() {
   };
 
   const run = async (lessonId: string, mode: "room" | "tablet" = "room") => {
+    if (mode === "tablet") {
+      // Warn about slides that will not work on tablets before the class sees them.
+      const { data: slots } = await db()
+        .from("slots")
+        .select("order_index, name, tablet_grouping, host_content, screen1_content, screen2_content")
+        .eq("lesson_id", lessonId)
+        .is("session_id", null)
+        .order("order_index");
+      const issues = tabletIssues((slots ?? []) as CheckSlot[]);
+      if (
+        issues.length &&
+        !window.confirm(`Some slides will not work as planned on tablets:
+
+${describeIssues(issues)}
+
+Run with tablets anyway?`)
+      )
+        return;
+    }
     setLaunching(lessonId);
     try {
       const s = await startSession(lessonId, "live", rooms.some((r) => r.id === roomId) ? roomId : null, mode);

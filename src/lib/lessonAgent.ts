@@ -614,7 +614,7 @@ export function validateAgentBuild(
   return { ok: true, draft: { session: result.session, ambientUrl: ambient, level, warnings: [...roomFixes, ...result.warnings] } };
 }
 
-export async function saveAgentLesson(draft: AgentDraft): Promise<string> {
+export async function saveAgentLesson(draft: AgentDraft, delivery: "room" | "tablet" | "both" = "room"): Promise<string> {
   const { session } = draft;
   const { data: lesson, error } = await supabase
     .from("lessons")
@@ -627,6 +627,8 @@ export async function saveAgentLesson(draft: AgentDraft): Promise<string> {
       resource_bucket: [],
       ai_generated: true,
       generated_at: new Date().toISOString(),
+      // Room lessons leave the column out, so saving also works before package 5's SQL.
+      ...(delivery !== "room" ? { delivery } : {}),
       ai_notes: {
         ...session.teaching_notes,
         media_requests: session.media_requests,

@@ -11,6 +11,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Notice, RequireAccess, useSignedIn } from "@/components/RequireAccess";
 import { ModerationList, useRoster } from "@/components/TabletRoster";
+import { DrawingsRemote } from "@/components/DrawingsRemote";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { sessionChannel } from "@/lib/realtime";
@@ -362,6 +363,12 @@ function RemotePage() {
             {roster.events.length ? ` · ⚠ ${roster.events.length} blocked` : ""}
           </summary>
           <div className="mt-3 space-y-3">
+            {(session.state?.slot?.host as { type?: string } | undefined)?.type === "whiteboard" && (
+              <div>
+                <div className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Drawings (only you see these)</div>
+                <DrawingsRemote sessionId={sessionId} names={Object.fromEntries(roster.people.map((p) => [p.id, p.name]))} />
+              </div>
+            )}
             <ModerationList roster={roster} />
             <ul className="text-sm divide-y divide-border/40">
               {roster.people.map((p) => (
