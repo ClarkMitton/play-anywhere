@@ -2385,17 +2385,28 @@ async function hideResponses(ids: string[]) {
 
 /**
  * How many answers the big screen shows at once. With a class of 30+ tablets,
- * 30 drawings or notes on a wall is unreadable, so the tutor chooses: the
- * latest few, pages of a few, one at a time, or everything.
+ * 30 drawings or notes on a wall is unreadable, so the tutor chooses.
+ *
+ * It is never "the latest few": the fastest learners would be on the wall every
+ * time and the slowest would never be seen. Instead:
+ *  - reveal: the screen starts empty and the tutor reveals answers one at a
+ *    time (or three), each picked at random from those not yet shown, so the
+ *    order of arrival does not matter and nobody has to race;
+ *  - pages / one: the answers are shuffled once (a new arrival lands at a random
+ *    place), then shown a few or one at a time;
+ *  - all: everything, in the order it arrived.
  */
-type ShowMode = "latest" | "pages" | "one" | "all";
-const SHOW_LABEL: Record<ShowMode, string> = { latest: "Latest", pages: "A few at a time", one: "One at a time", all: "All" };
+type ShowMode = "reveal" | "pages" | "one" | "all";
+const SHOW_LABEL: Record<ShowMode, string> = { reveal: "Reveal one by one", pages: "A few at a time", one: "One at a time", all: "All" };
 
-function ShowControls({ modes, mode, setMode, page, pages, setPage, total }: {
+type Reveal = { shown: number; left: number; next: (n: number) => void; reset: () => void };
+
+function ShowControls({ modes, mode, setMode, page, pages, setPage, total, reveal }: {
   modes: ShowMode[]; mode: ShowMode; setMode: (m: ShowMode) => void;
-  page: number; pages: number; setPage: (p: number) => void; total: number;
+  page: number; pages: number; setPage: (p: number) => void; total: number; reveal?: Reveal;
 }) {
   const paged = mode === "pages" || mode === "one";
+  const btn = "rounded-full border border-border px-3 py-1.5 disabled:opacity-30 bg-card/60";
   return (
     <div className="flex flex-wrap items-center justify-center gap-2 shrink-0 text-sm">
       <div className="flex rounded-full border border-border overflow-hidden">
@@ -2404,25 +2415,59 @@ function ShowControls({ modes, mode, setMode, page, pages, setPage, total }: {
             className={`px-3 py-1.5 font-semibold ${mode === m ? "bg-[color:var(--cyan)] text-black" : "bg-card/60"}`}>{SHOW_LABEL[m]}</button>
         ))}
       </div>
+      {mode === "reveal" && reveal && (
+        <div className="flex items-center gap-2">
+          <button type="button" className={`${btn} !bg-[color:var(--cyan)] !text-black font-bold`} disabled={reveal.left <= 0} onClick={() => reveal.next(1)}>Reveal next</button>
+          <button type="button" className={btn} disabled={reveal.left <= 0} onClick={() => reveal.next(3)}>Reveal 3</button>
+          <button type="button" className={btn} disabled={reveal.shown <= 0} onClick={reveal.reset}>Start again</button>
+          <span className="tabular-nums text-muted-foreground">{reveal.shown} shown · {reveal.left} still to come</span>
+        </div>
+      )}
       {paged && pages > 1 && (
         <div className="flex items-center gap-2">
-          <button type="button" className="rounded-full border border-border px-3 py-1.5 disabled:opacity-30 bg-card/60" disabled={page <= 0} onClick={() => setPage(page - 1)}>← Back</button>
+          <button type="button" className={btn} disabled={page <= 0} onClick={() => setPage(page - 1)}>← Back</button>
           <span className="tabular-nums text-muted-foreground">{mode === "one" ? `${page + 1} of ${total}` : `Page ${page + 1} of ${pages}`}</span>
-          <button type="button" className="rounded-full border border-border px-3 py-1.5 disabled:opacity-30 bg-card/60" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Next →</button>
+          <button type="button" className={btn} disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Next →</button>
         </div>
       )}
     </div>
   );
 }
 
-/** Which of `items` to show for a mode. `per` is the page size for "pages" and the count for "latest". */
+/** Which of `items` to show for a mode (pages, one, all). `per` is the page size. Reveal is handled by useReveal. */
 function showSlice<T>(items: T[], mode: ShowMode, page: number, per: number): { shown: T[]; pages: number; page: number } {
-  if (mode === "all") return { shown: items, pages: 1, page: 0 };
-  if (mode === "latest") return { shown: items.slice(-per), pages: 1, page: 0 };
+  if (mode === "all" || mode === "reveal") return { shown: items, pages: 1, page: 0 };
   const size = mode === "one" ? 1 : per;
   const pages = Math.max(1, Math.ceil(items.length / size));
   const p = Math.min(page, pages - 1);
   return { shown: items.slice(p * size, p * size + size), pages, page: p };
+}
+
+/** The same answers in a random order that stays put; a new arrival lands at a random place, not at the end. */
+function useShuffled<T extends { id: string }>(items: T[]): T[] {
+  const keys = useRef(new Map<string, number>());
+  return useMemo(() => {
+    for (const i of items) if (!keys.current.has(i.id)) keys.current.set(i.id, Math.random());
+    return [...items].sort((a, b) => keys.current.get(a.id)! - keys.current.get(b.id)!);
+  }, [items]);
+}
+
+/** Answers the tutor has revealed so far, in the order revealed. Each pick is random among those not yet shown. */
+function useReveal<T extends { id: string }>(items: T[], onReveal?: (ids: string[]) => void) {
+  const [order, setOrder] = useState<string[]>([]);
+  const byId = useMemo(() => new Map(items.map(i => [i.id, i])), [items]);
+  const revealed = order.map(id => byId.get(id)).filter((x): x is T => !!x);
+  const left = items.filter(i => !order.includes(i.id)).length;
+  const next = (n: number) => {
+    const pool = items.filter(i => !order.includes(i.id));
+    const pick: string[] = [];
+    for (let k = 0; k < n && pool.length; k++) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id);
+    if (!pick.length) return;
+    setOrder(o => [...o, ...pick]);
+    onReveal?.(pick);
+  };
+  const reveal: Reveal = { shown: revealed.length, left, next, reset: () => setOrder([]) };
+  return { revealed, reveal };
 }
 
 function WordCloudHost({ content, sessionId, slotId }: {
@@ -2615,7 +2660,8 @@ function PadletHost({ content, sessionId, slotId }: {
   sessionId?: string; slotId?: string;
 }) {
   const [notes, setNotes] = useState<{ id: string; text: string }[]>([]);
-  const [mode, setMode] = useState<ShowMode>("latest");
+  // Until the tutor chooses: everything while it fits, otherwise reveal one by one.
+  const [chosen, setMode] = useState<ShowMode | null>(null);
   const [page, setPage] = useState(0);
   const key = padKey(content);
 
@@ -2645,8 +2691,12 @@ function PadletHost({ content, sessionId, slotId }: {
     return () => { cancelled = true; supabase.removeChannel(ch); };
   }, [sessionId, slotId, key]);
 
-  // Up to 12 notes at a time (one at a time in "One at a time").
-  const shownNotes = showSlice(notes, mode, page, 12);
+  const mode: ShowMode = chosen ?? (notes.length > 12 ? "reveal" : "all");
+  const shuffledNotes = useShuffled(notes);
+  const { revealed, reveal } = useReveal(notes);
+  const shownNotes = mode === "reveal"
+    ? { shown: revealed, pages: 1, page: 0 }
+    : showSlice(mode === "all" ? notes : shuffledNotes, mode, page, 12);
   return (
     <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col p-8 gap-6 animate-slot-in">
       <div className="text-center shrink-0">
@@ -2655,7 +2705,7 @@ function PadletHost({ content, sessionId, slotId }: {
         <div className="text-sm text-muted-foreground uppercase tracking-widest mt-3">{notes.length} response{notes.length === 1 ? "" : "s"}</div>
         {notes.length > 8 && (
           <div className="mt-3">
-            <ShowControls modes={["latest", "pages", "one", "all"]} mode={mode} setMode={setMode} page={shownNotes.page} pages={shownNotes.pages} setPage={setPage} total={notes.length} />
+            <ShowControls modes={["reveal", "pages", "one", "all"]} mode={mode} setMode={setMode} page={shownNotes.page} pages={shownNotes.pages} setPage={setPage} total={notes.length} reveal={reveal} />
           </div>
         )}
       </div>
@@ -2715,7 +2765,7 @@ function WhiteboardHost({ content, sessionId }: { content: WhiteboardContent; se
   const [shownIds, setShownIds] = useState<Set<string>>(new Set());
   const [names, setNames] = useState<Record<string, string>>({});
   const [big, setBig] = useState<BoardShot | null>(null);
-  const [mode, setMode] = useState<ShowMode>("pages");
+  const [mode, setMode] = useState<ShowMode>("reveal");
   const [page, setPage] = useState(0);
   const key = boardKey(content);
 
@@ -2769,12 +2819,18 @@ function WhiteboardHost({ content, sessionId }: { content: WhiteboardContent; se
 
   const hide = async (id: string) => { if (await hideResponses([id])) setShots(p => p.filter(x => x.id !== id)); };
   const tabletShots = shots.filter(x => x.participant);
+  const shuffledShots = useShuffled(tabletShots);
+  // Revealing a drawing also un-blurs it: the tutor has chosen to show it.
+  const { revealed, reveal } = useReveal(tabletShots, ids => setShownIds(s => new Set([...s, ...ids])));
 
   // A tablet class: a few drawings at a time (or one, or all), held until
   // shown, tap to enlarge. 30 drawings at once cannot be read from the back.
   if (tabletShots.length > 0) {
     const held = tabletShots.filter(x => !shownIds.has(x.id)).length;
-    const view = showSlice(tabletShots, mode, page, 6);
+    // Reveal: the six most recently revealed (the newest last). Pages and one: shuffled.
+    const view = mode === "reveal"
+      ? { shown: revealed.slice(-6), pages: 1, page: 0 }
+      : showSlice(mode === "all" ? tabletShots : shuffledShots, mode, page, 6);
     const one = mode === "one";
     return (
       <div className="h-screen w-full bg-immersive bg-grid flex flex-col px-6 pt-[3vh] pb-28 gap-3 overflow-hidden">
@@ -2784,9 +2840,14 @@ function WhiteboardHost({ content, sessionId }: { content: WhiteboardContent; se
             <Button onClick={() => setShownIds(new Set(tabletShots.map(x => x.id)))}>Show all ({held} held)</Button>
           )}
         </div>
-        <ShowControls modes={["pages", "one", "all"]} mode={mode} setMode={setMode} page={view.page} pages={view.pages} setPage={setPage} total={tabletShots.length} />
+        <ShowControls modes={["reveal", "pages", "one", "all"]} mode={mode} setMode={setMode} page={view.page} pages={view.pages} setPage={setPage} total={tabletShots.length} reveal={reveal} />
         <div className={`flex-1 min-h-0 grid gap-3 ${one ? "grid-cols-1" : mode === "all" ? "overflow-auto content-start" : "grid-cols-3 grid-rows-2"}`}
           style={mode === "all" ? { gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))" } : undefined}>
+          {mode === "reveal" && view.shown.length === 0 && (
+            <div className="col-span-3 row-span-2 flex items-center justify-center text-2xl text-muted-foreground text-center">
+              {tabletShots.length} drawing{tabletShots.length === 1 ? "" : "s"} in. Press “Reveal next” to show one, picked at random.
+            </div>
+          )}
           {view.shown.map((shot) => {
             const isShown = shownIds.has(shot.id);
             return (
