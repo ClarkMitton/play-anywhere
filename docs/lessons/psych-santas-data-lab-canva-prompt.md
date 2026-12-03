@@ -58,3 +58,52 @@ LOOK AND ACCESSIBILITY:
 
 - Play all three levels on a touch screen. Check the snapping and the hints.
 - Publish it and send the link. Step 11 then shows it on both touch screens.
+
+---
+
+# "Sort the sleigh: strengths and weaknesses of correlations"
+
+Used in step 19, straight after the Correlation or Cause? game show, on both touch
+screens (the class is already there). Teams drag each strength or weakness onto the
+festive explanation that matches it.
+
+```
+Build a single-page drag-and-drop activity for GCSE psychology students, used on large portrait touch screens (1080 by 1920) by a team standing together. British English. No em dashes. Festive. Plain HTML, CSS and JavaScript only: NO outside libraries, fonts, icon packs or sound files. No login. No timer.
+
+TITLE: Sort the sleigh
+SUBTITLE: Strengths and weaknesses of correlations. Drag each label onto the explanation it matches.
+
+LAYOUT:
+- At the top, a tray of six label tiles, shuffled.
+- Below, two columns of drop boxes: "STRENGTHS" (green header) and "WEAKNESSES" (red header), three boxes each. Each box shows its explanation text; the label tile drops into a slot at the top of the box.
+- On a tall screen the two columns stack (strengths first), each box full width.
+
+INTERACTION:
+- Drag a tile onto a box with a finger or mouse (use pointer events). ALSO allow tap a tile, then tap a box, for anyone who finds dragging hard.
+- A tile in a box can be dragged or tapped back to the tray.
+- A "Check our sleigh" button. Correct tiles turn green with a tick. Wrong tiles turn orange, wobble once and return to the tray. Show "4 of 6 correct".
+- When all six are right: gentle snowfall and the message "Sleigh sorted! Strengths: it shows us a link. Weaknesses: it cannot tell us why." plus a "Start again" button that reshuffles.
+
+THE SIX PAIRS (label tile → explanation box):
+STRENGTHS
+1. "Shows the direction and strength of a relationship" → "It tells us whether Christmas shopping hours and stress go up together, and how closely they are linked."
+2. "Can study things that would be unethical to change" → "We cannot make people stressed on purpose, but we can measure the stress they already have."
+3. "Quick and cheap: can use data that already exists" → "The café's till already records every hot chocolate sold, so no new study is needed."
+WEAKNESSES
+4. "Cannot show cause and effect" → "Cold weather and hot chocolate sales are linked, but the data alone cannot prove that one causes the other."
+5. "A third variable could explain the link" → "Streets with more lights have more cats, because longer streets have more houses."
+6. "Easy to misreport" → "A newspaper headline says: Christmas jumpers make you cleverer!"
+
+LOOK AND ACCESSIBILITY:
+- Christmas colours: cream background (#FAF5EB), deep green (#16653E), berry red (#C41E3A), gold (#D6A020), dark ink text (#1C2630).
+- Label tiles look like gift tags: rounded, with a small gold hole and string, at least 70px high, text at least 24px.
+- Explanation text at least 22px. Big, clear drop slots.
+- Everything fits on one portrait screen without scrolling. Also works on a landscape tablet.
+- No flashing. Snowfall is gentle and stops after a few seconds.
+- Test that all six can be dragged and placed before finishing.
+```
+
+## Before using it
+
+- Drag all six on a touch screen, try a wrong one, and check "Start again" reshuffles.
+- Publish it and send the link. Step 19 then shows it on both touch screens.

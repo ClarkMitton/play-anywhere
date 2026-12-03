@@ -16,9 +16,9 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 
 - **Built:** 3 December 2026
 - **For:** GCSE psychology, the last lesson before Christmas: fun first, with real exam content
-- **Length:** 60 minutes, 21 steps. Moves: tables, the corners game, the touch screens, back to the tables, the touch screens for the game show, tables for the exam answer
+- **Length:** 60 minutes, 22 steps. Moves: tables, the corners game, the touch screens, back to the tables, the touch screens for the game show, tables for the exam answer
 - **Source:** a teacher's outline (corners vote on festive correlations, make your own, a "Correlation or Cause?" game show). Clark chose design 1 of 3.
-- **Lesson file:** [psych-santas-data-lab.sql](psych-santas-data-lab.sql), plus the [Canva Code prompt](psych-santas-data-lab-canva-prompt.md) for "Plot it, elf!"
+- **Lesson file:** [psych-santas-data-lab.sql](psych-santas-data-lab.sql), plus the [Canva Code prompts](psych-santas-data-lab-canva-prompt.md) for "Plot it, elf!" and "Sort the sleigh"
 - **Pictures:** one Canva AI picture (the elves' data lab, with a deliberate mix of elves) and seven festive scattergraphs and axes drawn for the lesson, in `public/lessons/psych-santas-data-lab/` and the media storage
 - **Table packs:** none. Whiteboard tables yes, nothing printed.
 
@@ -30,6 +30,7 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 - **Make, then trick.** Tables invent a correlation, the stretch is to make it a trick (correlated, not causal), and two rotation rounds have other tables crack it.
 - **The rule arrives as a trap first.** "Do Christmas lights attract cats?" (a strong positive, explained by street length) comes just before the Screen 1 v Screen 2 game show, which ends on the key weakness itself.
 - **Every touch screen carries a task or a talk prompt,** and the build check rejects any that points at the big screen.
+- **Strengths and weaknesses as a game, not a list.** Added on request: straight after the game show, while teams are still at the screens, they drag three strengths and three weaknesses onto festive explanations (Canva Code), then write the exam answer. Earlier steps were trimmed to keep it at 60 minutes.
 - **Graphs drawn, not bought.** The scattergraphs were drawn in a festive style for the lesson, so only one Canva AI credit was used.
 
 ### Even better if (build)
