@@ -89,7 +89,7 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 - **For:** a Level 1 Motor Vehicle class, taught by a teacher using the room for the first time
 - **Length:** 60 minutes, 19 steps: Launch 8, Establish 23, Apply 11, Demonstrate 18
 - **Source:** none; built from the brief "basic engines, Level 1, main engine parts"
-- **Lesson file:** [engines-level-1.sql](engines-level-1.sql), with both Canva Code embed addresses already in
+- **Lesson file:** [engines-level-1.sql](engines-level-1.sql), plus [engines-level-1-links.sql](engines-level-1-links.sql) for the two Canva Code links
 - **Canva Code:** [engines-canva-code-prompts.md](engines-canva-code-prompts.md), Engine Explorer (steps 3 and 7) and Engine Detective (step 17)
 - **Pictures:** five engine diagrams drawn for the lesson (a numbered cutaway, the same labelled, the same with the air and fuel path, a tall numbered one to write on, and a tall one for the hotspot) in `public/lessons/engines-level-1/` and the media storage
 - **Table packs:** none. Whiteboard tables yes, nothing printed.
@@ -193,6 +193,7 @@ _To fill in after the lesson has been taught._
 - **The play-through found a room rule that had been missed in four lessons:** the big screen only shows whiteboard drawings (and shared-board posts) whose title and picture match the touch screens exactly. Different wording on the big screen means the drawings never appear. This lesson uses one content for all screens, and the build now refuses a whiteboard or shared board with different content per screen. The same mismatch is in `engines-level-1.sql`, `ohms-law-level-1.sql` and `phoebe-hair-skin-ph.sql` (and the old `ai-predicts.sql`, now deleted).
 - The desk pictures were first shown in split slides, which cropped them; they are now shown whole with the prompt as the title, so learners can check every detail.
 - **Clark's review, step by step,** changed: step 6 (drawing the scene, instead of a slide that listed what to look for), step 7 (tick what your drawing shares with the AI's), every touch screen (a prompt for that moment, never "the answer is on the big screen"; the build now rejects that wording), step 9 (the three words lead into circling assumptions and an ambiguous instruction from real life), step 12 (drawings beside the real pictures), round 2 (a modelled instruction instead of a pointless second swap) and step 16 (a game).
+- **Shape colours match the touch-screen pens** (black, blue, orange, green, red, purple: `WB_COLORS` in SlotRenderer.tsx), because the secret pictures and the model are drawn on the touch screens. The first versions had a yellow star and a yellow circle that nobody could draw.
 - Canva's picture credits cool down after one picture in a sitting.
 
 ### WWW in the room
