@@ -245,7 +245,7 @@ function LessonsTab() {
       if (!lastRun.has(r.lesson_id)) lastRun.set(r.lesson_id, r.created_at);
     }
     setLessons(
-      ((data ?? []) as Lesson[]).map((l) => ({ ...l, run_count: counts.get(l.id) ?? 0, last_run: lastRun.get(l.id) ?? null })),
+      ((data ?? []) as unknown as Lesson[]).map((l) => ({ ...l, run_count: counts.get(l.id) ?? 0, last_run: lastRun.get(l.id) ?? null })),
     );
     setLoading(false);
   }, []);
@@ -818,7 +818,7 @@ function CreateLessonModal({
       return;
     }
     reset();
-    onCreate(data as Lesson);
+    onCreate(data as unknown as Lesson);
   };
 
   return (
