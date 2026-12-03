@@ -98,7 +98,7 @@ export function UsageTab() {
     <div className="space-y-10">
       <section className="grid gap-4 grid-cols-2 md:grid-cols-4">
         <Tile label="Database" value={bytes(usage.database_bytes)} note={`Answers table ${bytes(usage.tables.responses)}`} />
-        <Tile label="Lesson media" value={bytes(media?.bytes)} note={`${media?.files ?? 0} files · drawings ${bytes(usage.whiteboard_bytes)}`} />
+        <Tile label="Lesson media" value={bytes(media?.bytes)} note={`${media?.files ?? 0} files · drawings ${bytes(usage.whiteboard_bytes + (usage.storage["session-uploads"]?.bytes ?? 0))}`} />
         <Tile label="Running now" value={String(usage.running_now)} note={`Limit ${settings.max_live_sessions}`} />
         <Tile label="AI calls" value={String(usage.ai_calls_today)} note={`today · ${usage.ai_calls_7_days} this week`} />
         <Tile label="Lessons" value={String(usage.lessons)} note={`${usage.lessons_archived} archived`} />

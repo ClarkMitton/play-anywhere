@@ -16,6 +16,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { preflight, json, corsHeaders } from "../_shared/cors.ts";
+import { requireAdmin } from "../_shared/requireAdmin.ts";
 import { findVideos, type FoundVideo, readGivenVideo, videosForModel, youTubeId } from "./videos.ts";
 import { readAnthropicStream, readChatCompletion, streamEventsResponse, type ToolCall, streamJsonResponse, type AgentEvent } from "./streaming.ts";
 import {
@@ -257,6 +258,9 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
     if (isRateLimited(ip, BURST_PER_MINUTE)) return json({ ok: false, error: "Too many requests in a row. Wait a minute." }, 429);
     // A Wordwall share link's embed address, for the screens. No AI involved.
     if (body?.mode === "embed") return json(await wordwallEmbed(String(body?.url ?? "")));
+    // Everything else spends AI credits: signed-in admins only.
+    const who = await requireAdmin(req);
+    if ("error" in who) return who.error;
 
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
     if (!apiKey) return json({ ok: false, error: "LOVABLE_API_KEY is not set on this project." }, 500);

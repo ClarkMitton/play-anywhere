@@ -319,6 +319,12 @@ function normaliseBrief(
 serve(async (req) => {
   const pre = preflight(req);
   if (pre) return pre;
+  // Retired 3 December 2026 (phase 2, package 4): the lesson agent replaced the
+  // one-shot generator, and this endpoint could be called by anyone. prompt.ts
+  // and recipes.ts stay: they are the canonical teaching blocks (AGENTS.md).
+  if (Deno.env.get("GENERATE_SESSION_ENABLED") !== "true") {
+    return json({ ok: false, error: "This generator has been retired. Use the lesson agent." }, 410);
+  }
 
   try {
     if (!isAllowedOrigin(req)) {

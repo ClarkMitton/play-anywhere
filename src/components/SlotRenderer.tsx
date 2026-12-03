@@ -2650,6 +2650,7 @@ type BoardStroke = { color: string; size: number; erase: boolean; points: { x: n
  * for fingers. Several people can draw at once, each finger its own stroke.
  */
 const WHITEBOARD_MAX_PX = 1280;
+const DRAWINGS_BUCKET = "session-uploads";
 const WHITEBOARD_JPEG_QUALITY = 0.7;
 
 function WhiteboardCanvas({ content, screen, sessionId }: {
@@ -2811,10 +2812,19 @@ function WhiteboardCanvas({ content, screen, sessionId }: {
     setSendState("sending");
     const blob = (await snapshot(true)) ?? (await snapshot(false));
     if (!blob) { setSendState("failed"); return; }
-    const path = `whiteboards/${sessionId}/${screen}-${Date.now()}.jpg`;
-    const { error } = await supabase.storage.from("lesson-media").upload(path, blob, { contentType: "image/jpeg" });
+    // session-uploads: 1 MB JPEGs, only into a running session's folder, and
+    // deleted by housekeeping with the class's other answers.
+    let bucket = DRAWINGS_BUCKET;
+    let path = `${sessionId}/${screen}-${Date.now()}.jpg`;
+    let { error } = await supabase.storage.from(bucket).upload(path, blob, { contentType: "image/jpeg" });
+    if (error && /bucket not found/i.test(error.message)) {
+      // Before 04a's SQL there is no session-uploads bucket: the old place.
+      bucket = "lesson-media";
+      path = `whiteboards/${path}`;
+      ({ error } = await supabase.storage.from(bucket).upload(path, blob, { contentType: "image/jpeg" }));
+    }
     if (error) { console.error("Whiteboard upload failed:", error); setSendState("failed"); return; }
-    const { data } = supabase.storage.from("lesson-media").getPublicUrl(path);
+    const { data } = supabase.storage.from(bucket).getPublicUrl(path);
     const { error: insertError } = await supabase.from("responses").insert({
       session_id: sessionId, slot_id: null, screen_role: screen,
       response_type: "whiteboard", response_data: { url: data.publicUrl, key: boardKey(content) } as never,

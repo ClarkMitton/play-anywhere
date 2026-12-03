@@ -447,7 +447,24 @@ Original scope:
 
 Done when: a session ended 8 days ago has no answers or drawings left but still appears in the report with correct figures; the Usage tab shows database size and storage per bucket.
 
-### Package 4: lock the doors
+### Package 4: lock the doors. BUILT 3 December 2026, not yet pushed
+
+Built in two SQL steps, so nothing breaks in between:
+- **`04a-prepare-for-lock.sql`** (additive; run before the push) adds `screen_connect(code, role)`, `can_drive_session(id)` and the `session-uploads` bucket (1 MB JPEGs, only into the folder of an active session).
+- **`04b-lock-the-doors.sql`** (run after the push and a successful lesson) locks the database. Lessons and slots: admin write. Sessions: update by owner or admin, delete by admin, no insert policy. Responses: read by owner or admin. `lesson-media`: admin manages; anyone may only add picture or sound files under `lessons/` (Clark's decision, so lesson building from Claude Code keeps working; there is no upsert, so use new file names); `text/html` is removed from the allowed types. `04b-lock-the-doors-rollback.sql` re-opens everything in an emergency. Both are mirrored in `supabase/migrations/20261203130000_lock_the_doors.sql`.
+
+Code changes:
+- Touch screens join through `screen_connect`, falling back to the old way if the function is missing.
+- Whiteboards upload to `session-uploads/<session>/`, falling back to `lesson-media/whiteboards/` if the bucket is missing. Housekeeping deletes drawings from both places.
+- `/host` and `/remote/$sessionId` need sign-in and show "started by someone else" to a tutor who is not the owner (admins are always allowed).
+- `lesson-agent` (except mode `embed`, which the screens use for Wordwall links) and `fetch-image` require an admin token; `src/lib/lessonAgent.ts` sends the signed-in token.
+- `generate-session` answers 410 unless `GENERATE_SESSION_ENABLED=true`. `admin.generate.tsx`, `generateSession.ts`, `GeneratedSessionReview.tsx` and `sessionWriter.ts` are removed; `generate-session/prompt.ts` and `recipes.ts` stay.
+
+Checked in the browser before 04a: `/host` asks for sign-in, and a touch screen with a wrong code says "Code not recognised" through the fallback. Not checked: anything after 04a and 04b, which needs the SQL run and a real lesson.
+
+Known edge: sessions started before package 2 have no `owner_id`, so after 04b only an admin can move them on. Start a fresh session instead.
+
+Original scope:
 
 One SQL script with a rollback script, run after packages 1 to 3 are live and checked.
 

@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { sessionChannel } from "@/lib/realtime";
 import { pollSession } from "@/lib/sessionSync";
+import { db } from "@/lib/account";
 import { sounds } from "@/lib/audio";
 import { CodeEntry } from "@/components/CodeEntry";
 import { SlotRenderer, type SlotContent } from "@/components/SlotRenderer";
@@ -70,51 +71,57 @@ export function ScreenJoin({ role, autoCode }: { role: "screen1" | "screen2"; au
   const [handover, setHandover] = useState<{ endsAt: number; nextTitle?: string } | null>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
 
-  const codeColumn = role === "screen1" ? "screen1_code" : "screen2_code";
-  const connectedColumn = role === "screen1" ? "screen1_connected" : "screen2_connected";
   const label = role === "screen1" ? "Touch Screen 1" : "Touch Screen 2";
 
-  const markConnected = useCallback(
-    async (id: string) => {
-      await supabase
-        .from("sessions")
-        .update({ [connectedColumn]: true } as never)
-        .eq("id", id);
+  // Touch screens are not signed in, so they cannot change session rows. They
+  // say "connected" through screen_connect(code, role), which also finds the
+  // session (docs/sql/phase2/04a-prepare-for-lock.sql).
+  const joinedCode = useRef<string | null>(null);
+  const connect = useCallback(
+    async (code: string) => {
+      type Row = { id: string; status: string; one_screen_mode: boolean };
+      const { data, error } = await db().rpc("screen_connect", { p_code: code, p_role: role });
+      if (error && /screen_connect|PGRST202|404/i.test(`${error.code} ${error.message}`)) {
+        // Before 04a's SQL there is no screen_connect: the old way, which works
+        // until 04b locks the sessions table.
+        const codeCol = role === "screen1" ? "screen1_code" : "screen2_code";
+        const { data: old, error: oldErr } = await supabase
+          .from("sessions")
+          .select("id, status, one_screen_mode")
+          .eq(codeCol, code)
+          .neq("status", "ended")
+          .maybeSingle();
+        if (old && !(role === "screen2" && old.one_screen_mode && old.status === "active"))
+          await supabase.from("sessions").update({ [`${role}_connected`]: true } as never).eq("id", old.id);
+        return { row: (old as Row | null) ?? null, error: oldErr };
+      }
+      const row = (Array.isArray(data) ? data[0] : data) as Row | undefined;
+      return { row: row ?? null, error };
     },
-    [connectedColumn],
+    [role],
   );
+  const markConnected = useCallback(async () => {
+    if (joinedCode.current) await connect(joinedCode.current);
+  }, [connect]);
 
   const join = async (code: string) => {
     setBusy(true);
     setError(null);
-    const { data, error: err } = await supabase
-      .from("sessions")
-      .select("id, status, one_screen_mode")
-      .eq(codeColumn, code)
-      .neq("status", "ended")
-      .maybeSingle();
-    if (err || !data) {
+    const { row, error: err } = await connect(code);
+    if (err || !row) {
       setBusy(false);
-      setError("Code not recognised");
+      setError(err ? "Could not connect — try again" : "Code not recognised");
       return;
     }
     // Step 13: block TS2 joining an active one_screen_mode session
-    if (role === "screen2" && data.one_screen_mode && data.status === "active") {
+    if (role === "screen2" && row.one_screen_mode && row.status === "active") {
       setBusy(false);
       setError("one_screen_mode");
       return;
     }
-    const { error: upErr } = await supabase
-      .from("sessions")
-      .update({ [connectedColumn]: true } as never)
-      .eq("id", data.id);
-    if (upErr) {
-      setBusy(false);
-      setError("Could not connect — try again");
-      return;
-    }
+    joinedCode.current = code;
     sounds.connect();
-    setSessionId(data.id);
+    setSessionId(row.id);
     setBusy(false);
     // Go fullscreen immediately — must be called within a user gesture chain
     document.documentElement.requestFullscreen().catch(() => {});
@@ -170,11 +177,11 @@ export function ScreenJoin({ role, autoCode }: { role: "screen1" | "screen2"; au
     // on a timer. The old 4-second write sent the whole session row to every
     // screen each time; nothing ever sets the flag back to false.
     ch.subscribe((status) => {
-      if (status === "SUBSCRIBED") void markConnected(sessionId);
+      if (status === "SUBSCRIBED") void markConnected();
     });
     const onWake = () => {
       if (document.visibilityState !== "visible") return;
-      void markConnected(sessionId);
+      void markConnected();
       void poller.refresh();
     };
     document.addEventListener("visibilitychange", onWake);
@@ -184,7 +191,7 @@ export function ScreenJoin({ role, autoCode }: { role: "screen1" | "screen2"; au
       poller.stop();
       supabase.removeChannel(ch);
     };
-  }, [sessionId, connectedColumn, markConnected]);
+  }, [sessionId, markConnected]);
 
   // Load lesson metadata when session has a lesson_id
   useEffect(() => {

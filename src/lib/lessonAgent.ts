@@ -111,9 +111,12 @@ async function streamAgent<T>(
   };
   const outcome = async (): Promise<AgentReply<T> | null> => {
     watch(FIRST_ANSWER_MS);
+    // The agent is admin-only: send the signed-in admin's token, not the public key.
+    const { data: auth } = await supabase.auth.getSession();
+    const token = auth.session?.access_token ?? PUBLIC_KEY;
     const res = await fetch(FUNCTION_URL, {
       method: "POST",
-      headers: { apikey: PUBLIC_KEY, Authorization: `Bearer ${PUBLIC_KEY}`, "Content-Type": "application/json" },
+      headers: { apikey: PUBLIC_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ ...body, ...(chosenModel() ? { model: chosenModel() } : {}), stream: true }),
       signal: controller.signal,
     });

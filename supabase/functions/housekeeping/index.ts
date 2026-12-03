@@ -45,15 +45,18 @@ Deno.serve(async (req) => {
     const clear: string[] = plan?.clear ?? [];
     const remove: string[] = plan?.remove ?? [];
 
+    // Drawings live in session-uploads/<session>/ (older ones in
+    // lesson-media/whiteboards/<session>/).
     let files = 0;
     for (const id of [...clear, ...remove]) {
-      const prefix = `whiteboards/${id}`;
-      const { data: list } = await admin.storage.from(BUCKET).list(prefix, { limit: 1000 });
-      const paths = (list ?? []).filter((f) => f.id).map((f) => `${prefix}/${f.name}`);
-      if (!paths.length) continue;
-      const { error } = await admin.storage.from(BUCKET).remove(paths);
-      if (error) console.error("Could not remove drawings for", id, error.message);
-      else files += paths.length;
+      for (const [bucket, prefix] of [["session-uploads", id], [BUCKET, `whiteboards/${id}`]]) {
+        const { data: list } = await admin.storage.from(bucket).list(prefix, { limit: 1000 });
+        const paths = (list ?? []).filter((f) => f.id).map((f) => `${prefix}/${f.name}`);
+        if (!paths.length) continue;
+        const { error } = await admin.storage.from(bucket).remove(paths);
+        if (error) console.error("Could not remove drawings for", id, error.message);
+        else files += paths.length;
+      }
     }
 
     const report = {

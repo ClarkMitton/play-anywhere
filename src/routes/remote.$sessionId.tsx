@@ -9,6 +9,7 @@
 // Each Prev/Next mutates ONE screen's index + content, leaving the others alone.
 
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Notice, RequireAccess, useSignedIn } from "@/components/RequireAccess";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { sessionChannel } from "@/lib/realtime";
@@ -25,7 +26,12 @@ export const Route = createFileRoute("/remote/$sessionId")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
-  component: RemotePage,
+  // Moving slides changes the session, which only its tutor (or an admin) may do.
+  component: () => (
+    <RequireAccess role="staff">
+      <RemotePage />
+    </RequireAccess>
+  ),
 });
 
 type ContentDef = { type: string; [k: string]: unknown };
@@ -43,6 +49,7 @@ type SlotRow = {
 type SessionRow = {
   id: string;
   lesson_id: string | null;
+  owner_id?: string | null;
   status: "waiting" | "active" | "ended";
   current_slot_index: number;
   state: {
@@ -69,6 +76,7 @@ function contentLabel(c: ContentDef | undefined): string {
 }
 
 function RemotePage() {
+  const me = useSignedIn();
   const { sessionId } = Route.useParams();
   const [session, setSession] = useState<SessionRow | null>(null);
   const [slots, setSlots] = useState<SlotRow[]>([]);
@@ -293,6 +301,10 @@ function RemotePage() {
         Loading session…
       </div>
     );
+  }
+
+  if (session.owner_id && session.owner_id !== me.account.id && !me.isAdmin) {
+    return <Notice title="This lesson was started by someone else">Sign in as the tutor who started it.</Notice>;
   }
 
   if (session.status === "ended") {

@@ -16,6 +16,7 @@ import { SessionEndScreen } from "@/components/SessionEndScreen";
 import { HostTimerOverlay, hostTimer } from "@/components/HostTimerOverlay";
 import { SessionHandover, readDayPlan, writeDayPlan, atToday, fmtTime } from "@/components/SessionHandover";
 import { Button } from "@/components/ui/button";
+import { Notice, RequireAccess, useSignedIn } from "@/components/RequireAccess";
 import { QRCodeSVG } from "qrcode.react";
 
 import type { RealtimeChannel } from "@supabase/supabase-js";
@@ -37,12 +38,19 @@ export const Route = createFileRoute("/host")({
     // slide bar and the fullscreen prompt so the frame shows only the lesson.
     preview: search.preview === "1" || search.preview === 1 ? ("1" as const) : undefined,
   }),
-  component: HostScreen,
+  // The Host moves the lesson on, which changes the session: only its tutor or
+  // an admin may. Touch screens need no sign-in.
+  component: () => (
+    <RequireAccess role="staff">
+      <HostScreen />
+    </RequireAccess>
+  ),
 });
 
 type SessionRow = {
   id: string;
   lesson_id: string | null;
+  owner_id?: string | null;
   host_code: string;
   screen1_code: string;
   screen2_code: string;
@@ -186,6 +194,7 @@ function AmbientMusic({ url, hostType }: { url?: string; hostType?: string }) {
 }
 
 function HostScreen() {
+  const me = useSignedIn();
   const { session: sessionParam, preview } = Route.useSearch();
   const inPreview = preview === "1";
   const navigate = useNavigate();
@@ -620,6 +629,10 @@ Cancel: keep this lesson running until then.`,
   const screen1Url = `${origin}/screen/1`;
   const screen2Url = `${origin}/screen/2`;
   const bothConnected = !!session?.screen1_connected && !!session?.screen2_connected;
+
+  if (session?.owner_id && session.owner_id !== me.account.id && !me.isAdmin) {
+    return <Notice title="This lesson was started by someone else">Sign in as the tutor who started it, or start your own from My lessons.</Notice>;
+  }
 
   // ── Ended ──────────────────────────────────────
 

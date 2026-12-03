@@ -22,7 +22,6 @@ import { Route as RemoteSessionIdRouteImport } from './routes/remote.$sessionId'
 import { Route as PreviewLessonIdRouteImport } from './routes/preview.$lessonId'
 import { Route as CardLessonIdRouteImport } from './routes/card.$lessonId'
 import { Route as AdminTestRouteImport } from './routes/admin.test'
-import { Route as AdminGenerateRouteImport } from './routes/admin.generate'
 import { Route as AdminAgentRouteImport } from './routes/admin.agent'
 import { Route as AdminPlanLessonIdRouteImport } from './routes/admin.plan.$lessonId'
 import { Route as AdminDesignerLessonIdRouteImport } from './routes/admin.designer.$lessonId'
@@ -92,11 +91,6 @@ const AdminTestRoute = AdminTestRouteImport.update({
   path: '/test',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminGenerateRoute = AdminGenerateRouteImport.update({
-  id: '/generate',
-  path: '/generate',
-  getParentRoute: () => AdminRoute,
-} as any)
 const AdminAgentRoute = AdminAgentRouteImport.update({
   id: '/agent',
   path: '/agent',
@@ -122,7 +116,6 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/staff': typeof StaffRoute
   '/admin/agent': typeof AdminAgentRoute
-  '/admin/generate': typeof AdminGenerateRoute
   '/admin/test': typeof AdminTestRoute
   '/card/$lessonId': typeof CardLessonIdRoute
   '/preview/$lessonId': typeof PreviewLessonIdRoute
@@ -141,7 +134,6 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/staff': typeof StaffRoute
   '/admin/agent': typeof AdminAgentRoute
-  '/admin/generate': typeof AdminGenerateRoute
   '/admin/test': typeof AdminTestRoute
   '/card/$lessonId': typeof CardLessonIdRoute
   '/preview/$lessonId': typeof PreviewLessonIdRoute
@@ -161,7 +153,6 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/staff': typeof StaffRoute
   '/admin/agent': typeof AdminAgentRoute
-  '/admin/generate': typeof AdminGenerateRoute
   '/admin/test': typeof AdminTestRoute
   '/card/$lessonId': typeof CardLessonIdRoute
   '/preview/$lessonId': typeof PreviewLessonIdRoute
@@ -182,7 +173,6 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/staff'
     | '/admin/agent'
-    | '/admin/generate'
     | '/admin/test'
     | '/card/$lessonId'
     | '/preview/$lessonId'
@@ -201,7 +191,6 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/staff'
     | '/admin/agent'
-    | '/admin/generate'
     | '/admin/test'
     | '/card/$lessonId'
     | '/preview/$lessonId'
@@ -220,7 +209,6 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/staff'
     | '/admin/agent'
-    | '/admin/generate'
     | '/admin/test'
     | '/card/$lessonId'
     | '/preview/$lessonId'
@@ -339,13 +327,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminTestRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/generate': {
-      id: '/admin/generate'
-      path: '/generate'
-      fullPath: '/admin/generate'
-      preLoaderRoute: typeof AdminGenerateRouteImport
-      parentRoute: typeof AdminRoute
-    }
     '/admin/agent': {
       id: '/admin/agent'
       path: '/agent'
@@ -372,7 +353,6 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminAgentRoute: typeof AdminAgentRoute
-  AdminGenerateRoute: typeof AdminGenerateRoute
   AdminTestRoute: typeof AdminTestRoute
   AdminDesignerLessonIdRoute: typeof AdminDesignerLessonIdRoute
   AdminPlanLessonIdRoute: typeof AdminPlanLessonIdRoute
@@ -380,7 +360,6 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAgentRoute: AdminAgentRoute,
-  AdminGenerateRoute: AdminGenerateRoute,
   AdminTestRoute: AdminTestRoute,
   AdminDesignerLessonIdRoute: AdminDesignerLessonIdRoute,
   AdminPlanLessonIdRoute: AdminPlanLessonIdRoute,
