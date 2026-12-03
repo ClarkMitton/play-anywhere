@@ -6,8 +6,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { generateCode } from "@/lib/codes";
-import { insertSession } from "@/lib/sessions";
+import { startSession } from "@/lib/account";
 import { Button } from "@/components/ui/button";
 
 // Same shared word-cloud key the Host stamps, so screens and Host agree.
@@ -98,21 +97,26 @@ function TestMode() {
         }
       : {};
 
-    const { data, error } = await insertSession<TestSession>(
-      {
-        lesson_id: selectedLessonId,
-        host_code: generateCode(),
-        screen1_code: generateCode(),
-        screen2_code: generateCode(),
-        status: first ? "active" : "waiting",
-        current_slot_index: 0,
-        screen1_connected: true,
-        screen2_connected: true,
-        state: initialState,
-      },
-      "test",
-      "id, screen1_code, screen2_code",
-    );
+    // create_session checks the person may run the lesson and records them;
+      // the practice run then starts on its first slide with both screens shown.
+      let data: TestSession | null = null;
+      let error: unknown = null;
+      try {
+        data = await startSession(selectedLessonId, "test");
+        const { error: upErr } = await supabase
+          .from("sessions")
+          .update({
+            status: first ? "active" : "waiting",
+            current_slot_index: 0,
+            screen1_connected: true,
+            screen2_connected: true,
+            state: initialState,
+          } as never)
+          .eq("id", data.id);
+        error = upErr;
+      } catch (e) {
+        error = e;
+      }
     setBusy(false);
     if (error || !data) {
       console.error("Failed to create test session:", error);

@@ -6,8 +6,8 @@
 
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { generateCode } from "@/lib/codes";
+import { readStaffRoom, startSession } from "@/lib/account";
+import { RequireAccess } from "@/components/RequireAccess";
 import { Button } from "@/components/ui/button";
 import {
   DayRows,
@@ -25,7 +25,11 @@ export const Route = createFileRoute("/day")({
       { name: "description", content: "Set the room's lessons and when the screens turn over." },
     ],
   }),
-  component: DayBuilder,
+  component: () => (
+    <RequireAccess role="staff">
+      <DayBuilder />
+    </RequireAccess>
+  ),
 });
 
 type Row = { at: string; lessonId: string };
@@ -98,21 +102,12 @@ function DayBuilder() {
     if (draft.startAt && steps.length && steps[0].at <= draft.startAt)
       return setError(`The first turnover must be after the ${fmtTime(draft.startAt)} start.`);
     setStarting(true);
-    const { data, error: err } = await supabase
-      .from("sessions")
-      .insert({
-        lesson_id: first.id,
-        host_code: generateCode(),
-        screen1_code: generateCode(),
-        screen2_code: generateCode(),
-        status: "waiting",
-        state: {},
-      })
-      .select("id")
-      .single();
-    if (err || !data) {
+    let data: { id: string };
+    try {
+      data = await startSession(first.id, "live", readStaffRoom());
+    } catch (e) {
       setStarting(false);
-      return setError("Could not create the session. Check the connection and try again.");
+      return setError((e as Error).message || "Could not create the session. Check the connection and try again.");
     }
     writeDayPlan(data.id, { startAt: draft.startAt || undefined, firstTitle: first.title, steps });
     navigate({ to: "/host", search: { session: data.id } as never });
@@ -124,7 +119,7 @@ function DayBuilder() {
         <div>
           <h1 className="text-4xl font-extrabold mt-1 text-glow">Plan the day</h1>
         </div>
-        <Link to="/">
+        <Link to="/staff">
           <Button variant="outline" className="h-12 px-6 uppercase tracking-widest">
             Back
           </Button>

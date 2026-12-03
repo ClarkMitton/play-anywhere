@@ -1,4 +1,5 @@
-// Starting sessions and reading them back for reports.
+// Reading sessions and answers back for reports. (Sessions are started by
+// startSession in lib/account.ts, through the create_session function.)
 //
 // `kind` marks practice runs ('preview' from the tutor preview page, 'test'
 // from admin Test Mode) so reports and run counts count real classes only.
@@ -9,25 +10,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import { fetchAll } from "./paging";
 
-export type SessionKind = "live" | "preview" | "test";
-
 const missingKind = (error: unknown) =>
   !!error && /kind/i.test(String((error as { message?: unknown }).message ?? ""));
-
-/** Inserts a session row tagged with its kind and returns the chosen columns. */
-export async function insertSession<T>(
-  fields: Record<string, unknown>,
-  kind: SessionKind,
-  columns: string,
-): Promise<{ data: T | null; error: unknown }> {
-  const insert = (row: Record<string, unknown>) =>
-    supabase.from("sessions").insert(row as never).select(columns).single() as unknown as PromiseLike<{
-      data: T | null;
-      error: unknown;
-    }>;
-  const first = await insert({ ...fields, kind });
-  return missingKind(first.error) ? insert(fields) : first;
-}
 
 /** Every real (live) session, newest first, past the 1,000-row limit. */
 export async function fetchLiveSessions<T>(columns: string): Promise<{ data: T[]; error: unknown }> {

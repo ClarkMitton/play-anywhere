@@ -1,9 +1,15 @@
 // Admin panel — Step 7
-// PIN-protected (4158). Three tabs: Lessons, Data, Settings.
+// Admins only (signed in with the admin role). Tabs: Lessons, Send, People,
+// Rooms, Data, Settings. A tutor may open /admin/plan/$lessonId only.
 // Stage designer navigation wires to /admin/designer/$lessonId (created in Step 8).
 
 import { deleteLessonCompletely } from "@/lib/lessonCleanup";
 import { fetchAllResponses, fetchLiveSessions } from "@/lib/sessions";
+import { signOut } from "@/lib/account";
+import { RequireAccess } from "@/components/RequireAccess";
+import { PeopleTab } from "@/components/admin/PeopleTab";
+import { RoomsTab } from "@/components/admin/RoomsTab";
+import { SendTab } from "@/components/admin/SendTab";
 import { buildConfidenceReport, confidenceReportCsv, scaleMaxFromContent } from "@/lib/confidenceReport";
 import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -32,7 +38,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { CATEGORIES, LEVELS, hasLevels, filterLessons } from "@/lib/categories";
 
-const ADMIN_PIN = "4158";
 
 // ─────────────────────────────────────────────
 // Types
@@ -99,130 +104,16 @@ export const Route = createFileRoute("/admin")({
 });
 
 function AdminPage() {
-  // Initialise to false on both server and client to avoid hydration mismatch.
-  // Then read sessionStorage after mount to restore the unlock for the session.
-  const [unlocked, setUnlocked] = useState(false);
-  useEffect(() => {
-    if (sessionStorage.getItem("admin_unlocked") === "1") setUnlocked(true);
-  }, []);
-  const handleUnlock = () => {
-    sessionStorage.setItem("admin_unlocked", "1");
-    setUnlocked(true);
-  };
-
   // When a child route (e.g. /admin/designer/$lessonId) is active, render the
   // Outlet instead of the AdminPanel so the child component actually mounts.
   const matchRoute = useMatchRoute();
   const onChildRoute = !matchRoute({ to: "/admin", fuzzy: false });
-
-  if (!unlocked) return <PinEntry onUnlock={handleUnlock} />;
-  if (onChildRoute) return <Outlet />;
-  return <AdminPanel />;
-}
-
-// ─────────────────────────────────────────────
-// PIN ENTRY
-// ─────────────────────────────────────────────
-function PinEntry({ onUnlock }: { onUnlock: () => void }) {
-  const [digits, setDigits] = useState("");
-  const [shaking, setShaking] = useState(false);
-  const [isError, setIsError] = useState(false);
-
-  const press = useCallback(
-    (d: string) => {
-      setDigits((prev) => {
-        if (prev.length >= 4) return prev;
-        const next = prev + d;
-        if (next.length === 4) {
-          if (next === ADMIN_PIN) {
-            // Brief delay so the last dot visibly fills before transition
-            setTimeout(onUnlock, 150);
-          } else {
-            setShaking(true);
-            setIsError(true);
-            setTimeout(() => {
-              setShaking(false);
-              setIsError(false);
-              setDigits("");
-            }, 600);
-          }
-        }
-        return next;
-      });
-    },
-    [onUnlock],
-  );
-
-  const backspace = useCallback(() => setDigits((p) => p.slice(0, -1)), []);
-
-  // Allow physical keyboard input
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key >= "0" && e.key <= "9") press(e.key);
-      else if (e.key === "Backspace") backspace();
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [press, backspace]);
-
+  // Tutors read a lesson's teacher plan; everything else here is for admins.
+  const onPlan = !!matchRoute({ to: "/admin/plan/$lessonId", fuzzy: true });
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-8">
-      <div className="text-center animate-slot-in">
-        <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)] mb-3">
-          Admin
-        </div>
-        <h1 className="text-5xl font-extrabold text-glow mb-14">Enter PIN</h1>
-
-        {/* PIN dot indicators */}
-        <div className={`flex gap-5 justify-center mb-12 ${shaking ? "animate-shake" : ""}`}>
-          {[0, 1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className={`w-6 h-6 rounded-full border-2 transition-all duration-150 ${
-                isError
-                  ? "border-destructive bg-destructive"
-                  : i < digits.length
-                    ? "border-[color:var(--cyan)] bg-[color:var(--cyan)]"
-                    : "border-[color:var(--cyan)]/40 bg-transparent"
-              }`}
-            />
-          ))}
-        </div>
-
-        {/* Numpad — 3-column grid: 1-9, then ⌫ / 0 / [empty] */}
-        <div className="grid grid-cols-3 gap-3 w-[280px] mx-auto">
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-            <PadBtn key={n} label={String(n)} onClick={() => press(String(n))} />
-          ))}
-          <PadBtn label="⌫" onClick={backspace} variant="muted" />
-          <PadBtn label="0" onClick={() => press("0")} />
-          <div /> {/* intentional blank cell */}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function PadBtn({
-  label,
-  onClick,
-  variant = "default",
-}: {
-  label: string;
-  onClick: () => void;
-  variant?: "default" | "muted";
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={`h-20 w-full rounded-2xl border-2 text-3xl font-bold bg-card/60 backdrop-blur transition-all duration-100 active:scale-95 ${
-        variant === "muted"
-          ? "border-border text-muted-foreground hover:border-[color:var(--orange)] hover:text-[color:var(--orange)]"
-          : "border-[color:var(--cyan)]/30 text-foreground hover:border-[color:var(--cyan)] hover:bg-[color:var(--cyan)]/10"
-      }`}
-    >
-      {label}
-    </button>
+    <RequireAccess role={onPlan ? "staff" : "admin"}>
+      {onChildRoute ? <Outlet /> : <AdminPanel />}
+    </RequireAccess>
   );
 }
 
@@ -247,11 +138,18 @@ function AdminPanel() {
             ⚡ Test Mode
           </a>
           <a
-            href="/"
+            href="/staff"
             className="text-sm text-muted-foreground hover:text-[color:var(--cyan)] transition-colors uppercase tracking-widest"
           >
-            ← Launcher
+            ← My lessons
           </a>
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="text-sm text-muted-foreground hover:text-[color:var(--orange)] transition-colors uppercase tracking-widest"
+          >
+            Sign out
+          </button>
         </div>
       </header>
 
@@ -260,6 +158,15 @@ function AdminPanel() {
           <TabsList className="mb-8 bg-card/60 border border-border">
             <TabsTrigger value="lessons" className="uppercase tracking-widest text-sm px-6">
               Lessons
+            </TabsTrigger>
+            <TabsTrigger value="send" className="uppercase tracking-widest text-sm px-6">
+              Send
+            </TabsTrigger>
+            <TabsTrigger value="people" className="uppercase tracking-widest text-sm px-6">
+              People
+            </TabsTrigger>
+            <TabsTrigger value="rooms" className="uppercase tracking-widest text-sm px-6">
+              Rooms
             </TabsTrigger>
             <TabsTrigger value="data" className="uppercase tracking-widest text-sm px-6">
               Data
@@ -271,6 +178,15 @@ function AdminPanel() {
 
           <TabsContent value="lessons">
             <LessonsTab />
+          </TabsContent>
+          <TabsContent value="send">
+            <SendTab />
+          </TabsContent>
+          <TabsContent value="people">
+            <PeopleTab />
+          </TabsContent>
+          <TabsContent value="rooms">
+            <RoomsTab />
           </TabsContent>
           <TabsContent value="data">
             <DataTab />

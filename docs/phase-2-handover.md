@@ -402,7 +402,21 @@ Original scope:
 
 Done when: the room works as before; the network panel on a touch screen shows small `play_rev` calls and no repeated writes; the Data tab shows sessions older than the newest 1,000 responses.
 
-### Package 2: accounts and roles (additive, nothing locked yet)
+### Package 2: accounts and roles (additive, nothing locked yet). BUILT 3 December 2026, not yet pushed
+
+Built in this session:
+- **SQL:** `docs/sql/phase2/02-accounts-and-rooms.sql` (plus rollback, mirrored in `supabase/migrations/20261203110000_accounts_and_rooms.sql`) and `docs/sql/phase2/02b-first-admins.sql`. The first-admin script makes the three admins with random temporary passwords shown once in the result grid; no password is in the repo.
+- **Edge function:** `supabase/functions/admin-users` (create, reset_password, set_active, set_role; refuses anyone without the admin role).
+- **Code:** `src/lib/account.ts` (`useAccount`, `db()`, `startSession`, `adminUsers`, `safeNext`) and `src/components/RequireAccess.tsx`.
+- **Pages:** `/sign-in`, `/change-password`, `/staff` (assigned lessons, room picker, Run / Teacher plan / Try it first, recent sessions), and the admin People, Send and Rooms tabs (`src/components/admin/`).
+- **Changed:** `/admin` uses the admin role instead of the PIN (a tutor may open `/admin/plan/$lessonId`). `/day` and `/preview/$lessonId` need sign-in. Every session now starts through `create_session`: staff home, day plan, preview and Test Mode. `useLessons` shows staff only their lessons. `/` is now a front door: Staff sign in, plus the two touch-screen links.
+- **Decision:** there is no trigger on `auth.users`. `my_account()` makes a missing profile on first sign-in, so Entra later needs no auth trigger. An account with no role (for example one someone signs up for themselves through the API) can see nothing.
+
+Checked in the browser, before the SQL was run: the front door, the redirect to sign-in from `/admin`, `/admin/test`, `/day` and `/preview/...`, the wrong-password message, and that touch screens still open with no sign-in. Not checked, because it needs the SQL and the edge function live: signing in, the forced password change, the People, Send and Rooms tabs, and running a lesson from `/staff`.
+
+Deploy order: run 02 then 02b, pass the passwords on, then push. Pushing removes the public launcher, so until an admin has signed in nobody can start a lesson. If the People tab fails with "Failed to send a request to the Edge Function", ask Lovable to deploy `admin-users`.
+
+Original scope:
 
 - `profiles`, `user_roles`, `has_role`, first-admin SQL, `/sign-in`, forced password change, the `admin-users` edge function, the People tab.
 - `/admin` requires the `admin` role. Remove `ADMIN_PIN`.

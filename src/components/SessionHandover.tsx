@@ -14,6 +14,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/account";
 import { sounds } from "@/lib/audio";
 import { Button } from "@/components/ui/button";
 
@@ -321,12 +322,24 @@ type Lesson = { id: string; title: string };
 type Row = { at: string; lessonId: string /* "__end__" = end the day */ };
 export const END_ID = "__end__";
 
+/**
+ * Lessons the signed-in person may plan: every lesson for an admin, only the
+ * lessons sent to them for staff. Before the accounts SQL exists (is_admin
+ * missing) it falls back to every lesson, as before.
+ */
 export function useLessons() {
   const [lessons, setLessons] = useState<Lesson[]>([]);
   useEffect(() => {
     (async () => {
       const { data } = await supabase.from("lessons").select("id, title").order("title");
-      setLessons((data ?? []) as Lesson[]);
+      let list = (data ?? []) as Lesson[];
+      const { data: admin, error } = await db().rpc("is_admin");
+      if (!error && admin !== true) {
+        const { data: mine } = await db().from("lesson_assignments").select("lesson_id");
+        const ids = new Set(((mine ?? []) as { lesson_id: string }[]).map((a) => a.lesson_id));
+        list = list.filter((l) => ids.has(l.id));
+      }
+      setLessons(list);
     })();
   }, []);
   return lessons;

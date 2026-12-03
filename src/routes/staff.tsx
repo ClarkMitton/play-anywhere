@@ -1,0 +1,264 @@
+// Staff home — /staff
+// A tutor's lessons (the ones sent to them; admins see every lesson), the room
+// they are in, and their recent sessions. Starting a lesson goes through
+// create_session, which records who ran it and where.
+
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { RequireAccess, useSignedIn } from "@/components/RequireAccess";
+import { db, personName, readStaffRoom, signOut, STAFF_ROOM_KEY, startSession } from "@/lib/account";
+import { CATEGORIES, LEVELS, hasLevels, filterLessons } from "@/lib/categories";
+import type { Room } from "@/components/admin/RoomsTab";
+
+export const Route = createFileRoute("/staff")({
+  head: () => ({ meta: [{ title: "My lessons · Digital Learning Portal" }] }),
+  component: () => (
+    <RequireAccess role="staff">
+      <StaffHome />
+    </RequireAccess>
+  ),
+});
+
+type Lesson = {
+  id: string;
+  title: string;
+  description: string | null;
+  estimated_duration_mins: number;
+  category: string | null;
+  level: string | null;
+};
+
+type RecentSession = {
+  id: string;
+  lesson_id: string | null;
+  status: string;
+  current_slot_index: number;
+  created_at: string;
+  ended_at: string | null;
+};
+
+function StaffHome() {
+  const { account, isAdmin } = useSignedIn();
+  const navigate = useNavigate();
+  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [roomId, setRoomId] = useState("");
+  const [recent, setRecent] = useState<RecentSession[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [launching, setLaunching] = useState<string | null>(null);
+  const [category, setCategory] = useState("All");
+  const [level, setLevel] = useState("All");
+
+  useEffect(() => {
+    setRoomId(readStaffRoom() ?? "");
+    (async () => {
+      const cols = "id, title, description, estimated_duration_mins, category, level";
+      let list: Lesson[] = [];
+      if (isAdmin) {
+        const { data } = await db().from("lessons").select(cols).order("title");
+        list = (data ?? []) as Lesson[];
+      } else {
+        const { data: asg } = await db().from("lesson_assignments").select("lesson_id").eq("user_id", account.id);
+        const ids = ((asg ?? []) as { lesson_id: string }[]).map((a) => a.lesson_id);
+        if (ids.length) {
+          const { data } = await db().from("lessons").select(cols).in("id", ids).order("title");
+          list = (data ?? []) as Lesson[];
+        }
+      }
+      const [{ data: rs }, { data: mine }] = await Promise.all([
+        db().from("rooms").select("id, name, kind, active").eq("active", true).order("name"),
+        db()
+          .from("sessions")
+          .select("id, lesson_id, status, current_slot_index, created_at, ended_at")
+          .eq("owner_id", account.id)
+          .eq("kind", "live")
+          .order("created_at", { ascending: false })
+          .limit(10),
+      ]);
+      setLessons(list);
+      setRooms((rs ?? []) as Room[]);
+      setRecent((mine ?? []) as RecentSession[]);
+      setLoading(false);
+    })();
+  }, [account.id, isAdmin]);
+
+  const chooseRoom = (id: string) => {
+    setRoomId(id);
+    try {
+      localStorage.setItem(STAFF_ROOM_KEY, id);
+    } catch {
+      /* private window: just not remembered */
+    }
+  };
+
+  const run = async (lessonId: string) => {
+    setLaunching(lessonId);
+    try {
+      const s = await startSession(lessonId, "live", rooms.some((r) => r.id === roomId) ? roomId : null);
+      navigate({ to: "/host", search: { session: s.id } as never });
+    } catch (e) {
+      toast.error((e as Error).message);
+      setLaunching(null);
+    }
+  };
+
+  const titleOf = (id: string | null) => lessons.find((l) => l.id === id)?.title ?? "A lesson";
+  const filtered = filterLessons(lessons, category, level);
+  const pill = (active: boolean) =>
+    `h-10 px-5 rounded-full text-sm font-semibold border-2 transition-colors ${
+      active ? "bg-primary text-primary-foreground border-primary" : "bg-card/60 border-border hover:border-primary"
+    }`;
+
+  return (
+    <div className="min-h-screen bg-immersive bg-grid">
+      <header className="flex flex-wrap items-center justify-between gap-4 p-8">
+        <div>
+          <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">My lessons</div>
+          <h1 className="text-3xl font-extrabold mt-1 text-glow">Hello, {personName(account).split(" ")[0]}</h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          {rooms.length > 0 && (
+            <label className="flex items-center gap-2 text-sm">
+              <span className="text-muted-foreground uppercase tracking-widest text-xs">Room</span>
+              <select
+                className="h-11 rounded-md border border-border bg-card/60 px-3"
+                value={rooms.some((r) => r.id === roomId) ? roomId : ""}
+                onChange={(e) => chooseRoom(e.target.value)}
+              >
+                <option value="">Choose your room</option>
+                {rooms.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <Link to="/day">
+            <Button variant="outline" className="h-11 uppercase tracking-widest">
+              Plan the day
+            </Button>
+          </Link>
+          {isAdmin && (
+            <Link to="/admin">
+              <Button variant="outline" className="h-11 uppercase tracking-widest">
+                Admin
+              </Button>
+            </Link>
+          )}
+          <a href="/change-password?next=/staff" className="text-xs uppercase tracking-widest text-muted-foreground hover:text-[color:var(--cyan)]">
+            Change password
+          </a>
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="text-xs uppercase tracking-widest text-muted-foreground hover:text-[color:var(--orange)]"
+          >
+            Sign out
+          </button>
+        </div>
+      </header>
+
+      <main className="px-8 pb-16 max-w-5xl mx-auto space-y-12">
+        {loading ? (
+          <div className="text-muted-foreground text-center py-24 text-xl">Loading…</div>
+        ) : lessons.length === 0 ? (
+          <div className="text-center py-24">
+            <div className="text-3xl font-bold mb-3">No lessons yet</div>
+            <div className="text-muted-foreground">When the admin team send you a lesson it will appear here.</div>
+          </div>
+        ) : (
+          <section className="space-y-6">
+            {lessons.length > 6 && (
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Category">
+                  {["All", ...CATEGORIES].map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      aria-pressed={category === c}
+                      className={pill(category === c)}
+                      onClick={() => {
+                        setCategory(c);
+                        setLevel("All");
+                      }}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+                {hasLevels(category) && (
+                  <div className="flex flex-wrap gap-2" role="group" aria-label="Level">
+                    {["All", ...LEVELS].map((lv) => (
+                      <button key={lv} type="button" aria-pressed={level === lv} className={pill(level === lv)} onClick={() => setLevel(lv)}>
+                        {lv === "All" ? "All levels" : lv}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+            {filtered.length === 0 && <div className="text-muted-foreground text-center py-12">No lessons in this category.</div>}
+            {filtered.map((l) => (
+              <div
+                key={l.id}
+                className="bg-card/60 backdrop-blur border border-border hover:border-[color:var(--cyan)]/60 transition-colors rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6"
+              >
+                <div className="flex-1">
+                  <h2 className="text-2xl font-extrabold">{l.title}</h2>
+                  {l.description && <p className="text-muted-foreground mt-1 max-w-2xl line-clamp-2">{l.description}</p>}
+                  <div className="mt-3 flex gap-4 text-xs uppercase tracking-widest">
+                    <span className="text-[color:var(--cyan)]">{l.estimated_duration_mins} minutes</span>
+                    <Link to="/admin/plan/$lessonId" params={{ lessonId: l.id }} className="text-muted-foreground hover:text-[color:var(--cyan)]">
+                      Teacher plan
+                    </Link>
+                    <a href={`/preview/${l.id}`} target="_blank" rel="noopener" className="text-muted-foreground hover:text-[color:var(--cyan)]">
+                      Try it first
+                    </a>
+                  </div>
+                </div>
+                <Button
+                  onClick={() => void run(l.id)}
+                  disabled={launching !== null}
+                  className="h-14 px-8 text-lg uppercase tracking-widest font-extrabold shrink-0 disabled:opacity-50"
+                >
+                  {launching === l.id ? "Starting…" : "Run"}
+                </Button>
+              </div>
+            ))}
+          </section>
+        )}
+
+        {recent.length > 0 && (
+          <section>
+            <h2 className="text-sm font-extrabold uppercase tracking-widest mb-4 text-[color:var(--cyan)]">Your recent sessions</h2>
+            <div className="rounded-xl border border-border divide-y divide-border/40 bg-card/40">
+              {recent.map((s) => (
+                <div key={s.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+                  <span>
+                    <span className="font-semibold">{titleOf(s.lesson_id)}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {new Date(s.created_at).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                      {` · reached slide ${s.current_slot_index + 1}`}
+                    </span>
+                  </span>
+                  {s.status === "ended" ? (
+                    <span className="text-xs text-muted-foreground uppercase tracking-widest">Ended</span>
+                  ) : (
+                    <Link to="/host" search={{ session: s.id } as never}>
+                      <Button size="sm" variant="outline">
+                        Back to it
+                      </Button>
+                    </Link>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}

@@ -12,8 +12,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { generateCode } from "@/lib/codes";
-import { insertSession } from "@/lib/sessions";
+import { startSession } from "@/lib/account";
+import { RequireAccess } from "@/components/RequireAccess";
 import { Button } from "@/components/ui/button";
 import type { PlanLesson, PlanSlot } from "@/lib/planExport";
 import {
@@ -32,7 +32,11 @@ export const Route = createFileRoute("/preview/$lessonId")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
-  component: PreviewPage,
+  component: () => (
+    <RequireAccess role="staff">
+      <PreviewPage />
+    </RequireAccess>
+  ),
 });
 
 type PreviewSession = { id: string; screen1_code: string; screen2_code: string };
@@ -83,21 +87,26 @@ function PreviewPage() {
       setLesson(l as unknown as PlanLesson);
       setSlots(all);
 
-      const { data, error } = await insertSession<PreviewSession>(
-        {
-          lesson_id: lessonId,
-          host_code: generateCode(),
-          screen1_code: generateCode(),
-          screen2_code: generateCode(),
-          status: "active",
-          current_slot_index: 0,
-          screen1_connected: true,
-          screen2_connected: true,
-          state: stateFor(all[0], 0),
-        },
-        "preview",
-        "id, screen1_code, screen2_code",
-      );
+      // create_session checks the person may run the lesson and records them;
+        // the practice run then starts on its first slide with both screens shown.
+        let data: PreviewSession | null = null;
+        let error: unknown = null;
+        try {
+          data = await startSession(lessonId, "preview");
+          const { error: upErr } = await supabase
+            .from("sessions")
+            .update({
+              status: "active",
+              current_slot_index: 0,
+              screen1_connected: true,
+              screen2_connected: true,
+              state: stateFor(all[0], 0),
+            } as never)
+            .eq("id", data.id);
+          error = upErr;
+        } catch (e) {
+          error = e;
+        }
       if (error || !data) {
         console.error("Could not start the preview session:", error);
         setStatus("failed");
