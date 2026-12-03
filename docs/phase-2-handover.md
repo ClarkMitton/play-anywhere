@@ -590,6 +590,8 @@ Pass marks: every tablet joins; worst slide-change delay under 3 seconds with re
 
 The separate repository, the GitHub Actions build, and a short document for IT: what the app is, the one web address it needs plus the sites lessons embed (Canva, Wordwall, YouTube, the storage address), the WebView version it needs, how to push it and how to lock a tablet to it.
 
+**Status (written, not yet built or run).** The project is the sibling folder `play-anywhere-android` (own git repository, files staged, not committed or pushed): `MainActivity.kt` implements section 6.9 points 1 to 10; managed configuration keys `app_url` and `label` (the label is passed to the web app as `?label=`, already remembered by `deviceLabel()`); `.github/workflows/build.yml` builds the signed APK and needs secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD` and variable `APP_URL`; `tools/make-signing-key.ps1` makes the key; `docs/IT-pack.md` is the document for IT. Nothing in the web app needed to change: the only outward link on a learner side is already Host-only. The code has not been compiled (no Android SDK on this PC), so the first GitHub build is its first test. `participants.device_label` already exists from package 5a. Still open: the real published address (`gradle.properties` holds a placeholder that the workflow overrides), and IT's answers in section 9.
+
 Done when: the APK installed on a real college tablet joins a class, survives the screen being switched off and on, survives wifi dropping for 30 seconds, and plays a Wordwall and a Canva Code slide.
 
 ### Package 8: control room and shared day plans
