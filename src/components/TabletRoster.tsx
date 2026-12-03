@@ -6,6 +6,7 @@
 // 15 s during the lesson); there is no presence channel. "Here now" means seen
 // in the last 90 seconds.
 
+import { publicOrigin } from "@/lib/siteAddress";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -138,7 +139,7 @@ export function TabletLobby({
 }) {
   const joined = roster.people.filter((p) => !p.removed);
   const [origin, setOrigin] = useState("");
-  useEffect(() => setOrigin(window.location.origin), []);
+  useEffect(() => setOrigin(publicOrigin()), []);
   const joinUrl = `${origin}/join${roster.code ? `?code=${roster.code}` : ""}`;
 
   const early = [...joined]

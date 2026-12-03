@@ -4,6 +4,7 @@
 // Active: full-screen slot content; one_screen_mode splits host/screen2 60/40.
 // Ended: SessionEndScreen with QR feedback code (Step 12).
 
+import { publicOrigin } from "@/lib/siteAddress";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -769,7 +770,8 @@ Cancel: keep this lesson running until then.`,
 
   const [origin, setOrigin] = useState("");
   useEffect(() => {
-    setOrigin(window.location.origin);
+    // The college address (lib/siteAddress.ts), so codes and QR codes match what people type.
+    setOrigin(publicOrigin());
   }, []);
   const screen1Url = `${origin}/screen/1`;
   const screen2Url = `${origin}/screen/2`;

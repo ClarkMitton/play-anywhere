@@ -4,6 +4,7 @@
 // to press. It leaves out what only matters to the people who built the lesson:
 // raw payloads, AI-draft warnings, media to source and screen jargon.
 
+import { publicOrigin } from "@/lib/siteAddress";
 import { useEffect, useState } from "react";
 import type { PlanLesson, PlanSlot } from "@/lib/planExport";
 import { totalMinutes } from "@/lib/planExport";
@@ -182,7 +183,7 @@ export function TeacherPlan({ lesson, slots }: { lesson: PlanLesson; slots: Plan
   // the server render has no address to read.
   const [testUrl, setTestUrl] = useState("");
   useEffect(() => {
-    setTestUrl(`${window.location.origin}/preview/${encodeURIComponent(lesson.id)}`);
+    setTestUrl(`${publicOrigin()}/preview/${encodeURIComponent(lesson.id)}`);
   }, [lesson.id]);
 
   return (

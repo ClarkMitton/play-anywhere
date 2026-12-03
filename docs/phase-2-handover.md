@@ -308,6 +308,10 @@ Host components that answer `*_sync_request` must reply at most once every 500 m
 - **Day plans in the database** (package 8): the plan moves from `localStorage` to `session_plans`. The Host page still acts as the clock (the `AGENTS.md` rule stands) and re-reads the plan every 60 seconds so a change made in the control room takes effect. Keep reading the old `localStorage` plan as a fallback for one release.
 - **Remote:** after package 4 the remote page needs the tutor signed in on the phone. The QR still opens `/remote/<sessionId>`; if not signed in, sign in and return. Confirm this with Clark first (section 1.4).
 
+### 6.8b The web address
+
+Since 3 December 2026 the app's address is **https://digitallearningportal.online**; learners join at `digitallearningportal.online/join`. Every link, QR code and address shown to people (tablet lobby QR and "…/join" text, touch-screen and remote QR codes on the Host, lesson cards, teacher plan links, the password-reset email) uses `publicOrigin()` from `src/lib/siteAddress.ts`, which gives that address except on a developer's machine or Lovable's editor preview. The Android app's built-in address is the same (`gradle.properties` in `play-anywhere-android`). For password-reset emails to land there, the address must be in the auth settings' allowed redirect URLs (Lovable Cloud).
+
 ### 6.9 The Android app
 
 The tablets cannot use a browser, so the app is a thin Android shell that shows the tablet pages of the web app. All lesson features stay in the web app and update without reinstalling.

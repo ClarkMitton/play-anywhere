@@ -2,6 +2,7 @@
 // Email and password for accounts the admin team create. Microsoft sign-in
 // (Entra) will be a second button here later; nothing else assumes passwords.
 
+import { publicOrigin } from "@/lib/siteAddress";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -62,7 +63,8 @@ function SignIn() {
     setBusy(true);
     setError(null);
     await supabase.auth.resetPasswordForEmail(clean, {
-      redirectTo: `${window.location.origin}/change-password?next=/staff`,
+      // The college address, so the email link opens there (lib/siteAddress.ts).
+      redirectTo: `${publicOrigin()}/change-password?next=/staff`,
     });
     // The same message whether or not the account exists, so the page does not
     // reveal who has an account.

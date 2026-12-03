@@ -7,6 +7,7 @@
 // Deliberately public (no PIN) and deliberately short. The detail a tutor needs
 // lives in the preview, one step at a time, not here.
 
+import { publicOrigin } from "@/lib/siteAddress";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -33,7 +34,7 @@ function CardPage() {
   const [loading, setLoading] = useState(true);
   const [origin, setOrigin] = useState("");
 
-  useEffect(() => setOrigin(window.location.origin), []);
+  useEffect(() => setOrigin(publicOrigin()), []);
 
   useEffect(() => {
     let cancelled = false;
