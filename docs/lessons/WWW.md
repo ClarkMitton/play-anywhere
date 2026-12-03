@@ -147,7 +147,7 @@ _To fill in after the lesson has been taught._
 - **Three designs offered, Clark chose one.** Instructions (chosen), catch-the-AI-out, and a courtroom on who is to blame.
 - **Core room features only.** Clark does not want one-off tools: Tiny AI was removed from the app (`public/tiny-ai/`, and the `?session=` addition to embeds that only it used). Live AI in the room is not allowed, so the "test" is the class being the AI.
 - **Six sandwiches** on the touch-screen whiteboard, a different "half" on each, straight after the video.
-- **One line of prompt, written on the tables** (Clark's swap for a tap race): tables list everything an AI had to decide from "a person working at a desk", then tick it off against the real picture (a young woman, a laptop, a bright tidy room, a plant, a mug: the typical picture). The same scene from a precise prompt came back with every detail right.
+- **One line of prompt, drawn on the tables** (Clark's swaps: first for a tap race, then 'draw it' instead of a slide that listed the answers): each learner draws the picture they see from "a person working at a desk", then compares it with the real picture (a young woman, a laptop, a bright tidy room, a plant, a mug: the typical picture). The same scene from a precise prompt came back with every detail right.
 - **Describe and draw, being the AI.** The two touch screens show DIFFERENT secret pictures in one step (the app stores each touch screen's content separately); each team writes words-only instructions, the other team draws exactly what they say, then they fix the gaps and go again.
 - **IT words:** prompt, ambiguous, assumption.
 
