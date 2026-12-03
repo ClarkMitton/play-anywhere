@@ -12,6 +12,41 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 
 ---
 
+## Santa's Data Lab: Correlation or Cause? (GCSE psychology)
+
+- **Built:** 3 December 2026
+- **For:** GCSE psychology, the last lesson before Christmas: fun first, with real exam content
+- **Length:** 60 minutes, 21 steps. Moves: tables, the corners game, the touch screens, back to the tables, the touch screens for the game show, tables for the exam answer
+- **Source:** a teacher's outline (corners vote on festive correlations, make your own, a "Correlation or Cause?" game show). Clark chose design 1 of 3.
+- **Lesson file:** [psych-santas-data-lab.sql](psych-santas-data-lab.sql), plus the [Canva Code prompt](psych-santas-data-lab-canva-prompt.md) for "Plot it, elf!"
+- **Pictures:** one Canva AI picture (the elves' data lab, with a deliberate mix of elves) and seven festive scattergraphs and axes drawn for the lesson, in `public/lessons/psych-santas-data-lab/` and the media storage
+- **Table packs:** none. Whiteboard tables yes, nothing printed.
+
+### WWW in the build
+
+- **A role from the first minute.** The class are Santa's new data analysts, and every step is a job for the lab.
+- **Feet before facts.** Three corners rounds: walk to positive, negative or none, agree a reason in your corner, then the real graph decides. The third (presents vs happiness) is a deliberate trap: no correlation.
+- **Their drawing beside the real thing.** Each touch-screen team draws its predicted scatter over blank axes; the reveal step reuses the same whiteboard, so the big screen shows the drawings while the touch screens show the real data.
+- **Make, then trick.** Tables invent a correlation, the stretch is to make it a trick (correlated, not causal), and two rotation rounds have other tables crack it.
+- **The rule arrives as a trap first.** "Do Christmas lights attract cats?" (a strong positive, explained by street length) comes just before the Screen 1 v Screen 2 game show, which ends on the key weakness itself.
+- **Every touch screen carries a task or a talk prompt,** and the build check rejects any that points at the big screen.
+- **Graphs drawn, not bought.** The scattergraphs were drawn in a festive style for the lesson, so only one Canva AI credit was used.
+
+### Even better if (build)
+
+- "Plot it, elf!" is written as a Canva Code prompt; the touch screens show a placeholder until the link is in.
+- Canva's credit cooldown blocked a new export design, so the picture was exported through the existing holder design.
+
+### WWW in the room
+
+-
+
+### Even better if (room)
+
+-
+
+---
+
 ## Chill Café: lunchtime wind-down
 
 - **Built:** 2 December 2026
@@ -53,7 +88,7 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 - **For:** a Level 1 Motor Vehicle class, taught by a teacher using the room for the first time
 - **Length:** 60 minutes, 19 steps: Launch 8, Establish 23, Apply 11, Demonstrate 18
 - **Source:** none; built from the brief "basic engines, Level 1, main engine parts"
-- **Lesson file:** [engines-level-1.sql](engines-level-1.sql), plus [engines-level-1-links.sql](engines-level-1-links.sql) for the two Canva Code links
+- **Lesson file:** [engines-level-1.sql](engines-level-1.sql), with both Canva Code embed addresses already in
 - **Canva Code:** [engines-canva-code-prompts.md](engines-canva-code-prompts.md), Engine Explorer (steps 3 and 7) and Engine Detective (step 17)
 - **Pictures:** five engine diagrams drawn for the lesson (a numbered cutaway, the same labelled, the same with the air and fuel path, a tall numbered one to write on, and a tall one for the hotspot) in `public/lessons/engines-level-1/` and the media storage
 - **Table packs:** none. Whiteboard tables yes, nothing printed.
