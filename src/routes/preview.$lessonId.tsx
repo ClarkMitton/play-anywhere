@@ -13,6 +13,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { generateCode } from "@/lib/codes";
+import { insertSession } from "@/lib/sessions";
 import { Button } from "@/components/ui/button";
 import type { PlanLesson, PlanSlot } from "@/lib/planExport";
 import {
@@ -82,9 +83,8 @@ function PreviewPage() {
       setLesson(l as unknown as PlanLesson);
       setSlots(all);
 
-      const { data, error } = await supabase
-        .from("sessions")
-        .insert({
+      const { data, error } = await insertSession<PreviewSession>(
+        {
           lesson_id: lessonId,
           host_code: generateCode(),
           screen1_code: generateCode(),
@@ -93,10 +93,11 @@ function PreviewPage() {
           current_slot_index: 0,
           screen1_connected: true,
           screen2_connected: true,
-          state: stateFor(all[0], 0) as never,
-        })
-        .select("id, screen1_code, screen2_code")
-        .single();
+          state: stateFor(all[0], 0),
+        },
+        "preview",
+        "id, screen1_code, screen2_code",
+      );
       if (error || !data) {
         console.error("Could not start the preview session:", error);
         setStatus("failed");

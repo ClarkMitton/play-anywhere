@@ -2649,6 +2649,9 @@ type BoardStroke = { color: string; size: number; erase: boolean; points: { x: n
  * in one strip along the bottom (portrait) or down the side (landscape), sized
  * for fingers. Several people can draw at once, each finger its own stroke.
  */
+const WHITEBOARD_MAX_PX = 1280;
+const WHITEBOARD_JPEG_QUALITY = 0.7;
+
 function WhiteboardCanvas({ content, screen, sessionId }: {
   content: WhiteboardContent; screen: "screen1" | "screen2"; sessionId?: string;
 }) {
@@ -2785,7 +2788,9 @@ function WhiteboardCanvas({ content, screen, sessionId }: {
       const w = img.naturalWidth * fit, h = img.naturalHeight * fit;
       crop = { x: (cvs.width - w) / 2, y: (cvs.height - h) / 2, w, h };
     }
-    const k = Math.min(1, 1600 / Math.max(crop.w, crop.h));
+    // 1280 px and quality 0.7 keep a drawing to roughly a third of its old
+    // size; with a class of 40 tablets every send counts towards storage.
+    const k = Math.min(1, WHITEBOARD_MAX_PX / Math.max(crop.w, crop.h));
     const out = document.createElement("canvas");
     out.width = Math.round(crop.w * k);
     out.height = Math.round(crop.h * k);
@@ -2796,7 +2801,7 @@ function WhiteboardCanvas({ content, screen, sessionId }: {
     if (hasPicture && img) ctx.drawImage(img, 0, 0, out.width, out.height);
     ctx.drawImage(cvs, crop.x, crop.y, crop.w, crop.h, 0, 0, out.width, out.height);
     return new Promise((resolve) => {
-      try { out.toBlob((b) => resolve(b), "image/jpeg", 0.85); }
+      try { out.toBlob((b) => resolve(b), "image/jpeg", WHITEBOARD_JPEG_QUALITY); }
       catch { resolve(null); } // picture from a site that forbids copying
     });
   };

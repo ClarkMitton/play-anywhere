@@ -1,0 +1,555 @@
+# Phase 2 handover: many rooms, tablets, staff accounts, control room
+
+Written 3 December 2026 from an audit of branch `GameShow` at commit `97b4dae`, plus a read-only audit of the sister app at `C:\Users\clark\Desktop\Projects\scene-weaver` (Clark calls it Screen Weaver).
+
+This document is for the model that builds phase 2. It tells you what Clark has decided, what the code does today (with file references so you can check), what will break and why, the design to build, and the order to build it in. Where something is an estimate or could not be verified, it says so. Check the code before relying on any line number: Lovable edits this repo too.
+
+---
+
+## 1. Read this first
+
+### 1.1 What the app is
+
+Digital Learning Portal (repo name play-anywhere) runs a lesson across three browser screens in one immersive room: a Host screen on a 300 inch wall and two touch screens that learners walk up to. A lesson is a list of slots (slides); each slot has three content boxes: `host_content`, `screen1_content`, `screen2_content`. The Host moves the lesson on and the touch screens follow.
+
+Phase 1 proved it works in one room. Phase 2 spreads it across the college:
+
+1. Several rooms run different lessons at the same time.
+2. A tablet mode: up to 40 learners each on a Samsung Android tablet join with a class code, like Kahoot.
+3. Staff accounts, so each tutor runs the lessons sent to them. Tutors do not build lessons.
+4. An admin "control room" for Clark's team, who own lessons, scheduling, usage and cost.
+5. Storage and cost stay flat however many classes run.
+
+The core design must not change: one Host screen that drives, learner screens that follow, a lesson made of slots with content boxes, a small set of core activity types, and anything bespoke made outside the app and embedded: either a Canva Code page or a self-made activity page (section 6.10).
+
+### 1.2 How work is delivered here (do not skip)
+
+- **Lovable owns the deploy.** Code reaches users by pushing to GitHub; Lovable syncs both ways and can rewrite branches. Never force-push. Make additive commits. Check `git status` and `HEAD` before every edit session; Lovable may have changed files you edited earlier.
+- **Clark has no Supabase dashboard.** He can run SQL that you hand him, and that is all. Nothing in this plan may depend on a dashboard toggle. Where a platform setting is unavoidable it is listed in section 9 as a question for Lovable or IT.
+- **SQL rules.** Every script is safe to run twice (`IF NOT EXISTS`, `CREATE OR REPLACE`, `DROP POLICY IF EXISTS` then create). Put each script in `docs/sql/phase2/NN-name.sql` for Clark to paste, and mirror it in `supabase/migrations/`. Every script that removes access comes with a matching rollback script. Hand Clark one script at a time and say what to check afterwards.
+- **Generated files.** Do not edit `src/integrations/supabase/client.ts` or `types.ts`. New tables will not be in `types.ts` until Lovable regenerates it; the code already uses `as never` casts for this, follow that pattern or add small typed helpers in `src/lib/`.
+- **Edge functions** deploy one folder at a time and cannot import from sibling function folders. Shared code goes in `supabase/functions/_shared/`. See the `lessonPromptBlocks` rule in `AGENTS.md`.
+- **`AGENTS.md` is the rule book.** Each feature has one paragraph there. Add one paragraph per package you ship, in the same style. Do not break the existing rules.
+- **Uncommitted work.** `docs/lessons/` has Clark's uncommitted lesson edits. Leave them alone. Untracked folders (`Dentistry/`, `Hayley/`, `Kim/` and so on) are teacher source material. Leave them alone.
+- **Tests.** There are `*.test.ts` files and a `bunfig.toml`; run the existing tests before and after each package and add tests for new pure logic (code generation, name picking, grouping, summaries).
+- **Wording.** British English, plain words, no em dashes, in everything a learner or tutor reads.
+- **No one-off tools in the app.** Do not add single-lesson features to the app's code. A lesson uses the core activity types plus embeds. An embed may be a Canva Code page or a self-made activity page, which is a single file kept outside the app's code under the limits in section 6.10.
+- **Stack.** TanStack Start 1.168 (SSR on Cloudflare Workers through Lovable's Vite config), React 19, Tailwind 4, supabase-js 2. Tailwind 4 needs a browser engine of about Chrome 111 or newer. That matters for the tablets (section 6.9).
+
+### 1.3 Decisions Clark has made (3 December 2026)
+
+| Topic | Decision |
+|---|---|
+| Parallel rooms | Yes, completely separate sessions at the same time. Expect 4 to 8 rooms at the busiest moment; some are the immersive room layout (Host plus two touch screens), some are tablet classes. |
+| Tablet model | A tablet lesson has two surfaces: the delivery screen (Host) and the tablet. Not three. Lessons for tablets are built with that in mind. |
+| Groupings | Teams (Blue v Red), pairs, and "one learner has the information, the other does the task" are extra, tablet-only elements added on top to make it playful. The tablet says "You are on the Blue team" only when a slide uses it. |
+| One design skill | Clark asked whether this needs two different ways of designing lessons. It must not. One lesson format, one designer, one agent (section 6.5). |
+| Joining | Learner types a class code. The tablet gives them a friendly name with a picture straight away; they may type their own first name instead. |
+| Class size | Up to 40 tablets in one class. |
+| Tablets | Samsung, Android, managed by college IT. No browser use: it must be an installed app that IT pushes out. Model and Android version not yet known (section 9). |
+| Front of tablet rooms | A PC with a projector or board showing the Host page in a normal browser. |
+| Staff sign-in | Accounts that Clark's team create, for now. Microsoft Entra single sign-on later. Build so the switch is easy. |
+| Who builds lessons | Admins only. Tutors are sent lessons and run them. |
+| Keeping answers | Individual answers and drawings are deleted after 7 days. A small summary of each session is kept for good. |
+| Canva Code pages | Keep using them as embeds. They are an addition, not the core. |
+| Self-made activity pages | Allowed (decided later on 3 December, replacing the earlier "Canva only" rule). One small self-contained page per activity, kept in one folder, tied to its lesson and deleted with it. Use Canva Code when Clark wants to edit the activity himself; use a self-made page when it is for tablets, because it loads faster and needs no outside site. Limits in section 6.10. |
+
+### 1.4 Further decisions (confirmed by Clark on 3 December 2026)
+
+These started as audit recommendations; Clark agreed to all five.
+
+- Tutors do not see the control room. They see only their own lessons, their own schedule and their own past sessions.
+- The phone remote will need the tutor to be signed in on that phone (once). Today anyone who scans the QR can drive the lesson.
+- The class code is 6 digits, numbers only, so tablets can show a big number pad.
+- The public lesson launcher at `/` goes away. `/` becomes "Join a class" and "Staff sign in".
+- The old one-shot AI generator is switched off (section 8).
+
+---
+
+## 2. How it works today (verified in code)
+
+| Piece | Where | What it does |
+|---|---|---|
+| Tables | `supabase/migrations/20260514123919_*.sql` | `lessons`, `slots`, `sessions`, `responses`, later `usage_events`. Every table except `usage_events` has policies `USING (true)` for read, insert, update and delete for anyone. |
+| Lesson content | `slots` rows with `session_id IS NULL` | One row per slide: `host_content`, `screen1_content`, `screen2_content` (jsonb), `order_index`, `name`, `screen_delay_secs`. `lessons.slots` (jsonb) is a dead column. |
+| Launch | `src/routes/index.tsx:61` | Anyone can insert a `sessions` row with three random codes and go to `/host?session=<id>`. |
+| Host | `src/routes/host.tsx` | Loads the lesson's slots, and on Next writes `current_slot_index` and `state` (the full content of the current slot for all three screens) to the session row (`pushSlot`, line 469). Subscribes to `postgres_changes` on its session row and also polls `select *` every 2 seconds (line 325). Opening `/host` with no session creates a new empty session every time (line 236). |
+| Touch screens | `src/routes/screen.1.tsx` (`ScreenJoin`, shared with `screen.2.tsx`) | Finds the session by `screen1_code` or `screen2_code`, then subscribes to `postgres_changes` on the session row, polls `select *` every 2 seconds (line 158), and writes `screenN_connected = true` to the session row every 4 seconds (line 175). Nothing ever sets it back to false. |
+| Sync channel | `src/lib/realtime.ts` | Channel `session:<sessionId>`. Each activity type opens its own extra channel (`quiz:`, `timer:`, `qround:`, `hotspots:`, `rotation:`, `qa:`, `differences:`, `whl:`). |
+| Answers | `src/components/SlotRenderer.tsx` | Confidence, voting, word cloud, shared board (padlet), questions and whiteboards insert a row into `responses` straight from the learner screen. The Host listens to `postgres_changes` INSERT on `responses`. `slot_id` is null in practice; rows are matched by keys made from the content (`voteKey`, `cloudKey`, `padKey`, `boardKey`). |
+| Shared-state activities | same file, plus `HazardHotspots.tsx`, `SpotDifference.tsx`, `QuestionsAnswers.tsx`, `RotationTimer.tsx` | Buzzer, question round, countdown, rotation timer, hotspots, spot the difference and Questions & Answers keep their state in broadcast messages. A screen that joins sends a `*_sync_request` and the Host replies with the whole state. |
+| Whiteboard | `SlotRenderer.tsx:2805` | Each "Send to big screen" uploads a JPEG (up to 1600 px, quality 0.85) to the public `lesson-media` bucket at `whiteboards/<sessionId>/` and inserts a `responses` row with its address. Nothing ever deletes these. |
+| Remote | `src/routes/remote.$sessionId.tsx` | A phone page that anyone with the link can use to move slides. |
+| Day plan | `src/routes/day.tsx`, `src/components/SessionHandover.tsx` | One session whose lesson changes at set times. The plan is in the Host browser's `localStorage` (`handover:<sessionId>`). The Host page is the clock. |
+| Admin | `src/routes/admin.tsx` | Gate is a PIN, `ADMIN_PIN = "4158"`, in the shipped JavaScript (line 34). Lessons, Data and Settings tabs. |
+| AI | `supabase/functions/lesson-agent`, `generate-session`, `fetch-image` | Callable by anyone who has the public key. Protected only by daily caps (400 agent calls, 150 generations) recorded in `usage_events`. `supabase/functions/_shared/rateLimit.ts` says this in its own comments. |
+| Storage | bucket `lesson-media` | Public read, and public insert, update and delete. 500 MB per file. Allowed types include `text/html` and video. |
+
+---
+
+## 3. Audit: what happens with more than one room
+
+Parallel sessions already work. Each session is its own row and its own channels keyed by session id, and nothing in the sync code is global. Two rooms running at once do not see each other.
+
+What does not hold up when it is not just Clark's team in one room:
+
+1. **Anyone can do anything.** The lesson list at `/` is public, the Build button leads to a PIN that is readable in the page source, and the database accepts inserts, edits and deletes from anyone holding the public key. A learner could delete every lesson. This is the largest risk in phase 2 and it is fixed in packages 2 and 4.
+2. **No owner, no room.** A session does not record who launched it or where. The control room and "my sessions" need both.
+3. **Reports silently lose data.** `admin.tsx:955-959` loads every session and every response with one unbounded select. The API returns at most 1,000 rows, newest first, so once there are more than 1,000 responses the older sessions drop out of the confidence report without any error. The lesson run counts (`admin.tsx:301`) have the same limit. With several rooms a day this happens within days. It may already be happening.
+4. **Test and preview runs count as real sessions.** `admin.test.tsx:102` and `preview.$lessonId.tsx:87` insert ordinary session rows. They inflate run counts and reports and are never deleted. Bare `/host` visits add empty sessions too.
+5. **Polling is heavier than it needs to be.** Every Host and touch screen fetches the whole session row, including the full content of the current slide for all three screens, every 2 seconds. With 8 rooms that is roughly 12 requests a second all day, each carrying several kilobytes. It works, but it is paid-for network traffic for nothing. Poll a tiny version number instead (package 1).
+6. **The day plan lives in one browser.** The control room cannot see or change a room's plan because it is in that Host PC's `localStorage`.
+7. **The remote is open.** Any learner who photographs the QR on the lobby screen can drive the lesson.
+
+---
+
+## 4. Audit: what breaks with 40 tablets
+
+Do not point 40 tablets at the existing `/screen/1` page. The touch-screen code is correct for two screens and wrong for forty, for these reasons.
+
+### 4.1 Things that would fail outright
+
+1. **The write storm.** Each touch screen rewrites the session row every 4 seconds. Forty tablets make 10 writes a second to one row. Every write is pushed by `postgres_changes` to every subscriber (the tables are `REPLICA IDENTITY FULL`, so each push carries the whole row, slide content included), and the database checks access once per subscriber per change. That is about 400 pushes a second in one class, for a flag that never changes. Supabase's published realtime limits are 100 messages a second on its free tier and 500 on Pro; over the limit, connections are dropped. Tablets must never write to `sessions` and must not use `postgres_changes` at all.
+2. **Connection limits.** Each device holds one websocket. Eight tablet rooms is about 330 connections. Supabase's published caps are 200 (free) and 500 (Pro). The cap on Clark's Lovable Cloud project is not published; it must be asked (section 9). The design below keeps working, slightly slower, if the websocket is refused.
+3. **Polling traffic.** Forty tablets polling the whole session row every 2 seconds is 20 requests a second and, at several kilobytes each, hundreds of megabytes an hour for one class.
+4. **Sync-request bursts.** On a shared-state slide every screen sends a sync request about 200 ms after it subscribes and the Host answers each one with the full state to everyone. Forty tablets means forty replies to forty-one listeners inside a second, about 1,600 messages, on every such slide.
+5. **Last writer wins.** The buzzer (`SlotRenderer.tsx:1992`) lets each screen decide for itself that it buzzed first, then broadcasts the whole state including the scores. With two screens a clash is rare. With forty, several tablets will each believe they won and scores will be overwritten. Hotspots, spot the difference and Questions & Answers share state the same way.
+6. **Multiple choice and true or false show nothing on Screen 1.** `SlotRenderer.tsx:286-294` gives the answer buttons to `screen2` only; `screen1` gets the waiting screen. Tablets that take the Screen 1 content would sit on "waiting" for every question slide.
+
+### 4.2 Things that would work but badly
+
+- **Whiteboard:** works, but 40 drawings at about 100 to 300 KB each is 6 to 12 MB per whiteboard slide per class, kept for ever today. The Host gallery is laid out for two pictures, not forty.
+- **Video, YouTube and audio on the tablet side:** 40 streams at once is tens of megabits on the classroom wifi and 40 speakers. Sound is already off on learner screens by default. Lessons should not put video on the tablet side (the lesson check in package 5 warns about it).
+- **Embeds (Wordwall, Canva Code):** each tablet loads its own copy from Wordwall or Canva. No load on our backend, but 40 copies of a heavy page over wifi is slow to start, nothing comes back to the Host, and college filtering must allow those sites. Test with a full class before relying on it.
+- **Names:** the profanity filter (`src/lib/profanity.ts`) exists and is reused. There is no way today for a tutor to remove a learner or a name.
+
+### 4.3 Slide type by slide type
+
+"Tablet" below means a tablet session after package 5. "Room only" means keep it for the immersive room and have the lesson check stop it being used in a tablet lesson until package 9.
+
+| Slide type | Room (2 touch screens) | 40 tablets | What must change for tablets |
+|---|---|---|---|
+| Text slide, image, designed slide | Works | Works | `DesignedSlide` picks the tall layout by role; pick it by screen shape instead. |
+| Confidence checker | Works | Works well | Count each learner once (latest answer). |
+| Voting | Works | Works well | Count each learner once. |
+| Word cloud | Works | Works well | Cap entries per learner per slide. |
+| Shared board (padlet) | Works | Works | Host view must scroll or page with 40 or more posts. |
+| Multiple choice, true or false | Screen 2 answers only | Broken until fixed | Tablets always get the answer buttons. Results show one combined set, or Blue v Red. |
+| Question round | Works | Works after fix | Throttle Host sync replies. Count each learner once per question. |
+| Whiteboard | Works | Works after fix | Smaller upload, separate temporary bucket, Host gallery as a grid of up to 40 with tap to enlarge. |
+| Countdown timer | Works, any screen can control | View only | Tablets cannot start, pause or reset. Throttle sync replies. |
+| Wheel spinner | Works, any screen can spin | View only | Only the Host spins. |
+| Host timer | Host only | Host only | None. |
+| Embed (Wordwall, Canva Code) | Works | Works, each tablet alone | Nothing in our code. Needs wifi and filtering checks. |
+| Embed (self-made activity page, section 6.10) | Works | Works, each tablet alone, light to load | Nothing in our code. No outside site needed. |
+| YouTube, video, audio, audio and image | Works | Avoid on tablets | Lesson check warns. Host side is fine. |
+| Quiz buzzer | Works (Team 1 v Team 2) | Room only, then package 9 | Host decides who buzzed first; teams become Blue and Red; show the learner's name. |
+| Rotation timer | Works | Room only | It times groups walking between the two touch screens. On tablets show a plain countdown. |
+| Hazard hotspots | Works | Room only, then package 9 | Each tablet plays alone and reports only its finished result. |
+| Spot the difference | Works | Room only, then package 9 | Same: per tablet, report on completion. |
+| Questions & Answers | Works (Next unlocks when both screens answer) | Room only, then package 9 | Unlock on "everyone present has answered" or Host override; 40 answers on reveal. |
+| One-screen mode, day plan, remote | Works | Not used in tablet sessions (remote and day plan still work for the Host) | None. |
+
+---
+
+## 5. Audit: storage, cost and billing
+
+Figures are estimates from the files in this repo. The only numbers Clark can see for real are in Lovable under Cloud usage; package 3 adds a usage page so he does not have to guess.
+
+### 5.1 What takes space
+
+| Thing | Size | Grows with | Verdict |
+|---|---|---|---|
+| A lesson's rows (`lessons` + `slots`) | About 20 to 40 KB | Number of lessons | Negligible. 1,000 lessons is about 40 MB. |
+| A lesson's pictures and sound in `lesson-media` | About 2 to 5 MB (361 files, 96 MB for the lessons so far; some single PNGs are over 1 MB) | Number of lessons | The long-term grower. 200 lessons is about 1 GB. One-off lessons should be archived or deleted; `deleteLessonCompletely` in `src/lib/lessonCleanup.ts` already removes a lesson's files safely. |
+| A session row | About 5 to 10 KB while live (because `state` holds slide content), under 1 KB once `state` is cleared | Sessions run | Negligible once cleared. |
+| Answers (`responses`) | About 300 to 400 bytes a row. A class of 40 over a lesson is roughly 500 rows, about 170 KB | Learners x slides x sessions | 20 tablet classes a day with no clean-up is about 3.5 MB a day, 250 MB a term. With 7-day deletion it settles at about 25 MB. |
+| Whiteboard drawings | 100 to 300 KB each today | Learners x whiteboard slides x sessions | **The real risk.** 5 tablet classes x 4 periods x 2 whiteboard slides x 40 learners is about 240 MB a day. With smaller uploads and 7-day deletion it settles at around 0.5 to 1 GB. With no deletion it is over 15 GB a term. |
+| Canva Code pages, Wordwall | One web address, about 100 bytes | Nothing | Zero storage and zero traffic on our side. Canva and Wordwall host them. |
+| Self-made activity pages | About 30 to 60 KB each (the three preview pages in `docs/lessons/` are 34, 46 and 57 KB) | Number of activities | Negligible, and not in the database or billed storage: they ship with the app's own files. A class of 40 loading one is about 2 MB of traffic in total. |
+| Learner accounts | None, by design (section 6.2) | Nothing | Using anonymous sign-in per tablet would add a permanent user row per device per class. Do not do that. |
+
+### 5.2 What costs money besides storage
+
+- **Lovable Cloud** bills by usage: database instance size by the hour, storage (8 GB minimum), network traffic, edge function time, realtime and AI. Free projects run on the smallest instance (Tiny); a larger instance needs a paid plan. Lovable shows an estimated monthly cost for each size before you change it. Source: Lovable's usage and costs documentation.
+- **AI.** The lesson agent and image generation are the only AI costs. They are currently callable by anyone with the public key, bounded by daily caps. After package 4 only signed-in admins can call them.
+- **Abuse.** Today anyone can upload 500 MB files to `lesson-media` or insert unlimited rows. That is an open-ended bill. Package 4 closes it.
+
+### 5.3 How cost is kept under control (built in packages 1, 3 and 4)
+
+1. Answers and drawings deleted after 7 days; a small summary kept.
+2. Hard limits enforced in the database: answer size, answers per session, learners per session, live sessions at once.
+3. One settings row that an admin can change to switch off tablet joining, realtime for tablets, or AI, without a code change.
+4. A usage page: sessions per day, learners, database size, storage used per bucket, AI calls.
+5. Only admins can write lessons, upload lesson media or call AI.
+
+---
+
+## 6. The design to build
+
+### 6.1 Principles
+
+- The Host drives; learner screens follow. Unchanged.
+- The immersive-room path (`/host`, `/screen/1`, `/screen/2`) keeps working exactly as now. Change it only where this document says so, and test it after every package. It is the proven product.
+- Tablets get their own client and their own lighter sync. They share the session row, the slide content, the renderer components and the `responses` table with the room path.
+- A tablet must keep working if the websocket is refused or drops. The websocket makes slide changes instant; a slow poll makes them certain.
+- Learners never get an account. Staff always do.
+
+### 6.2 Who can do what
+
+| Who | How they are known | Can do |
+|---|---|---|
+| Admin (Clark's team) | Supabase Auth account with role `admin` | Everything: build and edit lessons, send lessons to tutors, manage people and rooms, control room, usage, settings. |
+| Staff (tutors) | Supabase Auth account with role `staff` | See lessons sent to them, launch and run them, use the remote, see their own past session summaries. Cannot build, edit, see other tutors' sessions or the control room. |
+| Room touch screens | Not signed in; a screen code | Read their session; mark themselves connected through one function; insert answers for a live session. |
+| Tablets | Not signed in; a class code, then a private token from the join function | Join through a function; read their slide through a function; insert answers for a live session. Nothing else. |
+
+Accounts now, Entra later: keep roles in `user_roles` keyed by the auth user id and match people by email in `profiles`. Nothing outside the sign-in page may assume a password exists. When Entra arrives it is a second button on the sign-in page plus a platform setting; roles and assignments carry over by email.
+
+### 6.3 Data model changes
+
+All additive first. Policies are tightened later in a separate script (package 4).
+
+**New tables**
+
+| Table | Columns | Notes |
+|---|---|---|
+| `profiles` | `id` (uuid, = auth user id, cascade), `email`, `display_name`, `active` (bool, default true), `must_change_password` (bool), `created_at` | Users may read their own row; admins read all. Users must not be able to change `active` or `must_change_password` directly (Screen Weaver allows this; do not copy that policy). Clearing the flag goes through a function. |
+| `user_roles` | `user_id`, `role` (`admin` or `staff`), primary key on both | Plus `has_role(user, role)` as a `SECURITY DEFINER` function, the pattern in Screen Weaver's migrations. All policies use it. |
+| `rooms` | `id`, `name`, `kind` (`immersive` or `tablet`), `active` | Managed by admins. A session records its room so the control room can list by room. |
+| `lesson_assignments` | `lesson_id`, `user_id`, `assigned_by`, `created_at`, primary key (`lesson_id`, `user_id`) | "We send it to them." Staff see a lesson only if a row exists. |
+| `session_join` | `session_id` (pk, cascade), `class_code` (text, 6 digits), `locked` (bool, default false), `max_participants` (int, default 45) | Unique index on `class_code`. Kept out of `sessions` so the code cannot be read with the public key. Only staff can select; tablets reach it through `join_session`. Deleted when the session ends so codes are reused. |
+| `participants` | `id` (uuid), `session_id` (cascade), `device_id` (uuid made on the tablet), `secret` (uuid, returned once by `join_session`), `name`, `icon`, `join_no` (int), `team` (`blue` or `red`), `pair_no` (int), `pair_role` (`a` or `b`), `removed` (bool), `joined_at`, `last_seen_at` | Unique (`session_id`, `device_id`) so a refresh or rejoin returns the same learner. Not in the realtime publication. Staff who own the session and admins can select and update; nobody else. |
+| `session_plans` | `session_id` (pk, cascade), `plan` (jsonb, the existing `DayPlan` shape), `updated_at`, `updated_by` | Package 8. Replaces `localStorage` as the home of the day plan. |
+| `session_heartbeats` | `session_id` (pk, cascade), `host_seen_at` | The Host page upserts every 30 seconds so the control room can show "Host page closed". Separate table on purpose: it must not be in the realtime publication and must not touch the session row. |
+| `app_settings` | single row: `tablet_join_enabled`, `tablet_realtime_enabled`, `ai_enabled`, `max_live_sessions` (default 12), `max_participants` (default 45), `max_responses_per_session` (default 5000), `keep_days` (default 7) | Admin can update; everyone can read. |
+
+**New columns**
+
+| Table | Column | Notes |
+|---|---|---|
+| `sessions` | `owner_id` (uuid), `room_id` (uuid), `mode` (`room` or `tablet`, default `room`), `kind` (`live`, `preview` or `test`, default `live`), `rev` (bigint, default 0), `summary` (jsonb) | `rev` goes up by one in a `BEFORE UPDATE` trigger whenever `status`, `current_slot_index`, `state` or `lesson_id` changes. Polls compare `rev`. |
+| `lessons` | `delivery` (`room`, `tablet` or `both`, default `room`), `archived` (bool, default false) | |
+| `slots` | `tablet_grouping` (`everyone`, `teams` or `pairs`, default `everyone`) | Stamped into `sessions.state` by the Host with the slide content. |
+| `responses` | `participant_id` (uuid, nullable), `team` (text, nullable) | Null for room screens. Add `CHECK (octet_length(response_data::text) <= 4000)`. Add an index on `created_at` for the purge. |
+
+**New storage bucket:** `session-uploads`. Public read, anyone may insert, 1 MB per file, `image/jpeg` only. Whiteboard drawings go here at `<sessionId>/<participant or screen>-<time>.jpg`. `lesson-media` becomes admin-write only and loses `text/html` from its allowed types.
+
+**Functions (all `SECURITY DEFINER`, `search_path` fixed to `public`)**
+
+| Function | Called by | Contract |
+|---|---|---|
+| `create_session(lesson_id, mode, room_id, kind)` | Signed-in staff or admin | Checks the caller may run the lesson (admin, or an assignment exists), checks `max_live_sessions`, creates the session with screen codes, and for tablet mode a `session_join` row with a fresh 6-digit code (retry on clash). Returns the session id. Replaces the four client-side inserts in `index.tsx`, `day.tsx`, `preview.$lessonId.tsx`, `admin.test.tsx`. |
+| `screen_connect(code, role)` | Room touch screens | Finds the live session by screen code, sets `screenN_connected`, returns the session id and status. Replaces the select-by-code and the update in `ScreenJoin.join`. |
+| `join_session(code, device_id, name)` | Tablets | Finds the live tablet session by class code. Fails with a clear reason if not found, locked, full, or `tablet_join_enabled` is false. Inserts or returns the participant for that device. On insert: picks the next `join_no`, alternates `team`, sets `pair_no = floor(join_no / 2)` and `pair_role`, and picks a name and icon not already used in that session. Returns participant id, secret, name, icon, team, pair fields, session id, and the current play state. |
+| `play_state(secret)` | Tablets | Returns `rev`, `status`, `current_slot_index`, the slide content this learner should see (section 6.6), `tablet_grouping`, `screen_delay_secs`, and whether the learner was removed. Updates `last_seen_at` only if it is more than 60 seconds old. |
+| `play_rev(session_id)` | Tablets, room screens, Host | Returns only `rev` and `status`. This is the poll. |
+| `rename_participant(secret, name)` | Tablets | Trims, limits to 20 characters, rejects empty and blocked words (keep a short blocklist in SQL as a backstop; the client runs `checkProfanity` first). |
+| `remove_participant(participant_id)`, `lock_session(session_id, locked)` | Session owner or admin | Host roster controls. |
+| `admin_usage()` | Admin | Counts and sizes for the usage page: sessions and learners by day, rows in `responses`, `pg_database_size`, bytes per bucket from `storage.objects`. |
+
+A trigger on `responses` rejects an insert when the session is not `active`, or when the session already has `max_responses_per_session` rows.
+
+### 6.4 Tablet joining and sync
+
+Routes: `/join` (code entry and name) and `/play` (the lesson). Keep the join token in `localStorage` so a refresh or an app restart resumes, and clear it when the session ends or the learner is removed.
+
+1. **Join.** Big number pad, 6 digits. On submit call `join_session` with a `device_id` made once per tablet and kept in `localStorage`. Show the result: "You are Blue Fox" with the icon, a "Change my name" button, and "Waiting for your tutor". Do not remember a typed name between sessions; tablets are shared.
+2. **Live updates.** Subscribe to the broadcast channel `session:<id>`. The Host sends one `slide` broadcast on every change, carrying `rev`, `status`, `current_slot_index`, both learner contents, `tablet_grouping` and `screen_delay_secs`. A tablet that receives it renders from the payload with no database call.
+3. **Certainty.** Poll `play_rev` every 10 seconds while the channel is subscribed and every 3 seconds while it is not. Add up to 2 seconds of random delay per tablet so 40 tablets do not fire together. When `rev` is newer than what is shown, call `play_state`. Also call `play_state` on first load, on reconnect, and when the app comes back to the foreground.
+4. **No presence, no `postgres_changes`, no writes to `sessions`** from tablets. If `app_settings.tablet_realtime_enabled` is false the tablet skips the websocket entirely and polls every 3 seconds.
+5. **Roster.** The Host reads `participants` for its session every 3 seconds in the lobby and every 15 seconds during the lesson. "Here now" means `last_seen_at` within the last 90 seconds. Names appear as chips; tapping one offers Remove. A Lock button stops new joiners.
+6. **Late joiners** land on the current slide. **Removed** learners see "Ask your tutor" and cannot rejoin from that tablet in that session.
+7. **Host lobby in tablet mode:** the class code very large, the number joined, the name chips, Start. No QR (the tablets have no camera access and need none). No "waiting for both screens" countdown.
+
+### 6.5 One lesson format for both kinds of room
+
+This answers Clark's question about needing two design skills. There is one format, one designer and one agent. A lesson has a "Made for" setting (`lessons.delivery`).
+
+- **Storage does not change.** In a tablet lesson `screen1_content` is "the tablet". `screen2_content` is the second side, used only when a slide's grouping needs one; otherwise it mirrors `screen1_content`, so a tablet lesson still runs in the immersive room.
+- **Designer** (`src/routes/admin.designer.$lessonId.tsx`): for a tablet lesson show two boxes per slide, Host and Tablet, plus a Grouping picker: Everyone, Blue v Red, Pairs. The second learner box appears only for Blue v Red ("Red team sees") and Pairs ("Partner B sees"). Saving a slide with grouping Everyone writes the tablet content to both learner columns.
+- **Existing lessons.** Most mirror the two touch screens already and can be marked `both` once they pass the tablet check.
+- **Tablet check** (a pure function with tests, shown in the designer and enforced at launch): lists slides that would not work on tablets today, using the table in section 4.3: room-only types, video or audio on the learner side, and slides whose two learner sides differ while grouping is Everyone.
+- **Lesson agent** (`supabase/functions/lesson-agent/prompt.ts`): add the question "immersive room or tablets" to the page's opening questions and a tablet variant of the screen rules. Keep `_shared/lessonPromptBlocks.ts` identical to the canonical blocks, as `AGENTS.md` requires. The memory rule "every screen does something" still applies to the tablet: it always carries a prompt or a task, never "look at the big screen".
+
+### 6.6 Groupings (the playful layer)
+
+Every learner gets `team`, `pair_no` and `pair_role` at join, whether or not the lesson uses them. A slide's `tablet_grouping` decides what a tablet shows:
+
+| Grouping | Tablet shows | Tablet says |
+|---|---|---|
+| `everyone` | `screen1_content` | Nothing extra. |
+| `teams` | Blue: `screen1_content`. Red: `screen2_content` | A coloured banner: "You are on the Blue team". |
+| `pairs` | Partner A: `screen1_content`. Partner B: `screen2_content` | "Find your partner: pair 7" with both names, then each partner's own side. This is the "one has the information, one does the task" pattern. |
+
+Render through the existing `SlotRenderer` by passing `screen="screen1"` or `screen="screen2"` to match the side shown, and give tablet-only facts (participant id, name, team, session mode) through a React context. That way every existing component keeps working and only the ones in section 4.3 need tablet branches.
+
+Build order: `everyone` in package 5; `teams` with the buzzer and team scores, then `pairs`, in package 9. Odd numbers: the last learner joins the previous pair as a second Partner A. Pairs are fixed at join; if a partner is absent the tutor regroups by hand.
+
+### 6.7 Answers
+
+Add one helper, `submitResponse()` in `src/lib/`, and make every learner input component use it in place of its own `supabase.from("responses").insert(...)` (there are seven; search `SlotRenderer.tsx` for `from("responses").insert`). It adds `participant_id` and `team` when the tablet context is present.
+
+On the Host, in tablet sessions:
+
+- For one-answer activities (confidence, voting, multiple choice, true or false, question round) count the latest row per `participant_id`.
+- Replace "Touch Screen 1 / Touch Screen 2" labels with one combined result when grouping is `everyone`, and "Blue team / Red team" when it is `teams`.
+- Show "27 of 31 answered" using the roster.
+
+Host components that answer `*_sync_request` must reply at most once every 500 ms however many requests arrive. Write one small shared helper and use it in the buzzer, question round, countdown, rotation timer, hotspots, spot the difference and Questions & Answers.
+
+### 6.8 Staff pages, admin pages, control room
+
+- **Sign-in** (`/sign-in`): email and password. First sign-in with a temporary password forces a new one. Idle sign-out is not wanted on a Host PC that runs all day; do not copy Screen Weaver's 2-hour idle sign-out to the Host page.
+- **Staff home** (`/staff`): "My lessons" (those assigned), each with "Run in the immersive room" or "Run with tablets" as the lesson allows, a room picker (remember the last room on that PC), today's planned sessions for that tutor, and their past session summaries.
+- **Admin** (`/admin`, role `admin`, PIN removed): the existing Lessons, Data and Settings tabs, plus People (create an account, reset a password, deactivate, set role), Send (assign lessons to tutors), Rooms, Usage, and the control room.
+- **Creating accounts** needs the service key, so it is an edge function, `admin-users`, that first checks the caller's token has the `admin` role. It creates the user as already confirmed with a random temporary password and sets `must_change_password`. Never one shared password. The very first admin is created by a SQL script; Screen Weaver's `db/add-english-teachers.sql` and `db/set-admins.sql` show an approach that works on this platform. Read them before writing it.
+- **Control room** (`/control`, admin only): one row per room with a live session: lesson, tutor, slide 7 of 18, started at, learners here, Host page last seen. Refresh by polling every 10 seconds; no realtime needed. Actions: end a session, lock joining, and edit that room's day plan. Tutors do not see this page.
+- **Day plans in the database** (package 8): the plan moves from `localStorage` to `session_plans`. The Host page still acts as the clock (the `AGENTS.md` rule stands) and re-reads the plan every 60 seconds so a change made in the control room takes effect. Keep reading the old `localStorage` plan as a fallback for one release.
+- **Remote:** after package 4 the remote page needs the tutor signed in on the phone. The QR still opens `/remote/<sessionId>`; if not signed in, sign in and return. Confirm this with Clark first (section 1.4).
+
+### 6.9 The Android app
+
+The tablets cannot use a browser, so the app is a thin Android shell that shows the tablet pages of the web app. All lesson features stay in the web app and update without reinstalling.
+
+Decisions and reasons:
+
+- **Not a home-screen web app and not a Trusted Web Activity.** Both depend on Chrome being present and allowed on the tablet.
+- **A separate repository**, not inside this one. Lovable manages this repo and its build; an Android project here risks being damaged or breaking the web build.
+- **Plain Kotlin, one Activity with a WebView.** Small, nothing to keep in step with the web app's packages.
+- **Built by GitHub Actions** into a signed APK. This PC has Java but no Android SDK. The signing key is created once, stored as a GitHub secret, and a copy given to Clark to keep safe. If it is lost, every tablet needs the app removed and reinstalled.
+- **IT pushes the APK** through their device management as a private app, and can lock the tablets to it (kiosk mode). Sideloading by hand is the fallback and needs "install unknown apps" allowed.
+
+What the shell must do:
+
+1. Open `https://<app address>/join?app=1` full screen, immersive, screen kept awake while the app is in front.
+2. Read the app address from managed configuration if IT set one, otherwise use the built-in default.
+3. WebView settings: JavaScript on, DOM storage on, media may start without a tap, third-party cookies allowed (Wordwall and Canva embeds need them), mixed content blocked.
+4. Top-level navigation stays on the app's own address; links elsewhere are ignored. Content inside iframes is not restricted.
+5. Support video going full screen inside a slide (`WebChromeClient.onShowCustomView`).
+6. The back button does nothing during a lesson.
+7. If the page fails to load, show a plain "No connection. Trying again" screen and retry every 5 seconds. Reload if the page has been in the background for more than 5 minutes.
+8. Handle rotation without reloading the page.
+9. Ask for no permissions beyond internet.
+10. `minSdk` 26. Target the current SDK.
+
+What the web app must do for it: when `?app=1` is present, hide anything that leads out of the learner flow. On `/join`, detect an engine older than Chrome 111 and show "This tablet needs updating. Tell your tutor." in place of a broken page. The rendering engine on Samsung tablets is "Android System WebView", updated through the Play Store; if IT blocks Play Store updates the engine can be years old. This is the most likely reason for the app to fail on real tablets and is the first question for IT (section 9).
+
+### 6.10 Self-made activity pages
+
+Clark allowed these on 3 December 2026. Earlier the same day he had a bespoke page (Tiny AI, in `public/tiny-ai/`) removed because he did not want single-use things piling up in the app, so the limits below are the condition for allowing them. They are lesson content, like a picture, not app features.
+
+- **Where:** `public/activities/<lesson-slug>/<activity-name>.html`. One folder per lesson, the same slug as the lesson's file in `docs/lessons/`. Nowhere else.
+- **What:** one self-contained file. Styles and script inline. No outside libraries, fonts or images by address, no network calls, no saving, no sign-in, no sound unless the lesson needs it. Aim for under 150 KB.
+- **Not part of the app:** it imports nothing from `src/`, never talks to the database, and never needs a change to `SlotRenderer` or any other app code. If an idea needs the app to change, it is a core feature request for Clark, not an activity page.
+- **How it is shown:** through the existing `embed` slide type, on the learner side (the same rule as Wordwall: activities go in learners' hands). Check `normalizeEmbedUrl` in `src/components/SlotRenderer.tsx` before deciding whether the lesson stores a full address or a path starting `/activities/`; the page must load on whichever address the app is published at.
+- **Screens:** it must work in portrait and landscape, by touch only, on a touch screen and on a tablet, with British English and no em dashes. Nothing comes back to the Host, as with Canva.
+- **Going live:** a file in `public/` exists in the running app only after a Lovable publish. Push, publish, open the page's address and confirm it loads before handing Clark the lesson SQL. (Lesson pictures failed this way before; see the memory note on lesson media.)
+- **Record:** name each activity page in the header comment of its lesson's SQL file and in that lesson's entry in `docs/lessons/WWW.md`.
+- **Removal:** when a lesson is deleted or archived, delete its `public/activities/<lesson-slug>/` folder in the same piece of work. `deleteLessonCompletely` cannot do this because the files are in the repository, not in storage, so the admin delete confirmation should remind the admin when a lesson's slides point at `/activities/`.
+- **Which to choose:** Canva Code when Clark wants to open and edit the activity himself, or wants it live without a publish. A self-made page when it is for tablets (40 copies of a 50 KB page is far lighter than 40 copies of Canva's viewer, and it is one less site for IT to allow) or must not depend on Canva staying published.
+- **Tablet check:** an embed that points at `/activities/` counts as fine on tablets. The lesson agent does not make these pages; they are made in a Claude Code session.
+
+### 6.11 Stopping misuse on tablets, and finding it
+
+Clark asked for this on 3 December 2026: learners must not be able to write swear words or mess about on tablets, and staff must be able to find out who did. With 40 tablets and a big screen everyone can see, the aim is that nothing rude reaches the big screen, that silly behaviour is cheap for the tutor to stop, and that the tutor can always tell which tablet did it.
+
+**What exists today:** `src/lib/profanity.ts`, a short word list with common letter swaps, run in the browser on word cloud, shared board and team names. It blocks the send and shows "That word isn't allowed". Anything run only in the browser can be got round, and nothing records an attempt. Its list also contains "gay", which blocks ordinary sentences in, for example, an equality lesson. Ask Clark whether to keep it.
+
+**Stop it in the app (layers, cheapest first)**
+
+1. **One word list, in the database.** A `blocked_words` table (`word`, `match`: `whole` or `inside`), seeded from `profanity.ts`, edited by admins on the Settings tab. The browser loads it once per session and keeps using `checkProfanity` with it, so the learner gets an instant "Try something else". The same list is used on the server by the next layer.
+2. **The server checks too.** A `BEFORE INSERT` trigger on `responses` runs the same check (shared SQL function `text_is_blocked(text)`, letter swaps normalised as in `profanity.ts`) on every text field of free-text answers (word cloud, shared board, typed Questions & Answers). A blocked answer is not saved; the trigger writes a row to `moderation_events` instead (section below) and returns an error the tablet shows as "That word isn't allowed". `rename_participant` and `join_session` use the same function for names.
+3. **Names.** The default is the auto name, so most learners never type one. A per-session setting on the Host lobby, "Names: auto only", turns off typed names for a class that is known to misuse them. Names are limited to 20 letters, spaces and hyphens.
+4. **Limits on how much one learner can send.** Enforced by the trigger: free text at most 40 characters for a word cloud entry and 200 for a shared board post; at most 3 word cloud entries and 2 board posts per learner per slide; no links (anything containing `http`, `www.` or a domain-like `word.word`); and at least 5 seconds between sends from one learner. The tablet shows a calm message ("Wait a moment") rather than an error.
+5. **The tutor controls what shows.** On every Host view of learner text or drawings each item has a Hide control. Hiding sets `hidden = true` on that `responses` row and every Host view filters hidden rows out at once (broadcast `moderation` event plus the normal reload). A "Pause sending" button on the Host stops all learner input for the current slide (a flag in `sessions.state`, checked by the trigger).
+6. **Drawings are held.** Words can be filtered; pictures cannot. In tablet sessions a whiteboard drawing arrives on the big screen as a tile with the learner's name and a blurred preview. The tutor checks it on the phone remote (which is private), and taps Show for one drawing or Show all. Room sessions keep today's behaviour, since there are only two screens and the tutor stands beside them.
+7. **Remove a learner.** Tapping a name on the roster offers Remove (already in section 6.4). A removed learner's posts are hidden, their tablet shows "Ask your tutor", and that tablet cannot rejoin the session. "Rename" gives them a new auto name.
+8. **Tell learners.** The join screen says, in plain words: "Your tutor can see who sends what." Being known is the strongest deterrent, so it must be true (next part).
+
+**Find it (staff)**
+
+- **Every answer has an owner.** In tablet sessions each `responses` row carries `participant_id`, so the tutor can tap any word, post or drawing on the remote and see the name and tablet label that sent it.
+- **Tablet labels.** The Android shell reads a label IT sets per device through managed configuration (for example "Tablet 12") and passes it to the web app at join. The roster and every "who sent this" show "Blue Fox, Tablet 12", so the tutor can walk to the device even when names are auto. Add `participants.device_label` and a `label` field to the shell's managed configuration (package 7).
+- **`moderation_events` table:** `id`, `session_id`, `participant_id`, `kind` (`blocked_word`, `rate_limited`, `link`, `hidden_by_tutor`, `removed_by_tutor`), `text` (the attempted text, at most 200 characters), `created_at`. Inserted only by the trigger and the Host functions; readable by the session owner and admins. Not in the realtime publication.
+- **On the Host and remote:** a small counter, "2 blocked", next to the roster. Tapping it on the remote lists who and what. Learners and the big screen never see the attempted text.
+- **After the class:** the tutor's past-session page on `/staff` lists blocked attempts, hidden items and removals with names and tablet labels. Admins see the same for any session, and a per-room count in the control room.
+- **Retention:** `moderation_events` and the answers they refer to are deleted with the rest after 7 days (package 3 clean-up). The kept session summary records only counts (blocked attempts, items hidden, learners removed). If a safeguarding matter needs keeping longer, the tutor exports it before then and follows the college's safeguarding procedure. The app is not the record. Confirm this with Clark.
+
+**What this does not catch:** rude drawings until a tutor looks (hence held drawings), misspellings the word list does not know (admins add them), and rude but clean-worded sentences (only the tutor can judge those; Hide and Remove cover it). An AI check on every answer could catch more but costs per answer; do not add it unless Clark asks.
+
+**When to build:** layers 1, 2, 4, 5, 7 and 8 and the `moderation_events` table go into package 5; tablet mode must not reach a class without them. Held drawings and the remote moderation list go into package 5 as well. Tablet labels go into package 7. The staff after-class view goes into package 8 with `/staff` past sessions.
+
+---
+
+## 7. Work packages, in order
+
+Each package ships by itself and leaves the immersive room working. After each one, run the room regression check in section 7.11.
+
+### Package 1: stop the leaks (no visible change). BUILT 3 December 2026, not yet pushed
+
+Built in this session: `docs/sql/phase2/01-session-rev-and-kind.sql` (plus rollback, mirrored in `supabase/migrations/20261203100000_session_rev_and_kind.sql`), `src/lib/sessionSync.ts` (rev poller with fallback to the whole row when the SQL has not been run), `src/lib/sessions.ts` (`insertSession` with `kind`, `fetchLiveSessions`, `fetchAllResponses`), `src/lib/paging.ts` with tests. Host and touch screens use the poller; touch screens mark connected on channel join and on wake instead of every 4 seconds; preview and test sessions are tagged; Data tab and run counts page past 1,000 rows and count live sessions only; bare `/host` goes to `/`; whiteboard uploads are 1280 px at quality 0.7. Checked in the browser before the SQL was run: test session, Next moves both screens, the touch screen tries `play_rev` once and falls back, no repeating connected writes, Data tab shows 617 sessions and reads all 1,078 answers (the old single read dropped 78). Not yet checked: behaviour after the SQL is run (polls should become `play_rev` calls, with a whole-row read only when a slide changes), and the whiteboard file size. Past previews and tests cannot be told apart from real classes; only new ones are tagged.
+
+Original scope:
+
+- Add `sessions.rev` and its trigger, `sessions.kind`, `play_rev`.
+- Host and touch screens poll `play_rev` (every 2 seconds, as now) and fetch the row only when `rev` changed. Keep `postgres_changes` as it is.
+- Touch screens: remove the 4-second `markConnected` interval; mark connected once on join and once on reconnect.
+- Preview and test sessions set `kind`. Data tab, confidence report and lesson run counts ignore anything that is not `live`.
+- `/host` with no `session` no longer creates a session; it goes to `/`.
+- Fix the 1,000-row cut-off in the Data tab and run counts now, by paging, until package 3 replaces it with summaries.
+- Whiteboard: upload at 1280 px and quality 0.7.
+
+Done when: the room works as before; the network panel on a touch screen shows small `play_rev` calls and no repeated writes; the Data tab shows sessions older than the newest 1,000 responses.
+
+### Package 2: accounts and roles (additive, nothing locked yet)
+
+- `profiles`, `user_roles`, `has_role`, first-admin SQL, `/sign-in`, forced password change, the `admin-users` edge function, the People tab.
+- `/admin` requires the `admin` role. Remove `ADMIN_PIN`.
+- `sessions.owner_id`, `sessions.room_id`, `rooms`, `lesson_assignments`, `create_session`. `/staff` page. Send tab.
+- `/` becomes Join a class / Staff sign in.
+
+Done when: an admin can create a tutor, send them a lesson, and that tutor can sign in on a room PC, launch it and run it with both touch screens; a tutor cannot open `/admin`; a signed-out visitor sees no lesson list.
+
+### Package 3: clean-up, summaries, usage, limits
+
+- Edge function `housekeeping` (service key; callable by admins, and safe to call often): end sessions left `waiting` or `active` for over 12 hours; write `sessions.summary` for ended sessions that lack one (learners joined, answers by type, confidence before and after averages on the percentage scale used in `src/lib/confidenceReport.ts`, slides reached, start and end times, lesson title, tutor); for sessions ended more than `keep_days` ago delete their `responses`, `participants` and files under `session-uploads/<sessionId>/` and `lesson-media/whiteboards/<sessionId>/`, and set `state` to `{}`; delete `preview` and `test` sessions after one day.
+- Delete files through the Storage API, never by deleting rows from `storage.objects`; that leaves the files behind.
+- Call it when an admin opens `/admin` or `/control`, at most once an hour. If `pg_cron` can be enabled on this project by SQL, schedule it nightly as well; if not, the page-open trigger is enough.
+- Data tab and confidence report read `sessions.summary`. Keep the CSV export.
+- `app_settings`, the `responses` size check and per-session cap, `admin_usage()`, the Usage tab with the switches.
+- Lessons tab: show "last run" and an Archive action; archived lessons are hidden from sending and launching. Deleting stays as it is.
+
+Done when: a session ended 8 days ago has no answers or drawings left but still appears in the report with correct figures; the Usage tab shows database size and storage per bucket.
+
+### Package 4: lock the doors
+
+One SQL script with a rollback script, run after packages 1 to 3 are live and checked.
+
+- `lessons`, `slots`: read stays open (learner screens need slide content and it is not secret); insert, update, delete for admins only.
+- `sessions`: read stays open for now; insert only through `create_session`; update and delete for the owner or an admin. Touch screens use `screen_connect`.
+- `responses`: insert open but only for a live session (the trigger); read for staff and for the Host of that session. Check how the room's Host reads responses before choosing the read policy: the Host is signed in after package 2, so "owner or admin" works, but confirm nothing on a touch screen reads `responses`.
+- `lesson-media`: public read; write for admins only; remove `text/html` from allowed types. Create `session-uploads` and point the whiteboard at it.
+- `lesson-agent`, `fetch-image`: require a signed-in admin. `generate-session`: see section 8.
+- Remote requires sign-in.
+
+Done when: with only the public key, a script cannot delete or edit a lesson, cannot create a session, cannot upload to `lesson-media`, and cannot call the lesson agent; the room, the remote and the day plan all still work for a signed-in tutor.
+
+### Package 5: tablet mode, core
+
+- `session_join`, `participants`, `join_session`, `play_state`, `rename_participant`, `remove_participant`, `lock_session`; `lessons.delivery`, `slots.tablet_grouping`, `responses.participant_id` and `team`.
+- `/join` and `/play`, the tablet context, `submitResponse()`, the Host lobby and roster for tablet sessions, the Host `slide` broadcast.
+- Fixes from section 4.3 for: multiple choice and true or false, question round, whiteboard gallery, countdown and wheel view-only, throttled sync replies, designed slide layout by screen shape, one-count-per-learner results.
+- Tablet check, designer two-box view, launch choice on `/staff`.
+- Grouping `everyone` only.
+- Misuse controls from section 6.11: `blocked_words`, the server check and limits on `responses`, `moderation_events`, Hide and Pause sending on the Host, held drawings, Remove and Rename, the "Your tutor can see who sends what" line, and the blocked counter with the who-and-what list on the remote.
+
+Done when: section 7.10's load test passes; a swear word typed on a tablet (including with letter swaps such as `sh1t`) never reaches the big screen and appears in the tutor's blocked list with the learner's name; a learner sending repeatedly is slowed; a hidden item disappears from the big screen within 2 seconds; and a real lesson marked for tablets runs end to end with at least 10 real devices.
+
+### Package 6: load test
+
+A script in `scripts/` that acts as N tablets against a real session: join, subscribe, poll, and on each slide submit an answer of the right type, with realistic think time. Report join failures, slide-change delay (median and worst), dropped connections and errors. Run at 40 tablets in one session, then at 5 sessions of 40 at once, then the same with `tablet_realtime_enabled` off. Use `kind = 'test'` sessions so nothing reaches reports. Fix what it finds before any class uses tablets.
+
+Pass marks: every tablet joins; worst slide-change delay under 3 seconds with realtime on and under 6 with it off; no dropped connections; no errors.
+
+### Package 7: Android shell and the IT pack
+
+The separate repository, the GitHub Actions build, and a short document for IT: what the app is, the one web address it needs plus the sites lessons embed (Canva, Wordwall, YouTube, the storage address), the WebView version it needs, how to push it and how to lock a tablet to it.
+
+Done when: the APK installed on a real college tablet joins a class, survives the screen being switched off and on, survives wifi dropping for 30 seconds, and plays a Wordwall and a Canva Code slide.
+
+### Package 8: control room and shared day plans
+
+`/control`, `session_heartbeats`, `session_plans`, Host reads the plan from the database. Confirm with Clark first whether tutors should see their own room's plan on `/staff` (recommended) and that they should not see other rooms (recommended).
+
+### Package 9: groupings and the room-only activities
+
+Blue v Red with the buzzer (Host decides the winner from `buzz` messages; tablets never broadcast state), team scores and the team banner; then pairs. Then per-tablet versions of hotspots, spot the difference and Questions & Answers. Each one moves from "room only" to allowed in the tablet check as it lands.
+
+### Package 10: later
+
+Entra single sign-on. Hiding screen codes from the public key. Wheel that picks from the class roster.
+
+### 7.10 What "done" means for tablets
+
+Tablet mode is not ready for a class until: the load test passes, the app has run on the real tablet model on the real classroom wifi, IT has confirmed WebView updates, and Lovable has confirmed the realtime limits or the project has been shown to work with realtime off.
+
+### 7.11 Room regression check (after every package)
+
+Launch a lesson, connect both touch screens by code, move through a text slide, a confidence check, a vote, a word cloud, a whiteboard, a buzzer and a countdown, use the phone remote, run a two-step day plan with a 2-minute warning, end the session, and check the report row. Then repeat with one touch screen (one-screen mode).
+
+---
+
+## 8. What to remove or switch off now
+
+| Thing | Why | Action |
+|---|---|---|
+| `ADMIN_PIN` in `admin.tsx` | It is in the page source. | Removed in package 2. |
+| Public lesson launcher at `/` | Anyone can start sessions. | Replaced in package 2. |
+| Open write policies on every table and on `lesson-media` | Open-ended data loss and cost. | Package 4. |
+| `text/html` and 500 MB uploads from anyone to a public bucket | Anyone can host a web page or large files on the college's storage. | Package 4. |
+| `/host` creating a session on every bare visit | Fills the table with empty sessions. | Package 1. |
+| The 4-second connected write | Pointless (never set false) and fatal at 40 devices. | Package 1. |
+| The old one-shot generator: route `src/routes/admin.generate.tsx` and function `supabase/functions/generate-session` | The roadmap says its button was removed in favour of the agent, but the page is still reachable by address and the function can still be called by anyone, up to 150 AI generations a day. | Make the function refuse all calls and remove the route. Keep `generate-session/prompt.ts` and `recipes.ts`: `AGENTS.md` names them as the canonical source for `_shared/lessonPromptBlocks.ts`. Confirm with Clark before deleting anything. |
+| `lessons.slots` column | Dead; `sessionWriter.ts` says so. | Leave it. Dropping it gains nothing. |
+| Screen Weaver's idle sign-out, presence roster, per-tap answer rows, 4-second full refetch, browser-only clean-up | Each fails at 40 devices or all-day rooms (section 10). | Do not copy. |
+
+Keep: one-screen mode, the day plan, the remote, the rotation timer, hotspots, spot the difference, Questions & Answers, the lesson agent. They are used and they work in the room.
+
+---
+
+## 9. Open questions
+
+**For college IT**
+
+1. Tablet model, Android version, and the "Android System WebView" version on them today. Are Play Store updates to WebView allowed? The app needs version 111 or newer.
+2. Which device management product (Knox Manage, Intune, other)? Can it push a private APK and lock a tablet to one app?
+3. Is the tablet wifi able to hold a websocket to `*.supabase.co`? A code comment in `host.tsx:322` says college networks sometimes drop or block them. Is there a sign-in page on that wifi?
+4. Are `canva.com`, `wordwall.net`, YouTube and the app's own addresses allowed on the tablet network?
+5. For later: who registers an application in Microsoft Entra for single sign-on?
+
+**For Lovable (Clark to ask support)**
+
+1. On this Cloud project, what are the realtime limits for concurrent connections and messages per second at each instance size?
+2. Can `pg_cron` and `pg_net` be enabled by SQL?
+3. Can sign-in with Microsoft (Azure) be switched on from Lovable without the Supabase dashboard?
+4. Is there a spending cap or alert that can be set on Cloud usage?
+
+**For Clark**
+
+1. The four recommendations in section 1.4.
+2. ~~Who are the admins?~~ Answered 3 December 2026: g.hopkinson@bradfordcollege.ac.uk, c.mitton@bradfordcollege.ac.uk and m.worthington@bradfordcollege.ac.uk. All three get the `admin` role in the first-admin script (package 2).
+3. The list of rooms and which are immersive and which are tablet rooms.
+4. Is 7 days also right for a tutor looking back at drawings, or only for answers? (This plan deletes both at 7 days.)
+
+---
+
+## 10. What to reuse from Screen Weaver
+
+Audited at `C:\Users\clark\Desktop\Projects\scene-weaver`, commit `523d6c8`. It is the same stack. Two warnings: its repo is not a full record of its live database (several live columns and functions have no SQL in the repo), and learners there do not type a name at all; they get a random nickname that is never stored and can repeat.
+
+| Piece | Where | Verdict |
+|---|---|---|
+| Roles: `user_roles`, `has_role`, admin set by script | its `supabase/migrations`, `db/set-admins.sql` | Reuse the pattern. |
+| Signed-in route guard and forced password change | `src/routes/_authenticated/route.tsx`, `change-password.tsx` | Reuse the idea. Enforce the flag in the database too; there a user can clear it themselves. Leave out the 2-hour idle sign-out on Host pages. |
+| Bulk teacher accounts by SQL | `db/add-english-teachers.sql` | Use the approach only for the first admin. It sets one shared temporary password; use the `admin-users` function with a random one per person after that. |
+| Join page: numeric code entry | `src/routes/join.tsx` | Reuse the layout idea. |
+| Code generation | `src/lib/session-code.ts` | Rewrite: it runs in the browser with `Math.random` and never frees codes. Generate in `create_session`. |
+| Friendly names | `src/lib/nickname.ts` (20 x 20 words) | Reuse the word lists as a start, add more, pick on the server so no two learners in a class match, and store the name. |
+| Joined-learners table with idempotent join | `session_participants`, `recordJoin` in `src/lib/journeys.ts` | Reuse the idea; this plan's `participants` table is the fuller version. |
+| Anonymous sign-in as learner identity | `src/routes/join.tsx` | Do not copy. It adds a permanent user row per device, and Supabase limits anonymous sign-ins per network address, which a classroom of 40 behind one college address would hit. The limit cannot be raised without the dashboard. |
+| Presence as the roster | `play.$code.tsx`, `host.$code.tsx` | Do not copy. Ghost and double entries on refresh, and presence is the most rate-limited realtime feature. |
+| Slide sync by `postgres_changes` with no resync | `play.$code.tsx` | Do not copy. A missed event leaves a tablet on the old slide. |
+| Host refetching all answers every 4 seconds | `host.$code.tsx:141` | Do not copy. |
+| End-of-class check (confidence and enjoyment, one row per learner) | `src/components/EndOfClassCheck.tsx`, `src/lib/engagement.ts`, `db/admin-stats.sql` | Worth adding later as a core end screen for tablet sessions. It must not depend on receiving one live event, as it does there. Play Anywhere already has the confidence checker with before and after comparison; do not build both without asking Clark. |
+| Usage statistics function | `db/admin-stats.sql` (`admin_usage_stats`) | Reuse the shape for `admin_usage()`: one admin-checked function returning counts only. |
+| Stale-session clean-up in the browser | `endStaleSessions` in `src/lib/journeys.ts` | Do not copy as the only clean-up. |
+
+---
+
+## 11. Numbers used in this document
+
+- Peak load assumed: 8 rooms at once, up to 5 of them tablet classes of 40. About 220 devices in the usual case, about 330 if all 8 were tablet classes.
+- Supabase's published realtime limits: 200 connections and 100 messages a second (free), 500 and 500 (Pro, 25 US dollars a month), with channel joins and presence limited separately. Lovable Cloud runs on Supabase but its own limits are not published. Source: supabase.com/docs/guides/realtime/limits.
+- Tablet polling in this design: 40 tablets at one small call every 10 seconds is 4 calls a second per class.
+- Storage per lesson and per session: measured from `public/lessons` (361 files, 96 MB) and `docs/lessons/*.sql` (about 20 to 40 KB per lesson). Whiteboard file sizes are estimated, not measured; measure them in package 1.

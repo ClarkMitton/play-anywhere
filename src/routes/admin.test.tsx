@@ -7,6 +7,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { generateCode } from "@/lib/codes";
+import { insertSession } from "@/lib/sessions";
 import { Button } from "@/components/ui/button";
 
 // Same shared word-cloud key the Host stamps, so screens and Host agree.
@@ -97,9 +98,8 @@ function TestMode() {
         }
       : {};
 
-    const { data, error } = await supabase
-      .from("sessions")
-      .insert({
+    const { data, error } = await insertSession<TestSession>(
+      {
         lesson_id: selectedLessonId,
         host_code: generateCode(),
         screen1_code: generateCode(),
@@ -108,10 +108,11 @@ function TestMode() {
         current_slot_index: 0,
         screen1_connected: true,
         screen2_connected: true,
-        state: initialState as never,
-      })
-      .select("id, screen1_code, screen2_code")
-      .single();
+        state: initialState,
+      },
+      "test",
+      "id, screen1_code, screen2_code",
+    );
     setBusy(false);
     if (error || !data) {
       console.error("Failed to create test session:", error);

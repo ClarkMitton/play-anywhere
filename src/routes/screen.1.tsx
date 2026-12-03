@@ -7,6 +7,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { sessionChannel } from "@/lib/realtime";
+import { pollSession } from "@/lib/sessionSync";
 import { sounds } from "@/lib/audio";
 import { CodeEntry } from "@/components/CodeEntry";
 import { SlotRenderer, type SlotContent } from "@/components/SlotRenderer";
@@ -131,11 +132,6 @@ export function ScreenJoin({ role, autoCode }: { role: "screen1" | "screen2"; au
   // Subscribe once joined
   useEffect(() => {
     if (!sessionId) return;
-    let cancelled = false;
-    (async () => {
-      const { data } = await supabase.from("sessions").select("*").eq("id", sessionId).single();
-      if (!cancelled && data) setSession(data as SessionRow);
-    })();
     const apply = (next: SessionRow) =>
       setSession((prev) => {
         // A poll returning the row we already have must not re-render the slot.
@@ -145,20 +141,21 @@ export function ScreenJoin({ role, autoCode }: { role: "screen1" | "screen2"; au
           sounds.slotAdvance();
         return next;
       });
+    // Realtime is a websocket, and some networks (college ones especially) drop
+    // or block it. Then the screen never hears Next. Poll every 2s as a
+    // fallback so the slide still changes, just a moment later. The poll asks
+    // only for the row's rev and reads the whole row when it moved.
+    const poller = pollSession<SessionRow & { id: string }>(sessionId, apply, 2000);
     const ch = sessionChannel(sessionId);
     channelRef.current = ch;
     ch.on(
       "postgres_changes",
       { event: "UPDATE", schema: "public", table: "sessions", filter: `id=eq.${sessionId}` },
-      (payload) => apply(payload.new as SessionRow),
+      (payload) => {
+        poller.seen(payload.new as { rev?: unknown });
+        apply(payload.new as SessionRow);
+      },
     );
-    // Realtime is a websocket, and some networks (college ones especially) drop
-    // or block it. Then the screen never hears Next. Re-read the row every 2s
-    // as a fallback so the slide still changes, just a moment later.
-    const poll = window.setInterval(async () => {
-      const { data } = await supabase.from("sessions").select("*").eq("id", sessionId).single();
-      if (!cancelled && data) apply(data as SessionRow);
-    }, 2000);
     ch.on("broadcast", { event: "host_visibility" }, ({ payload }: { payload: { visible: boolean } }) => {
       setHostPaused(!payload.visible);
     });
@@ -169,15 +166,22 @@ export function ScreenJoin({ role, autoCode }: { role: "screen1" | "screen2"; au
         if (typeof payload?.endsAt === "number") setHandover(payload);
       },
     );
-    ch.subscribe();
-
-    markConnected(sessionId);
-    const keepAlive = window.setInterval(() => markConnected(sessionId), 4000);
+    // Say "connected" when the channel (re)joins and when the screen wakes, not
+    // on a timer. The old 4-second write sent the whole session row to every
+    // screen each time; nothing ever sets the flag back to false.
+    ch.subscribe((status) => {
+      if (status === "SUBSCRIBED") void markConnected(sessionId);
+    });
+    const onWake = () => {
+      if (document.visibilityState !== "visible") return;
+      void markConnected(sessionId);
+      void poller.refresh();
+    };
+    document.addEventListener("visibilitychange", onWake);
 
     return () => {
-      cancelled = true;
-      window.clearInterval(keepAlive);
-      window.clearInterval(poll);
+      document.removeEventListener("visibilitychange", onWake);
+      poller.stop();
       supabase.removeChannel(ch);
     };
   }, [sessionId, connectedColumn, markConnected]);

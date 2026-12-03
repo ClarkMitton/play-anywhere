@@ -3,6 +3,7 @@
 // Stage designer navigation wires to /admin/designer/$lessonId (created in Step 8).
 
 import { deleteLessonCompletely } from "@/lib/lessonCleanup";
+import { fetchAllResponses, fetchLiveSessions } from "@/lib/sessions";
 import { buildConfidenceReport, confidenceReportCsv, scaleMaxFromContent } from "@/lib/confidenceReport";
 import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -296,12 +297,14 @@ function LessonsTab() {
   const [levelFilter, setLevelFilter] = useState("All");
 
   const loadLessons = useCallback(async () => {
+    // Run counts: real classes only (not previews or tests), and every session,
+    // not just the first 1,000 the database returns in one go.
     const [{ data }, { data: runs }] = await Promise.all([
       supabase.from("lessons").select("*").order("created_at", { ascending: false }),
-      supabase.from("sessions").select("lesson_id").not("lesson_id", "is", null),
+      fetchLiveSessions<{ lesson_id: string | null }>("lesson_id"),
     ]);
     const counts = new Map<string, number>();
-    for (const r of runs ?? []) counts.set(r.lesson_id!, (counts.get(r.lesson_id!) ?? 0) + 1);
+    for (const r of runs) if (r.lesson_id) counts.set(r.lesson_id, (counts.get(r.lesson_id) ?? 0) + 1);
     setLessons(((data ?? []) as Lesson[]).map((l) => ({ ...l, run_count: counts.get(l.id) ?? 0 })));
     setLoading(false);
   }, []);
@@ -951,14 +954,15 @@ function DataTab() {
 
   useEffect(() => {
     (async () => {
-      const [sessRes, respRes, lessRes] = await Promise.all([
-        supabase
-          .from("sessions")
-          .select("id, lesson_id, created_at, ended_at, status, state")
-          .order("created_at", { ascending: false }),
-        supabase.from("responses").select("*").order("created_at", { ascending: false }),
+      // Real classes only, and every row: one plain select stops at 1,000 rows,
+      // which silently dropped older sessions from the confidence report.
+      const [sessRes, allResp, lessRes] = await Promise.all([
+        fetchLiveSessions<SessionRow>("id, lesson_id, created_at, ended_at, status, state"),
+        fetchAllResponses<ResponseRow>(),
         supabase.from("lessons").select("id, title"),
       ]);
+      const liveIds = new Set(sessRes.data.map((s) => s.id));
+      const respRes = { data: allResp.data.filter((r) => !!r.session_id && liveIds.has(r.session_id)) };
 
       const lessonMap = new Map(
         ((lessRes.data ?? []) as { id: string; title: string }[]).map((l) => [l.id, l.title]),

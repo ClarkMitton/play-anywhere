@@ -7,8 +7,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { generateCode } from "@/lib/codes";
 import { sessionChannel } from "@/lib/realtime";
+import { pollSession, type SessionPoller } from "@/lib/sessionSync";
 import { sounds } from "@/lib/audio";
 import { StatusDot } from "@/components/StatusDot";
 import { SlotRenderer, type SlotContent } from "@/components/SlotRenderer";
@@ -193,6 +193,7 @@ function HostScreen() {
   const [lessonMeta, setLessonMeta] = useState<LessonMeta | null>(null);
   const [slots, setSlots] = useState<SlotDef[]>([]);
   const channelRef = useRef<RealtimeChannel | null>(null);
+  const pollerRef = useRef<SessionPoller | null>(null);
 
   // Step 13: 60-second countdown before one-screen mode prompt
   const [countdownSecs, setCountdownSecs] = useState(SCREEN2_WAIT_SECS);
@@ -234,28 +235,16 @@ function HostScreen() {
         }
         setSession(data as SessionRow);
       } else {
-        const { data, error } = await supabase
-          .from("sessions")
-          .insert({
-            host_code: generateCode(),
-            screen1_code: generateCode(),
-            screen2_code: generateCode(),
-            status: "waiting",
-            state: {},
-          })
-          .select()
-          .single();
-        if (cancelled) return;
-        if (error) {
-          console.error(error);
-          return;
-        }
-        setSession(data as SessionRow);
+        // Sessions are started from a lesson (the launcher, Plan the day). A bare
+        // /host used to create an empty session on every visit, which filled the
+        // table and the reports with sessions that never ran.
+        navigate({ to: "/" });
       }
     })();
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionParam]);
 
   // ── Load lesson metadata + slots when session has lesson_id ─
@@ -306,6 +295,7 @@ function HostScreen() {
       { event: "UPDATE", schema: "public", table: "sessions", filter: `id=eq.${sessionId}` },
       (payload) => {
         const next = payload.new as SessionRow;
+        pollerRef.current?.seen(next);
         setSession((prev) => {
           if (prev && !prev.screen1_connected && next.screen1_connected) sounds.connect();
           if (prev && !prev.screen2_connected && next.screen2_connected) sounds.connect();
@@ -322,23 +312,23 @@ function HostScreen() {
   // Realtime can miss updates, and some networks (college ones especially)
   // drop or block its websocket. Poll as a fallback in the lobby and while a
   // lesson runs, so a slide moved from the preview or the remote still shows.
+  // The poll asks only for the row's rev and reads the whole row when it moved
+  // (src/lib/sessionSync.ts).
   useEffect(() => {
     if (!activeSessionId || (activeSessionStatus !== "waiting" && activeSessionStatus !== "active"))
       return;
-    const sessionId = activeSessionId;
-    let cancelled = false;
-    const refreshSession = async () => {
-      const { data } = await supabase.from("sessions").select("*").eq("id", sessionId).single();
-      if (!cancelled && data)
+    const poller = pollSession<SessionRow>(
+      activeSessionId,
+      (data) =>
         setSession((prev) =>
-          prev && JSON.stringify(prev) === JSON.stringify(data) ? prev : (data as SessionRow),
-        );
-    };
-    refreshSession();
-    const poll = window.setInterval(refreshSession, activeSessionStatus === "active" ? 2000 : 3000);
+          prev && JSON.stringify(prev) === JSON.stringify(data) ? prev : data,
+        ),
+      activeSessionStatus === "active" ? 2000 : 3000,
+    );
+    pollerRef.current = poller;
     return () => {
-      cancelled = true;
-      window.clearInterval(poll);
+      pollerRef.current = null;
+      poller.stop();
     };
   }, [activeSessionId, activeSessionStatus]);
 
