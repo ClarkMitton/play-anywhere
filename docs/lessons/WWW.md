@@ -89,7 +89,7 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 - **For:** a Level 1 Motor Vehicle class, taught by a teacher using the room for the first time
 - **Length:** 60 minutes, 19 steps: Launch 8, Establish 23, Apply 11, Demonstrate 18
 - **Source:** none; built from the brief "basic engines, Level 1, main engine parts"
-- **Lesson file:** [engines-level-1.sql](engines-level-1.sql), plus [engines-level-1-links.sql](engines-level-1-links.sql) for the two Canva Code links
+- **Lesson file:** [engines-level-1.sql](engines-level-1.sql), with both Canva Code embed addresses already in
 - **Canva Code:** [engines-canva-code-prompts.md](engines-canva-code-prompts.md), Engine Explorer (steps 3 and 7) and Engine Detective (step 17)
 - **Pictures:** five engine diagrams drawn for the lesson (a numbered cutaway, the same labelled, the same with the air and fuel path, a tall numbered one to write on, and a tall one for the hotspot) in `public/lessons/engines-level-1/` and the media storage
 - **Table packs:** none. Whiteboard tables yes, nothing printed.

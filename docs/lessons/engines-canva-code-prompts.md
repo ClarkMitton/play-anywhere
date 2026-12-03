@@ -12,7 +12,7 @@ Used in [engines-level-1.sql](engines-level-1.sql):
 1. Open Canva, choose Canva Code, paste one prompt (the code block) per page.
 2. Check each with its test list underneath, on a touch screen if you can, and in portrait as well as landscape.
 3. Publish each so it has a public address, and open that in a private window to be sure it needs no login.
-4. Send me both links and I will put them into the lesson, or edit [engines-level-1-links.sql](engines-level-1-links.sql) and run it once.
+4. Both pages are published and their Canva embed addresses are already in the lesson SQL. If you republish under a new address, change it in the Stage Designer.
 
 Both pages use the same eight parts, the same colours and the same short job lines as the lesson's pictures, so what learners see in one place matches the others.
 
