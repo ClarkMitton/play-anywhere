@@ -62,8 +62,8 @@ from new_lesson nl, (values
 
   -- 6 · Place the products (7 min)
   (5, 'Place the products', 'Establish', 7, 'screen1_continue',
-    '{"type":"whiteboard","title":"Where do these go on the pH scale?"}',
-    '{"type":"whiteboard","title":"Write: conditioner, shampoo, water, bleach, hair colour","image_url":"https://sxrhecwyhqwdwwfawojn.supabase.co/storage/v1/object/public/lesson-media/lessons/phoebe-hair-skin-ph/ph-scale-blank.png","file_name":"ph-scale-blank.png"}'),
+    '{"type": "whiteboard", "title": "Where do these go on the pH scale? Write: conditioner, shampoo, water, bleach, hair colour. Then press Send to big screen.", "image_url": "https://sxrhecwyhqwdwwfawojn.supabase.co/storage/v1/object/public/lesson-media/lessons/phoebe-hair-skin-ph/ph-scale-blank.png", "file_name": "ph-scale-blank.png"}',
+    '{"type": "whiteboard", "title": "Where do these go on the pH scale? Write: conditioner, shampoo, water, bleach, hair colour. Then press Send to big screen.", "image_url": "https://sxrhecwyhqwdwwfawojn.supabase.co/storage/v1/object/public/lesson-media/lessons/phoebe-hair-skin-ph/ph-scale-blank.png", "file_name": "ph-scale-blank.png"}'),
 
   -- 7 · Reveal: the pH scale (4 min)
   (6, 'Reveal: the pH scale', 'Establish', 4, 'screen1_continue',

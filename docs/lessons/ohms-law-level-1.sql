@@ -103,8 +103,8 @@ from new_lesson nl, (values
     '{"type":"text_slide","title":"Stay at your table","text":"Watch the big screen.","size":"lg"}'),
 
   (16, 'MOVE: draw on the circuit', 'Apply', 5, 'screen1_continue',
-    '{"type":"whiteboard","title":"MOVE: everyone to a touch screen. Add the ammeter and voltmeter, draw the current arrow, work out I, then press Send to big screen."}',
-    '{"type":"whiteboard","title":"Add an ammeter and a voltmeter. Draw the current arrow. Work out I. Then Send to big screen.","image_url":"https://sxrhecwyhqwdwwfawojn.supabase.co/storage/v1/object/public/lesson-media/lessons/ohms-law/circuit-blank-portrait.png","file_name":"circuit-blank-portrait.png"}'),
+    '{"type": "whiteboard", "title": "MOVE to a touch screen. Add an ammeter and a voltmeter. Draw the current arrow. Work out I. Then press Send to big screen.", "image_url": "https://sxrhecwyhqwdwwfawojn.supabase.co/storage/v1/object/public/lesson-media/lessons/ohms-law/circuit-blank-portrait.png", "file_name": "circuit-blank-portrait.png"}',
+    '{"type": "whiteboard", "title": "MOVE to a touch screen. Add an ammeter and a voltmeter. Draw the current arrow. Work out I. Then press Send to big screen.", "image_url": "https://sxrhecwyhqwdwwfawojn.supabase.co/storage/v1/object/public/lesson-media/lessons/ohms-law/circuit-blank-portrait.png", "file_name": "circuit-blank-portrait.png"}'),
 
   (17, 'Check the circuit', 'Apply', 1, 'screen1_continue',
     '{"type":"image","url":"https://sxrhecwyhqwdwwfawojn.supabase.co/storage/v1/object/public/lesson-media/lessons/ohms-law/circuit-answer.png","title":"Did the meters go the right way round?"}',
