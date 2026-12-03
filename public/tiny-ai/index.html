@@ -64,7 +64,7 @@
 <body>
 <div id="stage">
   <header>
-    <h1><small>A classroom guessing game</small>Tiny AI: how a chatbot guesses the next word</h1>
+    <h1><small>It guesses the next word</small>Tiny AI</h1>
     <div class="stats"><span>Words I know: <b id="nWords">0</b></span><span>Sentences I learned from: <b id="nSent">0</b></span></div>
     <div class="pools"><button id="poolSmall" class="on">SMALL POOL</button><button id="poolBig">BIG POOL</button><button id="poolClass">OUR CLASS</button></div>
   </header>
@@ -134,6 +134,7 @@ const MODELS = { small: train(SMALL), big: train(BIG), class: train([]) };
 // The room passes ?session=<id>; posts are read with the app's public (publishable) key.
 const PARAMS = new URLSearchParams(location.search);
 const SESSION = PARAMS.get("session");
+const VERB = (PARAMS.get("verb") || "").toLowerCase().replace(/[^a-z]/g, "");
 const DB = "https://sxrhecwyhqwdwwfawojn.supabase.co", KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN4cmhlY3d5aHF3ZHd3ZmF3b2puIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg3NTAyOTgsImV4cCI6MjA5NDMyNjI5OH0.CHM9LTSBMqLj1dkr72eunMNrShn-EwfWOx87yJ_yhb8";
 let classSentences = [];
 function cleanPost(t) {
@@ -161,7 +162,7 @@ let pool = ["big", "class"].includes(new URLSearchParams(location.search).get("p
 const $ = (id) => document.getElementById(id);
 const show = (w, i) => (PROPER[w] ?? (i === 0 ? w[0].toUpperCase() + w.slice(1) : w));
 
-function options() {
+function options(all) {
   const m = MODELS[pool];
   const last = words.length ? words[words.length - 1] : START;
   if (last === ".") return [];
@@ -169,7 +170,7 @@ function options() {
   if (!counts) return null; // never seen this word
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   return Object.entries(counts).map(([w, c]) => ({ w, p: c / total }))
-    .sort((a, b) => b.p - a.p || (a.w === ".") - (b.w === ".") || a.w.localeCompare(b.w)).slice(0, 5);
+    .sort((a, b) => b.p - a.p || (a.w === ".") - (b.w === ".") || a.w.localeCompare(b.w)).slice(0, all ? 999 : 5);
 }
 
 function beep(f = 660) {
@@ -192,7 +193,15 @@ function add(w) {
     if (pairs.has(k)) { message = "It's going round in circles! It only knows these words."; break; }
     pairs.add(k);
   }
-  if (w === ".") message = "Full stop. Sentence finished.";
+  if (w === ".") {
+    message = "Full stop. Sentence finished.";
+    if (pool === "class" && classSentences.length) {
+      const made = words.join(" ");
+      const real = classSentences.some((x) => tokens(x).join(" ") === made);
+      message = real ? "Someone really wrote that. I copied it." : "Nobody wrote that. I made it up!";
+      beep(real ? 880 : 330);
+    }
+  }
   render();
 }
 
@@ -203,6 +212,7 @@ function auto() {
   const step = () => {
     const o = options();
     if (!o || !o.length || words.length >= 14) return stopAuto();
+    if (pool === "class") { const a = options(true); let r = Math.random(); for (const x of a) { if ((r -= x.p) <= 0) return add(x.w); } return add(a[a.length - 1].w); }
     add(o[0].w);
   };
   step(); autoTimer = setInterval(step, 1000);
@@ -212,7 +222,7 @@ function surprise() {
   let r = Math.random(); for (const x of o) { if ((r -= x.p) <= 0) return add(x.w); } add(o[o.length - 1].w);
 }
 function setStart(text) { stopAuto(); words = tokens(text); justAdded = words.length - 1; message = ""; beep(520); render(); }
-function reset() { stopAuto(); words = []; justAdded = -1; message = ""; render(); }
+function reset() { stopAuto(); words = []; justAdded = -1; message = ""; if (VERB && pool === "class") renderStarts(); render(); }
 
 function render() {
   const m = MODELS[pool];
@@ -244,6 +254,11 @@ function render() {
 
 function startsFor() {
   if (pool !== "class") return ["I", "My weekend was", "At the weekend I", "My dog"];
+  if (VERB) {
+    const names = [...new Set(classSentences.map((x) => tokens(x)).filter((t) => t[1] === VERB).map((t) => t[0]))];
+    for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
+    if (names.length) return names.slice(0, 3).map((n) => `${show(n, 0)} ${VERB}`);
+  }
   // The class's own favourite openings: the most common first two words.
   const counts = {};
   for (const x of classSentences) { const t = tokens(x).filter((w) => w !== "."); const k = t.slice(0, 2).join(" "); if (k) counts[k] = (counts[k] ?? 0) + 1; }

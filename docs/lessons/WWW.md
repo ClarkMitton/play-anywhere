@@ -133,29 +133,29 @@ _To fill in after the lesson has been taught._
 
 ## AI Predicts, It Doesn't Think (Us vs AI, rebuilt)
 
-- **Built:** 27 November 2026; redesigned 3 December 2026 after Clark's play-through ("I don't like the Canva codes", "need to be wow'd")
-- **For:** a Level 2 adult class, any course, staff and learners new to the room
-- **Length:** 60 minutes, 23 steps: Launch 13, Establish 12, Apply 23, Demonstrate 12
-- **Source:** the first Us vs AI lesson and `USvsAI/AI Introductions.txt`; the sandwich clip; Tiny AI (built into the app); seven Canva AI pictures made for the lesson; a public Wordwall quiz
+- **Built:** 27 November 2026; redesigned twice on 3 December 2026 after play-throughs ("need to be wow'd", then a read-through as an adult Level 2 IT student)
+- **For:** a Level 2 adult class (IT, or any course), staff and learners new to the room
+- **Length:** 60 minutes, 19 steps: Launch 12, Establish 11, Apply 19, Demonstrate 18
+- **Source:** the first Us vs AI lesson and `USvsAI/AI Introductions.txt`; Tiny AI (built into the app); AI pictures made in Canva for the lesson; a public Wordwall quiz
 - **Lesson file:** [ai-predicts.sql](ai-predicts.sql)
-- **Pictures:** `public/lessons/ai-predicts/` and the media storage; one slide reused from `us-vs-ai`
+- **Pictures:** `public/lessons/ai-predicts/` and the media storage
 - **Table packs:** none. Whiteboard tables yes, nothing printed.
 
 ### WWW in the build
 
-- **One objective, not four.** AI predicts from patterns, it does not think. Every step serves it; prompting, trust and "AI in your course" are kept for follow-on lessons.
-- **"We trained an AI on you".** Learners type a weekend sentence on the touch screens (a shared board); Tiny AI's new OUR CLASS pool reads that session's posts live and offers the class's own openings, then mixes two people's weekends into one confident sentence ("My weekend was busy because I went to the gym..."). Embeds from the app itself are now told their session (`?session=`), which is what makes this work.
-- **Draw what the AI drew.** Two touch-screen whiteboard rounds, each followed by the real picture: a clock at "twenty to seven" came back with three hands and no real time; "writing with their LEFT hand" came back right-handed.
-- **A tap race, then circle the fakes.** The classroom hotspot race is kept; a new café picture on the whiteboard asks learners to circle what is wrong AND tick what is right (menu, tattoos and customers right; clock, pouring hand and juice wrong), so AI is not just "always wrong".
-- **Set a trap for AI.** Tables write "We ask for... It will give us... because most of what it learned from shows...", then see our trap: a left-handed guitarist, played right-handed.
-- **Wordwalls checked.** "Real or AI" (gameshow) was broken (its answers read "false" and "trust"); "Digital illustration or AI generated image?" plays well, so it sits on the touch screens at the end for anyone who stays on.
-- **Played through before handing over,** on a throwaway lesson in the preview (deleted after), with real posts from a touch screen and twelve test sentences.
+- **One objective, not four.** AI predicts from its training data, it does not think.
+- **"We trained an AI on you".** Learners type a weekend sentence on the touch screens (a shared board); Tiny AI's OUR CLASS pool reads that session's posts live. Embeds from the app itself are told their session (`?session=`), which is what makes this work.
+- **"Make it lie" is the second wow.** Everyone posts one TRUE sentence ("Sam likes fishing"). Tiny AI (`?pool=class&verb=likes`) offers learners' names as starters, finishes with what someone else likes ("Zara likes karaoke") and says "Nobody wrote that. I made it up!" True data in, false answers out: a hallucination, named straight afterwards with training data and model.
+- **Draw what the AI drew, a tap race, circle the fakes.** A clock asked for at "twenty to seven" came back with three hands; the café board asks what is right as well as wrong.
+- **A trap tested live.** Tables set a trap, the class picks one, and the tutor types it into an AI picture tool on the big screen (a link button on the slide). Our own trap is the back-up: "an empty living room with no elephants" came back with no elephants and a sofa.
+- **Read as a student before handing over.** That cut the sandwich clip (it is about instructions, not prediction), the 30-sentence pool (an anticlimax after the class's own), the left-hand draw round and the guitarist (the same handedness mistake four times), and one of two feedback steps.
 
 ### Even better if (build)
 
-- **The play-through found two things.** The shared board's wall stayed empty because the big screen and touch screens had different wording, and the wall only shows posts whose wording matches: both now use the same content, with the MOVE instruction in the question (the board's title is not shown). The whiteboard's title bar covered the top line of the drawn pictures: they now have a clear band at the top.
-- Canva's picture credits cooled down after four pictures, so the "no elephants" and "horse riding an astronaut" traps were not made.
-- The holder deck used to export the Canva pictures ("AI predicts lesson") is still in Clark's Canva, and the Canva Code "Tiny AI classroom demo" is no longer used and can be deleted.
+- **Play-throughs found four things:** the shared board's wall only shows posts when the big screen and touch screens have identical wording; the whiteboard's title bar covers the top of a drawn picture; Tiny AI's heading wrapped once it had three pool buttons and pushed the bars over the buttons; four name starters wrapped (now three).
+- **A test mistake to learn from:** responses cannot be deleted with the app's public key (only by deleting their session), and test rows were once added to the wrong, older session. Always take the session id from the throwaway lesson's own session row, never from "the latest response".
+- Canva's picture credits cool down after one or two pictures in a sitting; the "horse riding an astronaut" trap was never made.
+- The holder deck ("AI predicts lesson") is still in Clark's Canva; the Canva Code "Tiny AI classroom demo" is no longer used.
 - AI picture results change as the tools improve; a rerun next term may get the clock right.
 
 ### WWW in the room
