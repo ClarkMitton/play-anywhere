@@ -131,32 +131,31 @@ _To fill in after the lesson has been taught._
 
 ---
 
-## AI Predicts, It Doesn't Think (Us vs AI, rebuilt)
+## Cut It in Half: Instructions AI Can't Get Wrong (replaces AI Predicts)
 
-- **Built:** 27 November 2026; redesigned twice on 3 December 2026 after play-throughs ("need to be wow'd", then a read-through as an adult Level 2 IT student)
-- **For:** a Level 2 adult class (IT, or any course), staff and learners new to the room
-- **Length:** 60 minutes, 19 steps: Launch 12, Establish 11, Apply 19, Demonstrate 18
-- **Source:** the first Us vs AI lesson and `USvsAI/AI Introductions.txt`; Tiny AI (built into the app); AI pictures made in Canva for the lesson; a public Wordwall quiz
-- **Lesson file:** [ai-predicts.sql](ai-predicts.sql)
-- **Pictures:** `public/lessons/ai-predicts/` and the media storage
+- **Built:** 3 December 2026, after Clark judged "AI Predicts, It Doesn't Think" as an IT student and rejected it ("I don't think Tiny AI is good either"; "the video is still the main catalyst")
+- **For:** a Level 2 adult IT class, staff and learners new to the room
+- **Length:** 60 minutes, 18 steps: Launch 10, Establish 16, Apply 26, Demonstrate 8
+- **Source:** the "Me vs ChatGPT" sketch (Nathan Doan Comedy, 87 seconds); two Canva AI pictures; shapes and the sandwich board drawn for the lesson
+- **Lesson file:** [ai-cut-it-in-half.sql](ai-cut-it-in-half.sql)
+- **Pictures:** `public/lessons/ai-cut-it-in-half/` and the media storage
 - **Table packs:** none. Whiteboard tables yes, nothing printed.
 
 ### WWW in the build
 
-- **One objective, not four.** AI predicts from its training data, it does not think.
-- **"We trained an AI on you".** Learners type a weekend sentence on the touch screens (a shared board); Tiny AI's OUR CLASS pool reads that session's posts live. Embeds from the app itself are told their session (`?session=`), which is what makes this work.
-- **"Make it lie" is the second wow.** Everyone posts one TRUE sentence ("Sam likes fishing"). Tiny AI (`?pool=class&verb=likes`) offers learners' names as starters, finishes with what someone else likes ("Zara likes karaoke") and says "Nobody wrote that. I made it up!" True data in, false answers out: a hallucination, named straight afterwards with training data and model.
-- **Draw what the AI drew, a tap race, circle the fakes.** A clock asked for at "twenty to seven" came back with three hands; the café board asks what is right as well as wrong.
-- **A trap tested live.** Tables set a trap, the class picks one, and the tutor types it into an AI picture tool on the big screen (a link button on the slide). Our own trap is the back-up: "an empty living room with no elephants" came back with no elephants and a sofa.
-- **Read as a student before handing over.** That cut the sandwich clip (it is about instructions, not prediction), the 30-sentence pool (an anticlimax after the class's own), the left-hand draw round and the guitarist (the same handedness mistake four times), and one of two feedback steps.
+- **The video was read properly first.** Its transcript shows it is about instructions: "can you cut it in half, please?", cut wrong again and again by a polite, confident worker who is then fired. The old lesson used it for "AI predicts", which never fitted. One objective now: write an instruction an AI cannot get wrong.
+- **Three designs offered, Clark chose one.** Instructions (chosen), catch-the-AI-out, and a courtroom on who is to blame.
+- **Core room features only.** Clark does not want one-off tools: Tiny AI was removed from the app (`public/tiny-ai/`, and the `?session=` addition to embeds that only it used). Live AI in the room is not allowed, so the "test" is the class being the AI.
+- **Six sandwiches** on the touch-screen whiteboard, a different "half" on each, straight after the video.
+- **One line of prompt, written on the tables** (Clark's swap for a tap race): tables list everything an AI had to decide from "a person working at a desk", then tick it off against the real picture (a young woman, a laptop, a bright tidy room, a plant, a mug: the typical picture). The same scene from a precise prompt came back with every detail right.
+- **Describe and draw, being the AI.** The two touch screens show DIFFERENT secret pictures in one step (the app stores each touch screen's content separately); each team writes words-only instructions, the other team draws exactly what they say, then they fix the gaps and go again.
+- **IT words:** prompt, ambiguous, assumption.
 
 ### Even better if (build)
 
-- **Play-throughs found four things:** the shared board's wall only shows posts when the big screen and touch screens have identical wording; the whiteboard's title bar covers the top of a drawn picture; Tiny AI's heading wrapped once it had three pool buttons and pushed the bars over the buttons; four name starters wrapped (now three).
-- **A test mistake to learn from:** responses cannot be deleted with the app's public key (only by deleting their session), and test rows were once added to the wrong, older session. Always take the session id from the throwaway lesson's own session row, never from "the latest response".
-- Canva's picture credits cool down after one or two pictures in a sitting; the "horse riding an astronaut" trap was never made.
-- The holder deck ("AI predicts lesson") is still in Clark's Canva; the Canva Code "Tiny AI classroom demo" is no longer used.
-- AI picture results change as the tools improve; a rerun next term may get the clock right.
+- **The play-through found a room rule that had been missed in four lessons:** the big screen only shows whiteboard drawings (and shared-board posts) whose title and picture match the touch screens exactly. Different wording on the big screen means the drawings never appear. This lesson uses one content for all screens, and the build now refuses a whiteboard or shared board with different content per screen. The same mismatch is in `engines-level-1.sql`, `ohms-law-level-1.sql` and `phoebe-hair-skin-ph.sql` (and the old `ai-predicts.sql`, now deleted).
+- The desk pictures were first shown in split slides, which cropped them; they are now shown whole with the prompt as the title, so learners can check every detail.
+- Canva's picture credits cool down after one picture in a sitting.
 
 ### WWW in the room
 

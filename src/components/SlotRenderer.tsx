@@ -234,12 +234,6 @@ export function SlotRenderer({
     case "embed": {
       const c = content as Extract<SlotContent, { type: "embed" }>;
       if (!c.url) return <Waiting screen={screen} />;
-      // A page from the app itself (such as /tiny-ai/) is told which session it
-      // is in, so it can read what learners send from the touch screens.
-      if (c.url.startsWith("/") && sessionId) {
-        const sep = c.url.includes("?") ? "&" : "?";
-        return <EmbedFrame url={`${c.url}${sep}session=${encodeURIComponent(sessionId)}`} />;
-      }
       return <EmbedFrame url={normalizeEmbedUrl(c.url)} />;
     }
 
