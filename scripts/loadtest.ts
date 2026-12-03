@@ -29,6 +29,9 @@
 //   --slides <n>         slides to step through (default 6)
 //   --think <seconds>    time on each slide (default 15)
 //   --no-realtime        tablets only poll (as if the college network blocks websockets)
+//   --all-slides         step through the first slides as they are; by default only
+//                        slides with something to answer (vote, confidence, word cloud,
+//                        board, questions) are used, so answering is tested
 //
 // Pass marks (docs/phase-2-handover.md, package 6): every tablet joins; worst
 // slide delay under 3 s with realtime (6 s without); no dropped connections;
@@ -95,6 +98,8 @@ const CLASSES = Number(arg("classes", "1"));
 const SLIDES = Number(arg("slides", "6"));
 const THINK_MS = Number(arg("think", "15")) * 1000;
 const REALTIME = !process.argv.includes("--no-realtime");
+const ALL_SLIDES = process.argv.includes("--all-slides");
+const ANSWERABLE = new Set(["voting", "confidence_checker", "word_cloud", "padlet", "multiple_choice", "true_or_false", "question_round"]);
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const jitter = () => Math.random() * 2000;
@@ -314,15 +319,21 @@ async function main() {
     .is("session_id", null)
     .order("order_index");
   if (!slots?.length) throw new Error("That lesson has no slides.");
+  const typeOf = (x: Record<string, unknown>) => (x.screen1_content as { type?: string } | null)?.type ?? "";
+  const answerable = slots.filter((x) => ANSWERABLE.has(typeOf(x)));
+  if (!ALL_SLIDES && answerable.length === 0)
+    throw new Error("That lesson has nothing for tablets to answer (votes, word clouds, questions...). Pick another, or add --all-slides.");
+  const used = ALL_SLIDES ? slots : answerable;
 
-  console.log(`Load test: "${lesson.title}", ${CLASSES} class(es) of ${TABLETS} tablets, ${Math.min(SLIDES, slots.length)} slides, realtime ${REALTIME ? "on" : "OFF"}`);
+  console.log(`Load test: "${lesson.title}", ${CLASSES} class(es) of ${TABLETS} tablets, ${Math.min(SLIDES, used.length)} slides${ALL_SLIDES ? "" : " with answers"}, realtime ${REALTIME ? "on" : "OFF"}`);
   const started = Date.now();
-  const results = await Promise.allSettled(Array.from({ length: CLASSES }, (_, i) => runClass(i + 1, host, lesson.id, slots)));
+  const results = await Promise.allSettled(Array.from({ length: CLASSES }, (_, i) => runClass(i + 1, host, lesson.id, used)));
   results.forEach((r) => r.status === "rejected" && note(String(r.reason)));
 
   const limit = REALTIME ? 3000 : 6000;
   const worst = stats.slideDelayMs.length ? Math.max(...stats.slideDelayMs) : 0;
   const expected = TABLETS * CLASSES;
+  const answered = Object.values(stats.answers).reduce((a, b) => a + b, 0);
   const ok = {
     joined: stats.joinFailed.length === 0 && stats.joinMs.length === expected,
     delay: stats.slideMissed === 0 && worst < limit,
@@ -336,7 +347,11 @@ async function main() {
   stats.joinFailed.slice(0, 10).forEach((f) => console.log(`   join failed: ${f}`));
   console.log(`Slide delay: median ${pct(stats.slideDelayMs, 50)} ms, 95% ${pct(stats.slideDelayMs, 95)} ms, worst ${worst} ms, missed ${stats.slideMissed} (limit ${limit} ms)  ${ok.delay ? "PASS" : "FAIL"}`);
   console.log(`Connections dropped or refused: ${stats.channelProblems}  ${ok.connections ? "PASS" : "FAIL"}`);
-  console.log(`Answers: ${JSON.stringify(stats.answers)}  (median ${pct(stats.answerMs, 50)} ms, slowest ${pct(stats.answerMs, 100)} ms)`);
+  console.log(
+    answered
+      ? `Answers: ${JSON.stringify(stats.answers)}  (median ${pct(stats.answerMs, 50)} ms, slowest ${pct(stats.answerMs, 100)} ms)`
+      : "Answers: NOT TESTED (no slide had anything to answer)",
+  );
   console.log(`Errors: ${stats.errors.length}  ${ok.errors ? "PASS" : "FAIL"}`);
   stats.errors.slice(0, 10).forEach((e) => console.log(`   ${e}`));
   const pass = Object.values(ok).every(Boolean);
