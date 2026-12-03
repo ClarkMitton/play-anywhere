@@ -66,7 +66,7 @@
   <header>
     <h1><small>A classroom guessing game</small>Tiny AI: how a chatbot guesses the next word</h1>
     <div class="stats"><span>Words I know: <b id="nWords">0</b></span><span>Sentences I learned from: <b id="nSent">0</b></span></div>
-    <div class="pools"><button id="poolSmall" class="on">SMALL POOL</button><button id="poolBig">BIG POOL</button></div>
+    <div class="pools"><button id="poolSmall" class="on">SMALL POOL</button><button id="poolBig">BIG POOL</button><button id="poolClass">OUR CLASS</button></div>
   </header>
 
   <section class="panel sentencebar">
@@ -128,9 +128,36 @@ function train(sentences) {
   }
   return { next, vocab, sentences };
 }
-const MODELS = { small: train(SMALL), big: train(BIG) };
+const MODELS = { small: train(SMALL), big: train(BIG), class: train([]) };
 
-let pool = new URLSearchParams(location.search).get("pool") === "big" ? "big" : "small", words = [], justAdded = -1, autoTimer = null, muted = false, message = "";
+// ── OUR CLASS: learn from what learners post on the touch screens' shared board ──
+// The room passes ?session=<id>; posts are read with the app's public (publishable) key.
+const PARAMS = new URLSearchParams(location.search);
+const SESSION = PARAMS.get("session");
+const DB = "https://sxrhecwyhqwdwwfawojn.supabase.co", KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN4cmhlY3d5aHF3ZHd3ZmF3b2puIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg3NTAyOTgsImV4cCI6MjA5NDMyNjI5OH0.CHM9LTSBMqLj1dkr72eunMNrShn-EwfWOx87yJ_yhb8";
+let classSentences = [];
+function cleanPost(t) {
+  return String(t || "").replace(/[!?]+/g, ".").replace(/[^A-Za-z0-9'. \-]/g, " ").split(".")
+    .map((x) => x.replace(/\s+/g, " ").trim()).filter((x) => x.split(" ").length >= 2).map((x) => x + ".");
+}
+async function loadClass() {
+  if (!SESSION) return;
+  try {
+    const r = await fetch(`${DB}/rest/v1/responses?select=response_data,created_at&session_id=eq.${encodeURIComponent(SESSION)}&response_type=eq.padlet&order=created_at`,
+      { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } });
+    if (!r.ok) return;
+    const rows = await r.json();
+    const next = rows.flatMap((x) => cleanPost(x.response_data && x.response_data.text));
+    if (next.length !== classSentences.length) {
+      const fresh = next.length - classSentences.length;
+      classSentences = next; MODELS.class = train(classSentences);
+      if (pool === "class") { if (fresh > 0 && classSentences.length > 1) { message = `I just learned ${fresh} new sentence${fresh > 1 ? "s" : ""}!`; beep(990); } renderStarts(); render(); }
+    }
+  } catch {}
+}
+if (SESSION) { loadClass(); setInterval(loadClass, 3000); }
+
+let pool = ["big", "class"].includes(new URLSearchParams(location.search).get("pool")) ? new URLSearchParams(location.search).get("pool") : "small", words = [], justAdded = -1, autoTimer = null, muted = false, message = "";
 const $ = (id) => document.getElementById(id);
 const show = (w, i) => (PROPER[w] ?? (i === 0 ? w[0].toUpperCase() + w.slice(1) : w));
 
@@ -190,7 +217,7 @@ function reset() { stopAuto(); words = []; justAdded = -1; message = ""; render(
 function render() {
   const m = MODELS[pool];
   $("nWords").textContent = m.vocab.size; $("nSent").textContent = m.sentences.length;
-  $("poolSmall").classList.toggle("on", pool === "small"); $("poolBig").classList.toggle("on", pool === "big");
+  $("poolSmall").classList.toggle("on", pool === "small"); $("poolBig").classList.toggle("on", pool === "big"); $("poolClass").classList.toggle("on", pool === "class");
 
   const s = $("sentence");
   s.innerHTML = words.length
@@ -198,7 +225,9 @@ function render() {
     : `<span class="placeholder">Pick a start below.</span>`;
 
   const o = options(), bars = $("bars");
-  if (o === null) {
+  if (pool === "class" && !classSentences.length) {
+    bars.innerHTML = `<div class="empty">I haven't learned anything yet.<br>Write a sentence on the touch screens.</div>`;
+  } else if (o === null) {
     message = `I have never seen "${words[words.length - 1]}". I have nothing to predict.`;
     bars.innerHTML = `<div class="empty">No words to show.<br>It isn't in my pool.</div>`;
   } else if (!o.length) {
@@ -213,17 +242,29 @@ function render() {
   while (s.scrollHeight > s.clientHeight + 2 && size > 36) { size -= 4; s.style.fontSize = size + "px"; }
 }
 
-$("starts").innerHTML = ["I", "My weekend was", "At the weekend I", "My dog"].map((t) => `<button data-t="${t}">${t}</button>`).join("");
-$("starts").querySelectorAll("button").forEach((b) => b.onclick = () => setStart(b.dataset.t));
-$("poolSmall").onclick = () => { pool = "small"; reset(); };
-$("poolBig").onclick = () => { pool = "big"; reset(); };
+function startsFor() {
+  if (pool !== "class") return ["I", "My weekend was", "At the weekend I", "My dog"];
+  // The class's own favourite openings: the most common first two words.
+  const counts = {};
+  for (const x of classSentences) { const t = tokens(x).filter((w) => w !== "."); const k = t.slice(0, 2).join(" "); if (k) counts[k] = (counts[k] ?? 0) + 1; }
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k.split(" ").map((w, i) => show(w, i)).join(" "));
+  return ["I", ...top.filter((t) => t !== "I")].slice(0, 4);
+}
+function renderStarts() {
+  $("starts").innerHTML = startsFor().map((t) => `<button data-t="${t}">${t}</button>`).join("");
+  $("starts").querySelectorAll("button").forEach((b) => b.onclick = () => setStart(b.dataset.t));
+}
+renderStarts();
+$("poolSmall").onclick = () => { pool = "small"; renderStarts(); reset(); };
+$("poolBig").onclick = () => { pool = "big"; renderStarts(); reset(); };
+$("poolClass").onclick = () => { pool = "class"; renderStarts(); reset(); };
 $("auto").onclick = auto; $("surprise").onclick = () => { stopAuto(); surprise(); }; $("reset").onclick = reset;
 $("addTyped").onclick = () => { const v = tokens($("typed").value)[0]; $("typed").value = ""; if (v) { stopAuto(); add(v); } };
 $("typed").onkeydown = (e) => { if (e.key === "Enter") $("addTyped").click(); };
 $("mute").onclick = () => { muted = !muted; $("mute").textContent = muted ? "Sound: off" : "Sound: on"; };
 $("showLearned").onclick = () => {
   const m = MODELS[pool];
-  $("learnedTitle").textContent = `Everything I have read (${pool === "small" ? "small" : "big"} pool, ${m.sentences.length} sentences)`;
+  $("learnedTitle").textContent = `Everything I have read (${pool === "class" ? "our class" : pool + " pool"}, ${m.sentences.length} sentences)`;
   $("learnedList").innerHTML = m.sentences.map((x) => `<li>${x}</li>`).join("");
   const few = m.sentences.length <= 5;
   $("learnedList").style.columns = few ? "1" : "2"; $("learnedList").style.fontSize = few ? "72px" : "30px"; $("learnedList").style.paddingLeft = few ? "120px" : "44px";

@@ -133,29 +133,29 @@ _To fill in after the lesson has been taught._
 
 ## AI Predicts, It Doesn't Think (Us vs AI, rebuilt)
 
-- **Built:** 27 November 2026
-- **For:** a Level 2 class, any course, staff and learners new to the room
-- **Length:** 60 minutes, 23 steps: Launch 10, Establish 18, Apply 20, Demonstrate 12
-- **Source:** the first Us vs AI lesson and `USvsAI/AI Introductions.txt`; the sandwich clip; a Canva Code "Tiny AI"; three Canva AI pictures made for the lesson
+- **Built:** 27 November 2026; redesigned 3 December 2026 after Clark's play-through ("I don't like the Canva codes", "need to be wow'd")
+- **For:** a Level 2 adult class, any course, staff and learners new to the room
+- **Length:** 60 minutes, 23 steps: Launch 13, Establish 12, Apply 23, Demonstrate 12
+- **Source:** the first Us vs AI lesson and `USvsAI/AI Introductions.txt`; the sandwich clip; Tiny AI (built into the app); seven Canva AI pictures made for the lesson; a public Wordwall quiz
 - **Lesson file:** [ai-predicts.sql](ai-predicts.sql)
-- **Pictures:** `public/lessons/ai-predicts/` and the media storage; two slides reused from `us-vs-ai`
+- **Pictures:** `public/lessons/ai-predicts/` and the media storage; one slide reused from `us-vs-ai`
 - **Table packs:** none. Whiteboard tables yes, nothing printed.
 
 ### WWW in the build
 
-- **One objective, not four.** Clark felt the first lesson tried to do too much. The rebuild has one idea (AI predicts from patterns, it does not think) and every step serves it. Prompting, trust and "AI in your course" are kept for follow-on lessons.
-- **The starter is Clark's idea: a word pool.** Tiny AI has read three sentences, so it can only talk about chips and dogs, and "My weekend was" stops dead ("I have never seen 'was'"). Tables answer a question with only its six words, then again with a 30-sentence pool, where Auto reply says "My weekend was boring because I went to the weekend." Bigger pool, better guesses, still guesses.
-- **Written for people new to the room.** Every step tells the big screen and both touch screens what to do; touch screens say "Stay at your table" rather than going blank; every move is announced on the big screen; every tutor note starts with where learners are and what to press.
-- **Touch-screen whiteboards twice:** drawing a watch at half past three, and "Be the AI" (six sentence starters; both screens write the same words, which is the point).
-- **A hotspot game with real AI mistakes.** Canva's AI was asked for a clock at half past three, a left-handed writer and a full glass. It drew about 10:30, a right-handed writer, a three-quarters glass and scribbled writing. Four real mistakes to tap, as a race between the screens, and a correct WEDNESDAY as a trap.
-- **An honest watch slide.** The old slide's watches were asked to show 10:10, so they could not prove anything. This time both clocks are real results: the classroom clock pulled to 10, and a watch on its own came out right, which shows tools improving with a bigger pool.
-- **Checked before anyone runs it.** All 23 steps passed the app's content rules (including a new check that every tutor note starts with where learners are), the SQL ran against a real database engine, and the whiteboard and hotspot steps were opened in the preview on a throwaway lesson, which was deleted.
+- **One objective, not four.** AI predicts from patterns, it does not think. Every step serves it; prompting, trust and "AI in your course" are kept for follow-on lessons.
+- **"We trained an AI on you".** Learners type a weekend sentence on the touch screens (a shared board); Tiny AI's new OUR CLASS pool reads that session's posts live and offers the class's own openings, then mixes two people's weekends into one confident sentence ("My weekend was busy because I went to the gym..."). Embeds from the app itself are now told their session (`?session=`), which is what makes this work.
+- **Draw what the AI drew.** Two touch-screen whiteboard rounds, each followed by the real picture: a clock at "twenty to seven" came back with three hands and no real time; "writing with their LEFT hand" came back right-handed.
+- **A tap race, then circle the fakes.** The classroom hotspot race is kept; a new café picture on the whiteboard asks learners to circle what is wrong AND tick what is right (menu, tattoos and customers right; clock, pouring hand and juice wrong), so AI is not just "always wrong".
+- **Set a trap for AI.** Tables write "We ask for... It will give us... because most of what it learned from shows...", then see our trap: a left-handed guitarist, played right-handed.
+- **Wordwalls checked.** "Real or AI" (gameshow) was broken (its answers read "false" and "trust"); "Digital illustration or AI generated image?" plays well, so it sits on the touch screens at the end for anyone who stays on.
+- **Played through before handing over,** on a throwaway lesson in the preview (deleted after), with real posts from a touch screen and twelve test sentences.
 
 ### Even better if (build)
 
-- **Tiny AI was rebuilt inside the app** (`public/tiny-ai/`, opened at `/tiny-ai/` and `/tiny-ai/?pool=big`). The Canva Code version overflowed the screen, then froze after the first click when Clark played it through. The app version is laid out on a 1920 by 1080 stage scaled to any window, was played through at 1920 by 1080 and 1280 by 720, and its replies were simulated for every starter before use. It only appears once the app is published.
-- **Clark said "play through it": the whole lesson was stepped through** on a throwaway copy, all 23 steps. That found two things a content check cannot: the hotspot title ran over the picture, and the two timer steps hid the task (the big screen showed only a countdown). Slides can now carry `timer_secs`, which starts the corner timer over the slide, so the task stays on screen and the lesson waits for Next.
-- The holder deck used to export the Canva pictures ("AI predicts lesson") is still in Clark's Canva.
+- **The play-through found two things.** The shared board's wall stayed empty because the big screen and touch screens had different wording, and the wall only shows posts whose wording matches: both now use the same content, with the MOVE instruction in the question (the board's title is not shown). The whiteboard's title bar covered the top line of the drawn pictures: they now have a clear band at the top.
+- Canva's picture credits cooled down after four pictures, so the "no elephants" and "horse riding an astronaut" traps were not made.
+- The holder deck used to export the Canva pictures ("AI predicts lesson") is still in Clark's Canva, and the Canva Code "Tiny AI classroom demo" is no longer used and can be deleted.
 - AI picture results change as the tools improve; a rerun next term may get the clock right.
 
 ### WWW in the room
