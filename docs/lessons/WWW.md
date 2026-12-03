@@ -135,7 +135,7 @@ _To fill in after the lesson has been taught._
 
 - **Built:** 3 December 2026, after Clark judged "AI Predicts, It Doesn't Think" as an IT student and rejected it ("I don't think Tiny AI is good either"; "the video is still the main catalyst")
 - **For:** a Level 2 adult IT class, staff and learners new to the room
-- **Length:** 60 minutes, 18 steps: Launch 10, Establish 16, Apply 26, Demonstrate 8
+- **Length:** 60 minutes, 18 steps: Launch 10, Establish 18, Apply 24, Demonstrate 8
 - **Source:** the "Me vs ChatGPT" sketch (Nathan Doan Comedy, 87 seconds); two Canva AI pictures; shapes and the sandwich board drawn for the lesson
 - **Lesson file:** [ai-cut-it-in-half.sql](ai-cut-it-in-half.sql)
 - **Pictures:** `public/lessons/ai-cut-it-in-half/` and the media storage
@@ -148,13 +148,15 @@ _To fill in after the lesson has been taught._
 - **Core room features only.** Clark does not want one-off tools: Tiny AI was removed from the app (`public/tiny-ai/`, and the `?session=` addition to embeds that only it used). Live AI in the room is not allowed, so the "test" is the class being the AI.
 - **Six sandwiches** on the touch-screen whiteboard, a different "half" on each, straight after the video.
 - **One line of prompt, drawn on the tables** (Clark's swaps: first for a tap race, then 'draw it' instead of a slide that listed the answers): each learner draws the picture they see from "a person working at a desk", then compares it with the real picture (a young woman, a laptop, a bright tidy room, a plant, a mug: the typical picture). The same scene from a precise prompt came back with every detail right.
-- **Describe and draw, being the AI.** The two touch screens show DIFFERENT secret pictures in one step (the app stores each touch screen's content separately); each team writes words-only instructions, the other team draws exactly what they say, then they fix the gaps and go again.
+- **Describe and draw, being the AI.** The two touch screens show DIFFERENT secret pictures in one step (the app stores each touch screen's content separately); each team writes words-only instructions and the other team draws exactly what they say. The reveal reuses the drawing board, so the big screen shows both drawings again while each touch screen shows the real picture it was drawn from. Then the class draws a NEW picture from a modelled, very specific instruction (where, how big, which way, what colour, nothing else), sees how close both screens got, and each team fixes its own instruction against that model.
+- **A game to finish:** "Spot the gap", Screen 1 v Screen 2, on the app's Questions & Answers activity: eight questions on vague prompts and the guesses AI makes, scored on the big screen.
 - **IT words:** prompt, ambiguous, assumption.
 
 ### Even better if (build)
 
 - **The play-through found a room rule that had been missed in four lessons:** the big screen only shows whiteboard drawings (and shared-board posts) whose title and picture match the touch screens exactly. Different wording on the big screen means the drawings never appear. This lesson uses one content for all screens, and the build now refuses a whiteboard or shared board with different content per screen. The same mismatch is in `engines-level-1.sql`, `ohms-law-level-1.sql` and `phoebe-hair-skin-ph.sql` (and the old `ai-predicts.sql`, now deleted).
 - The desk pictures were first shown in split slides, which cropped them; they are now shown whole with the prompt as the title, so learners can check every detail.
+- **Clark's review, step by step,** changed: step 6 (drawing the scene, instead of a slide that listed what to look for), step 7 (tick what your drawing shares with the AI's), every touch screen (a prompt for that moment, never "the answer is on the big screen"; the build now rejects that wording), step 9 (the three words lead into circling assumptions and an ambiguous instruction from real life), step 12 (drawings beside the real pictures), round 2 (a modelled instruction instead of a pointless second swap) and step 16 (a game).
 - Canva's picture credits cool down after one picture in a sitting.
 
 ### WWW in the room
