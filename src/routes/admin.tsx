@@ -69,6 +69,7 @@ type Lesson = {
   run_count?: number;
   last_run?: string | null;
   archived?: boolean;
+  delivery?: "room" | "tablet" | "both";
 };
 
 type SessionRow = {
@@ -369,6 +370,11 @@ function LessonsTab() {
                 window.location.href = `/admin/designer/${lesson.id}`;
               }}
               onDelete={() => setDeleteTarget(lesson)}
+              onDelivery={async (delivery) => {
+                const { error } = await supabase.from("lessons").update({ delivery } as never).eq("id", lesson.id);
+                if (error) alert(error.message);
+                else loadLessons();
+              }}
               onArchive={async () => {
                 // Archived lessons stay in the database but tutors no longer see or run them.
                 const { error } = await supabase
@@ -428,6 +434,7 @@ function LessonCard({
   onEdit,
   onDelete,
   onArchive,
+  onDelivery,
   onUpload,
   uploading,
   onReload,
@@ -437,6 +444,7 @@ function LessonCard({
   onEdit: () => void;
   onDelete: () => void;
   onArchive: () => void;
+  onDelivery: (d: "room" | "tablet" | "both") => void;
   onUpload: (files: FileList) => void;
   uploading: boolean;
   onReload: () => void;
@@ -532,6 +540,20 @@ function LessonCard({
             {lesson.last_run &&
               `, last ${new Date(lesson.last_run).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`}
             {lesson.archived && <span className="ml-2 text-[color:var(--orange)]">· Archived</span>}
+            {" · "}
+            <label className="normal-case tracking-normal">
+              Made for{" "}
+              <select
+                className="bg-card border border-border rounded px-1 py-0.5 text-foreground"
+                value={lesson.delivery ?? "room"}
+                onChange={(e) => onDelivery(e.target.value as "room" | "tablet" | "both")}
+                title="Tablet lessons show the Screen 1 side on every tablet. Activities that need the two touch screens (buzzer, rotation, hotspots, spot the difference, Questions and Answers) are not on tablets yet."
+              >
+                <option value="room">Immersive room</option>
+                <option value="tablet">Tablets</option>
+                <option value="both">Both</option>
+              </select>
+            </label>
           </div>
           {lesson.description && (
             <p className="text-muted-foreground mt-1 text-sm max-w-2xl">{lesson.description}</p>

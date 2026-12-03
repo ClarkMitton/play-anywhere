@@ -28,6 +28,7 @@ type Lesson = {
   estimated_duration_mins: number;
   category: string | null;
   level: string | null;
+  delivery?: "room" | "tablet" | "both";
 };
 
 type RecentSession = {
@@ -54,7 +55,7 @@ function StaffHome() {
   useEffect(() => {
     setRoomId(readStaffRoom() ?? "");
     (async () => {
-      const cols = "id, title, description, estimated_duration_mins, category, level";
+      const cols = "id, title, description, estimated_duration_mins, category, level, delivery";
       let list: Lesson[] = [];
       if (isAdmin) {
         const { data } = await db().from("lessons").select(cols).eq("archived", false).order("title");
@@ -93,10 +94,10 @@ function StaffHome() {
     }
   };
 
-  const run = async (lessonId: string) => {
+  const run = async (lessonId: string, mode: "room" | "tablet" = "room") => {
     setLaunching(lessonId);
     try {
-      const s = await startSession(lessonId, "live", rooms.some((r) => r.id === roomId) ? roomId : null);
+      const s = await startSession(lessonId, "live", rooms.some((r) => r.id === roomId) ? roomId : null, mode);
       navigate({ to: "/host", search: { session: s.id } as never });
     } catch (e) {
       toast.error((e as Error).message);
@@ -219,13 +220,27 @@ function StaffHome() {
                     </a>
                   </div>
                 </div>
-                <Button
-                  onClick={() => void run(l.id)}
-                  disabled={launching !== null}
-                  className="h-14 px-8 text-lg uppercase tracking-widest font-extrabold shrink-0 disabled:opacity-50"
-                >
-                  {launching === l.id ? "Starting…" : "Run"}
-                </Button>
+                <div className="flex flex-col gap-2 shrink-0">
+                  {(l.delivery ?? "room") !== "tablet" && (
+                    <Button
+                      onClick={() => void run(l.id, "room")}
+                      disabled={launching !== null}
+                      className="h-14 px-8 text-lg uppercase tracking-widest font-extrabold disabled:opacity-50"
+                    >
+                      {launching === l.id ? "Starting…" : l.delivery === "both" ? "Run in the room" : "Run"}
+                    </Button>
+                  )}
+                  {(l.delivery === "tablet" || l.delivery === "both") && (
+                    <Button
+                      onClick={() => void run(l.id, "tablet")}
+                      disabled={launching !== null}
+                      variant={l.delivery === "both" ? "outline" : "default"}
+                      className="h-14 px-8 text-lg uppercase tracking-widest font-extrabold disabled:opacity-50"
+                    >
+                      {launching === l.id ? "Starting…" : "Run with tablets"}
+                    </Button>
+                  )}
+                </div>
               </div>
             ))}
           </section>

@@ -21,3 +21,27 @@ export function sessionChannel(sessionId: string): RealtimeChannel {
 export function broadcast(channel: RealtimeChannel, event: BroadcastEvent) {
   return channel.send({ type: "broadcast", event: event.type, payload: event.payload });
 }
+
+/**
+ * Wraps a "send the current state" reply so many requests close together get
+ * one reply now and at most one more at the end of the window. With 40 tablets
+ * each asking for the state as they join a slide, the Host would otherwise send
+ * 40 replies to 41 listeners within a second.
+ */
+export function coalesce(fn: () => void, ms = 500): () => void {
+  let last = 0;
+  let pending: ReturnType<typeof setTimeout> | null = null;
+  return () => {
+    const now = Date.now();
+    if (now - last >= ms) {
+      last = now;
+      fn();
+    } else if (!pending) {
+      pending = setTimeout(() => {
+        pending = null;
+        last = Date.now();
+        fn();
+      }, ms - (now - last));
+    }
+  };
+}

@@ -118,14 +118,17 @@ export async function startSession(
   lessonId: string,
   kind: "live" | "preview" | "test" = "live",
   roomId?: string | null,
-): Promise<{ id: string; screen1_code: string; screen2_code: string }> {
+  mode: "room" | "tablet" = "room",
+): Promise<{ id: string; screen1_code: string; screen2_code: string; class_code?: string | null }> {
   const { data, error } = await db().rpc("create_session", {
     p_lesson_id: lessonId,
     p_kind: kind,
     p_room_id: roomId ?? null,
+    // Only sent for tablets, so room lessons still start before package 5's SQL.
+    ...(mode === "tablet" ? { p_mode: mode } : {}),
   });
   if (error) throw new Error(error.message);
-  const row = (Array.isArray(data) ? data[0] : data) as { id: string; screen1_code: string; screen2_code: string } | null;
+  const row = (Array.isArray(data) ? data[0] : data) as { id: string; screen1_code: string; screen2_code: string; class_code?: string | null } | null;
   if (!row?.id) throw new Error("The session could not be started.");
   return row;
 }

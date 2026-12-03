@@ -477,7 +477,44 @@ One SQL script with a rollback script, run after packages 1 to 3 are live and ch
 
 Done when: with only the public key, a script cannot delete or edit a lesson, cannot create a session, cannot upload to `lesson-media`, and cannot call the lesson agent; the room, the remote and the day plan all still work for a signed-in tutor.
 
-### Package 5: tablet mode, core
+### Package 5: tablet mode, core. 5a BUILT 3 December 2026, not yet pushed; 5b still to do
+
+Clark has not run 04b (the lock) yet; 5a works with or without it.
+
+**5a, built:**
+- **SQL:** `docs/sql/phase2/05-tablet-mode.sql` (plus rollback, mirrored in `supabase/migrations/20261203140000_tablet_mode.sql`).
+  - New columns: `sessions.mode`, `lessons.delivery`, `slots.tablet_grouping` (only `everyone` is used yet), and `responses.participant_id`, `team` and `hidden`.
+  - New tables: `session_join` (6-digit numeric code, freed when the session ends; `locked`; `names_mode` `choose` or `auto`), `participants`, `blocked_words` (seeded from `profanity.ts`) and `moderation_events`.
+  - New functions: `text_is_blocked`, `pick_name` (48 x 48 words; the animal is the picture), and `create_session(lesson, kind, room, mode)`, which now returns `class_code` (the 3-argument version is dropped). Also `join_session`, `play_state`, `submit_response` (checks words, links, length, 5 s pace, and the per-learner caps of 3 words and 2 posts), `rename_participant`, `remove_participant`, `reset_participant_name`, `lock_session`, `set_names_mode` and `hide_response`.
+  - `responses_guard` refuses answers without a learner in tablet sessions. Housekeeping also clears participants and misuse records, and summaries add learners joined, removed, blocked and hidden.
+- **Tablet pages:** `/join` (number pad; a tablet that already joined goes straight back) and `/play` (lobby with the name, picture and "Use my first name instead"; the lesson; a name badge; "Sending is paused"; "Lesson finished").
+  - Sync is the Host `slide` broadcast with `rev`, plus a `play_rev` poll every 10 s (3 s with no channel) with up to 2 s of random delay, plus a reload on wake. Tablets never write to sessions.
+  - If the engine is older than Chrome 111 the page shows "This tablet needs updating". `?label=` (from the Android app) is remembered as the device label.
+- **Activities:**
+  - All seven answer inserts go through `submitResponse` (`src/lib/tablet.ts`).
+  - Multiple choice and true or false work on Screen 1 on tablets. The Host shows a class bar chart with % correct when answers come from tablets.
+  - Voting, confidence and questions count each learner once (`latestPerLearner`).
+  - Tablets watch the wheel. Sync replies to `qround` and `timer` are coalesced (`coalesce` in `lib/realtime.ts`).
+  - Room-only types (buzzer, rotation timer, hotspots, spot the difference, Questions & Answers) show "Your tutor is running this one at the front" on tablets.
+  - Designed slides follow the tablet's orientation.
+- **Host:**
+  - A tablet lobby (`src/components/TabletRoster.tsx`): a huge class code, name chips with New name and Remove, Close to new joiners, the names setting, and Start.
+  - A running panel: here/joined count, blocked count, Pause sending.
+  - Word cloud words (click), board posts (✕) and drawings can be hidden. Tablet drawings arrive blurred in a grid with the learner's name until Show or Show all; tap to enlarge.
+- **Phone remote:** the learner list with New name and Remove, and "who sent what" for blocked attempts, kept off the big screen on purpose.
+- **Staff and admin:** "Run with tablets" on `/staff` for lessons made for tablets or both, and a "Made for" select on each admin lesson card. The front door has "Join a class".
+
+**Checked:** type check, build, 32 tests, and in the browser the `/join` keypad at tablet size, `/play` without a class going back to `/join`, and a code failing politely before the SQL. **Not checked:** a real tablet class, which needs the SQL and a signed-in tutor; nothing after joining has been seen working.
+
+**5b, still to do:**
+- The designer's two-box tablet view and grouping picker.
+- The tablet check (a pure function with tests) enforced at launch.
+- The lesson agent's tablet question and rules.
+- Drawings previewed on the phone before showing.
+- Teams and pairs (package 9).
+- Then the package 6 load test, before any real class.
+
+Original scope:
 
 - `session_join`, `participants`, `join_session`, `play_state`, `rename_participant`, `remove_participant`, `lock_session`; `lessons.delivery`, `slots.tablet_grouping`, `responses.participant_id` and `team`.
 - `/join` and `/play`, the tablet context, `submitResponse()`, the Host lobby and roster for tablet sessions, the Host `slide` broadcast.

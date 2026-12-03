@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as StaffRouteImport } from './routes/staff'
 import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as PlayRouteImport } from './routes/play'
+import { Route as JoinRouteImport } from './routes/join'
 import { Route as HostRouteImport } from './routes/host'
 import { Route as DayRouteImport } from './routes/day'
 import { Route as ChangePasswordRouteImport } from './routes/change-password'
@@ -34,6 +36,16 @@ const StaffRoute = StaffRouteImport.update({
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlayRoute = PlayRouteImport.update({
+  id: '/play',
+  path: '/play',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoinRoute = JoinRouteImport.update({
+  id: '/join',
+  path: '/join',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HostRoute = HostRouteImport.update({
@@ -113,6 +125,8 @@ export interface FileRoutesByFullPath {
   '/change-password': typeof ChangePasswordRoute
   '/day': typeof DayRoute
   '/host': typeof HostRoute
+  '/join': typeof JoinRoute
+  '/play': typeof PlayRoute
   '/sign-in': typeof SignInRoute
   '/staff': typeof StaffRoute
   '/admin/agent': typeof AdminAgentRoute
@@ -131,6 +145,8 @@ export interface FileRoutesByTo {
   '/change-password': typeof ChangePasswordRoute
   '/day': typeof DayRoute
   '/host': typeof HostRoute
+  '/join': typeof JoinRoute
+  '/play': typeof PlayRoute
   '/sign-in': typeof SignInRoute
   '/staff': typeof StaffRoute
   '/admin/agent': typeof AdminAgentRoute
@@ -150,6 +166,8 @@ export interface FileRoutesById {
   '/change-password': typeof ChangePasswordRoute
   '/day': typeof DayRoute
   '/host': typeof HostRoute
+  '/join': typeof JoinRoute
+  '/play': typeof PlayRoute
   '/sign-in': typeof SignInRoute
   '/staff': typeof StaffRoute
   '/admin/agent': typeof AdminAgentRoute
@@ -170,6 +188,8 @@ export interface FileRouteTypes {
     | '/change-password'
     | '/day'
     | '/host'
+    | '/join'
+    | '/play'
     | '/sign-in'
     | '/staff'
     | '/admin/agent'
@@ -188,6 +208,8 @@ export interface FileRouteTypes {
     | '/change-password'
     | '/day'
     | '/host'
+    | '/join'
+    | '/play'
     | '/sign-in'
     | '/staff'
     | '/admin/agent'
@@ -206,6 +228,8 @@ export interface FileRouteTypes {
     | '/change-password'
     | '/day'
     | '/host'
+    | '/join'
+    | '/play'
     | '/sign-in'
     | '/staff'
     | '/admin/agent'
@@ -225,6 +249,8 @@ export interface RootRouteChildren {
   ChangePasswordRoute: typeof ChangePasswordRoute
   DayRoute: typeof DayRoute
   HostRoute: typeof HostRoute
+  JoinRoute: typeof JoinRoute
+  PlayRoute: typeof PlayRoute
   SignInRoute: typeof SignInRoute
   StaffRoute: typeof StaffRoute
   CardLessonIdRoute: typeof CardLessonIdRoute
@@ -248,6 +274,20 @@ declare module '@tanstack/react-router' {
       path: '/sign-in'
       fullPath: '/sign-in'
       preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/play': {
+      id: '/play'
+      path: '/play'
+      fullPath: '/play'
+      preLoaderRoute: typeof PlayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/join': {
+      id: '/join'
+      path: '/join'
+      fullPath: '/join'
+      preLoaderRoute: typeof JoinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/host': {
@@ -373,6 +413,8 @@ const rootRouteChildren: RootRouteChildren = {
   ChangePasswordRoute: ChangePasswordRoute,
   DayRoute: DayRoute,
   HostRoute: HostRoute,
+  JoinRoute: JoinRoute,
+  PlayRoute: PlayRoute,
   SignInRoute: SignInRoute,
   StaffRoute: StaffRoute,
   CardLessonIdRoute: CardLessonIdRoute,

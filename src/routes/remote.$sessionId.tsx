@@ -10,6 +10,7 @@
 
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Notice, RequireAccess, useSignedIn } from "@/components/RequireAccess";
+import { ModerationList, useRoster } from "@/components/TabletRoster";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { sessionChannel } from "@/lib/realtime";
@@ -50,6 +51,7 @@ type SessionRow = {
   id: string;
   lesson_id: string | null;
   owner_id?: string | null;
+  mode?: "room" | "tablet";
   status: "waiting" | "active" | "ended";
   current_slot_index: number;
   state: {
@@ -82,6 +84,9 @@ function RemotePage() {
   const [slots, setSlots] = useState<SlotRow[]>([]);
   const [busy, setBusy] = useState(false);
   const [endConfirm, setEndConfirm] = useState(false);
+  // A tablet class: the roster and who tried to send what. This list is only
+  // ever shown here on the tutor's phone, never on the big screen.
+  const roster = useRoster(sessionId, true, session?.mode === "tablet");
   const channelRef = useRef<RealtimeChannel | null>(null);
 
   // Timer composer state
@@ -350,6 +355,30 @@ function RemotePage() {
 
   return (
     <div className="min-h-screen bg-immersive flex flex-col p-4 gap-3">
+      {session.mode === "tablet" && (
+        <details className="shrink-0 rounded-2xl border border-border bg-card/60 p-3">
+          <summary className="text-sm font-bold">
+            📱 {roster.people.filter((p) => !p.removed).length} learners
+            {roster.events.length ? ` · ⚠ ${roster.events.length} blocked` : ""}
+          </summary>
+          <div className="mt-3 space-y-3">
+            <ModerationList roster={roster} />
+            <ul className="text-sm divide-y divide-border/40">
+              {roster.people.map((p) => (
+                <li key={p.id} className={`flex items-center justify-between py-2 ${p.removed ? "opacity-40" : ""}`}>
+                  <span>{p.name}{p.device_label ? ` · ${p.device_label}` : ""}</span>
+                  {!p.removed && (
+                    <span className="flex gap-2">
+                      <button className="text-xs underline" onClick={() => roster.rename(p)}>New name</button>
+                      <button className="text-xs underline text-destructive" onClick={() => roster.remove(p)}>Remove</button>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </details>
+      )}
       {/* Header */}
       <header className="flex items-center justify-between shrink-0">
         <div>

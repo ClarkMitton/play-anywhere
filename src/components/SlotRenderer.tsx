@@ -4,6 +4,7 @@ import { sounds } from "@/lib/audio";
 import { checkProfanity, PROFANITY_MESSAGE } from "@/lib/profanity";
 import { Button } from "@/components/ui/button";
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { coalesce } from "@/lib/realtime";
 import { RotationTimerRenderer, type RotationTimerContent } from "@/components/RotationTimer";
 import { HazardHotspotsRenderer, type HazardHotspotsContent } from "@/components/HazardHotspots";
 import { SpotDifferenceRenderer } from "@/components/SpotDifference";
@@ -13,6 +14,8 @@ import type { QAContent } from "@/lib/questionsAnswers";
 import { AudioImageRenderer, type AudioImageContent } from "@/components/AudioImage";
 import { DesignedSlide, type DesignedSlideContent } from "@/components/DesignedSlide";
 import { useEmbedSrc } from "@/lib/wordwall";
+import { toast } from "sonner";
+import { latestPerLearner, sendMessage, submitResponse, useTablet } from "@/lib/tablet";
 
 // ─────────────────────────────────────────────
 // CONFETTI — celebratory burst (wheel result, confidence improvement)
@@ -118,6 +121,7 @@ export function SlotRenderer({
   /** Called once when a video on this screen plays to its end. The Host uses it to move the lesson on. */
   onMediaEnded?: () => void;
 }) {
+  const tablet = useTablet();
   if (!content || !content.type) return <Waiting screen={screen} />;
 
   switch (content.type) {
@@ -268,8 +272,10 @@ export function SlotRenderer({
       return <HazardHotspotsRenderer content={content as HazardHotspotsContent} screen={screen} sessionId={sessionId} />;
 
     case "designed_slide":
-      // The touch screens are portrait, so they get the tall version.
-      return <DesignedSlide content={content as DesignedSlideContent} tall={screen !== "host"} />;
+      // The room's touch screens are portrait, so they get the tall version.
+      // Tablets get whichever fits the way they are held.
+      return <DesignedSlide content={content as DesignedSlideContent}
+        tall={screen !== "host" && !(tablet && typeof window !== "undefined" && window.innerWidth > window.innerHeight)} />;
 
     case "spot_difference":
       return <SpotDifferenceRenderer content={content as SpotDifferenceContent} screen={screen} sessionId={sessionId} slotId={slotId} />;
@@ -286,8 +292,10 @@ export function SlotRenderer({
     case "multiple_choice":
     case "true_or_false": {
       const c = content as QuestionContent;
-      if (screen === "screen2")
-        return <QuestionRendererTS2 content={c} sessionId={sessionId} slotId={slotId} />;
+      // In a room, Touch Screen 2 answers and Screen 1 waits. On a tablet every
+      // learner answers, whichever side they are shown.
+      if (screen === "screen2" || (tablet && screen === "screen1"))
+        return <QuestionRendererTS2 content={c} sessionId={sessionId} slotId={slotId} screen={screen} />;
       if (screen === "host")
         return <QuestionRendererHost content={c} sessionId={sessionId} />;
       return <Waiting screen={screen} />;
@@ -618,6 +626,7 @@ function ConfidenceCheckerInput({ content, screen, sessionId, slotId }: {
   screen: "screen1" | "screen2";
   sessionId?: string; slotId?: string;
 }) {
+  const tablet = useTablet();
   const checkpoint = content.checkpoint === "final" ? "final" : "start";
   const { mode, options } = resolveScale(content);
 
@@ -644,11 +653,9 @@ function ConfidenceCheckerInput({ content, screen, sessionId, slotId }: {
   const handleSubmit = async () => {
     if (!score || !sessionId || submitting) return;
     setSubmitting(true);
-    await supabase.from("responses").insert({
-      session_id: sessionId, slot_id: slotId ?? null, screen_role: screen,
-      response_type: "confidence_checker", response_data: { score, thoughts, checkpoint, max: options.length } as never,
-    });
+    const r = await submitResponse({ tablet, sessionId, slotId, screen, type: "confidence_checker", data: { score, thoughts, checkpoint, max: options.length } });
     setSubmitting(false);
+    if (r !== "ok") { toast.error(sendMessage(r) ?? ""); return; }
     setRecorded(c => c + 1);
     setPhase("confirm");
   };
@@ -782,23 +789,26 @@ function ConfidenceCheckerHost({ content, sessionId, slotId }: {
   sessionId?: string; slotId?: string;
 }) {
   const { mode, options } = resolveScale(content);
-  const [scores, setScores] = useState<number[]>([]);
+  const [scoreRows, setScores] = useState<{ score: number; participant_id?: string | null }[]>([]);
+  const scores = latestPerLearner(scoreRows).map(r => r.score);
 
   useEffect(() => {
     if (!sessionId) return;
     (async () => {
-      let q = supabase.from("responses").select("response_data")
-        .eq("session_id", sessionId).eq("response_type", "confidence_checker");
+      let q = supabase.from("responses").select("response_data,participant_id,created_at" as "response_data")
+        .eq("session_id", sessionId).eq("response_type", "confidence_checker").order("created_at");
       if (slotId) q = q.eq("slot_id", slotId);
       const { data } = await q;
-      if (data) setScores(data.map(r => ((r.response_data as { score?: number }) ?? {}).score).filter((s): s is number => typeof s === "number"));
+      if (data) setScores((data as { response_data: unknown; participant_id?: string | null }[])
+        .map(r => ({ score: ((r.response_data as { score?: number }) ?? {}).score, participant_id: r.participant_id }))
+        .filter((r): r is { score: number; participant_id: string | null | undefined } => typeof r.score === "number"));
     })();
     const ch = supabase.channel(`cc:${sessionId}`);
     ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "responses", filter: `session_id=eq.${sessionId}` },
       (payload) => {
-        const row = payload.new as { response_type: string; response_data: { score: number } };
+        const row = payload.new as { response_type: string; response_data: { score: number }; participant_id?: string | null };
         if (row.response_type === "confidence_checker" && row.response_data?.score)
-          setScores(p => [...p, row.response_data.score]);
+          setScores(p => [...p, { score: row.response_data.score, participant_id: row.participant_id }]);
       }).subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [sessionId, slotId]);
@@ -971,6 +981,8 @@ const WHEEL_COLORS = ["var(--cyan)", "var(--orange)", "var(--success)", "oklch(0
 function WheelSpinnerRenderer({ content, screen, sessionId }: {
   content: { items: string[]; prompt?: string }; screen: "host" | "screen1" | "screen2"; sessionId?: string;
 }) {
+  // Only the Host (or a room touch screen) spins; tablets watch.
+  const tablet = useTablet();
   const items = (content.items ?? []).filter(Boolean);
   // With a prompt the wheel is allocating a task, not picking a winner: keep
   // the question up, show the result plainly and leave it until the next spin.
@@ -1084,7 +1096,7 @@ function WheelSpinnerRenderer({ content, screen, sessionId }: {
           </div>
         </>
       )}
-      {items.length > 0 && (
+      {items.length > 0 && !tablet && (
         <Button onClick={handleSpin} disabled={spinning}
           className={`h-16 px-14 text-xl uppercase tracking-widest font-extrabold disabled:opacity-50 ${spinning ? "animate-pulse" : ""}`}>
           {spinning ? "Spinning…" : "Spin!"}
@@ -1099,9 +1111,10 @@ function WheelSpinnerRenderer({ content, screen, sessionId }: {
 // QUESTION — Touch Screen 2
 // ─────────────────────────────────────────────
 
-function QuestionRendererTS2({ content, sessionId, slotId }: {
-  content: QuestionContent; sessionId?: string; slotId?: string;
+function QuestionRendererTS2({ content, sessionId, slotId, screen = "screen2" }: {
+  content: QuestionContent; sessionId?: string; slotId?: string; screen?: "screen1" | "screen2";
 }) {
+  const tablet = useTablet();
   const [answer, setAnswer] = useState<number | string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -1109,12 +1122,9 @@ function QuestionRendererTS2({ content, sessionId, slotId }: {
   const handleSubmit = async () => {
     if (answer === null || !sessionId || submitting) return;
     setSubmitting(true);
-    await supabase.from("responses").insert({
-      session_id: sessionId, slot_id: slotId ?? null, screen_role: "screen2",
-      response_type: "question",
-      response_data: { type: content.type, answer, questionId: content.id ?? "unknown" } as never,
-    });
+    const r = await submitResponse({ tablet, sessionId, slotId, screen, type: "question", data: { type: content.type, answer, questionId: content.id ?? "unknown" } });
     setSubmitting(false);
+    if (r !== "ok") { toast.error(sendMessage(r) ?? ""); return; }
     setSubmitted(true);
   };
 
@@ -1171,6 +1181,7 @@ function QuestionRendererTS2({ content, sessionId, slotId }: {
 type ResponseRow = {
   id?: string;
   screen_role?: string;
+  participant_id?: string | null;
   response_data: { answer: number | string; thoughts?: string[]; qIndex?: number; round?: string };
 };
 
@@ -1212,9 +1223,9 @@ function QuestionRendererHost({ content, sessionId }: { content: QuestionContent
     const revCh = supabase.channel(`qh-rev:${sessionId}`, { config: { broadcast: { self: true } } });
     revCh.on("broadcast", { event: "reveal" }, async () => {
       if (revealedRef.current) return;
-      const { data } = await supabase.from("responses").select("id,response_data,screen_role")
+      const { data } = await supabase.from("responses").select("id,response_data,screen_role,participant_id,created_at").order("created_at")
         .eq("session_id", sessionId).eq("response_type", "question").order("created_at");
-      setResponses((data ?? []) as ResponseRow[]);
+      setResponses((data ?? []) as unknown as ResponseRow[]);
       sounds.questionReveal();
       setRevealed(true);
     }).subscribe();
@@ -1224,9 +1235,9 @@ function QuestionRendererHost({ content, sessionId }: { content: QuestionContent
   // Reveal is controlled here on the Host screen.
   const handleReveal = async () => {
     if (!sessionId) return;
-    const { data } = await supabase.from("responses").select("id,response_data,screen_role")
+    const { data } = await supabase.from("responses").select("id,response_data,screen_role,participant_id,created_at").order("created_at")
       .eq("session_id", sessionId).eq("response_type", "question").order("created_at");
-    setResponses((data ?? []) as ResponseRow[]);
+    setResponses((data ?? []) as unknown as ResponseRow[]);
     sounds.questionReveal();
     setRevealed(true);
   };
@@ -1276,6 +1287,44 @@ function QuestionResults({ content, responses, screens = ["screen1", "screen2"] 
     : (typeof c.correct === "number" ? c.correct : null);
   const label = (a: number | string) =>
     isTf ? (a === "true" ? "True" : "False") : `${String.fromCharCode(65 + Number(a))}. ${opts[Number(a)] ?? ""}`;
+
+  // A tablet class: one bar per answer, each learner counted once.
+  if (responses.some(r => r.participant_id)) {
+    const latest = latestPerLearner(responses.filter(r => r.participant_id));
+    const choices: (number | string)[] = isTf ? ["true", "false"] : opts.map((_, i) => i);
+    const count = (a: number | string) => latest.filter(r => String(r.response_data.answer) === String(a)).length;
+    const most = Math.max(1, ...choices.map(count));
+    const right = correct === null ? null : count(correct);
+    return (
+      <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center px-12 pt-12 pb-44 gap-6 animate-slot-in">
+        <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">Results · {latest.length} answered</div>
+        {c.text && <div className="text-2xl md:text-4xl font-bold text-center max-w-3xl">{c.text}</div>}
+        <div className="w-full max-w-4xl space-y-3">
+          {choices.map((a) => {
+            const n = count(a);
+            const isRight = correct !== null && String(a) === String(correct);
+            return (
+              <div key={String(a)} className="flex items-center gap-4">
+                <div className={`w-1/3 text-xl md:text-2xl font-bold ${isRight ? "text-[color:var(--success)]" : ""}`}>
+                  {isRight ? "✓ " : ""}{label(a)}
+                </div>
+                <div className="flex-1 h-10 rounded-full bg-card/60 overflow-hidden">
+                  <div className="h-full rounded-full transition-all duration-700"
+                    style={{ width: `${(n / most) * 100}%`, background: isRight ? "var(--success)" : "var(--cyan)" }} />
+                </div>
+                <div className="w-12 text-2xl font-extrabold tabular-nums text-right">{n}</div>
+              </div>
+            );
+          })}
+        </div>
+        {right !== null && latest.length > 0 && (
+          <div className="text-2xl md:text-3xl font-extrabold text-[color:var(--success)]">
+            {Math.round((right / latest.length) * 100)}% got it right
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center px-12 pt-12 pb-44 gap-8 animate-slot-in">
@@ -1382,9 +1431,9 @@ function QuestionRoundRenderer({ content, screen, sessionId, slotId }: {
       setState({ index: payload.index ?? 0, revealed: Boolean(payload.revealed) });
     });
     if (screen === "host") {
-      ch.on("broadcast", { event: "qround_sync_request" }, () => {
+      ch.on("broadcast", { event: "qround_sync_request" }, coalesce(() => {
         ch.send({ type: "broadcast", event: "qround_state", payload: stateRef.current });
-      });
+      }));
     }
     ch.subscribe(() => {
       if (screen !== "host")
@@ -1419,6 +1468,7 @@ function QuestionRoundTS2({ question, qIndex, total, screen, sessionId, slotId, 
   question: RoundQ; qIndex: number; total: number;
   screen: "screen1" | "screen2"; sessionId?: string; slotId?: string; roundKey: string;
 }) {
+  const tablet = useTablet();
   const [answer, setAnswer] = useState<number | string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -1429,12 +1479,9 @@ function QuestionRoundTS2({ question, qIndex, total, screen, sessionId, slotId, 
   const handleSubmit = async () => {
     if (answer === null || !sessionId || submitting) return;
     setSubmitting(true);
-    await supabase.from("responses").insert({
-      session_id: sessionId, slot_id: slotId ?? null, screen_role: screen,
-      response_type: "question",
-      response_data: { type: question.type, answer, questionId: question.id ?? `q${qIndex}`, qIndex, round: roundKey } as never,
-    });
+    const r = await submitResponse({ tablet, sessionId, slotId, screen, type: "question", data: { type: question.type, answer, questionId: question.id ?? `q${qIndex}`, qIndex, round: roundKey } });
     setSubmitting(false);
+    if (r !== "ok") { toast.error(sendMessage(r) ?? ""); return; }
     setSubmitted(true);
   };
 
@@ -1483,7 +1530,7 @@ function QuestionRoundHost({ question, qIndex, total, revealed, isLast, sessionI
         return [...prev, ...rows.filter(r => !r.id || !seen.has(r.id))];
       });
     (async () => {
-      const { data } = await supabase.from("responses").select("id,response_data,screen_role")
+      const { data } = await supabase.from("responses").select("id,response_data,screen_role,participant_id,created_at").order("created_at")
         .eq("session_id", sessionId).eq("response_type", "question").order("created_at");
       add(((data ?? []) as unknown as ResponseRow[]).filter(r => forThis(r.response_data)));
     })();
@@ -1618,13 +1665,13 @@ function CountdownTimerRenderer({ content, screen, sessionId }: {
 
     if (screen === "host") {
       // Respond to sync requests from side screens that subscribed late
-      ch.on("broadcast", { event: "timer_sync_request" }, () => {
+      ch.on("broadcast", { event: "timer_sync_request" }, coalesce(() => {
         if (!runningRef.current || !startedAtRef.current) return;
         channelRef.current?.send({
           type: "broadcast", event: "timer_sync",
           payload: { startedAt: startedAtRef.current, baseSecs: baseSecsRef.current },
         });
-      });
+      }));
     } else {
       // Receive sync from host and start from correct position
       ch.on("broadcast", { event: "timer_sync" }, ({ payload }: { payload: { startedAt: number; baseSecs: number } }) => {
@@ -1850,6 +1897,7 @@ function VotingInput({ question, options, screen, sessionId, slotId }: {
   question: string; options: string[]; screen: "screen1" | "screen2";
   sessionId?: string; slotId?: string;
 }) {
+  const tablet = useTablet();
   const [picked, setPicked] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [personNum, setPersonNum] = useState(1);
@@ -1860,11 +1908,9 @@ function VotingInput({ question, options, screen, sessionId, slotId }: {
     if (!sessionId || submitting || phase !== "input") return;
     setPicked(i);
     setSubmitting(true);
-    await supabase.from("responses").insert({
-      session_id: sessionId, slot_id: slotId ?? null, screen_role: screen,
-      response_type: "voting", response_data: { option: i, key: voteKey(question, options) } as never,
-    });
+    const r = await submitResponse({ tablet, sessionId, slotId, screen, type: "voting", data: { option: i, key: voteKey(question, options) } });
     setSubmitting(false);
+    if (r !== "ok") { setPicked(null); toast.error(sendMessage(r) ?? ""); return; }
     setRecorded(c => c + 1);
     setPhase("confirm");
   };
@@ -1918,7 +1964,9 @@ function VotingInput({ question, options, screen, sessionId, slotId }: {
 function VotingHost({ question, options, sessionId, slotId }: {
   question: string; options: string[]; sessionId?: string; slotId?: string;
 }) {
-  const [votes, setVotes] = useState<number[]>([]);
+  // Each vote remembers who sent it, so a tablet that votes again counts once.
+  const [voteRows, setVotes] = useState<{ option: number; participant_id?: string | null }[]>([]);
+  const votes = latestPerLearner(voteRows).map(v => v.option);
   const key = voteKey(question, options);
 
   useEffect(() => {
@@ -1928,20 +1976,20 @@ function VotingHost({ question, options, sessionId, slotId }: {
     const mine = (d: { option?: number; key?: string } | null | undefined, slot: string | null) =>
       slotId ? slot === slotId : d?.key === key;
     (async () => {
-      const { data } = await supabase.from("responses").select("response_data,slot_id")
-        .eq("session_id", sessionId).eq("response_type", "voting");
+      const { data } = await supabase.from("responses").select("response_data,slot_id,participant_id,created_at" as "response_data,slot_id")
+        .eq("session_id", sessionId).eq("response_type", "voting").order("created_at");
       if (cancelled || !data) return;
-      setVotes(data
+      setVotes((data as { response_data: unknown; slot_id: string | null; participant_id?: string | null }[])
         .filter(r => mine(r.response_data as { option?: number; key?: string }, r.slot_id))
-        .map(r => (r.response_data as { option?: number })?.option)
-        .filter((n): n is number => typeof n === "number"));
+        .map(r => ({ option: (r.response_data as { option?: number })?.option, participant_id: r.participant_id }))
+        .filter((v): v is { option: number; participant_id: string | null | undefined } => typeof v.option === "number"));
     })();
     const ch = supabase.channel(`vote:${sessionId}:${key}`);
     ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "responses", filter: `session_id=eq.${sessionId}` },
       (payload) => {
-        const r = payload.new as { response_type: string; response_data: { option?: number; key?: string }; slot_id: string | null };
+        const r = payload.new as { response_type: string; response_data: { option?: number; key?: string }; slot_id: string | null; participant_id?: string | null };
         if (r.response_type !== "voting" || !mine(r.response_data, r.slot_id)) return;
-        if (typeof r.response_data?.option === "number") setVotes(p => [...p, r.response_data.option!]);
+        if (typeof r.response_data?.option === "number") setVotes(p => [...p, { option: r.response_data.option!, participant_id: r.participant_id }]);
       }).subscribe();
     return () => { cancelled = true; supabase.removeChannel(ch); };
   }, [sessionId, slotId, key]);
@@ -2169,6 +2217,7 @@ function WordCloudInput({ content, screen, sessionId, slotId }: {
   screen: "screen1" | "screen2";
   sessionId?: string; slotId?: string;
 }) {
+  const tablet = useTablet();
   const [word, setWord] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<string[]>([]);
@@ -2184,10 +2233,8 @@ function WordCloudInput({ content, screen, sessionId, slotId }: {
     const p = checkProfanity(w);
     if (!p.ok) { setError(PROFANITY_MESSAGE); return; }
     setSubmitting(true);
-    await supabase.from("responses").insert({
-      session_id: sessionId, slot_id: slotId ?? null, screen_role: screen,
-      response_type: "word_cloud", response_data: { word: w, key: cloudKey(content) } as never,
-    });
+    const r = await submitResponse({ tablet, sessionId, slotId, screen, type: "word_cloud", data: { word: w, key: cloudKey(content) } });
+    if (r !== "ok") { setSubmitting(false); setError(sendMessage(r)); return; }
     setSubmitted((s) => [...s, w]);
     setWord("");
     setError(null);
@@ -2291,11 +2338,22 @@ function layoutCloud(words: CloudWord[], w: number, h: number, fontFamily: strin
   return [];
 }
 
+/** Hides answers from the big screen (the tutor's Hide). Recorded for the tutor's misuse list. */
+async function hideResponses(ids: string[]) {
+  for (const id of ids) {
+    const { error } = await supabase.rpc("hide_response" as never, { p_id: id, p_hidden: true } as never);
+    if (error) { toast.error("Could not hide that. Are you signed in as this lesson's tutor?"); return false; }
+  }
+  return true;
+}
+
 function WordCloudHost({ content, sessionId, slotId }: {
   content: { title?: string; prompt?: string };
   sessionId?: string; slotId?: string;
 }) {
-  const [words, setWords] = useState<string[]>([]);
+  // Each word keeps its answer id so the tutor can hide it from the big screen.
+  const [wordRows, setWords] = useState<{ id: string; word: string }[]>([]);
+  const words = useMemo(() => wordRows.map(w => w.word), [wordRows]);
   const key = cloudKey(content);
 
   useEffect(() => {
@@ -2306,21 +2364,21 @@ function WordCloudHost({ content, sessionId, slotId }: {
     const mine = (d: { word?: string; key?: string } | null | undefined, slot: string | null) =>
       slotId ? slot === slotId : d?.key === key;
     (async () => {
-      const { data } = await supabase.from("responses").select("response_data,slot_id")
+      const { data } = await supabase.from("responses").select("id,response_data,slot_id,hidden" as "id,response_data,slot_id")
         .eq("session_id", sessionId).eq("response_type", "word_cloud").order("created_at");
       if (cancelled || !data) return;
-      setWords(data
-        .filter(r => mine(r.response_data as { word?: string; key?: string }, r.slot_id))
-        .map(r => String((r.response_data as { word?: string })?.word ?? "").trim())
-        .filter(Boolean));
+      setWords((data as { id: string; response_data: unknown; slot_id: string | null; hidden?: boolean }[])
+        .filter(r => !r.hidden && mine(r.response_data as { word?: string; key?: string }, r.slot_id))
+        .map(r => ({ id: r.id, word: String((r.response_data as { word?: string })?.word ?? "").trim() }))
+        .filter(r => r.word));
     })();
     const ch = supabase.channel(`cloud:${sessionId}:${key}`);
     ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "responses", filter: `session_id=eq.${sessionId}` },
       (payload) => {
-        const r = payload.new as { response_type: string; response_data: { word?: string; key?: string }; slot_id: string | null };
+        const r = payload.new as { id: string; response_type: string; response_data: { word?: string; key?: string }; slot_id: string | null };
         if (r.response_type !== "word_cloud" || !mine(r.response_data, r.slot_id)) return;
         const w = String(r.response_data?.word ?? "").trim();
-        if (w) setWords(p => [...p, w]);
+        if (w) setWords(p => (p.some(x => x.id === r.id) ? p : [...p, { id: r.id, word: w }]));
       }).subscribe();
     return () => { cancelled = true; supabase.removeChannel(ch); };
   }, [sessionId, slotId, key]);
@@ -2375,7 +2433,13 @@ function WordCloudHost({ content, sessionId, slotId }: {
         )}
         {placed.map((f) => (
           <span key={f.word}
-            className="absolute font-extrabold leading-none whitespace-nowrap transition-all duration-700 ease-out"
+            title="Click to hide this word"
+            onClick={async () => {
+              if (!window.confirm(`Hide "${f.word}" from the big screen?`)) return;
+              const ids = wordRows.filter(w => w.word.toLowerCase() === f.word.toLowerCase()).map(w => w.id);
+              if (await hideResponses(ids)) setWords(p => p.filter(w => !ids.includes(w.id)));
+            }}
+            className="absolute font-extrabold leading-none whitespace-nowrap transition-all duration-700 ease-out cursor-pointer"
             style={{ left: f.x, top: f.y, fontSize: f.size, color: f.color, transform: "translate(-50%, -50%)" }}>
             {f.word}
           </span>
@@ -2422,6 +2486,7 @@ function PadletInput({ content, screen, sessionId, slotId }: {
   screen: "screen1" | "screen2";
   sessionId?: string; slotId?: string;
 }) {
+  const tablet = useTablet();
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [count, setCount] = useState(0);
@@ -2434,10 +2499,8 @@ function PadletInput({ content, screen, sessionId, slotId }: {
     const p = checkProfanity(t);
     if (!p.ok) { setError(PROFANITY_MESSAGE); return; }
     setSubmitting(true);
-    await supabase.from("responses").insert({
-      session_id: sessionId, slot_id: slotId ?? null, screen_role: screen,
-      response_type: "padlet", response_data: { text: t, key: padKey(content) } as never,
-    });
+    const r = await submitResponse({ tablet, sessionId, slotId, screen, type: "padlet", data: { text: t, key: padKey(content) } });
+    if (r !== "ok") { setSubmitting(false); setError(sendMessage(r)); return; }
     setText("");
     setError(null);
     setCount(c => c + 1);
@@ -2483,11 +2546,11 @@ function PadletHost({ content, sessionId, slotId }: {
     const mine = (d: { text?: string; key?: string } | null | undefined, slot: string | null) =>
       slotId ? slot === slotId : d?.key === key;
     (async () => {
-      const { data } = await supabase.from("responses").select("id,response_data,slot_id")
+      const { data } = await supabase.from("responses").select("id,response_data,slot_id,hidden" as "id,response_data,slot_id")
         .eq("session_id", sessionId).eq("response_type", "padlet").order("created_at");
       if (cancelled || !data) return;
-      setNotes(data
-        .filter(r => mine(r.response_data as { text?: string; key?: string }, r.slot_id))
+      setNotes((data as { id: string; response_data: unknown; slot_id: string | null; hidden?: boolean }[])
+        .filter(r => !r.hidden && mine(r.response_data as { text?: string; key?: string }, r.slot_id))
         .map(r => ({ id: r.id as string, text: String((r.response_data as { text?: string })?.text ?? "") }))
         .filter(n => n.text));
     })();
@@ -2518,8 +2581,11 @@ function PadletHost({ content, sessionId, slotId }: {
             const c = PADLET_COLORS[i % PADLET_COLORS.length];
             const rot = ((i * 37) % 7) - 3; // -3° … +3°
             return (
-              <div key={n.id} className="rounded-2xl p-5 shadow-xl animate-slot-in break-words"
+              <div key={n.id} className="group relative rounded-2xl p-5 shadow-xl animate-slot-in break-words"
                 style={{ background: c.bg, color: c.ink, transform: `rotate(${rot}deg)`, minHeight: 120 }}>
+                <button type="button" title="Hide from the big screen"
+                  onClick={async () => { if (await hideResponses([n.id])) setNotes(p => p.filter(x => x.id !== n.id)); }}
+                  className="absolute top-1 right-2 text-lg opacity-0 group-hover:opacity-70 hover:!opacity-100">✕</button>
                 <div className="text-base md:text-lg font-semibold whitespace-pre-wrap leading-snug">{n.text}</div>
               </div>
             );
@@ -2553,19 +2619,24 @@ function WhiteboardRenderer({ content, screen, sessionId }: {
   return <WhiteboardCanvas content={content} screen={screen} sessionId={sessionId} />;
 }
 
-type BoardShot = { id: string; url: string; screen: string };
+type BoardShot = { id: string; url: string; screen: string; participant?: string | null };
 
 function WhiteboardHost({ content, sessionId }: { content: WhiteboardContent; sessionId?: string }) {
   const [shots, setShots] = useState<BoardShot[]>([]);
+  // Tablet drawings arrive held (blurred) until the tutor shows them: pictures
+  // cannot be checked for rude content the way words can.
+  const [shownIds, setShownIds] = useState<Set<string>>(new Set());
+  const [names, setNames] = useState<Record<string, string>>({});
+  const [big, setBig] = useState<BoardShot | null>(null);
   const key = boardKey(content);
 
   useEffect(() => {
     if (!sessionId) return;
     let cancelled = false;
     setShots([]);
-    const toShot = (r: { id: string; screen_role: string; response_data: unknown }): BoardShot | null => {
+    const toShot = (r: { id: string; screen_role: string; response_data: unknown; participant_id?: string | null; hidden?: boolean }): BoardShot | null => {
       const d = r.response_data as { url?: string; key?: string } | null;
-      return d?.url && d.key === key ? { id: r.id, url: d.url, screen: r.screen_role } : null;
+      return d?.url && d.key === key && !r.hidden ? { id: r.id, url: d.url, screen: r.screen_role, participant: r.participant_id ?? null } : null;
     };
     const add = (rows: BoardShot[]) =>
       setShots(prev => {
@@ -2573,20 +2644,71 @@ function WhiteboardHost({ content, sessionId }: { content: WhiteboardContent; se
         return [...prev, ...rows.filter(x => !seen.has(x.id))];
       });
     (async () => {
-      const { data } = await supabase.from("responses").select("id,screen_role,response_data")
+      const { data } = await supabase.from("responses").select("id,screen_role,response_data,participant_id,hidden" as "id,screen_role,response_data")
         .eq("session_id", sessionId).eq("response_type", "whiteboard").order("created_at");
+      const { data: people } = await supabase.from("participants" as never).select("id,name").eq("session_id" as never, sessionId as never);
+      if (!cancelled && people) setNames(Object.fromEntries((people as { id: string; name: string }[]).map(p => [p.id, p.name])));
       if (!cancelled && data) add(data.map(toShot).filter((x): x is BoardShot => x !== null));
     })();
     const ch = supabase.channel(`board:${sessionId}:${key}`);
     ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "responses", filter: `session_id=eq.${sessionId}` },
       (payload) => {
-        const r = payload.new as { id: string; response_type: string; screen_role: string; response_data: unknown };
+        const r = payload.new as { id: string; response_type: string; screen_role: string; response_data: unknown; participant_id?: string | null };
         if (r.response_type !== "whiteboard") return;
         const shot = toShot(r);
-        if (shot) { sounds.connect(); add([shot]); }
+        if (!shot) return;
+        sounds.connect();
+        add([shot]);
+        if (shot.participant)
+          void supabase.from("participants" as never).select("id,name").eq("id" as never, shot.participant as never).maybeSingle()
+            .then(({ data: p }) => { const x = p as { id: string; name: string } | null; if (x) setNames(n => ({ ...n, [x.id]: x.name })); });
       }).subscribe();
     return () => { cancelled = true; supabase.removeChannel(ch); };
   }, [sessionId, key]);
+
+  const hide = async (id: string) => { if (await hideResponses([id])) setShots(p => p.filter(x => x.id !== id)); };
+  const tabletShots = shots.filter(x => x.participant);
+
+  // A tablet class: every drawing in a grid, held until shown, tap to enlarge.
+  if (tabletShots.length > 0) {
+    const held = tabletShots.filter(x => !shownIds.has(x.id)).length;
+    return (
+      <div className="h-screen w-full bg-immersive bg-grid flex flex-col px-6 pt-[3vh] pb-28 gap-3 overflow-hidden">
+        <div className="flex items-center justify-between gap-4 shrink-0">
+          <TitleBox text={content.title || "Your drawings"} small />
+          {held > 0 && (
+            <Button onClick={() => setShownIds(new Set(tabletShots.map(x => x.id)))}>Show all ({held} held)</Button>
+          )}
+        </div>
+        <div className="flex-1 min-h-0 overflow-auto grid gap-3 content-start" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))" }}>
+          {tabletShots.map((shot) => {
+            const isShown = shownIds.has(shot.id);
+            return (
+              <div key={shot.id} className="group relative aspect-[4/3] rounded-xl overflow-hidden bg-white border-2 border-[color:var(--cyan)]/50">
+                <img src={shot.url} alt="" onClick={() => isShown && setBig(shot)}
+                  className={`w-full h-full object-contain ${isShown ? "cursor-zoom-in" : "blur-xl"}`} />
+                <div className="absolute bottom-0 inset-x-0 bg-black/70 text-white text-sm px-2 py-1 truncate">
+                  {names[shot.participant!] ?? "A learner"}
+                </div>
+                {!isShown && (
+                  <button type="button" onClick={() => setShownIds(s => new Set(s).add(shot.id))}
+                    className="absolute inset-0 flex items-center justify-center text-lg font-bold text-black">Show</button>
+                )}
+                <button type="button" title="Hide" onClick={() => void hide(shot.id)}
+                  className="absolute top-1 right-1 rounded-full bg-black/60 text-white w-7 h-7 opacity-0 group-hover:opacity-100">✕</button>
+              </div>
+            );
+          })}
+        </div>
+        {big && (
+          <div className="fixed inset-0 z-50 bg-black/85 flex flex-col items-center justify-center p-8 gap-3" onClick={() => setBig(null)}>
+            <img src={big.url} alt="" className="max-h-[85vh] max-w-full object-contain rounded-2xl bg-white" />
+            <div className="text-2xl font-bold text-white">{names[big.participant!] ?? ""}</div>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   // Newest first. Four is as many as stay readable from the back of the room.
   const shown = shots.slice(-4).reverse();
@@ -2656,6 +2778,7 @@ const WHITEBOARD_JPEG_QUALITY = 0.7;
 function WhiteboardCanvas({ content, screen, sessionId }: {
   content: WhiteboardContent; screen: "screen1" | "screen2"; sessionId?: string;
 }) {
+  const tablet = useTablet();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const bgRef = useRef<HTMLImageElement | null>(null);
   const strokesRef = useRef<BoardStroke[]>([]);
@@ -2825,11 +2948,9 @@ function WhiteboardCanvas({ content, screen, sessionId }: {
     }
     if (error) { console.error("Whiteboard upload failed:", error); setSendState("failed"); return; }
     const { data } = supabase.storage.from(bucket).getPublicUrl(path);
-    const { error: insertError } = await supabase.from("responses").insert({
-      session_id: sessionId, slot_id: null, screen_role: screen,
-      response_type: "whiteboard", response_data: { url: data.publicUrl, key: boardKey(content) } as never,
-    });
-    setSendState(insertError ? "failed" : "sent");
+    const r = await submitResponse({ tablet, sessionId, screen, type: "whiteboard", data: { url: data.publicUrl, key: boardKey(content) } });
+    if (r !== "ok" && r !== "failed") toast.error(sendMessage(r) ?? "");
+    setSendState(r === "ok" ? "sent" : "failed");
   };
 
   const toolBtn = "h-14 w-14 shrink-0 rounded-2xl border-2 flex items-center justify-center text-2xl font-bold transition-all active:scale-95 disabled:opacity-30";

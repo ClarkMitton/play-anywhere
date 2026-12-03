@@ -17,6 +17,7 @@ import { HostTimerOverlay, hostTimer } from "@/components/HostTimerOverlay";
 import { SessionHandover, readDayPlan, writeDayPlan, atToday, fmtTime } from "@/components/SessionHandover";
 import { Button } from "@/components/ui/button";
 import { Notice, RequireAccess, useSignedIn } from "@/components/RequireAccess";
+import { TabletLobby, TabletPanel, useRoster } from "@/components/TabletRoster";
 import { QRCodeSVG } from "qrcode.react";
 
 import type { RealtimeChannel } from "@supabase/supabase-js";
@@ -59,9 +60,16 @@ type SessionRow = {
   screen1_connected: boolean;
   screen2_connected: boolean;
   one_screen_mode: boolean;
+  /** 'tablet': learners join on tablets with a class code (phase 2, package 5). */
+  mode?: "room" | "tablet";
+  rev?: number;
   created_at: string;
   ended_at: string | null;
-  state: { slot?: { host?: SlotContent; screen1?: SlotContent; screen2?: SlotContent } };
+  state: {
+    slot?: { host?: SlotContent; screen1?: SlotContent; screen2?: SlotContent };
+    tablet_grouping?: string;
+    input_paused?: boolean;
+  };
 };
 
 type LessonMeta = {
@@ -77,6 +85,7 @@ type SlotDef = {
   order_index: number;
   name: string | null;
   screen_delay_secs: number;
+  tablet_grouping?: string;
   host_content: SlotContent;
   screen1_content: SlotContent;
   screen2_content: SlotContent;
@@ -266,7 +275,7 @@ function HostScreen() {
         supabase.from("lessons").select("title, ms_form_url, ai_notes").eq("id", session.lesson_id!).single(),
         supabase
           .from("slots")
-          .select("id, order_index, name, screen_delay_secs, host_content, screen1_content, screen2_content")
+          .select("id, order_index, name, screen_delay_secs, tablet_grouping, host_content, screen1_content, screen2_content" as "id, order_index, name, screen_delay_secs, host_content, screen1_content, screen2_content")
           .eq("lesson_id", session.lesson_id!)
           .is("session_id", null)
           .order("order_index"),
@@ -432,7 +441,30 @@ function HostScreen() {
     slot: slotState(slots[idx]),
     indices: { host: idx, screen1: idx, screen2: idx },
     screen_delay_secs: slots[idx]?.screen_delay_secs ?? 0,
+    tablet_grouping: slots[idx]?.tablet_grouping ?? "everyone",
   });
+
+  // Tablets do not watch the session row; the Host tells them each new slide
+  // on the session channel, with the rev so a late message is ignored.
+  // (They also poll play_rev, so a missed message only delays them.)
+  const tellTablets = (row: Partial<SessionRow> | null | undefined) => {
+    if (!row || session?.mode !== "tablet") return;
+    void channelRef.current?.send({
+      type: "broadcast",
+      event: "slide",
+      payload: {
+        rev: row.rev,
+        status: row.status,
+        current_slot_index: row.current_slot_index,
+        screen1: row.state?.slot?.screen1 ?? null,
+        screen2: row.state?.slot?.screen2 ?? null,
+        host_type: (row.state?.slot?.host as { type?: string } | undefined)?.type ?? null,
+        grouping: row.state?.tablet_grouping ?? "everyone",
+        input_paused: !!row.state?.input_paused,
+      },
+    });
+  };
+  const SLIDE_COLS = "rev, status, current_slot_index, state" as "status, current_slot_index, state";
 
   const launch = async () => {
     if (!session) return;
@@ -446,7 +478,13 @@ function HostScreen() {
         current_slot_index: 0,
         state: initialState(0) as never,
       })
-      .eq("id", session.id);
+      .eq("id", session.id)
+      .select(SLIDE_COLS)
+      .single()
+      .then((r) => {
+        tellTablets(r.data as Partial<SessionRow> | null);
+        return r;
+      });
   };
 
   const startOneScreen = async () => {
@@ -461,7 +499,13 @@ function HostScreen() {
         current_slot_index: 0,
         state: initialState(0) as never,
       })
-      .eq("id", session.id);
+      .eq("id", session.id)
+      .select(SLIDE_COLS)
+      .single()
+      .then((r) => {
+        tellTablets(r.data as Partial<SessionRow> | null);
+        return r;
+      });
   };
 
 
@@ -474,7 +518,13 @@ function HostScreen() {
         current_slot_index: index,
         state: initialState(index) as never,
       })
-      .eq("id", session.id);
+      .eq("id", session.id)
+      .select(SLIDE_COLS)
+      .single()
+      .then((r) => {
+        tellTablets(r.data as Partial<SessionRow> | null);
+        return r;
+      });
   };
 
   // Keyboard / clicker support on the main screen: arrow keys, PageUp/PageDown, space.
@@ -539,7 +589,7 @@ function HostScreen() {
     if (!session) return false;
     const { data: rows, error } = await supabase
       .from("slots")
-      .select("id, order_index, name, screen_delay_secs, host_content, screen1_content, screen2_content")
+      .select("id, order_index, name, screen_delay_secs, tablet_grouping, host_content, screen1_content, screen2_content" as "id, order_index, name, screen_delay_secs, host_content, screen1_content, screen2_content")
       .eq("lesson_id", lessonId)
       .is("session_id", null)
       .order("order_index");
@@ -556,9 +606,16 @@ function HostScreen() {
           slot: slotState(next[0]),
           indices: { host: 0, screen1: 0, screen2: 0 },
           screen_delay_secs: 0,
+          tablet_grouping: next[0]?.tablet_grouping ?? "everyone",
         } as never,
       })
-      .eq("id", session.id);
+      .eq("id", session.id)
+      .select(SLIDE_COLS)
+      .single()
+      .then((r) => {
+        tellTablets(r.data as Partial<SessionRow> | null);
+        return r;
+      });
     if (upErr) return false;
     setSlots(next);
     return true;
@@ -618,10 +675,33 @@ Cancel: keep this lesson running until then.`,
     await supabase
       .from("sessions")
       .update({ status: "ended", ended_at: new Date().toISOString() })
-      .eq("id", session.id);
+      .eq("id", session.id)
+      .select(SLIDE_COLS)
+      .single()
+      .then((r) => {
+        tellTablets(r.data as Partial<SessionRow> | null);
+        return r;
+      });
   };
 
   // Resolve origin AFTER hydration to avoid SSR/CSR mismatch
+  // Tablet class: who has joined, the class code, misuse, and Pause sending.
+  const isTablet = session?.mode === "tablet";
+  const roster = useRoster(session?.id ?? "", session?.status === "active", isTablet);
+  const setPaused = async (paused: boolean) => {
+    if (!session) return;
+    await supabase
+      .from("sessions")
+      .update({ state: { ...session.state, input_paused: paused } as never })
+      .eq("id", session.id)
+      .select(SLIDE_COLS)
+      .single()
+      .then((r) => {
+        tellTablets(r.data as Partial<SessionRow> | null);
+        return r;
+      });
+  };
+
   const [origin, setOrigin] = useState("");
   useEffect(() => {
     setOrigin(window.location.origin);
@@ -650,6 +730,11 @@ Cancel: keep this lesson running until then.`,
         onDismiss={() => navigate({ to: "/" })}
       />
     );
+  }
+
+  // ── Tablet class waiting to start ───────────────
+  if (isTablet && session?.status === "waiting") {
+    return <TabletLobby roster={roster} lessonTitle={lessonMeta?.title} onStart={launch} onEnd={endNow} />;
   }
 
   // ── Active (one_screen_mode split) ─────────────
@@ -748,6 +833,9 @@ Cancel: keep this lesson running until then.`,
           />
         </div>
         <HostTimerOverlay channel={channelRef.current} slotIndex={session.current_slot_index} autoSeconds={(session.state?.slot?.host as { timer_secs?: number } | undefined)?.timer_secs} />
+        {isTablet && !inPreview && (
+          <TabletPanel roster={roster} paused={!!session.state?.input_paused} onPause={(v) => void setPaused(v)} />
+        )}
         <SessionHandover
           sessionId={session.id}
           channel={channelRef.current}
