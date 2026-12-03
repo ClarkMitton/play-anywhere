@@ -604,7 +604,14 @@ Done when: the APK installed on a real college tablet joins a class, survives th
 
 Blue v Red with the buzzer (Host decides the winner from `buzz` messages; tablets never broadcast state), team scores and the team banner; then pairs. Then per-tablet versions of hotspots, spot the difference and Questions & Answers. Each one moves from "room only" to allowed in the tablet check as it lands.
 
-**Status: 9a built (teams, buzzer, pairs); 9b not started (per-tablet hotspots, spot the difference, Questions & Answers).**
+**Status: 9a built (teams, buzzer, pairs). 9b built (per-tablet spot the hazard, spot the difference, Questions & Answers); not yet run in a class.**
+
+9b design (`src/components/TabletActivities.tsx`, chosen in `SlotRenderer` when the screen is a tablet or the Host of a tablet class):
+- Each learner works alone on their tablet. Finds are checked locally (`hitTest`, fingertip-widened); "Finish" sends one `hotspots` or `difference` response {key, found} through `submit_response`. Spot the difference on tablets may be finished early (the room rule "find them all before sending" does not apply to a class of 30); the tablet shows the ones they missed once they finish.
+- Q&A: each answer is one `qa` response {key, q, answer, text for typed answers so the database screens it}. The Host shows "23 answered", then Reveal (correct option highlighted with counts, % right) and Next; the end shows % right per question, the most missed question and Blue v Red totals. No names on the big screen.
+- The Host steps these on through `live` (reveal, question index) written into both learner sides of the current slide (`setLive` in `host.tsx`, `HostClassContext`). Tablets receive it with the slide (broadcast or poll), so all three work with realtime off and tablets never write shared state. A new slide resets it.
+- `ROOM_ONLY_TYPES` is now only `rotation_timer`. Agent TABLET_RULES updated (needs a redeploy).
+- Pictures fit their box by measuring it (`FitPicture`), so nothing scrolls at any size; checked at 800x1280, 1280x800 and 390x844 for tablet and Host views.
 - Designer: right-click a slide, "On tablets": Everyone, Blue v Red, Pairs (lessons made for tablets or both). Saved as `slots.tablet_grouping` on every row of the batch (a batch with the column missing on some rows would write NULL).
 - Tablets (`/play`): a Blue v Red slide shows a team strip ("You are on the Blue team") and the Red team gets the Screen 2 box. Team strip colours are `TEAM` in `lib/tablet.ts`.
 - Pairs (Clark, 3 Dec 2026): pairs are NOT assigned by join order, because learners do not sit in join order. On the first Pairs slide each learner sees "Work with the person next to you. Decide who is 1 and who is 2" and presses "I'm 1" or "I'm 2". Partner 1 gets the Screen 1 box, Partner 2 the Screen 2 box, under a strip "You are Partner 1" with a Change button. The choice is kept on the tablet for the class (`readPairRole`/`savePairRole`, `tablet:pair:<session>`); no SQL. `participants.pair_no`/`pair_role` from join are unused.

@@ -24,19 +24,17 @@ export type TabletIssue = {
 
 /**
  * Activities that need the room's two touch screens; tablets show "your tutor
- * is running this one". The quiz buzzer left this list in package 9: on
- * tablets it is Blue v Red, each learner with their own buzzer.
+ * is running this one". Package 9 gave the others tablet versions: the quiz
+ * buzzer (Blue v Red), spot the hazard, spot the difference and Questions &
+ * Answers (each learner on their own, the Host totals the class).
  */
-export const ROOM_ONLY_TYPES = new Set(["rotation_timer", "hazard_hotspots", "spot_difference", "questions_answers"]);
+export const ROOM_ONLY_TYPES = new Set(["rotation_timer"]);
 /** 40 copies of a video or sound at once is too much for classroom wifi and too loud. */
 const MEDIA_TYPES = new Set(["youtube", "video", "audio", "audio_image"]);
 
 const typeOf = (c: unknown) => ((c ?? {}) as { type?: string }).type ?? "waiting";
 const ROOM_ONLY_NAMES: Record<string, string> = {
   rotation_timer: "the rotation timer",
-  hazard_hotspots: "spot the hazard",
-  spot_difference: "spot the difference",
-  questions_answers: "Questions & Answers",
 };
 
 /** Same content on both learner sides? (Mirrored slides compare equal.) */

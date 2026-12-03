@@ -471,6 +471,27 @@ function HostScreen() {
   };
   const SLIDE_COLS = "rev, status, current_slot_index, state" as "status, current_slot_index, state";
 
+  // Tablet activities step on (reveal, next question) through `live` on both
+  // learner sides of this slide (lib/tablet.ts HostClass). Reset by the next slide.
+  const setLive = async (live: Record<string, unknown>) => {
+    if (!session || session.mode !== "tablet") return;
+    const st = (session.state ?? {}) as SessionRow["state"];
+    const slot = (st?.slot ?? {}) as { screen1?: object; screen2?: object };
+    await supabase
+      .from("sessions")
+      .update({
+        state: { ...st, slot: { ...slot, screen1: { ...(slot.screen1 ?? {}), live }, screen2: { ...(slot.screen2 ?? {}), live } } } as never,
+      })
+      .eq("id", session.id)
+      .select(SLIDE_COLS)
+      .single()
+      .then((r) => {
+        tellTablets(r.data as Partial<SessionRow> | null);
+        if (r.data) setSession((s) => (s ? ({ ...s, ...(r.data as Partial<SessionRow>) } as SessionRow) : s));
+        return r;
+      });
+  };
+
   const launch = async () => {
     if (!session) return;
     sounds.launch();
@@ -857,7 +878,13 @@ Cancel: keep this lesson running until then.`,
     return (
       <div className="relative">
         <AmbientMusic url={lessonMeta?.ambient_url} hostType={(content as { type?: string }).type} />
-        <HostClassContext.Provider value={{ mode: session.mode === "tablet" ? "tablet" : "room" }}>
+        <HostClassContext.Provider
+          value={{
+            mode: session.mode === "tablet" ? "tablet" : "room",
+            live: ((session.state?.slot?.screen1 ?? null) as { live?: Record<string, unknown> } | null)?.live ?? null,
+            setLive,
+          }}
+        >
           <SlotRenderer
             content={content}
             screen="host"

@@ -37,8 +37,18 @@ export const TabletContext = createContext<TabletInfo | null>(null);
 /** Inside a tablet's lesson: who this learner is. Null on room screens and the Host. */
 export const useTablet = () => useContext(TabletContext);
 
-/** On the Host page: whether this class is on tablets, so activities can label Blue and Red. */
-export type HostClass = { mode: "room" | "tablet" };
+/**
+ * On the Host page: whether this class is on tablets (so activities label Blue
+ * and Red), plus the slide's `live` value. In a tablet class the Host steps an
+ * activity on (reveal, next question) by writing `live` into both learner
+ * sides of the session's slide; tablets get it with the slide, through the
+ * broadcast or the poll, so it works with realtime off. Tablets never write it.
+ */
+export type HostClass = {
+  mode: "room" | "tablet";
+  live?: Record<string, unknown> | null;
+  setLive?: (live: Record<string, unknown>) => Promise<void>;
+};
 export const HostClassContext = createContext<HostClass>({ mode: "room" });
 export const useHostClass = () => useContext(HostClassContext);
 

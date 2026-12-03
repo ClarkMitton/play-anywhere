@@ -15,6 +15,7 @@ import { AudioImageRenderer, type AudioImageContent } from "@/components/AudioIm
 import { DesignedSlide, type DesignedSlideContent } from "@/components/DesignedSlide";
 import { useEmbedSrc } from "@/lib/wordwall";
 import { toast } from "sonner";
+import { TabletHazardHotspots, TabletQuestionsAnswers, TabletQuestionsAnswersHost, TabletSpotDifference } from "@/components/TabletActivities";
 import { latestPerLearner, sendMessage, submitResponse, TEAM, useHostClass, useTablet } from "@/lib/tablet";
 import { TabletThanks } from "@/components/TabletScreens";
 
@@ -123,6 +124,10 @@ export function SlotRenderer({
   onMediaEnded?: () => void;
 }) {
   const tablet = useTablet();
+  // In a tablet class, the activities built for two shared touch screens have
+  // their own one-learner-per-tablet versions (components/TabletActivities.tsx).
+  const tabletClass = useHostClass().mode === "tablet";
+  const perTablet = !!tablet || (screen === "host" && tabletClass);
   if (!content || !content.type) return <Waiting screen={screen} />;
 
   switch (content.type) {
@@ -270,6 +275,7 @@ export function SlotRenderer({
       return <RotationTimerRenderer content={content as RotationTimerContent} screen={screen} sessionId={sessionId} />;
 
     case "hazard_hotspots":
+      if (perTablet) return <TabletHazardHotspots content={content as HazardHotspotsContent} sessionId={sessionId} host={screen === "host"} />;
       return <HazardHotspotsRenderer content={content as HazardHotspotsContent} screen={screen} sessionId={sessionId} />;
 
     case "designed_slide":
@@ -279,9 +285,14 @@ export function SlotRenderer({
         tall={screen !== "host" && !(tablet && typeof window !== "undefined" && window.innerWidth > window.innerHeight)} />;
 
     case "spot_difference":
+      if (perTablet) return <TabletSpotDifference content={content as SpotDifferenceContent} sessionId={sessionId} host={screen === "host"} />;
       return <SpotDifferenceRenderer content={content as SpotDifferenceContent} screen={screen} sessionId={sessionId} slotId={slotId} />;
 
     case "questions_answers":
+      if (perTablet)
+        return screen === "host"
+          ? <TabletQuestionsAnswersHost content={content as QAContent} sessionId={sessionId} />
+          : <TabletQuestionsAnswers content={content as QAContent} sessionId={sessionId} />;
       return <QuestionsAnswersRenderer content={content as QAContent} screen={screen} sessionId={sessionId} slotId={slotId} />;
 
     case "host_timer": {

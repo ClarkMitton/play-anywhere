@@ -9,7 +9,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SlotRenderer, type SlotContent } from "@/components/SlotRenderer";
 import { ChoosePartner, Centre, EndCheck, Finished, GroupBanner, TabletStage, Thanks, WaitingRoom } from "@/components/TabletScreens";
-import { TabletContext, type Me } from "@/lib/tablet";
+import { HostClassContext, TabletContext, type Me } from "@/lib/tablet";
 import { EndCheckHost, TabletLobby } from "@/components/TabletRoster";
 
 export const Route = createFileRoute("/tablet-demo")({
@@ -62,6 +62,17 @@ const SLIDES: Record<string, SlotContent> = {
   wheel: { type: "wheel_spinner", items: ["Ava", "Ben", "Chen", "Dana"], prompt: "Who answers next?" },
   embed: { type: "embed", url: "https://example.com", description: "A game" },
   roomonly: { type: "rotation_timer" } as unknown as SlotContent,
+  hotspots: { type: "hazard_hotspots", url: "https://placehold.co/1200x800/png", title: "Tap every hazard in the surgery",
+    hotspots: [{ id: "a", x: 20, y: 30, label: "Open sharps bin" }, { id: "b", x: 70, y: 60, label: "Spilt water" }] } as unknown as SlotContent,
+  difference: { type: "spot_difference", reference_url: "https://placehold.co/1200x800/png", comparison_url: "https://placehold.co/1200x800/jpg",
+    total_differences: 2, hotspots: [{ id: "a", x: 20, y: 30, label: "Glove" }, { id: "b", x: 70, y: 60, label: "Mask" }] } as unknown as SlotContent,
+  qa: { type: "questions_answers", title: "Infection control quiz", questions: [
+    { id: "q1", kind: "multiple_choice", prompt: "How long should you wash your hands for?", options: ["5 seconds", "20 seconds", "2 minutes", "Until they look clean"], correct_index: 1 },
+    { id: "q2", kind: "typed", prompt: "What do we call a germ that causes disease?", answer: "pathogen" } ] } as unknown as SlotContent,
+  qatyped: { type: "questions_answers", questions: [{ id: "q2", kind: "typed", prompt: "What do we call a germ that causes disease?", answer: "pathogen" }],
+    live: { index: 0 } } as unknown as SlotContent,
+  qarevealed: { type: "questions_answers", questions: [{ id: "q1", kind: "multiple_choice", prompt: "How long should you wash your hands for?", options: ["5 seconds", "20 seconds"], correct_index: 1 }],
+    live: { index: 0, revealed: true } } as unknown as SlotContent,
   buzzer: { type: "quiz_buzzer", questions: ["Name one way germs spread from patient to patient", "What should you do before putting on gloves?"] } as SlotContent,
 };
 
@@ -74,7 +85,7 @@ function Demo() {
       </Centre>
     );
 
-  const names = ["waiting", "endcheck", "thanks", "finished", "hostlobby", "hostend", "findpartner", "teamslide", "pairslide", ...Object.keys(SLIDES)];
+  const names = ["waiting", "endcheck", "thanks", "finished", "hostlobby", "hostend", "findpartner", "teamslide", "pairslide", "hostqa", "hosthotspots", ...Object.keys(SLIDES)];
   const size = audit?.match(/^(\d+)x(\d+)$/);
   if (size)
     return (
@@ -109,6 +120,12 @@ function Demo() {
   else if (s === "finished") body = <Finished me={me} />;
   else if (s === "findpartner")
     body = <TabletStage><ChoosePartner current={null} onChoose={() => {}} /></TabletStage>;
+  else if (s === "hostqa" || s === "hosthotspots")
+    return (
+      <HostClassContext.Provider value={{ mode: "tablet", live: null }}>
+        <SlotRenderer content={s === "hostqa" ? SLIDES.qa : SLIDES.hotspots} screen="host" />
+      </HostClassContext.Provider>
+    );
   else if (s === "teamslide" || s === "pairslide")
     body = (
       <TabletStage>

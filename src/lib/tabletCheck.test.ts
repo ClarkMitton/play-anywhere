@@ -27,13 +27,19 @@ test("a mirrored lesson of core activities has no issues", () => {
 test("room-only activities stop, even when only the Host carries them", () => {
   const issues = tabletIssues([
     { name: "Turns", host_content: { type: "rotation_timer" }, screen1_content: { type: "rotation_timer" }, screen2_content: { type: "rotation_timer" } },
-    { host_content: { type: "hazard_hotspots" }, screen1_content: text("x"), screen2_content: text("x") },
+    { host_content: { type: "rotation_timer" }, screen1_content: text("x"), screen2_content: text("x") },
   ]);
   assert.equal(issues.length, 2);
   assert.equal(issues[0].level, "stop");
   assert.equal(issues[0].slide, 1);
   assert.match(issues[0].message, /rotation timer/);
-  assert.match(issues[1].message, /spot the hazard/);
+  assert.equal(issues[1].slide, 2);
+});
+
+test("spot the hazard, spot the difference and Q&A have tablet versions", () => {
+  const types = ["hazard_hotspots", "spot_difference", "questions_answers"];
+  const slots = types.map((type) => ({ host_content: { type }, screen1_content: { type }, screen2_content: { type } }));
+  assert.deepEqual(tabletIssues(slots), []);
 });
 
 test("the quiz buzzer works on tablets (Blue v Red)", () => {

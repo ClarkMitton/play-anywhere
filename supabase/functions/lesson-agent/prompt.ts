@@ -108,8 +108,8 @@ screens, so there are no "trips to the touch screens": everyone takes part at on
 - screen1 is "the tablet". Every tablet shows screen1. Make screen2 identical to screen1.
 - Every tablet step still gives the learner something to do (a vote, a word, an answer, a drawing,
   a task in large words). Never "look at the big screen".
-- Never use rotation_timer, hazard_hotspots, spot_difference or questions_answers: they need the
-  room's two touch screens. Use question_round, voting, word_cloud or a whiteboard.
+- Never use rotation_timer: it needs the room's two touch screens. questions_answers works on
+  tablets (each learner answers on their own, the tutor reveals each answer and the class result).
 - quiz_buzzer works on tablets: the class is split Blue v Red automatically and every learner has
   their own buzzer. Leave team1_name and team2_name empty for a tablet lesson.
 - Video and sound go on the big screen only (host). The tablets show what to listen or watch for.
