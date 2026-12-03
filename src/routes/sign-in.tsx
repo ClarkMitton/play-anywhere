@@ -5,7 +5,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { safeNext } from "@/lib/account";
+import { isStaffEmail, safeNext, STAFF_DOMAIN } from "@/lib/account";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,6 +24,7 @@ function SignIn() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [forgot, setForgot] = useState<"no" | "asking" | "sent">("no");
 
   // Already signed in: go straight on.
   useEffect(() => {
@@ -51,6 +52,53 @@ function SignIn() {
     }
     window.location.replace(safeNext(next));
   };
+
+  // A link by email that opens /change-password signed in. Needs Lovable Cloud's
+  // sign-in emails; if none arrives an admin can still reset it on People.
+  const sendReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = email.trim().toLowerCase();
+    if (!isStaffEmail(clean)) return setError(`Use your @${STAFF_DOMAIN} email.`);
+    setBusy(true);
+    setError(null);
+    await supabase.auth.resetPasswordForEmail(clean, {
+      redirectTo: `${window.location.origin}/change-password?next=/staff`,
+    });
+    // The same message whether or not the account exists, so the page does not
+    // reveal who has an account.
+    setBusy(false);
+    setForgot("sent");
+  };
+
+  if (forgot !== "no")
+    return (
+      <div className="min-h-screen bg-immersive bg-grid flex items-center justify-center p-6">
+        <form onSubmit={sendReset} className="w-full max-w-sm space-y-6 animate-slot-in">
+          <h1 className="text-4xl font-extrabold text-glow text-center">Forgotten password</h1>
+          {forgot === "sent" ? (
+            <p className="text-center text-lg">
+              If {email.trim()} has an account, an email with a link to choose a new password is on its way. Check
+              your junk folder too. Nothing after 10 minutes? Ask an admin to reset it.
+            </p>
+          ) : (
+            <>
+              <p className="text-center text-muted-foreground">We'll email you a link to choose a new password.</p>
+              <div className="space-y-2">
+                <Label htmlFor="reset-email">College email</Label>
+                <Input id="reset-email" type="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 text-lg" />
+              </div>
+              {error && <p className="text-destructive text-sm">{error}</p>}
+              <Button type="submit" disabled={busy} className="w-full h-14 text-lg uppercase tracking-widest font-bold">
+                {busy ? "Sending…" : "Email me a link"}
+              </Button>
+            </>
+          )}
+          <button type="button" className="w-full text-sm text-muted-foreground underline" onClick={() => { setForgot("no"); setError(null); }}>
+            Back to sign in
+          </button>
+        </form>
+      </div>
+    );
 
   return (
     <div className="min-h-screen bg-immersive bg-grid flex items-center justify-center p-6">
@@ -90,9 +138,9 @@ function SignIn() {
         <Button type="submit" disabled={busy} className="w-full h-14 text-lg uppercase tracking-widest font-bold">
           {busy ? "Signing in…" : "Sign in"}
         </Button>
-        <p className="text-center text-sm text-muted-foreground">
-          Forgotten your password? Ask an admin to reset it.
-        </p>
+        <button type="button" className="w-full text-center text-sm text-muted-foreground underline" onClick={() => { setForgot("asking"); setError(null); }}>
+          Forgotten your password?
+        </button>
       </form>
     </div>
   );

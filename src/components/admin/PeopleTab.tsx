@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { adminUsers, db, personName, type Role } from "@/lib/account";
+import { adminUsers, db, isStaffEmail, personName, type Role } from "@/lib/account";
 import { useSignedIn } from "@/components/RequireAccess";
 
 type Person = {
@@ -219,6 +219,7 @@ function AddPerson({ onAdded }: { onAdded: (email: string, password: string) => 
     setBusy(true);
     try {
       const clean = email.trim().toLowerCase();
+      if (!isStaffEmail(clean)) throw new Error("Use their @bradfordcollege.ac.uk email address.");
       const r = await adminUsers<{ temp_password: string }>({ action: "create", email: clean, display_name: name, role });
       onAdded(clean, r.temp_password);
       setEmail("");
@@ -237,7 +238,7 @@ function AddPerson({ onAdded }: { onAdded: (email: string, password: string) => 
       <form onSubmit={submit} className="grid gap-4 md:grid-cols-[2fr_2fr_1fr_auto] items-end">
         <div className="space-y-2">
           <Label htmlFor="new-email">College email</Label>
-          <Input id="new-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input id="new-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@bradfordcollege.ac.uk" />
         </div>
         <div className="space-y-2">
           <Label htmlFor="new-name">Name</Label>

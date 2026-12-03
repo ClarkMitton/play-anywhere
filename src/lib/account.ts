@@ -65,6 +65,10 @@ export function useAccount(): AccountState & { reload: () => void } {
   return { ...state, reload: () => setTick((t) => t + 1) };
 }
 
+/** Staff accounts are college accounts only. */
+export const STAFF_DOMAIN = "bradfordcollege.ac.uk";
+export const isStaffEmail = (email: string) => email.trim().toLowerCase().endsWith(`@${STAFF_DOMAIN}`);
+
 /** The room this PC was last set to on the staff page (kept per PC, not per person). */
 export const STAFF_ROOM_KEY = "staff:room";
 export function readStaffRoom(): string | null {

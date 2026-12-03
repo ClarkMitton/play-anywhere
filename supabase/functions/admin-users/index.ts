@@ -18,7 +18,8 @@ import { json, preflight } from "../_shared/cors.ts";
 import { requireAdmin } from "../_shared/requireAdmin.ts";
 
 const ROLES = new Set(["admin", "staff"]);
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Staff accounts are college accounts only.
+const EMAIL = /^[^\s@]+@bradfordcollege\.ac\.uk$/i;
 const NEVER = "876000h"; // about 100 years: how Supabase switches an account off
 
 function tempPassword(): string {
@@ -56,7 +57,7 @@ Deno.serve(async (req) => {
         const email = String(body.email ?? "").trim().toLowerCase();
         const name = String(body.display_name ?? "").trim().slice(0, 80) || null;
         const role = String(body.role ?? "staff");
-        if (!EMAIL.test(email)) return json({ ok: false, error: "That email address does not look right." }, 400);
+        if (!EMAIL.test(email)) return json({ ok: false, error: "Use their @bradfordcollege.ac.uk email address." }, 400);
         if (!ROLES.has(role)) return json({ ok: false, error: "Role must be admin or staff." }, 400);
 
         const password = tempPassword();

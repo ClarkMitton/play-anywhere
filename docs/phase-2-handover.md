@@ -410,7 +410,11 @@ Built in this session:
 - **Code:** `src/lib/account.ts` (`useAccount`, `db()`, `startSession`, `adminUsers`, `safeNext`) and `src/components/RequireAccess.tsx`.
 - **Pages:** `/sign-in`, `/change-password`, `/staff` (assigned lessons, room picker, Run / Teacher plan / Try it first, recent sessions), and the admin People, Send and Rooms tabs (`src/components/admin/`).
 - **Changed:** `/admin` uses the admin role instead of the PIN (a tutor may open `/admin/plan/$lessonId`). `/day` and `/preview/$lessonId` need sign-in. Every session now starts through `create_session`: staff home, day plan, preview and Test Mode. `useLessons` shows staff only their lessons. `/` is now a front door: Staff sign in, plus the two touch-screen links.
-- **Decision:** there is no trigger on `auth.users`. `my_account()` makes a missing profile on first sign-in, so Entra later needs no auth trigger. An account with no role (for example one someone signs up for themselves through the API) can see nothing.
+- **Added later on 3 December:**
+- Staff accounts must be `@bradfordcollege.ac.uk` (checked on the People tab and in `admin-users`).
+- `/sign-in` has "Forgotten your password?", which emails a link through `resetPasswordForEmail` that opens `/change-password`. This needs Lovable Cloud's sign-in emails, and the app's address allowed as a redirect. If no email arrives, an admin resets the password on People.
+
+**Decision:** there is no trigger on `auth.users`. `my_account()` makes a missing profile on first sign-in, so Entra later needs no auth trigger. An account with no role (for example one someone signs up for themselves through the API) can see nothing.
 
 Checked in the browser, before the SQL was run: the front door, the redirect to sign-in from `/admin`, `/admin/test`, `/day` and `/preview/...`, the wrong-password message, and that touch screens still open with no sign-in. Not checked, because it needs the SQL and the edge function live: signing in, the forced password change, the People, Send and Rooms tabs, and running a lesson from `/staff`.
 
@@ -535,7 +539,24 @@ Original scope:
 
 Done when: section 7.10's load test passes; a swear word typed on a tablet (including with letter swaps such as `sh1t`) never reaches the big screen and appears in the tutor's blocked list with the learner's name; a learner sending repeatedly is slowed; a hidden item disappears from the big screen within 2 seconds; and a real lesson marked for tablets runs end to end with at least 10 real devices.
 
-### Package 6: load test
+### Package 6: load test. SCRIPT BUILT 3 December 2026, not yet run
+
+`scripts/loadtest.ts` (`bun run loadtest -- ...`) plays whole tablet classes against the live database, the way the app does.
+- **The Host side** signs in as an admin and starts `kind 'test'`, `mode 'tablet'` sessions. It launches and moves slides with the same write plus `slide` broadcast as `host.tsx`.
+- **The tablets** join with the class code over about 10 s. They listen on `session:<id>`, poll `play_rev` with jitter like `/play`, and answer each core activity through `submit_response`.
+- **The report** covers join time, slide delay (median, 95th percentile, worst, missed), dropped connections, answer results and errors, each judged against the pass marks below. The exit code is 0 for a pass, 1 for a fail, 2 if it could not run.
+
+It asks for an admin's college email and password when it starts. The password is hidden as it is typed and never saved; `LOADTEST_EMAIL` and `LOADTEST_PASSWORD` can be set instead for unattended runs. Clark runs it himself: Claude must not sign in with anyone's password. Run it outside class hours. Checked here: it type-checks, asks for the sign-in, and stops with a clear message when the lesson or password is missing. It has not yet been run against the database.
+
+To run it (PowerShell, in the project folder):
+
+    bun run loadtest -- --lesson "Cut It in Half"
+    bun run loadtest -- --lesson "Cut It in Half" --classes 5
+    bun run loadtest -- --lesson "Cut It in Half" --no-realtime
+
+Pick a lesson whose first slides include votes, word clouds or questions. The script answers those; other slides only measure the slide delay.
+
+Original scope:
 
 A script in `scripts/` that acts as N tablets against a real session: join, subscribe, poll, and on each slide submit an answer of the right type, with realistic think time. Report join failures, slide-change delay (median and worst), dropped connections and errors. Run at 40 tablets in one session, then at 5 sessions of 40 at once, then the same with `tablet_realtime_enabled` off. Use `kind = 'test'` sessions so nothing reaches reports. Fix what it finds before any class uses tablets.
 
