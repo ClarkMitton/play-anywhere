@@ -181,8 +181,23 @@ export function useConfidence(secret: string, sessionId: string | undefined, onS
       /* fine */
     }
     onSet(n);
-    void db().rpc("send_lobby", { p_secret: secret, p_patch: { conf: n } });
+    void sendConfidence(secret, n);
   };
+}
+
+/**
+ * Sends a confidence answer until the database takes it. The tablet moves on at
+ * once, so a lost send (wifi blip, or "wait" because another lobby write was
+ * under 500 ms ago) would otherwise never reach the tutor's count. Gives up on a
+ * final refusal (session ended, tablet removed) or after about a minute.
+ */
+export async function sendConfidence(secret: string, n: number, tries = 0): Promise<void> {
+  if (!secret) return;
+  const { data, error } = await db().rpc("send_lobby", { p_secret: secret, p_patch: { conf: n } });
+  if (!error && data !== "wait") return; // "ok", or refused for good
+  if (tries >= 8) return;
+  await new Promise((r) => window.setTimeout(r, 1000 + tries * 1000));
+  return sendConfidence(secret, n, tries + 1);
 }
 
 function TapGame({ secret, initial }: { secret: string; initial: number }) {

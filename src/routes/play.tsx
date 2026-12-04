@@ -27,7 +27,7 @@ import {
 } from "@/lib/tablet";
 import { ROOM_ONLY_TYPES } from "@/lib/tabletCheck";
 import { ConfidenceStart, isLobbyGame, readLocalConf, type Lobby } from "@/components/LobbyGames";
-import { useConfidence } from "@/components/TabletScreens";
+import { sendConfidence, useConfidence } from "@/components/TabletScreens";
 import { ChoosePartner, Centre, EndCheck, endCheckKey, Finished, GroupBanner, TabletStage, Thanks, WaitingRoom } from "@/components/TabletScreens";
 
 export const Route = createFileRoute("/play")({
@@ -176,6 +176,15 @@ function PlayPage() {
     }
   }, [token]);
   const myConf = conf ?? state?.lobby?.conf ?? null;
+  // Answered on this tablet but not in the database (an earlier send was lost):
+  // send it again, once per page load, so the tutor's count catches up.
+  const confHealed = useRef(false);
+  useEffect(() => {
+    if (confHealed.current || !token || !state || state.status === "ended") return;
+    confHealed.current = true;
+    const local = readLocalConf(token.session_id);
+    if (local !== null && state.lobby?.conf !== local) void sendConfidence(token.secret, local);
+  }, [token, state]);
   const choosePair = (r: PairRole) => {
     if (token) savePairRole(token.session_id, r);
     setPairRole(r);
