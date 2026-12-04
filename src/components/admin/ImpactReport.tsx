@@ -43,6 +43,8 @@ export function ImpactReport({ sessions }: { sessions: CCSession[] }) {
         {tile("Answered the questions", p0(t.responsePct), `${t.answered} of ${t.learners} learners`)}
         {tile("Answers per learner", n1(t.answersPerLearner), "votes, words, questions, drawings")}
         {tile("Arrived within", secs(t.medianJoinSecs), "of the code appearing (middle learner)")}
+        {tile("Confidence before → after", t.confStart === null ? "—" : `${n1(t.confStart)} → ${n1(t.confEnd)}`, "out of 5, learners who answered both")}
+        {tile("Felt more confident", p0(t.confUpPct), `of ${t.confBoth} learners asked before and after`)}
       </div>
       <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full text-sm">
@@ -55,18 +57,25 @@ export function ImpactReport({ sessions }: { sessions: CCSession[] }) {
               <th className="py-3 px-4">Great</th>
               <th className="py-3 px-4">Answers each</th>
               <th className="py-3 px-4">Arrived</th>
+              <th className="py-3 px-4">Confidence</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.sessionId} className="border-b border-border/40">
                 <td className="py-3 px-4 font-mono text-xs text-muted-foreground">{r.date}</td>
-                <td className="py-3 px-4 font-medium">{r.lessonTitle}</td>
+                <td className="py-3 px-4 font-medium">
+                  {r.lessonTitle}
+                  {(r.department || r.courseCode) && (
+                    <span className="block text-xs text-muted-foreground">{[r.department, r.courseCode].filter(Boolean).join(" · ")}</span>
+                  )}
+                </td>
                 <td className="py-3 px-4">{r.learners}</td>
                 <td className="py-3 px-4">{p0(r.learnedGoodPct)}</td>
                 <td className="py-3 px-4">{p0(r.enjoyedGreatPct)}</td>
                 <td className="py-3 px-4">{n1(r.answersPerLearner)}</td>
                 <td className="py-3 px-4">{secs(r.medianJoinSecs)}</td>
+                <td className="py-3 px-4">{r.confStart === null ? "—" : `${n1(r.confStart)} → ${n1(r.confEnd)}`}</td>
               </tr>
             ))}
           </tbody>

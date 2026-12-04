@@ -41,3 +41,17 @@ test("a class that skipped the end questions still counts for reach and arrival"
   assert.equal(totals.medianJoinSecs, 45);
   assert.match(impactCsv(rows), /Lesson s/);
 });
+
+test("distance travelled: confidence before and after, weighted by learners who gave both", () => {
+  const a = cls("a", 20, 10, 4, 8, 7, 5, 30);
+  const b = cls("b", 10, 10, 3, 4, 2, 3, 90);
+  (a.summary as Record<string, unknown>).distance = { both: 10, start_avg: 2, end_avg: 4, change_avg: 2, went_up: 9, same: 1, went_down: 0 };
+  (b.summary as Record<string, unknown>).distance = { both: 30, start_avg: 3, end_avg: 3.5, change_avg: 0.5, went_up: 15, same: 10, went_down: 5 };
+  const { rows, totals } = buildImpact([a, b]);
+  assert.equal(rows[0].confStart, 2);
+  assert.equal(totals.confBoth, 40);
+  assert.equal(totals.confStart, 2.75); // (2*10 + 3*30) / 40
+  assert.equal(totals.confEnd, 3.625); // (4*10 + 3.5*30) / 40
+  assert.equal(totals.confUpPct, 60); // 24 / 40
+  assert.match(impactCsv(rows).split(String.fromCharCode(10))[0], /Confidence before/);
+});

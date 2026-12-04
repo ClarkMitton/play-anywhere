@@ -26,6 +26,8 @@ import {
   type PairRole,
 } from "@/lib/tablet";
 import { ROOM_ONLY_TYPES } from "@/lib/tabletCheck";
+import { ConfidenceStart, isLobbyGame, readLocalConf, type Lobby } from "@/components/LobbyGames";
+import { useConfidence } from "@/components/TabletScreens";
 import { ChoosePartner, Centre, EndCheck, endCheckKey, Finished, GroupBanner, TabletStage, Thanks, WaitingRoom } from "@/components/TabletScreens";
 
 export const Route = createFileRoute("/play")({
@@ -45,6 +47,10 @@ type PlayState = {
   input_paused: boolean;
   end_check?: boolean;
   lobby_taps?: number;
+  /** The waiting-room game the tutor chose, and what this learner did there (script 09). */
+  lobby_game?: string | null;
+  lobby_round?: number;
+  lobby?: Lobby | null;
   lesson_title?: string | null;
   names_mode?: "choose" | "auto" | null;
   me: Me;
@@ -66,6 +72,9 @@ function PlayPage() {
   // whether the chooser is open again after pressing Change.
   const [pairRole, setPairRole] = useState<PairRole | null>(null);
   const [choosing, setChoosing] = useState(false);
+  // Confidence given on this tablet (asked before any game, or first thing for a late joiner).
+  const [conf, setConf] = useState<number | null>(null);
+  const answerConf = useConfidence(token?.secret ?? "", token?.session_id, setConf);
   const revRef = useRef(-1);
   const liveRef = useRef(false);
 
@@ -161,8 +170,12 @@ function PlayPage() {
   }, [token, load]);
 
   useEffect(() => {
-    if (token) setPairRole(readPairRole(token.session_id));
+    if (token) {
+      setPairRole(readPairRole(token.session_id));
+      setConf(readLocalConf(token.session_id));
+    }
   }, [token]);
+  const myConf = conf ?? state?.lobby?.conf ?? null;
   const choosePair = (r: PairRole) => {
     if (token) savePairRole(token.session_id, r);
     setPairRole(r);
@@ -190,6 +203,7 @@ function PlayPage() {
 
   if (state.status === "waiting")
     return (
+      <TabletStage>
       <WaitingRoom
         lessonTitle={state.lesson_title}
         me={state.me}
@@ -197,19 +211,39 @@ function PlayPage() {
         secret={token.secret}
         initialTaps={state.lobby_taps ?? 0}
         onRenamed={(name) => setState({ ...state, me: { ...state.me, name } })}
+        sessionId={state.session_id}
+        game={isLobbyGame(state.lobby_game) ? state.lobby_game : "star"}
+        lobby={state.lobby}
+        round={state.lobby_round ?? 0}
       />
+      </TabletStage>
     );
 
   // The tutor has opened the two end-of-class questions.
   if (state.end_check) {
     let done = endCheckDone;
     try { done = done || localStorage.getItem(endCheckKey(state.session_id)) === "1"; } catch { /* fine */ }
-    return done ? (
-      <Thanks me={state.me} />
-    ) : (
-      <EndCheck me={state.me} secret={token.secret} sessionId={state.session_id} onDone={() => setEndCheckDone(true)} />
+    return (
+      <TabletStage>
+        {done ? (
+          <Thanks me={state.me} />
+        ) : (
+          <EndCheck me={state.me} secret={token.secret} sessionId={state.session_id} onDone={() => setEndCheckDone(true)}
+            askConfidence={myConf !== null} topic={state.lesson_title} />
+        )}
+      </TabletStage>
     );
   }
+
+  // A learner who joined after Start gives their confidence first (one tap).
+  if (myConf === null)
+    return (
+      <TabletStage>
+        <div className="h-full bg-immersive bg-grid">
+          <ConfidenceStart topic={state.lesson_title} onAnswer={answerConf} />
+        </div>
+      </TabletStage>
+    );
 
   // Which side of the slide this tablet shows: Blue team and Partner 1 see the
   // Screen 1 box, Red team and Partner 2 the Screen 2 box, everyone else Screen 1.
@@ -250,9 +284,12 @@ function PlayPage() {
             )}
           </div>
         </div>
-        <div className="fixed bottom-2 left-2 z-40 rounded-full bg-black/60 text-white text-sm px-3 py-1 pointer-events-none">
-          {iconFor(state.me.icon)} {state.me.name}
-        </div>
+        {/* The learner's name, unless the step is a page of ours that needs the whole screen (it has its own controls at the bottom). */}
+        {type !== "embed" && (
+          <div className="fixed bottom-2 left-2 z-40 rounded-full bg-black/60 text-white text-sm px-3 py-1 pointer-events-none">
+            {iconFor(state.me.icon)} {state.me.name}
+          </div>
+        )}
         {state.input_paused && (
           <div className="fixed top-2 left-1/2 -translate-x-1/2 z-40 rounded-full bg-[color:var(--orange)] text-black text-sm font-bold px-4 py-1">
             Sending is paused

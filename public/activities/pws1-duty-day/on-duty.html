@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>On duty</title>
+<style>
+  :root {
+    --navy: #14213d;
+    --navy2: #1f3158;
+    --teal: #0f766e;
+    --teal-l: #d7f0ec;
+    --cream: #faf6ee;
+    --card: #ffffff;
+    --ink: #14213d;
+    --amber: #b45309;
+    --amber-l: #fde7c8;
+    --red: #b91c1c;
+    --red-l: #fde2e2;
+    --green: #15803d;
+    --green-l: #dcf3e3;
+    --gold: #d6a020;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { background: var(--cream); color: var(--ink); font-family: Arial, Helvetica, sans-serif; -webkit-tap-highlight-color: transparent; }
+  button { font-family: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, [tabindex]:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+
+  .screen { height: 100dvh; display: flex; flex-direction: column; padding: clamp(8px, 1.6vmin, 22px) clamp(10px, 2.4vw, 36px); gap: clamp(6px, 1.2vmin, 16px); max-width: 1400px; margin: 0 auto; }
+  .top { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+  .back { border: 2px solid var(--navy); background: var(--card); border-radius: 999px; padding: 6px 16px; min-height: 44px; font-weight: 800; font-size: clamp(15px, 2.3vmin, 20px); flex: 0 0 auto; }
+  .top h1 { margin: 0; font-size: clamp(20px, 3.6vmin, 40px); line-height: 1.05; color: var(--navy); }
+  .lead { margin: 0; font-size: clamp(14px, 2.3vmin, 24px); line-height: 1.25; font-weight: 600; flex: 0 0 auto; }
+  .body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: clamp(6px, 1.2vmin, 14px); }
+  .bar { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(6px, 1.2vmin, 14px); }
+  .action { border: 0; border-radius: 14px; background: var(--teal); color: #fff; font-weight: 800; font-size: clamp(16px, 2.6vmin, 26px); padding: clamp(8px, 1.4vmin, 14px) clamp(16px, 3vmin, 30px); min-height: 44px; }
+  .action.alt { background: var(--navy); }
+  .action:disabled { opacity: .5; cursor: default; }
+  .status { margin: 0; font-weight: 800; font-size: clamp(15px, 2.4vmin, 24px); text-align: center; color: var(--navy); min-height: 1.2em; }
+
+  /* Menu */
+  .menu-head { text-align: center; flex: 0 0 auto; }
+  .menu-head h1 { margin: 0; font-size: clamp(28px, 6vmin, 64px); color: var(--navy); }
+  .menu-head p { margin: 4px 0 0; font-size: clamp(14px, 2.4vmin, 24px); font-weight: 600; }
+  .tiles { flex: 1 1 auto; min-height: 0; display: grid; gap: clamp(8px, 1.4vmin, 18px); grid-template-columns: 1fr 1fr; grid-template-rows: 1.4fr 1fr 1fr; }
+  .tile { border: 3px solid var(--navy); border-radius: 18px; background: var(--card); text-align: left; padding: clamp(8px, 1.6vmin, 20px); display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 0; overflow: hidden; }
+  .tile .ic { font-size: clamp(24px, 5vmin, 56px); line-height: 1; }
+  .tile b { font-size: clamp(16px, 2.8vmin, 30px); line-height: 1.1; color: var(--navy); }
+  .tile span.d { font-size: clamp(12px, 1.9vmin, 20px); line-height: 1.2; font-weight: 600; }
+  .tile .tick { align-self: flex-start; margin-top: 2px; background: var(--green); color: #fff; border-radius: 999px; padding: 2px 12px; font-weight: 800; font-size: clamp(13px, 2.2vmin, 20px); }
+  .tile.feature { grid-column: 1 / -1; background: var(--navy); color: #fff; border-color: var(--navy); }
+  .tile.feature b { color: #fff; }
+  @media (orientation: landscape) {
+    .tiles { grid-template-columns: 1.4fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
+    .tile.feature { grid-column: 1; grid-row: 1 / span 2; }
+  }
+
+  /* Simulation */
+  .sim { flex: 1 1 auto; min-height: 0; display: flex; gap: clamp(8px, 1.4vmin, 18px); flex-direction: column; }
+  .room { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(4, 1fr); gap: clamp(3px, .8vmin, 10px); background: #e9e1cf; border-radius: 16px; padding: clamp(6px, 1.2vmin, 14px); }
+  .desk { background: var(--card); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: clamp(18px, 5vmin, 44px); line-height: 1; min-height: 0; transition: background .25s; border: 2px solid transparent; }
+  /* Faces sized from the classroom grid (6 desks across, 4 down), so they fill a desk on any screen. */
+  @supports (font-size: 1cqw) { #room { container-type: size; } .desk { font-size: min(10cqw, 15cqh, 64px); } }
+  .desk.s1 { background: #fff7db; }
+  .desk.s2 { background: var(--red-l); border-color: var(--red); }
+  .desk.s3 { background: #e5e7eb; }
+  .desk.s4 { background: var(--green-l); }
+  .side { flex: 0 0 auto; display: flex; flex-direction: column; gap: clamp(6px, 1vmin, 12px); }
+  .habits { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(5px, .9vmin, 10px); }
+  .habit { border: 3px solid var(--navy); background: var(--card); border-radius: 12px; padding: clamp(5px, 1vmin, 10px); font-weight: 800; font-size: clamp(13px, 2.1vmin, 20px); text-align: left; display: flex; align-items: center; gap: 8px; min-height: 40px; line-height: 1.1; }
+  .habit .box { width: 1.3em; height: 1.3em; border: 3px solid var(--navy); border-radius: 6px; flex: 0 0 auto; display: grid; place-items: center; font-size: .9em; }
+  .habit[aria-pressed="true"] { background: var(--teal-l); border-color: var(--teal); }
+  .habit[aria-pressed="true"] .box { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .counter { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 800; font-size: clamp(14px, 2.4vmin, 24px); }
+  .counter .big { font-size: clamp(22px, 4vmin, 44px); color: var(--red); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: clamp(11px, 1.7vmin, 16px); font-weight: 600; }
+  .result { margin: 0; font-size: clamp(13px, 2.1vmin, 21px); line-height: 1.25; font-weight: 700; min-height: 2.5em; }
+  @media (orientation: landscape) {
+    .sim { flex-direction: row; }
+    .side { width: min(42%, 460px); justify-content: center; }
+    .habits { grid-template-columns: 1fr; }
+  }
+
+  /* Sort */
+  .tray { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(5px, .9vmin, 10px); border: 3px dashed var(--gold); border-radius: 16px; padding: clamp(5px, 1vmin, 10px); min-height: 52px; }
+  .card { border: 3px solid var(--navy); border-radius: 12px; background: var(--card); font-weight: 800; font-size: clamp(13px, 2.1vmin, 21px); line-height: 1.15; padding: clamp(6px, 1.1vmin, 12px); text-align: left; touch-action: none; user-select: none; -webkit-user-select: none; min-height: 40px; }
+  .card.selected { border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold); background: #fff6dd; }
+  .card.correct { border-color: var(--green); background: var(--green-l); }
+  .card.wrong { border-color: var(--amber); background: var(--amber-l); animation: wobble .45s; }
+  .card.dragging { position: relative; z-index: 50; pointer-events: none; box-shadow: 0 10px 20px #14213d55; }
+  @keyframes wobble { 25% { transform: rotate(-3deg); } 70% { transform: rotate(3deg); } }
+  .bins { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(6px, 1.2vmin, 14px); }
+  .bin { border: 3px solid var(--navy); border-radius: 16px; background: #fffdf8; display: flex; flex-direction: column; min-height: 0; overflow: hidden; cursor: pointer; }
+  .bin h2 { margin: 0; background: var(--navy); color: #fff; font-size: clamp(15px, 2.5vmin, 26px); padding: clamp(5px, 1vmin, 10px); text-align: center; }
+  .bin.illness h2 { background: var(--teal); }
+  .bin.illness { border-color: var(--teal); }
+  .bin.hovered { background: #fff6dd; }
+  .bin .items { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: clamp(4px, .7vmin, 8px); padding: clamp(5px, 1vmin, 10px); }
+  .bin .items .card { font-size: clamp(12px, 1.9vmin, 19px); padding: clamp(4px, .8vmin, 9px); min-height: 34px; }
+  .bin .hint { margin: auto; font-weight: 700; color: #6b7280; font-size: clamp(12px, 1.9vmin, 18px); text-align: center; }
+
+  /* Order */
+  .steps { flex: 1 1 auto; min-height: 0; display: grid; grid-template-rows: repeat(6, 1fr); gap: clamp(5px, 1vmin, 10px); }
+  @media (orientation: landscape) { .steps { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); } }
+  .step { border: 3px solid var(--navy); border-radius: 14px; background: var(--card); display: flex; align-items: center; gap: 10px; text-align: left; padding: clamp(5px, 1vmin, 12px); font-weight: 800; font-size: clamp(13px, 2.2vmin, 22px); line-height: 1.15; min-height: 0; }
+  .step .num { width: 1.9em; height: 1.9em; border-radius: 50%; border: 3px solid var(--navy); flex: 0 0 auto; display: grid; place-items: center; font-size: 1.05em; }
+  .step.picked .num { background: var(--navy); color: #fff; }
+  .step.correct { border-color: var(--green); background: var(--green-l); }
+  .step.correct .num { background: var(--green); border-color: var(--green); color: #fff; }
+  .step.wrong { border-color: var(--amber); background: var(--amber-l); }
+  .step.wrong .num { background: var(--amber); border-color: var(--amber); color: #fff; }
+
+  /* 999 */
+  .call { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: clamp(8px, 1.4vmin, 16px); }
+  .ctx { margin: 6px 0 0; font-size: clamp(16px, 2.8vmin, 26px); font-weight: 600; line-height: 1.3; }
+  .scenario { flex: 1 1 auto; min-height: 0; border: 3px solid var(--navy); border-radius: 20px; background: var(--card); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: clamp(10px, 2vmin, 26px); gap: clamp(6px, 1.2vmin, 14px); }
+  .scenario .count { font-weight: 800; color: var(--teal); font-size: clamp(13px, 2vmin, 20px); }
+  .scenario .what { font-size: clamp(22px, 4.6vmin, 52px); font-weight: 800; line-height: 1.15; }
+  .scenario .why { font-size: clamp(14px, 2.4vmin, 24px); line-height: 1.3; font-weight: 600; max-width: 34em; }
+  .scenario.right { border-color: var(--green); background: var(--green-l); }
+  .scenario.notright { border-color: var(--amber); background: var(--amber-l); }
+  .choices { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 1.4vmin, 16px); }
+  .choice { border: 0; border-radius: 18px; color: #fff; font-weight: 800; font-size: clamp(18px, 3.4vmin, 36px); padding: clamp(10px, 2.2vmin, 24px) 8px; min-height: 56px; line-height: 1.1; }
+  .choice.c999 { background: var(--red); }
+  .choice.cfa { background: var(--teal); }
+
+  /* Match */
+  .grid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(5, 1fr); gap: clamp(5px, 1vmin, 12px); }
+  @media (orientation: landscape) { .grid { grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(2, 1fr); } }
+  .flip { border: 3px solid var(--navy); border-radius: 14px; background: var(--navy); color: #fff; font-weight: 800; font-size: clamp(12px, 2vmin, 21px); line-height: 1.15; padding: clamp(4px, .9vmin, 10px); min-height: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .flip .face { display: none; }
+  .flip .cover { font-size: clamp(22px, 4vmin, 40px); }
+  .flip.up, .flip.done { background: var(--card); color: var(--ink); }
+  .flip.up .face, .flip.done .face { display: block; }
+  .flip.up .cover, .flip.done .cover { display: none; }
+  .flip.word.up, .flip.word.done { font-size: clamp(15px, 2.6vmin, 26px); }
+  .flip.done { border-color: var(--green); background: var(--green-l); }
+  .flip.miss { border-color: var(--amber); background: var(--amber-l); }
+
+  .party { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 90; }
+  .bit { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: fall 2.6s linear forwards; }
+  @keyframes fall { to { transform: translateY(105vh) rotate(260deg); opacity: .2; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Menu -->
+<main class="screen" id="v-menu" aria-labelledby="menu-title">
+  <header class="menu-head">
+    <h1 id="menu-title">On duty</h1>
+    <p>Keeping children healthy, safe and well. Pick an activity.</p>
+  </header>
+  <nav class="tiles" aria-label="Activities">
+    <button class="tile feature" data-go="sim"><span class="ic" aria-hidden="true">🦠</span><b>Stop the outbreak</b><span class="d">One child is ill. Choose the habits and play a school week. Can you keep it under 5?</span></button>
+    <button class="tile" data-go="sort"><span class="ic" aria-hidden="true">🗂️</span><b>Sort it</b><span class="d">Accident or sudden illness?</span></button>
+    <button class="tile" data-go="order"><span class="ic" aria-hidden="true">🔢</span><b>In the right order</b><span class="d">What do you do when a child is hurt?</span></button>
+    <button class="tile" data-go="call"><span class="ic" aria-hidden="true">🚑</span><b>999 or first aider?</b><span class="d">Eight real situations</span></button>
+    <button class="tile" data-go="match"><span class="ic" aria-hidden="true">🃏</span><b>Match the words</b><span class="d">Key words and what they mean</span></button>
+  </nav>
+</main>
+
+<!-- 1. Simulation -->
+<main class="screen" id="v-sim" hidden>
+  <div class="top"><button class="back" data-go="menu">← Activities</button><h1>Stop the outbreak</h1></div>
+  <p class="lead">One child is ill. Choose the habits, then play a school week. <b>Goal: fewer than 5 of the 24 catch it.</b></p>
+  <div class="sim">
+    <div class="room" id="room" role="img" aria-label="A classroom of 24 children"></div>
+    <div class="side">
+      <div class="habits" role="group" aria-label="Habits">
+        <button class="habit" data-habit="wash" aria-pressed="false"><span class="box" aria-hidden="true"></span>Handwashing</button>
+        <button class="habit" data-habit="catch" aria-pressed="false"><span class="box" aria-hidden="true"></span>Catch it, bin it, kill it</button>
+        <button class="habit" data-habit="clean" aria-pressed="false"><span class="box" aria-hidden="true"></span>Cleaning tables</button>
+        <button class="habit" data-habit="home" aria-pressed="false"><span class="box" aria-hidden="true"></span>Poorly child stays home</button>
+      </div>
+      <div class="counter"><span id="day">Monday, lesson 1</span><span>Caught it: <span class="big" id="caught">1</span> of 24</span></div>
+      <div class="legend" aria-hidden="true"><span>🙂 well</span><span>😐 caught it</span><span>🤒 ill</span><span>🏠 home</span><span>😊 better</span></div>
+      <p class="result" id="simResult" role="status" aria-live="polite"></p>
+      <div class="bar"><button class="action" id="play">▶ Play a school week</button></div>
+    </div>
+  </div>
+</main>
+
+<!-- 2. Sort -->
+<main class="screen" id="v-sort" hidden>
+  <div class="top"><button class="back" data-go="menu">← Activities</button><h1>Sort it</h1></div>
+  <p class="lead">Accident or sudden illness? Drag each card, or tap a card then tap a box.</p>
+  <div class="body">
+    <div class="tray" id="sortTray" tabindex="0" aria-label="Cards to sort. Select a placed card then this tray to return it."></div>
+    <div class="bins">
+      <div class="bin" data-bin="a" tabindex="0" role="button" aria-label="Accident"><h2>Accident</h2><div class="items"></div></div>
+      <div class="bin illness" data-bin="i" tabindex="0" role="button" aria-label="Sudden illness"><h2>Sudden illness</h2><div class="items"></div></div>
+    </div>
+  </div>
+  <div class="bar"><button class="action" id="sortCheck">Check</button><button class="action alt" id="sortAgain" hidden>Start again</button></div>
+  <p class="status" id="sortStatus" role="status" aria-live="polite"></p>
+</main>
+
+<!-- 3. Order -->
+<main class="screen" id="v-order" hidden>
+  <div class="top"><button class="back" data-go="menu">← Activities</button><h1>In the right order</h1></div>
+  <p class="lead">A child is hurt in the playground. Tap the steps in the order you would do them. Tap again to undo.</p>
+  <div class="steps" id="steps"></div>
+  <div class="bar"><button class="action" id="orderCheck" disabled>Check</button><button class="action alt" id="orderAgain" hidden>Start again</button></div>
+  <p class="status" id="orderStatus" role="status" aria-live="polite"></p>
+</main>
+
+<!-- 4. 999 -->
+<main class="screen" id="v-call" hidden>
+  <div class="top"><button class="back" data-go="menu">← Activities</button><h1>999 or first aider?</h1></div>
+  <div class="call">
+    <div class="scenario" id="scenario" role="status" aria-live="polite">
+      <div class="count" id="callCount"></div>
+      <div class="what" id="callWhat"></div>
+      <p class="ctx" id="callCtx"></p>
+      <div class="why" id="callWhy"></div>
+    </div>
+    <div class="choices" id="callChoices">
+      <button class="choice c999" data-ans="999">📞 Call 999</button>
+      <button class="choice cfa" data-ans="fa">🩹 First aider</button>
+    </div>
+    <div class="bar"><button class="action" id="callNext" hidden>Next →</button><button class="action alt" id="callAgain" hidden>Play again</button></div>
+  </div>
+</main>
+
+<!-- 5. Match -->
+<main class="screen" id="v-match" hidden>
+  <div class="top"><button class="back" data-go="menu">← Activities</button><h1>Match the words</h1></div>
+  <p class="lead">Turn over two cards. Find each word and its meaning.</p>
+  <div class="grid" id="flips"></div>
+  <div class="bar"><p class="status" id="matchStatus" role="status" aria-live="polite"></p><button class="action alt" id="matchAgain" hidden>Play again</button></div>
+</main>
+
+<div class="party" id="party" aria-hidden="true" hidden></div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+
+  function party() {
+    if (reduced) return;
+    const p = $("#party");
+    p.replaceChildren();
+    p.hidden = false;
+    const colours = ["#0f766e", "#d6a020", "#14213d", "#15803d", "#b45309"];
+    for (let i = 0; i < 40; i++) {
+      const b = document.createElement("span");
+      b.className = "bit";
+      b.style.left = Math.random() * 100 + "%";
+      b.style.background = colours[i % colours.length];
+      b.style.animationDelay = Math.random() * 0.8 + "s";
+      p.appendChild(b);
+    }
+    setTimeout(() => { p.hidden = true; p.replaceChildren(); }, 3600);
+  }
+
+  // ── Telling the app an activity is finished ──
+  // The app (when it shows this page in a lesson) listens for this message and
+  // keeps one result per learner, so the tutor sees how many have finished.
+  // Nothing personal is sent: just which activity and a small score.
+  const LABELS = { sim: "Stop the outbreak", sort: "Sort it", order: "In the right order", call: "999 or first aider", match: "Match the words" };
+  function report(activity, extra) {
+    const tile = document.querySelector('.tile[data-go="' + activity + '"]');
+    if (tile && !tile.querySelector(".tick")) {
+      const t = document.createElement("span");
+      t.className = "tick"; t.textContent = "✓ Done";
+      tile.appendChild(t);
+    }
+    try {
+      if (window.parent !== window)
+        window.parent.postMessage(Object.assign({ dlp: "activity", activity, label: LABELS[activity] }, extra || {}), location.origin);
+    } catch (e) { /* not in a lesson: nothing to tell */ }
+  }
+
+  // ── Routing: #sim #sort #order #call #match, or the menu ──
+  const views = ["menu", "sim", "sort", "order", "call", "match"];
+  function show() {
+    const v = location.hash.slice(1);
+    const name = views.includes(v) ? v : "menu";
+    views.forEach((n) => { $("#v-" + n).hidden = n !== name; });
+    const first = $("#v-" + name + " button");
+    if (first && document.activeElement && document.activeElement !== document.body) first.focus({ preventScroll: true });
+  }
+  document.addEventListener("click", (e) => {
+    const go = e.target.closest("[data-go]");
+    if (go) { location.hash = go.dataset.go === "menu" ? "" : go.dataset.go; if (go.dataset.go === "menu") show(); }
+  });
+  addEventListener("hashchange", show);
+
+  // ── 1. Stop the outbreak ──
+  const W = 6, H = 4, N = W * H;
+  const FACES = ["🙂", "😐", "🤒", "🏠", "😊"];
+  const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+  const room = $("#room");
+  for (let i = 0; i < N; i++) { const d = document.createElement("div"); d.className = "desk"; room.appendChild(d); }
+  const desks = $$(".desk", room);
+  const habits = { wash: false, catch: false, clean: false, home: false };
+  let st, age, timer = null;
+  function near(a, b) { return a !== b && Math.abs((a % W) - (b % W)) <= 1 && Math.abs(Math.floor(a / W) - Math.floor(b / W)) <= 1; }
+  function drawRoom() {
+    desks.forEach((d, i) => { d.textContent = FACES[st[i]]; d.className = "desk s" + st[i]; });
+    $("#caught").textContent = st.filter((s) => s !== 0).length;
+  }
+  function resetSim() {
+    clearInterval(timer); timer = null;
+    st = Array(N).fill(0); age = Array(N).fill(0);
+    st[Math.floor(Math.random() * N)] = 2;
+    $("#day").textContent = "Monday, lesson 1";
+    drawRoom();
+  }
+  function tick() {
+    let m = 1;
+    if (habits.wash) m *= 0.5;
+    if (habits.catch) m *= 0.65;
+    if (habits.clean) m *= 0.75;
+    const spreaders = [];
+    st.forEach((s, i) => { if (s === 1 || s === 2) spreaders.push(i); });
+    const next = [...st];
+    for (let i = 0; i < N; i++) {
+      if (st[i] !== 0) continue;
+      let p = 1;
+      for (const j of spreaders) p *= 1 - (near(i, j) ? 0.1 : 0.014) * m;
+      if (Math.random() < 1 - p) next[i] = 1;
+    }
+    for (let i = 0; i < N; i++) {
+      if (st[i] === 1 || st[i] === 2 || st[i] === 3) age[i]++;
+      if (st[i] === 1 && age[i] >= 2) next[i] = 2;
+      if (st[i] === 2 && habits.home && age[i] >= 3) next[i] = 3;
+      if ((st[i] === 2 || st[i] === 3) && age[i] >= 10) next[i] = 4;
+    }
+    st = next;
+  }
+  function simMessage(n) {
+    const on = Object.values(habits).filter(Boolean).length;
+    if (n < 5) return "Outbreak stopped: only " + n + " of 24 caught it. " + (on >= 3 ? "The habits worked together." : "Try it again: was that luck?");
+    if (on === 0) return n + " of 24 caught it. With no habits, germs travel from desk to desk. Switch some on and try again.";
+    if (on === 1) return n + " of 24 caught it. One habit on its own is not enough. Try adding more.";
+    if (on < 4) return "Still " + n + " of 24 caught it. Each habit blocks a different way germs travel. Which one is missing?";
+    return n + " of 24 caught it. Germs can still be unlucky! Play again: most weeks all four habits keep it under 5.";
+  }
+  $("#play").addEventListener("click", () => {
+    resetSim();
+    $("#play").disabled = true;
+    $$(".habit").forEach((h) => (h.disabled = true));
+    $("#simResult").textContent = "";
+    let t = 0;
+    const finish = () => {
+      $("#play").disabled = false;
+      $$(".habit").forEach((h) => (h.disabled = false));
+      $("#play").textContent = "↻ Play again";
+      const n = st.filter((s) => s !== 0).length;
+      $("#simResult").textContent = simMessage(n);
+      report("sim", { score: n, of: N, habits: Object.values(habits).filter(Boolean).length, kept: n < 5 });
+      if (n < 5) party();
+    };
+    const step = () => {
+      tick(); t++;
+      $("#day").textContent = t >= 20 ? "End of the week" : DAYS[Math.floor(t / 4)] + ", lesson " + ((t % 4) + 1);
+      drawRoom();
+      if (t >= 20) { clearInterval(timer); timer = null; finish(); return true; }
+      return false;
+    };
+    if (reduced) { while (!step()); } else timer = setInterval(step, 300);
+  });
+  $$(".habit").forEach((h) => h.addEventListener("click", () => {
+    const k = h.dataset.habit;
+    habits[k] = !habits[k];
+    h.setAttribute("aria-pressed", String(habits[k]));
+    h.querySelector(".box").textContent = habits[k] ? "✓" : "";
+  }));
+  resetSim();
+
+  // Shared tap-or-drag for cards (Sort it)
+  function makeDraggable(card, onDrop, onTap) {
+    let drag = null, suppress = false;
+    card.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      drag = { x: e.clientX, y: e.clientY, moving: false };
+      card.setPointerCapture(e.pointerId);
+    });
+    card.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moving && Math.hypot(dx, dy) > 8) drag.moving = true;
+      if (drag.moving) {
+        card.classList.add("dragging");
+        card.style.transform = "translate(" + dx + "px," + dy + "px)";
+        $$(".bin").forEach((b) => b.classList.remove("hovered"));
+        document.elementFromPoint(e.clientX, e.clientY)?.closest(".bin")?.classList.add("hovered");
+      }
+    });
+    const end = (e, cancelled) => {
+      if (!drag) return;
+      if (drag.moving && !cancelled) {
+        onDrop(document.elementFromPoint(e.clientX, e.clientY));
+        suppress = true; setTimeout(() => (suppress = false), 100);
+      }
+      card.style.transform = ""; card.classList.remove("dragging");
+      $$(".bin").forEach((b) => b.classList.remove("hovered"));
+      drag = null;
+    };
+    card.addEventListener("pointerup", (e) => end(e, false));
+    card.addEventListener("pointercancel", (e) => end(e, true));
+    card.addEventListener("click", (e) => { e.stopPropagation(); if (!suppress) onTap(); });
+  }
+
+  // ── 2. Sort it ──
+  const SORT = [
+    ["Falls off the climbing frame", "a"], ["Bumps head on a door", "a"], ["Grazes knee in the playground", "a"], ["Nosebleed after a ball hits their face", "a"],
+    ["Asthma attack", "i"], ["High temperature and feels hot", "i"], ["Being sick in class", "i"], ["Allergic reaction to a snack", "i"],
+  ];
+  const sortTray = $("#sortTray");
+  let sortSel = null, sortDone = false, sortBusy = false;
+  function selectSort(c) {
+    $$(".card.selected").forEach((x) => { x.classList.remove("selected"); x.setAttribute("aria-pressed", "false"); });
+    sortSel = c;
+    if (c) { c.classList.add("selected"); c.setAttribute("aria-pressed", "true"); $("#sortStatus").textContent = "Now tap Accident or Sudden illness."; }
+  }
+  function place(card, target) {
+    if (sortDone || sortBusy) return;
+    card.classList.remove("correct", "wrong");
+    (target === sortTray ? sortTray : target.querySelector(".items")).appendChild(card);
+    selectSort(null);
+    refreshHints();
+    $("#sortStatus").textContent = sortTray.children.length ? "" : "All placed. Press Check.";
+  }
+  function refreshHints() {
+    $$(".bin").forEach((b) => {
+      const items = b.querySelector(".items");
+      const hint = items.querySelector(".hint");
+      const has = items.querySelector(".card");
+      if (!has && !hint) { const h = document.createElement("p"); h.className = "hint"; h.textContent = "Drop cards here"; items.appendChild(h); }
+      if (has && hint) hint.remove();
+    });
+  }
+  const sortCards = SORT.map(([text, bin], i) => {
+    const c = document.createElement("button");
+    c.type = "button"; c.className = "card"; c.textContent = text; c.dataset.bin = bin; c.id = "sort-" + i;
+    c.setAttribute("aria-pressed", "false");
+    makeDraggable(c, (el) => {
+      const bin = el?.closest(".bin");
+      if (bin) place(c, bin); else if (el?.closest("#sortTray")) place(c, sortTray);
+    }, () => { if (!sortDone && !sortBusy) selectSort(sortSel === c ? null : c); });
+    return c;
+  });
+  function startSort() {
+    sortDone = false; sortBusy = false;
+    shuffle(sortCards).forEach((c) => { c.classList.remove("correct", "wrong", "selected"); sortTray.appendChild(c); });
+    refreshHints();
+    $("#sortCheck").hidden = false; $("#sortAgain").hidden = true;
+    $("#sortStatus").textContent = "";
+  }
+  $$(".bin").forEach((b) => {
+    b.addEventListener("click", () => { if (sortSel) place(sortSel, b); });
+    b.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.click(); } });
+  });
+  sortTray.addEventListener("click", (e) => { if (e.target === sortTray && sortSel) place(sortSel, sortTray); });
+  sortTray.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && sortSel) { e.preventDefault(); place(sortSel, sortTray); } });
+  $("#sortCheck").addEventListener("click", () => {
+    if (sortBusy || sortDone) return;
+    selectSort(null);
+    const wrong = [];
+    let right = 0;
+    $$(".bin").forEach((b) => $$(".card", b).forEach((c) => {
+      if (c.dataset.bin === b.dataset.bin) { c.classList.add("correct"); right++; } else { c.classList.add("wrong"); wrong.push(c); }
+    }));
+    if (right === SORT.length) {
+      sortDone = true;
+      report("sort", { score: 8, of: 8 });
+      $("#sortStatus").textContent = "All 8 right. Accidents happen to the body from outside; sudden illnesses start inside.";
+      $("#sortCheck").hidden = true; $("#sortAgain").hidden = false;
+      party();
+      return;
+    }
+    $("#sortStatus").textContent = right + " of 8 right." + (wrong.length ? " Orange cards go back to try again." : " Place the rest and check again.");
+    if (wrong.length) {
+      sortBusy = true;
+      setTimeout(() => { wrong.forEach((c) => { c.classList.remove("wrong"); sortTray.appendChild(c); }); refreshHints(); sortBusy = false; }, reduced ? 0 : 700);
+    }
+  });
+  $("#sortAgain").addEventListener("click", startSort);
+  startSort();
+
+  // ── 3. In the right order ──
+  const ORDER = [
+    "Stay calm and check the area is safe",
+    "Stay with the child and reassure them",
+    "Send someone for the first aider (call 999 if life-threatening)",
+    "Let the first aider take over and help if asked",
+    "Write it in the accident book",
+    "Tell the class teacher (the school tells the parents)",
+  ];
+  const stepsEl = $("#steps");
+  let picked = [], orderDone = false;
+  const stepBtns = ORDER.map((text, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "step"; b.dataset.i = String(i);
+    b.innerHTML = '<span class="num" aria-hidden="true"></span><span class="t"></span>';
+    b.querySelector(".t").textContent = text;
+    b.addEventListener("click", () => {
+      if (orderDone) return;
+      const k = picked.indexOf(i);
+      if (k === -1) picked.push(i); else picked.splice(k, 1);
+      drawOrder();
+    });
+    return b;
+  });
+  function drawOrder() {
+    stepBtns.forEach((b) => {
+      const k = picked.indexOf(Number(b.dataset.i));
+      b.classList.toggle("picked", k !== -1);
+      b.classList.remove("correct", "wrong");
+      b.querySelector(".num").textContent = k === -1 ? "" : String(k + 1);
+      b.setAttribute("aria-label", (k === -1 ? "Not chosen yet: " : "Step " + (k + 1) + ": ") + ORDER[Number(b.dataset.i)]);
+    });
+    $("#orderCheck").disabled = picked.length !== ORDER.length;
+    $("#orderStatus").textContent = picked.length === ORDER.length ? "All six chosen. Press Check." : "";
+  }
+  function startOrder() {
+    picked = []; orderDone = false;
+    shuffle(stepBtns).forEach((b) => stepsEl.appendChild(b));
+    drawOrder();
+    $("#orderCheck").hidden = false; $("#orderAgain").hidden = true;
+  }
+  $("#orderCheck").addEventListener("click", () => {
+    let right = 0;
+    stepBtns.forEach((b) => {
+      const i = Number(b.dataset.i), k = picked.indexOf(i);
+      const ok = k === i;
+      if (ok) right++;
+      b.classList.add(ok ? "correct" : "wrong");
+    });
+    if (right === ORDER.length) {
+      orderDone = true;
+      report("order", { score: 6, of: 6 });
+      $("#orderStatus").textContent = "Spot on. Safety first, then help, then write it down and tell the teacher.";
+      $("#orderCheck").hidden = true; $("#orderAgain").hidden = false;
+      party();
+    } else {
+      // Keep the correct start of the order; undo the rest.
+      let keep = 0;
+      while (keep < picked.length && picked[keep] === keep) keep++;
+      picked = picked.slice(0, keep);
+      const msg = right + " of 6 in the right place. " + (keep ? "The first " + keep + " stay; choose the rest again." : "Have another go from the start.");
+      $("#orderStatus").textContent = msg;
+      setTimeout(() => { drawOrder(); $("#orderStatus").textContent = msg; }, reduced ? 0 : 900);
+    }
+  });
+  $("#orderAgain").addEventListener("click", startOrder);
+  startOrder();
+
+  // ── 4. 999 or first aider? ──
+  const CALLS = [
+    ["Not breathing", "999", "Call 999 straight away. A child who is not breathing needs help now."], "A child collapses in the playground. You cannot see or feel them breathing.",
+    ["Will not wake up after a fall", "999", "Call 999. A child who cannot be woken needs an ambulance."], "A child fell from the climbing frame. They are lying still and you cannot wake them.",
+    ["Lips and tongue swelling after eating nuts", "999", "Call 999. This could be a severe allergic reaction."], "A child ate a snack. Now their lips and tongue are swelling and they sound wheezy.",
+    ["Having a fit for the first time", "999", "Call 999 for a first fit, even if they seem to recover."], "A child suddenly falls and their arms and legs start jerking. This has never happened before.",
+    ["Grazed knee", "fa", "The first aider cleans it and covers it. Write it in the accident book."], "A child trips on the playground and grazes their knee. It is sore but they are walking.",
+    ["Nosebleed", "fa", "The first aider helps: lean forward and pinch the soft part of the nose."], "A ball hits a child's face. Their nose is bleeding.",
+    ["Bumped head, crying but talking normally", "fa", "The first aider checks them. Watch them closely and the school tells the parents."], "A child bumps their head on a door. They are crying but they are talking normally.",
+    ["Asthma, and they have their own inhaler", "fa", "The first aider helps them use their reliever inhaler. Call 999 if it does not help."], "A child with asthma is wheezing after running. Their own inhaler is in the classroom.",
+  ];
+  let calls = [], ci = 0, callScore = 0, answered = false;
+  function drawCall() {
+    const [what, , , ctx] = calls[ci];
+    const sc = $("#scenario");
+    sc.classList.remove("right", "notright");
+    $("#callCount").textContent = "Situation " + (ci + 1) + " of " + calls.length;
+    $("#callWhat").textContent = what;
+    $("#callCtx").textContent = ctx;
+    $("#callWhy").textContent = "";
+    $("#callChoices").hidden = false;
+    $("#callNext").hidden = true; $("#callAgain").hidden = true;
+    answered = false;
+  }
+  function startCalls() { calls = shuffle(CALLS); ci = 0; callScore = 0; drawCall(); }
+  $$(".choice").forEach((b) => b.addEventListener("click", () => {
+    if (answered) return;
+    answered = true;
+    const [, ans, why] = calls[ci];
+    const ok = b.dataset.ans === ans;
+    if (ok) callScore++;
+    $("#scenario").classList.add(ok ? "right" : "notright");
+    $("#callWhy").textContent = (ok ? "Yes. " : "Not this time. ") + why;
+    $("#callChoices").hidden = true;
+    if (ci < calls.length - 1) { $("#callNext").hidden = false; $("#callNext").focus({ preventScroll: true }); }
+    else {
+      $("#callCount").textContent = "You got " + callScore + " of " + calls.length;
+      report("call", { score: callScore, of: calls.length });
+      $("#callAgain").hidden = false; $("#callAgain").focus({ preventScroll: true });
+      if (callScore >= 7) party();
+    }
+  }));
+  $("#callNext").addEventListener("click", () => { ci++; drawCall(); });
+  $("#callAgain").addEventListener("click", startCalls);
+  startCalls();
+
+  // ── 5. Match the words ──
+  const PAIRS = [
+    ["First aider", "A trained person who gives first aid"],
+    ["Accident book", "Where you write down what happened"],
+    ["Symptom", "A sign you are ill, like a high temperature"],
+    ["Infection", "Germs getting into the body and making you ill"],
+    ["48 hours", "How long a child stays home after being sick or diarrhoea stops"],
+  ];
+  const flipsEl = $("#flips");
+  let up = [], matched = 0, lock = false, tries = 0;
+  function startMatch() {
+    flipsEl.replaceChildren();
+    up = []; matched = 0; lock = false; tries = 0;
+    const cards = shuffle(PAIRS.flatMap(([w, m], i) => [{ t: w, p: i, word: true }, { t: m, p: i, word: false }]));
+    cards.forEach((c, k) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "flip" + (c.word ? " word" : "");
+      b.dataset.p = String(c.p);
+      b.innerHTML = '<span class="cover" aria-hidden="true">?</span><span class="face"></span>';
+      b.querySelector(".face").textContent = c.t;
+      b.setAttribute("aria-label", "Card " + (k + 1) + ", face down");
+      b.addEventListener("click", () => flip(b, c));
+      flipsEl.appendChild(b);
+    });
+    $("#matchStatus").textContent = "";
+    $("#matchAgain").hidden = true;
+  }
+  function flip(b, c) {
+    if (lock || b.classList.contains("up") || b.classList.contains("done")) return;
+    b.classList.add("up");
+    b.setAttribute("aria-label", c.t);
+    up.push(b);
+    if (up.length < 2) return;
+    tries++;
+    const [x, y] = up;
+    if (x.dataset.p === y.dataset.p) {
+      x.classList.replace("up", "done"); y.classList.replace("up", "done");
+      up = []; matched++;
+      $("#matchStatus").textContent = matched === PAIRS.length ? "All matched in " + tries + " goes." : "A pair! " + matched + " of 5.";
+      if (matched === PAIRS.length) { report("match", { score: PAIRS.length, of: PAIRS.length, goes: tries }); $("#matchAgain").hidden = false; party(); }
+    } else {
+      lock = true;
+      x.classList.add("miss"); y.classList.add("miss");
+      setTimeout(() => {
+        [x, y].forEach((z) => { z.classList.remove("up", "miss"); z.setAttribute("aria-label", "Card face down"); });
+        up = []; lock = false;
+      }, reduced ? 600 : 1000);
+    }
+  }
+  $("#matchAgain").addEventListener("click", startMatch);
+  startMatch();
+
+  show();
+})();
+</script>
+</body>
+</html>

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { db } from "@/lib/account";
 import { checkProfanity, PROFANITY_MESSAGE } from "@/lib/profanity";
 import { iconFor, sendMessage, submitResponse, TEAM, type Me, type PairRole } from "@/lib/tablet";
+import { ArcadeGame, CONF_FACES, ConfidenceStart, confKey, readLocalConf, ThisOrThatGame, type Lobby, type LobbyGame } from "@/components/LobbyGames";
 
 /** Holds a lesson slide on a learner's screen, fitted to the visible area (styles.css .tablet-fit). */
 export function TabletStage({ children }: { children: ReactNode }) {
@@ -60,6 +61,10 @@ export function WaitingRoom({
   secret,
   initialTaps = 0,
   onRenamed,
+  sessionId,
+  game = "star",
+  lobby,
+  round = 0,
 }: {
   lessonTitle?: string | null;
   me: Me;
@@ -67,7 +72,16 @@ export function WaitingRoom({
   secret: string;
   initialTaps?: number;
   onRenamed: (name: string) => void;
+  sessionId?: string;
+  /** The game the tutor chose on the Host (components/LobbyGames.tsx). */
+  game?: LobbyGame;
+  lobby?: Lobby | null;
+  /** Goes up when the tutor resets the scores: games start again from nothing. */
+  round?: number;
 }) {
+  // Confidence comes first and cannot be skipped (it is asked again at End).
+  const [conf, setConf] = useState<number | null>(() => lobby?.conf ?? (sessionId ? readLocalConf(sessionId) : null));
+  const answerConf = useConfidence(secret, sessionId, setConf);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -97,6 +111,14 @@ export function WaitingRoom({
 
   return (
     <div className="h-dvh w-full overflow-hidden bg-immersive bg-grid flex flex-col landscape:flex-row gap-3 p-4 text-center">
+      {!conf ? (
+        // Until the confidence question is answered the question is the whole job:
+        // who you are is one quiet line.
+        <div className="shrink-0 landscape:w-1/5 flex landscape:flex-col items-center justify-center gap-2 text-[clamp(1rem,2.6vmin,1.4rem)] font-bold">
+          <span className="leading-none" style={{ fontSize: "clamp(1.8rem, 6vmin, 3rem)" }}>{iconFor(me.icon)}</span>
+          <span>{me.name}</span>
+        </div>
+      ) : (
       <div className="flex flex-col items-center justify-center landscape:w-2/5 shrink-0 gap-1">
         <div className="text-[clamp(0.6rem,1.6vmin,0.8rem)] uppercase tracking-[0.35em] text-[color:var(--cyan)] truncate max-w-full">
           {lessonTitle ?? "You're in"}
@@ -115,15 +137,52 @@ export function WaitingRoom({
           </div>
         ) : (
           namesMode !== "auto" && (
-            <Button variant="outline" className="h-10 px-4 mt-1" onClick={() => setEditing(true)}>
+            <button type="button" className="mt-1 min-h-11 px-3 text-sm underline text-muted-foreground" onClick={() => setEditing(true)}>
               Use my first name instead
-            </Button>
+            </button>
           )
         )}
       </div>
-      <TapGame secret={secret} initial={initialTaps} />
+      )}
+      <div className="flex-1 min-h-0 min-w-0 flex flex-col gap-2">
+      {!conf ? (
+        <div className="relative flex-1 min-h-0 min-w-0 rounded-3xl border-2 border-[color:var(--cyan)]/50 bg-[#0b1020]/95 overflow-hidden">
+          <ConfidenceStart topic={lessonTitle} onAnswer={answerConf} />
+        </div>
+      ) : game === "none" ? (
+        <div className="flex-1 min-h-0 min-w-0 rounded-3xl border-2 border-[color:var(--cyan)]/30 bg-[#0b1020]/95 flex flex-col items-center justify-center text-center p-4 gap-2">
+          <div className="text-[clamp(40px,12vmin,100px)] leading-none">✅</div>
+          <div className="font-extrabold text-[clamp(20px,4.6vmin,40px)]">You're in</div>
+          <div className="text-muted-foreground text-[clamp(14px,2.8vmin,24px)]">Your tutor will start soon.</div>
+        </div>
+      ) : game === "tot" ? (
+        <ThisOrThatGame key={round} secret={secret} lobby={round ? undefined : (lobby ?? undefined)} />
+      ) : game === "snake" || game === "dino" || game === "flappy" ? (
+        <ArcadeGame key={`${game}-${round}`} game={game} secret={secret} lobby={round ? undefined : (lobby ?? undefined)} />
+      ) : (
+        <TapGame key={round} secret={secret} initial={round ? 0 : initialTaps} />
+      )}
+      {conf && (
+        <p className="shrink-0 text-[clamp(0.8rem,2vmin,1.05rem)] text-muted-foreground">
+          The lesson starts when your tutor presses Start.
+        </p>
+      )}
+      </div>
     </div>
   );
+}
+
+/** Records a confidence answer: on this tablet at once (so it is never asked twice) and in the database. */
+export function useConfidence(secret: string, sessionId: string | undefined, onSet: (n: number) => void) {
+  return (n: number) => {
+    try {
+      if (sessionId) localStorage.setItem(confKey(sessionId), String(n));
+    } catch {
+      /* fine */
+    }
+    onSet(n);
+    void db().rpc("send_lobby", { p_secret: secret, p_patch: { conf: n } });
+  };
 }
 
 function TapGame({ secret, initial }: { secret: string; initial: number }) {
@@ -172,7 +231,7 @@ function TapGame({ secret, initial }: { secret: string; initial: number }) {
         ⭐
       </button>
       <div className="absolute bottom-2 inset-x-0 text-center text-[clamp(0.7rem,1.8vmin,0.9rem)] text-muted-foreground pointer-events-none">
-        Waiting for your tutor to start · Your tutor can see who sends what
+        Your tutor can see who sends what
       </div>
     </div>
   );
@@ -218,21 +277,27 @@ const ENJOYED = [
 export const endCheckKey = (sessionId: string) => `tablet:endcheck:${sessionId}`;
 
 /** How much did you learn (1-5) and how was it (1-3). Kept in the session summary for impact reports. */
-export function EndCheck({ me, secret, sessionId, onDone }: { me: Me; secret: string; sessionId: string; onDone: () => void }) {
+export function EndCheck({ me, secret, sessionId, onDone, askConfidence, topic }: {
+  me: Me; secret: string; sessionId: string; onDone: () => void;
+  /** The learner gave a confidence score in the waiting room: ask it again (distance travelled). */
+  askConfidence?: boolean;
+  topic?: string | null;
+}) {
   const [learned, setLearned] = useState<number | null>(null);
   const [enjoyed, setEnjoyed] = useState<number | null>(null);
+  const [confidence, setConfidence] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const send = async () => {
-    if (!learned || !enjoyed) return;
+    if (!learned || !enjoyed || (askConfidence && !confidence)) return;
     setBusy(true);
     const r = await submitResponse({
       tablet: { secret, me, inputPaused: false },
       sessionId,
       screen: "screen1",
       type: "end_check",
-      data: { learned, enjoyed },
+      data: { learned, enjoyed, ...(askConfidence && confidence ? { confidence } : {}) },
     });
     setBusy(false);
     if (r === "ok" || r === "limit") {
@@ -252,13 +317,14 @@ export function EndCheck({ me, secret, sessionId, onDone }: { me: Me; secret: st
             {LEARNED.map((o) => (
               <button key={o.n} type="button" onClick={() => setLearned(o.n)} aria-pressed={learned === o.n} aria-label={`${o.n} out of 5`}
                 className={`flex-1 rounded-2xl border-2 py-2 leading-none transition-all active:scale-95 ${learned === o.n ? "border-[color:var(--cyan)] bg-[color:var(--cyan)]/20 scale-105" : "border-border bg-card/50"}`}
-                style={{ fontSize: big }}>
-                {o.face}
+                >
+                <div style={{ fontSize: big }}>{o.face}</div>
+                <div className="font-bold mt-1" style={{ fontSize: "clamp(0.8rem, 2vmin, 1rem)" }}>{o.n}</div>
               </button>
             ))}
           </div>
-          <div className="flex justify-between text-muted-foreground mt-1" style={{ fontSize: "clamp(0.7rem, 1.8vmin, 0.9rem)" }}>
-            <span>Not much</span><span>A lot</span>
+          <div className="flex justify-between text-muted-foreground mt-1" style={{ fontSize: "clamp(0.75rem, 1.9vmin, 0.95rem)" }}>
+            <span>1 = Not much</span><span>5 = A lot</span>
           </div>
         </div>
         <div>
@@ -273,10 +339,35 @@ export function EndCheck({ me, secret, sessionId, onDone }: { me: Me; secret: st
             ))}
           </div>
         </div>
+        {askConfidence && (
+          <div>
+            <div className="font-bold mb-2" style={{ fontSize: "clamp(1rem, 3vmin, 1.5rem)" }}>
+              How confident do you feel now about {topic ? `“${topic}”` : "today's topic"}?
+            </div>
+            <div className="flex justify-between gap-1">
+              {CONF_FACES.map((o) => (
+                <button key={o.n} type="button" onClick={() => setConfidence(o.n)} aria-pressed={confidence === o.n} aria-label={o.label}
+                  className={`flex-1 rounded-2xl border-2 py-2 leading-none transition-all active:scale-95 ${confidence === o.n ? "border-[color:var(--cyan)] bg-[color:var(--cyan)]/20 scale-105" : "border-border bg-card/50"}`}
+                  >
+                  <div style={{ fontSize: big }}>{o.face}</div>
+                  <div className="font-bold mt-1" style={{ fontSize: "clamp(0.8rem, 2vmin, 1rem)" }}>{o.n}</div>
+                </button>
+              ))}
+            </div>
+            <div className="flex justify-between text-muted-foreground mt-1" style={{ fontSize: "clamp(0.75rem, 1.9vmin, 0.95rem)" }}>
+              <span>1 = Not at all</span><span>5 = Very</span>
+            </div>
+          </div>
+        )}
         {error && <p className="text-[color:var(--orange)]">{error}</p>}
-        <Button disabled={!learned || !enjoyed || busy} onClick={() => void send()} className="h-14 text-xl uppercase tracking-widest font-extrabold">
+        <Button disabled={!learned || !enjoyed || (askConfidence && !confidence) || busy} onClick={() => void send()} className="h-14 text-xl uppercase tracking-widest font-extrabold">
           {busy ? "Sending…" : "Send"}
         </Button>
+        {(!learned || !enjoyed || (askConfidence && !confidence)) && (
+          <p className="text-center text-muted-foreground" style={{ fontSize: "clamp(0.8rem, 2vmin, 1rem)" }}>
+            Answer all {askConfidence ? 3 : 2} questions to send.
+          </p>
+        )}
         <button type="button" onClick={onDone} className="text-sm text-muted-foreground underline">Skip</button>
       </div>
     </Centre>

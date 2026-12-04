@@ -16,6 +16,7 @@ import { DesignedSlide, type DesignedSlideContent } from "@/components/DesignedS
 import { useEmbedSrc } from "@/lib/wordwall";
 import { toast } from "sonner";
 import { db } from "@/lib/account";
+import { cleanReport, isActivityPage } from "@/lib/activityReport";
 import { TabletHazardHotspots, TabletQuestionsAnswers, TabletQuestionsAnswersHost, TabletSpotDifference } from "@/components/TabletActivities";
 import { latestPerLearner, sendMessage, submitResponse, TEAM, useHostClass, useTablet } from "@/lib/tablet";
 import { TabletThanks } from "@/components/TabletScreens";
@@ -245,7 +246,7 @@ export function SlotRenderer({
     case "embed": {
       const c = content as Extract<SlotContent, { type: "embed" }>;
       if (!c.url) return <Waiting screen={screen} />;
-      return <EmbedFrame url={normalizeEmbedUrl(c.url)} />;
+      return <EmbedFrame url={normalizeEmbedUrl(c.url)} sessionId={sessionId} screen={screen} />;
     }
 
     // (html_upload, webpage, host_webcam removed)
@@ -356,8 +357,28 @@ export function SlotRenderer({
 import { extractEmbedUrl, extractYouTubeId, youTubeClipParams } from "@/lib/sessionSchema";
 
 /** An embedded page. A Wordwall share link is swapped for its embed address first. */
-function EmbedFrame({ url }: { url: string }) {
+function EmbedFrame({ url, sessionId, screen }: { url: string; sessionId?: string; screen: "host" | "screen1" | "screen2" }) {
   const { src, error } = useEmbedSrc(url);
+  const frame = useRef<HTMLIFrameElement | null>(null);
+  const tablet = useTablet();
+  // One of our own activity pages (public/activities/...) tells us when a
+  // learner finishes something (lib/activityReport.ts). Only the learner's own
+  // screen reports, and only messages from this frame, on this site.
+  useEffect(() => {
+    if (!sessionId || screen === "host" || !isActivityPage(url)) return;
+    const lastAt = new Map<string, number>();
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== frame.current?.contentWindow || e.origin !== window.location.origin) return;
+      const r = cleanReport(e.data);
+      if (!r) return;
+      const now = Date.now();
+      if (now - (lastAt.get(r.activity) ?? 0) < 3000) return; // a double tap must not send twice
+      lastAt.set(r.activity, now);
+      void submitResponse({ tablet, sessionId, screen: screen === "screen2" ? "screen2" : "screen1", type: "activity", data: { key: url, ...r } });
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [url, sessionId, screen, tablet]);
   if (error) {
     return (
       <div className="h-screen w-full bg-immersive bg-grid flex items-center justify-center p-10 text-center">
@@ -373,6 +394,7 @@ function EmbedFrame({ url }: { url: string }) {
     <div className="min-h-screen w-full bg-background animate-slot-in">
       <iframe
         key={src}
+        ref={frame}
         src={src}
         className="w-full h-screen border-0"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; microphone; camera; picture-in-picture; web-share"
@@ -1989,6 +2011,7 @@ function VotingInput({ question, options, screen, sessionId, slotId }: {
   const [personNum, setPersonNum] = useState(1);
   const [recorded, setRecorded] = useState(0);
   const [phase, setPhase] = useState<"input" | "confirm" | "done">("input");
+  const wordy = options.some((o) => (o ?? "").length > 18);
 
   const submit = async (i: number) => {
     if (!sessionId || submitting || phase !== "input") return;
@@ -2037,11 +2060,15 @@ function VotingInput({ question, options, screen, sessionId, slotId }: {
     <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-8 gap-8 animate-slot-in">
       {!tablet && <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--cyan)]">Person {personNum}</div>}
       <div className="text-2xl md:text-4xl font-bold text-center max-w-2xl whitespace-pre-line">{question || "Cast your vote"}</div>
-      <div className={`grid gap-4 w-full max-w-3xl ${options.length <= 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2"}`}>
+      {/* Short words (Red, Blue) stay big capitals in two columns. Whole sentences
+          (a lesson's real answers) get one column, sentence case and room to wrap. */}
+      <div className={`grid gap-3 md:gap-4 w-full max-w-3xl ${wordy ? "grid-cols-1" : options.length <= 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2"}`}>
         {options.map((opt, i) => (
           <button key={i} onClick={() => submit(i)} disabled={submitting}
-            className="h-32 md:h-40 rounded-3xl border-4 text-3xl md:text-4xl font-extrabold uppercase tracking-wide transition-all active:scale-[0.97] disabled:opacity-40"
-            style={{ borderColor: VOTE_PALETTE[i % VOTE_PALETTE.length], background: `color-mix(in oklab, ${VOTE_PALETTE[i % VOTE_PALETTE.length]} 18%, transparent)`, color: VOTE_PALETTE[i % VOTE_PALETTE.length] }}>
+            className={`rounded-3xl border-4 font-extrabold transition-all active:scale-[0.97] disabled:opacity-40 ${
+              wordy ? "min-h-[3.5rem] px-4 py-2 text-lg md:text-2xl leading-snug text-left" : "h-32 md:h-40 text-3xl md:text-4xl uppercase tracking-wide"
+            }`}
+            style={{ borderColor: VOTE_PALETTE[i % VOTE_PALETTE.length], background: `color-mix(in oklab, ${VOTE_PALETTE[i % VOTE_PALETTE.length]} ${wordy ? 14 : 18}%, #0b1020)`, color: wordy ? "#ffffff" : VOTE_PALETTE[i % VOTE_PALETTE.length] }}>
             {opt || `Option ${String.fromCharCode(65 + i)}`}
           </button>
         ))}
@@ -2496,10 +2523,16 @@ function WordCloudInput({ content, screen, sessionId, slotId }: {
         className="w-full max-w-lg h-20 text-3xl text-center bg-card/60 border-2 border-[color:var(--cyan)]/40 focus:border-[color:var(--cyan)] outline-none rounded-2xl px-6"
       />
       {error && <div className="text-destructive uppercase tracking-widest text-sm">{error}</div>}
-      <Button onClick={submit} disabled={!word.trim() || submitting}
+      <Button onClick={submit} disabled={!word.trim() || submitting || (!!tablet && submitted.length >= 3)}
         className="h-14 px-10 text-lg uppercase tracking-widest font-extrabold">Send</Button>
-      <div className="text-xs uppercase tracking-widest text-muted-foreground">
-        {submitted.length === 0 ? "Send as many words as you like" : `${submitted.length} sent — keep going!`}
+      <div className="text-sm uppercase tracking-widest text-muted-foreground">
+        {tablet
+          ? submitted.length === 0
+            ? "Up to 3 words. Send one at a time."
+            : `${submitted.length} of 3 sent${submitted.length >= 3 ? ". Well done!" : ""}`
+          : submitted.length === 0
+            ? "Send as many words as you like"
+            : `${submitted.length} sent — keep going!`}
       </div>
 
       {submitted.length > 0 && (
@@ -2841,17 +2874,21 @@ function PadletInput({ content, screen, sessionId, slotId }: {
         onChange={(e) => { setText(e.target.value); setError(null); }}
         onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit(); }}
         maxLength={240}
-        placeholder="Type your answer… (Ctrl/⌘+Enter to send)"
+        placeholder={tablet ? "Type your answer here" : "Type your answer… (Ctrl/⌘+Enter to send)"}
         rows={4}
         className="w-full max-w-lg text-xl bg-card/60 border-2 border-[color:var(--cyan)]/40 focus:border-[color:var(--cyan)] outline-none rounded-2xl p-4 resize-none"
       />
       {error && <div className="text-destructive uppercase tracking-widest text-sm">{error}</div>}
       <div className="flex items-center gap-4">
         <div className="text-xs uppercase tracking-widest text-muted-foreground">{text.length}/240</div>
-        <Button onClick={submit} disabled={!text.trim() || submitting}
+        <Button onClick={submit} disabled={!text.trim() || submitting || (!!tablet && count >= 2)}
           className="h-14 px-10 text-lg uppercase tracking-widest font-extrabold">Post</Button>
       </div>
-      {count > 0 && <div className="text-sm text-[color:var(--success)] uppercase tracking-widest">✓ {count} posted — send more if you like</div>}
+      {count > 0 && (
+        <div className="text-sm text-[color:var(--success)] uppercase tracking-widest">
+          {tablet ? `✓ ${count} of 2 posted${count >= 2 ? ". Well done!" : ". You can post one more."}` : `✓ ${count} posted — send more if you like`}
+        </div>
+      )}
     </div>
   );
 }
@@ -3325,11 +3362,11 @@ function WhiteboardCanvas({ content, screen, sessionId }: {
     setSendState(r === "ok" ? "sent" : "failed");
   };
 
-  const toolBtn = "h-14 w-14 shrink-0 rounded-2xl border-2 flex items-center justify-center text-2xl font-bold transition-all active:scale-95 disabled:opacity-30";
+  const toolBtn = "h-11 w-11 sm:h-14 sm:w-14 shrink-0 rounded-2xl border-2 flex items-center justify-center text-2xl font-bold transition-all active:scale-95 disabled:opacity-30";
   const sendLabel =
     sendState === "sending" ? "Sending…" :
     sendState === "sent" ? "Sent ✓" :
-    sendState === "failed" ? "Try again" : "Send to big screen ▲";
+    sendState === "failed" ? "Try again" : tablet ? "Send ▲" : "Send to big screen ▲";
 
   return (
     <div className="h-screen w-full bg-[#060912] flex portrait:flex-col landscape:flex-row select-none animate-slot-in">
@@ -3356,7 +3393,7 @@ function WhiteboardCanvas({ content, screen, sessionId }: {
           </div>
         )}
         {strokeCount === 0 && !imageUrl && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none text-2xl md:text-4xl font-bold text-black/15">
+          <div className="absolute inset-x-0 bottom-[18%] flex items-center justify-center pointer-events-none text-2xl md:text-4xl font-bold text-black/15">
             Draw here with your finger
           </div>
         )}
@@ -3370,7 +3407,7 @@ function WhiteboardCanvas({ content, screen, sessionId }: {
             return (
               <button key={col.name} aria-label={col.name} aria-pressed={on}
                 onClick={() => { setColor(col.value); setErasing(false); }}
-                className="h-14 w-14 shrink-0 rounded-full border-4 transition-transform active:scale-95"
+                className="h-11 w-11 sm:h-14 sm:w-14 shrink-0 rounded-full border-4 transition-transform active:scale-95"
                 style={{ background: col.value, borderColor: on ? "#ffffff" : "rgba(255,255,255,0.15)", transform: on ? "scale(1.12)" : undefined, boxShadow: on ? `0 0 18px ${col.value}` : undefined }} />
             );
           })}

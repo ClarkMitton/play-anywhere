@@ -3,8 +3,9 @@
 // A tutor drops in a lesson file (.dlp) the admin team emailed, sees what the
 // lesson is (big, plain and visual), and starts it. No account needed (Clark,
 // 4 Dec 2026): without one, the page signs this browser in anonymously and
-// asks for the tutor's name, so reports and the control room still say who ran
-// it. The file only points at a lesson already in the database (lib/lessonFile.ts,
+// asks for the tutor's department and course code (Clark, 4 Dec 2026: not a
+// name; a blank course code is chased later by email from the Admin page), so
+// reports and the control room still say whose class it was. The file only points at a lesson already in the database (lib/lessonFile.ts,
 // docs/sql/phase2/08-lesson-files.sql). Nothing can be edited here.
 
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -17,6 +18,15 @@ import { OPEN_ERRORS, readLessonFile, type LessonFile } from "@/lib/lessonFile";
 import { describeIssues, tabletIssues, type CheckSlot } from "@/lib/tabletCheck";
 import { activityFor, startTimes } from "@/lib/teacherPlan";
 import { totalMinutes, type PlanSlot } from "@/lib/planExport";
+
+const COURSE_KEY = "dlp:course";
+function readCourse(): string {
+  try {
+    return localStorage.getItem(COURSE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
 
 export const Route = createFileRoute("/load")({
   head: () => ({ meta: [{ title: "Load your session · Digital Learning Portal" }] }),
@@ -41,7 +51,8 @@ function LoadPage() {
   const [step, setStep] = useState<Step>("pick");
   const [file, setFile] = useState<LessonFile | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(""); // the department
+  const [course, setCourse] = useState("");
   const [staff, setStaff] = useState(false); // signed in with a college account
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [slots, setSlots] = useState<PlanSlot[]>([]);
@@ -51,6 +62,11 @@ function LoadPage() {
 
   useEffect(() => {
     setName(readRunnerName());
+    try {
+      setCourse(localStorage.getItem(COURSE_KEY) ?? "");
+    } catch {
+      /* fine */
+    }
     setRoomId(readStaffRoom() ?? "");
     void supabase.auth.getSession().then(({ data }) => {
       const u = data.session?.user as { is_anonymous?: boolean } | undefined;
@@ -119,9 +135,10 @@ function LoadPage() {
 
   const confirmName = () => {
     const n = name.trim().slice(0, 60);
-    if (n.length < 2) return setError("Type your name so the college knows who ran this lesson.");
+    if (n.length < 2) return setError("Type your department so the college knows whose class this is.");
     try {
       localStorage.setItem(RUNNER_NAME_KEY, n);
+      localStorage.setItem(COURSE_KEY, course.trim().toUpperCase().slice(0, 30));
     } catch {
       /* fine */
     }
@@ -147,6 +164,8 @@ function LoadPage() {
     setStarting(mode);
     try {
       const s = await startSession(lesson.id, "live", rooms.some((r) => r.id === roomId) ? roomId : null, mode);
+      // Department and course code on the session (script 10; skipped quietly before it).
+      if (!staff) await db().rpc("set_session_course", { p_session: s.id, p_department: readRunnerName() || null, p_course_code: readCourse() || null });
       navigate({ to: "/host", search: { session: s.id } as never });
     } catch (e) {
       setStarting(null);
@@ -180,12 +199,21 @@ function LoadPage() {
 
         {step === "name" && file && (
           <Panel>
-            <div className="text-6xl" aria-hidden>👋</div>
-            <h1 className="text-3xl md:text-5xl font-extrabold text-glow mt-3">What's your name?</h1>
-            <p className="text-xl text-muted-foreground mt-3">So the college knows who ran this lesson.</p>
-            <form className="mt-8 flex flex-col sm:flex-row gap-3 max-w-xl mx-auto" onSubmit={(e) => { e.preventDefault(); confirmName(); }}>
-              <Input autoFocus value={name} onChange={(e) => { setName(e.target.value); setError(null); }} maxLength={60}
-                placeholder="Your name" aria-label="Your name" className="h-16 text-2xl flex-1" />
+            <div className="text-6xl" aria-hidden>🏫</div>
+            <h1 className="text-3xl md:text-5xl font-extrabold text-glow mt-3">Which class is this?</h1>
+            <p className="text-xl text-muted-foreground mt-3">So the college can see the difference your sessions make.</p>
+            <form className="mt-8 flex flex-col gap-4 max-w-xl mx-auto text-left" onSubmit={(e) => { e.preventDefault(); confirmName(); }}>
+              <label className="block">
+                <span className="text-lg font-bold">Your department</span>
+                <Input autoFocus value={name} onChange={(e) => { setName(e.target.value); setError(null); }} maxLength={60}
+                  placeholder="For example: Community Learning" className="h-16 text-2xl mt-1" />
+              </label>
+              <label className="block">
+                <span className="text-lg font-bold">Course code</span>
+                <Input value={course} onChange={(e) => setCourse(e.target.value)} maxLength={30}
+                  placeholder="For example: PWS1" className="h-16 text-2xl mt-1" />
+                <span className="block text-base text-muted-foreground mt-1">Don't know it? Leave it blank. We'll email you for it later.</span>
+              </label>
               <Button type="submit" className="h-16 px-10 text-2xl font-extrabold">Next →</Button>
             </form>
             <p className="text-sm text-muted-foreground mt-6">

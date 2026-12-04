@@ -81,6 +81,7 @@ const CSS = `
 .ds-compare .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4cqw; }
 .ds-compare .col { background: var(--card); border-radius: 1.4cqw; padding: 2.6cqw; border-top: .8cqw solid var(--accent); }
 .ds-compare .col + .col { border-top-color: var(--fg); }
+.ds .col p { white-space: pre-line; margin: 0; }
 .ds-compare .col h4 { margin: 0 0 1.2cqw; font-family: var(--head); font-size: 3.4cqw; }
 .ds-question { display: grid; grid-template-columns: 1.15fr 1fr; }
 .ds-question h3 { font-size: 5.4cqw; }

@@ -11,6 +11,7 @@ import { SlotRenderer, type SlotContent } from "@/components/SlotRenderer";
 import { ChoosePartner, Centre, EndCheck, Finished, GroupBanner, TabletStage, Thanks, WaitingRoom } from "@/components/TabletScreens";
 import { HostClassContext, TabletContext, type Me } from "@/lib/tablet";
 import { EndCheckHost, TabletLobby } from "@/components/TabletRoster";
+import { ActivityProgressView } from "@/components/ActivityProgress";
 
 export const Route = createFileRoute("/tablet-demo")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -85,7 +86,7 @@ function Demo() {
       </Centre>
     );
 
-  const names = ["waiting", "endcheck", "thanks", "finished", "hostlobby", "hostend", "findpartner", "teamslide", "pairslide", "hostqa", "hosthotspots", ...Object.keys(SLIDES)];
+  const names = ["waiting", "conf", "g-star", "g-tot", "g-snake", "g-dino", "g-flappy", "endcheck3", "hostlobby-tot", "hostlobby-snake", "endcheck", "thanks", "finished", "hostlobby", "hostend", "findpartner", "teamslide", "pairslide", "hostqa", "hosthotspots", "hostactivity", ...Object.keys(SLIDES)];
   const size = audit?.match(/^(\d+)x(\d+)$/);
   if (size)
     return (
@@ -111,13 +112,33 @@ function Demo() {
 
   const tablet = { secret: "demo", me, inputPaused: false };
   let body;
-  if (s === "waiting") body = <WaitingRoom lessonTitle="Patient Zero" me={me} namesMode="choose" secret="demo" onRenamed={() => {}} />;
+  if (s === "waiting" || s === "conf") body = <WaitingRoom lessonTitle="Healthy, safe and well" me={me} namesMode="choose" secret="demo" onRenamed={() => {}} />;
+  else if (s?.startsWith("g-"))
+    body = <WaitingRoom lessonTitle="Healthy, safe and well" me={me} namesMode="choose" secret="demo" onRenamed={() => {}}
+      game={s.slice(2) as never} lobby={{ conf: 3, snake: 12 }} />;
+  else if (s === "endcheck3") body = <EndCheck me={me} secret="demo" sessionId="demo" onDone={() => {}} askConfidence topic="Healthy, safe and well" />;
+  else if (s === "hostlobby-tot" || s === "hostlobby-snake") {
+    const people = demoRoster.people.map((p, i) => ({ ...p, lobby: { conf: (i % 5) + 1, tot: { "0": i % 3 ? "a" : "b", "1": i % 2 ? "a" : "b" }, snake: (i * 7) % 40 } as never }));
+    body = <TabletLobby roster={{ ...demoRoster, people }} lessonTitle="PWS1 Healthy, safe and well" startedAt={new Date(NOW - 130000).toISOString()}
+      onStart={() => {}} onEnd={() => {}} game={s === "hostlobby-tot" ? "tot" : "snake"} onPickGame={() => {}} />;
+  }
   else if (s === "endcheck") body = <EndCheck me={me} secret="demo" sessionId="demo" onDone={() => {}} />;
   else if (s === "thanks") body = <Thanks me={me} />;
   else if (s === "hostlobby")
     body = <TabletLobby roster={demoRoster} lessonTitle="Patient Zero: Micro-organisms, Cross Infection and Patient Safety" startedAt={new Date(NOW - 130000).toISOString()} onStart={() => {}} onEnd={() => {}} />;
   else if (s === "hostend") body = <EndCheckHost sessionId="demo" joined={14} onFinish={() => {}} onBack={() => {}} />;
   else if (s === "finished") body = <Finished me={me} />;
+  else if (s === "hostactivity")
+    return (
+      <HostClassContext.Provider value={{ mode: "tablet", live: null }}>
+        <SlotRenderer content={{ type: "designed_slide", layout: "statement", look: "calm", kicker: "10 minutes on your own screen", title: "On duty: try it yourself", points: ["Start with Stop the outbreak: can you keep it under 5?", "Then pick another"], chip: "One child brought it in. Can your class stop it?" } as SlotContent} screen="host" />
+        <ActivityProgressView learners={9} joined={14} byActivity={[
+          { activity: "sim", label: "Stop the outbreak", finished: 7, avgPct: 30, kept: 3, tracksKept: true },
+          { activity: "sort", label: "Sort it", finished: 5, avgPct: 100, kept: 0, tracksKept: false },
+          { activity: "call", label: "999 or first aider", finished: 3, avgPct: 88, kept: 0, tracksKept: false },
+        ]} />
+      </HostClassContext.Provider>
+    );
   else if (s === "findpartner")
     body = <TabletStage><ChoosePartner current={null} onChoose={() => {}} /></TabletStage>;
   else if (s === "hostqa" || s === "hosthotspots")

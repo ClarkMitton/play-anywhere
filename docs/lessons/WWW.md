@@ -12,6 +12,42 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 
 ---
 
+## Duty Day: Keeping Children Healthy, Safe and Well (PWS1 Session 4)
+
+- **Built:** 4 December 2026
+- **For:** Preparing to work in schools, Level 1, adult community learners (many are parents or carers). The first lesson built for tablets and phones.
+- **Length:** 77 minutes, 16 steps. No moves: everyone is on their own device all session.
+- **Source:** "PWS1 Healthy Safe & well Session 4.pptx" (8 slides: aims, accidents and sudden illness, responding on duty, how infection spreads, the Edpuzzle video, stopping the spread, a poster for parents). Clark chose design A, "Duty Day", then asked for real teaching between activities (adult learners) and dropped the poster (too small on a phone).
+- **Lesson file:** [pws1-duty-day.sql](pws1-duty-day.sql) (delivery: tablet). Activity page: `public/activities/pws1-duty-day/on-duty.html`.
+- **Video:** the deck's own Edpuzzle (the college pays for it): BBC School, Dr Michael Mosley's UV germ-gel experiment, played on the big screen through Edpuzzle's embed link (its normal page refuses to be framed; the embed page allows it).
+- **Tracking:** the On duty page reports each finished activity to the Host (counts only, no names): "9 of 14 finished one", how many stopped the outbreak.
+- **Phone check:** reviewed on a phone as a learner and on a projector as the tutor. Fixed: long vote answers spilling out of their tiles, the 999 lists running together, the word cloud and shared board rules (3 words, 2 posts) now stated, the learner's name chip covering the activity page, the waiting room asking the confidence question first, numbers under the face scales, and the end questions showing the "turn your phone upright" notice.
+- **Pictures:** four stock photos (playground with a teacher, lunch hall, an adult putting a plaster on a child's knee, children at the sinks). The set has a mix of children but no visible faith dress or disability: add one if a better photo turns up.
+- **Printing:** none needed. Whiteboard tables: none (tablet and phone class).
+
+### WWW in the build
+
+- **A role and a clock.** Learners are a teaching assistant on duty; steps are times of the school day, and the 10:30 playground question is asked at the start and again at the end.
+- **Teach, then use it straight away.** Every teaching slide (your role on duty, 999 or first aider, stopping the spread) is followed at once by something learners do with it on their own screen.
+- **Adults' experience first.** The word cloud asks what they have seen with children before anything is taught.
+- **Predict, watch, close it.** Learners vote on where classroom germs come from (most say sneezes), then the germ-gel video shows it is mostly hands, and the pairs talk closes the prediction.
+- **One thread.** One child brings it in (the video), and the outbreak simulation on the On duty page lets learners find that no single habit stops it: they work together. Tuned so no habits gives 24 of 24, one habit 18 to 24, all four about 2.
+- **A real product that fits a phone.** A text message to parents, judged against three checks, replaced the poster.
+- **Drawing that suits a phone.** The whiteboard is used to circle germs on a lunch-hall photo, not to draw a poster.
+- **Facts checked** against NHS (when to call 999) and UKHSA (48 hours after sickness or diarrhoea stops) guidance on the day of the build.
+
+### Even better if (build)
+
+- Check the Edpuzzle embed plays in the room's browser before the session.
+- A learner on a small phone (360x640) is still tight on the whiteboard step: the colours and pen sizes take three rows. Worth a simpler tool strip for phones.
+- A third learner in an odd group has no "on my own" choice on the pairs step (they pick 1 or 2 and share).
+
+### WWW in the room
+
+- *(to fill in after teaching)*
+
+---
+
 ## Santa's Data Lab: Correlation or Cause? (GCSE psychology)
 
 - **Built:** 3 December 2026

@@ -6,7 +6,7 @@
 
 import { publicOrigin } from "@/lib/siteAddress";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { sessionChannel } from "@/lib/realtime";
 import { pollSession, type SessionPoller } from "@/lib/sessionSync";
@@ -17,6 +17,10 @@ import { SessionEndScreen } from "@/components/SessionEndScreen";
 import { HostTimerOverlay, hostTimer } from "@/components/HostTimerOverlay";
 import { db } from "@/lib/account";
 import { HostClassContext } from "@/lib/tablet";
+import { isLobbyGame, type LobbyGame } from "@/components/LobbyGames";
+import { ActivityProgress } from "@/components/ActivityProgress";
+import { isActivityPage } from "@/lib/activityReport";
+import { toast } from "sonner";
 import { SessionHandover, readDayPlan, writeDayPlan, atToday, fmtTime, useDayPlanSync } from "@/components/SessionHandover";
 import { Button } from "@/components/ui/button";
 import { Notice, RequireAccess, useSignedIn } from "@/components/RequireAccess";
@@ -46,10 +50,49 @@ export const Route = createFileRoute("/host")({
   // an admin may. Touch screens need no sign-in.
   component: () => (
     <RequireAccess role="staff" allowFileRunner>
-      <HostScreen />
+      <HostWithIdleGuard />
     </RequireAccess>
   ),
 });
+
+// ── A forgotten Host page ends the session ─────────────────────────────────
+// After IDLE_MINS with nothing pressed on the Host page and no slide change,
+// the big screen asks "Still teaching?" for 2 minutes, then ends the session
+// (a tablet class gets its end-of-class questions for 3 minutes first). Not
+// while a day plan is running (the Host is the clock then) or in a preview.
+// A Host page that is closed altogether is ended by the database after 30
+// minutes (end_if_host_gone, docs/sql/phase2/09-lobby-games-and-auto-end.sql).
+const IDLE_MINS = 45;
+const IDLE_WARN_SECS = 120;
+const AUTO_FINISH_SECS = 180;
+
+type IdlePrompt = { secsLeft: number; onKeep: () => void; onEnd: () => void } | null;
+const IdleContext = createContext<(p: IdlePrompt) => void>(() => {});
+
+function HostWithIdleGuard() {
+  const [prompt, setPrompt] = useState<IdlePrompt>(null);
+  return (
+    <IdleContext.Provider value={setPrompt}>
+      <HostScreen />
+      {prompt && (
+        <div className="fixed inset-0 z-[200] bg-black/80 flex items-center justify-center p-6 text-center">
+          <div className="rounded-3xl border-2 border-[color:var(--orange)] bg-card p-10 max-w-xl space-y-5">
+            <div className="text-6xl" aria-hidden>⏰</div>
+            <h2 className="text-4xl font-extrabold">Still teaching?</h2>
+            <p className="text-xl text-muted-foreground">
+              Nothing has been pressed for a while. This session will end in{" "}
+              <b className="text-foreground tabular-nums">{Math.floor(prompt.secsLeft / 60)}:{String(prompt.secsLeft % 60).padStart(2, "0")}</b>.
+            </p>
+            <div className="flex gap-3 justify-center">
+              <Button onClick={prompt.onKeep} className="h-14 px-10 text-xl font-extrabold">Keep going</Button>
+              <Button variant="outline" onClick={prompt.onEnd} className="h-14 px-8 text-lg">End now</Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </IdleContext.Provider>
+  );
+}
 
 type SessionRow = {
   id: string;
@@ -134,13 +177,24 @@ function SlotNavBar({
             ? `${currentIndex + 1}/${total} · ${slotName}`
             : `${currentIndex + 1}/${total}`}
       </span>
-      <Button
-        onClick={onNext}
-        disabled={currentIndex >= total - 1 || total === 0}
-        className="h-12 px-8 text-base font-extrabold uppercase tracking-widest rounded-full disabled:opacity-30"
-      >
-        Next slide →
-      </Button>
+      {/* On the last slide Next becomes End, so ending is the natural last press
+          (and a tablet class gets its end-of-class questions every time). */}
+      {total > 0 && currentIndex >= total - 1 ? (
+        <Button
+          onClick={onEnd}
+          className="h-12 px-8 text-base font-extrabold uppercase tracking-widest rounded-full bg-[color:var(--success)] text-black hover:bg-[color:var(--success)]/90"
+        >
+          End the session ■
+        </Button>
+      ) : (
+        <Button
+          onClick={onNext}
+          disabled={total === 0}
+          className="h-12 px-8 text-base font-extrabold uppercase tracking-widest rounded-full disabled:opacity-30"
+        >
+          Next slide →
+        </Button>
+      )}
       <div className="flex items-center gap-1 ml-1 pl-2 border-l border-border">
         <span className="text-xs" aria-hidden>⏱</span>
         <Button
@@ -467,6 +521,8 @@ function HostScreen() {
         grouping: row.state?.tablet_grouping ?? "everyone",
         input_paused: !!row.state?.input_paused,
         end_check: !!row.state?.end_check,
+        lobby_game: (row.state as { lobby_game?: string } | undefined)?.lobby_game ?? "star",
+        lobby_round: (row.state as { lobby_round?: number } | undefined)?.lobby_round ?? 0,
       },
     });
   };
@@ -696,6 +752,77 @@ function HostScreen() {
     return () => window.clearInterval(id);
   }, [dayStart]);
 
+  // The waiting-room game on the tablets (components/LobbyGames.tsx), kept in
+  // the session's state until Start replaces it.
+  const setLobbyGame = async (game: LobbyGame, resetScores = false) => {
+    if (!session) return;
+    const st = (session.state ?? {}) as SessionRow["state"] & { lobby_round?: number };
+    if (resetScores) {
+      const { error } = await db().rpc("reset_lobby_scores", { p_session: session.id });
+      if (error) return toast.error("Scores could not be reset. Has script 09 been run?");
+    }
+    await supabase
+      .from("sessions")
+      .update({ state: { ...st, lobby_game: game, ...(resetScores ? { lobby_round: (st.lobby_round ?? 0) + 1 } : {}) } as never })
+      .eq("id", session.id)
+      .select(SLIDE_COLS)
+      .single()
+      .then((r) => {
+        tellTablets(r.data as Partial<SessionRow> | null);
+        if (r.data) setSession((s) => (s ? ({ ...s, ...(r.data as Partial<SessionRow>) } as SessionRow) : s));
+        return r;
+      });
+  };
+
+  // Still teaching? (see IDLE_MINS above)
+  const showIdle = useContext(IdleContext);
+  const lastActive = useRef(Date.now());
+  const [idleSince, setIdleSince] = useState<number | null>(null);
+  useEffect(() => {
+    const touch = () => { lastActive.current = Date.now(); };
+    window.addEventListener("pointerdown", touch);
+    window.addEventListener("keydown", touch);
+    return () => { window.removeEventListener("pointerdown", touch); window.removeEventListener("keydown", touch); };
+  }, []);
+  useEffect(() => { lastActive.current = Date.now(); }, [session?.current_slot_index, session?.status, session?.state?.end_check]);
+  const idleWatch = !!session && session.status !== "ended" && !inPreview;
+  useEffect(() => {
+    if (!idleWatch || !session) return;
+    const id = window.setInterval(() => {
+      const plan = readDayPlan(session.id);
+      const planned = !!plan && (plan.steps.length > 0 || !!plan.startAt);
+      if (!planned && Date.now() - lastActive.current > IDLE_MINS * 60_000) setIdleSince((v) => v ?? Date.now());
+    }, 15_000);
+    return () => window.clearInterval(id);
+  }, [idleWatch, session]);
+  const autoEndRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    if (idleSince === null) return showIdle(null);
+    const keep = () => { lastActive.current = Date.now(); setIdleSince(null); };
+    const tick = () => {
+      const left = Math.max(0, IDLE_WARN_SECS - Math.floor((Date.now() - idleSince) / 1000));
+      if (left === 0) { setIdleSince(null); autoEndRef.current(); return; }
+      showIdle({ secsLeft: left, onKeep: keep, onEnd: () => { setIdleSince(null); autoEndRef.current(); } });
+    };
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [idleSince, showIdle]);
+  autoEndRef.current = () => {
+    showIdle(null);
+    if (!session || session.status === "ended") return;
+    if (session.mode === "tablet" && session.status === "active" && !session.state?.end_check) {
+      // Let the class answer the end questions, then finish by itself.
+      void setEndCheck(true);
+      const sid = session.id;
+      window.setTimeout(() => {
+        void supabase.from("sessions").update({ status: "ended", ended_at: new Date().toISOString() }).eq("id", sid).neq("status", "ended");
+      }, AUTO_FINISH_SECS * 1000);
+      return;
+    }
+    void endNow();
+  };
+
   // In a tablet class End first asks the class two quick questions (how much
   // they learned, how it was), kept in the session summary for impact reports.
   const setEndCheck = async (on: boolean) => {
@@ -753,6 +880,9 @@ Cancel: keep this lesson running until then.`,
   // Resolve origin AFTER hydration to avoid SSR/CSR mismatch
   // Tablet class: who has joined, the class code, misuse, and Pause sending.
   const isTablet = session?.mode === "tablet";
+  // The step's learner side is one of our own activity pages: show the tutor how the class is getting on.
+  const learnerSide = session?.state?.slot?.screen1 as { type?: string; url?: string } | undefined;
+  const activityPage = learnerSide?.type === "embed" && isActivityPage(learnerSide.url) ? learnerSide.url : null;
   const roster = useRoster(session?.id ?? "", session?.status === "active", isTablet);
   const setPaused = async (paused: boolean) => {
     if (!session) return;
@@ -801,7 +931,18 @@ Cancel: keep this lesson running until then.`,
 
   // ── Tablet class waiting to start ───────────────
   if (isTablet && session?.status === "waiting") {
-    return <TabletLobby roster={roster} lessonTitle={lessonMeta?.title} startedAt={session.created_at} onStart={launch} onEnd={endNow} />;
+    return (
+      <TabletLobby
+        roster={roster}
+        lessonTitle={lessonMeta?.title}
+        startedAt={session.created_at}
+        onStart={launch}
+        onEnd={endNow}
+        game={isLobbyGame((session.state as { lobby_game?: string } | null)?.lobby_game) ? ((session.state as { lobby_game?: LobbyGame }).lobby_game as LobbyGame) : "star"}
+        onPickGame={(g) => void setLobbyGame(g)}
+        onResetScores={() => void setLobbyGame(isLobbyGame((session.state as { lobby_game?: string } | null)?.lobby_game) ? ((session.state as { lobby_game?: LobbyGame }).lobby_game as LobbyGame) : "star", true)}
+      />
+    );
   }
 
   // ── Active (one_screen_mode split) ─────────────
@@ -908,6 +1049,9 @@ Cancel: keep this lesson running until then.`,
           />
         </div>
         <HostTimerOverlay channel={channelRef.current} slotIndex={session.current_slot_index} autoSeconds={(session.state?.slot?.host as { timer_secs?: number } | undefined)?.timer_secs} />
+        {isTablet && !inPreview && activityPage && (
+          <ActivityProgress sessionId={session.id} pageUrl={activityPage} joined={roster.people.filter((p) => !p.removed).length} />
+        )}
         {isTablet && !inPreview && (
           <TabletPanel roster={roster} paused={!!session.state?.input_paused} onPause={(v) => void setPaused(v)} />
         )}

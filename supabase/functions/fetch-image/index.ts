@@ -231,7 +231,9 @@ serve(async (req) => {
 
     const { error: uploadError } = await supabase.storage
       .from(BUCKET)
-      .upload(path, bytes, { contentType, upsert: false });
+      // A year: every picture gets a new name, so it never changes under the same address
+      // and a device that has it already does not download it again (lib/pictures.ts).
+      .upload(path, bytes, { contentType, upsert: false, cacheControl: "31536000" });
     if (uploadError) throw new Error(`Could not store the image: ${uploadError.message}`);
 
     const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);

@@ -47,10 +47,10 @@ function writeLocal(k: string, v: unknown) {
   }
 }
 
-type ResultRow<T> = { id: string; participant_id: string | null; team: string | null; data: T };
+export type ResultRow<T> = { id: string; participant_id: string | null; team: string | null; data: T };
 
 /** Host: this session's answers of one type and key, oldest first, kept up to date. */
-function useClassResults<T extends { key?: string }>(sessionId: string | undefined, type: string, key: string) {
+export function useClassResults<T extends { key?: string }>(sessionId: string | undefined, type: string, key: string) {
   const [rows, setRows] = useState<ResultRow<T>[]>([]);
   useEffect(() => {
     if (!sessionId) return;

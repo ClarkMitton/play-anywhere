@@ -26,9 +26,19 @@ export type SessionSummary = {
   answers_per_learner?: number | null;
   /** The two end-of-class questions: learned 1-5, enjoyed 1-3. */
   end_check?: { answered: number; learned_avg: number; enjoyed_avg: number; enjoyed_positive: number; learned_good: number } | null;
+  /** Confidence (1-5) in the waiting room and at the end, for learners who gave both (script 09). */
+  distance?: { both: number; start_avg: number; end_avg: number; change_avg: number; went_up: number; same: number; went_down: number } | null;
 };
 
-export type CCSession = { id: string; created_at: string; lessonTitle?: string; summary?: SessionSummary | null };
+export type CCSession = {
+  id: string;
+  created_at: string;
+  lessonTitle?: string;
+  summary?: SessionSummary | null;
+  /** Set when a tutor started the class from a lesson file (script 10). */
+  department?: string | null;
+  course_code?: string | null;
+};
 
 export type ConfidenceReportRow = {
   sessionId: string;

@@ -8,6 +8,9 @@
 //   Engagement   answers per learner, and how quickly the class arrived
 //                after the code appeared (punctuality)
 //   Response     how many learners answered the two questions
+//   Distance     confidence before (waiting room) and after (end questions),
+//                1-5, for learners who answered both: average change and the
+//                share who went up
 
 import type { CCSession } from "./confidenceReport";
 
@@ -15,6 +18,8 @@ export type ImpactRow = {
   sessionId: string;
   date: string;
   lessonTitle: string;
+  department: string;
+  courseCode: string;
   learners: number;
   answered: number;
   learnedAvg: number | null;
@@ -23,6 +28,9 @@ export type ImpactRow = {
   answersPerLearner: number | null;
   medianJoinSecs: number | null;
   blocked: number;
+  confStart: number | null;
+  confEnd: number | null;
+  confUpPct: number | null;
 };
 
 export type ImpactTotals = {
@@ -35,6 +43,10 @@ export type ImpactTotals = {
   enjoyedGreatPct: number | null;
   answersPerLearner: number | null;
   medianJoinSecs: number | null;
+  confBoth: number;
+  confStart: number | null;
+  confEnd: number | null;
+  confUpPct: number | null;
 };
 
 const pct = (n: number, d: number) => (d > 0 ? (n / d) * 100 : null);
@@ -48,6 +60,10 @@ export function buildImpact(sessions: CCSession[]): { rows: ImpactRow[]; totals:
   let apl = 0;
   let aplLearners = 0;
   const joins: number[] = [];
+  let cBoth = 0;
+  let cStart = 0;
+  let cEnd = 0;
+  let cUp = 0;
   for (const s of sessions) {
     const x = s.summary;
     if (!x || x.mode !== "tablet" || !x.learners_joined) continue;
@@ -56,6 +72,8 @@ export function buildImpact(sessions: CCSession[]): { rows: ImpactRow[]; totals:
       sessionId: s.id,
       date: date(s.created_at),
       lessonTitle: s.lessonTitle ?? x.lesson_title ?? "—",
+      department: s.department ?? "",
+      courseCode: s.course_code ?? "",
       learners: x.learners_joined,
       answered: e?.answered ?? 0,
       learnedAvg: e ? e.learned_avg : null,
@@ -64,7 +82,16 @@ export function buildImpact(sessions: CCSession[]): { rows: ImpactRow[]; totals:
       answersPerLearner: x.answers_per_learner ?? null,
       medianJoinSecs: x.median_join_secs ?? null,
       blocked: x.blocked_attempts ?? 0,
+      confStart: x.distance ? x.distance.start_avg : null,
+      confEnd: x.distance ? x.distance.end_avg : null,
+      confUpPct: x.distance ? pct(x.distance.went_up, x.distance.both) : null,
     });
+    if (x.distance?.both) {
+      cBoth += x.distance.both;
+      cStart += x.distance.start_avg * x.distance.both;
+      cEnd += x.distance.end_avg * x.distance.both;
+      cUp += x.distance.went_up;
+    }
     if (e) {
       learnedSum += e.learned_avg * e.answered;
       good += e.learned_good;
@@ -91,6 +118,10 @@ export function buildImpact(sessions: CCSession[]): { rows: ImpactRow[]; totals:
       enjoyedGreatPct: pct(great, answered),
       answersPerLearner: aplLearners ? apl / aplLearners : null,
       medianJoinSecs: sorted.length ? sorted[Math.floor(sorted.length / 2)] : null,
+      confBoth: cBoth,
+      confStart: cBoth ? cStart / cBoth : null,
+      confEnd: cBoth ? cEnd / cBoth : null,
+      confUpPct: pct(cUp, cBoth),
     },
   };
 }
@@ -99,7 +130,7 @@ export function impactCsv(rows: ImpactRow[]): string {
   const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
   const f = (n: number | null, d = 0) => (n === null ? "" : n.toFixed(d));
   return [
-    ["Date", "Class / lesson", "Learners", "Answered end questions", "Learned avg (of 5)", "Learned 4 or 5 (%)", "Said Great (%)", "Answers per learner", "Median arrival (s)", "Blocked attempts"].join(","),
-    ...rows.map((r) => [esc(r.date), esc(r.lessonTitle), r.learners, r.answered, f(r.learnedAvg, 2), f(r.learnedGoodPct), f(r.enjoyedGreatPct), f(r.answersPerLearner, 1), f(r.medianJoinSecs), r.blocked].join(",")),
+    ["Date", "Class / lesson", "Department", "Course code", "Learners", "Answered end questions", "Learned avg (of 5)", "Learned 4 or 5 (%)", "Said Great (%)", "Answers per learner", "Median arrival (s)", "Blocked attempts", "Confidence before (of 5)", "Confidence after (of 5)", "More confident (%)"].join(","),
+    ...rows.map((r) => [esc(r.date), esc(r.lessonTitle), esc(r.department), esc(r.courseCode), r.learners, r.answered, f(r.learnedAvg, 2), f(r.learnedGoodPct), f(r.enjoyedGreatPct), f(r.answersPerLearner, 1), f(r.medianJoinSecs), r.blocked, f(r.confStart, 2), f(r.confEnd, 2), f(r.confUpPct)].join(",")),
   ].join("\n");
 }

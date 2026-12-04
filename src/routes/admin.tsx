@@ -12,6 +12,7 @@ import { RoomsTab } from "@/components/admin/RoomsTab";
 import { SendTab } from "@/components/admin/SendTab";
 import { UsageTab } from "@/components/admin/UsageTab";
 import { ImpactReport } from "@/components/admin/ImpactReport";
+import { CourseCodesToChase } from "@/components/admin/CourseCodes";
 import { runHousekeeping } from "@/lib/usage";
 import { LESSON_MEDIA_CACHE, shrinkPicture } from "@/lib/pictures";
 import { downloadLessonFile, makeLessonFile } from "@/lib/lessonFile";
@@ -960,8 +961,14 @@ function DataTab() {
         ((lessRes.data ?? []) as { id: string; title: string }[]).map((l) => [l.id, l.title]),
       );
 
+      // Department and course code (script 10), read apart so the reports still
+      // load before that script has been run.
+      const course = await fetchLiveSessions<{ id: string; department: string | null; course_code: string | null }>("id, department, course_code");
+      const courseOf = new Map((course.error ? [] : course.data).map((c) => [c.id, c]));
       const sessWithTitle = ((sessRes.data ?? []) as SessionRow[]).map((s) => ({
         ...s,
+        department: courseOf.get(s.id)?.department ?? null,
+        course_code: courseOf.get(s.id)?.course_code ?? null,
         lessonTitle:
           (s.lesson_id && lessonMap.get(s.lesson_id)) ||
           ((s as { state?: { lesson_title?: string } }).state?.lesson_title ?? (s.lesson_id ? "Deleted lesson" : "—")),
@@ -1089,6 +1096,7 @@ function DataTab() {
         </div>
       </section>
 
+      <CourseCodesToChase />
       <ImpactReport sessions={sessions} />
       <ConfidenceReport sessions={sessions} responses={responses} />
       {void confidenceGroups}
