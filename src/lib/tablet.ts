@@ -192,6 +192,8 @@ export async function submitResponse(args: {
 }): Promise<SendResult> {
   const { tablet, sessionId, slotId, screen, type, data } = args;
   if (tablet) {
+    // The development demo page (/tablet-demo): nothing is sent. Real secrets are UUIDs.
+    if (tablet.secret === "demo") return "ok";
     const { data: r, error } = await db().rpc("submit_response", {
       p_secret: tablet.secret,
       p_type: type,

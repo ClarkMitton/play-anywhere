@@ -117,6 +117,27 @@ screens, so there are no "trips to the touch screens": everyone takes part at on
 - Word clouds and boards fill quickly with 30+ learners: one word each is plenty; keep prompts short.
 - Pair and team slides (Partner 1 and 2 see different boxes) are set by an admin in the designer,
   not by you; for talk tasks say "with the person next to you".
+THE MUST-HAVES OF A TABLET LESSON (docs/tablet-lesson-guide.md; check the finished plan against each):
+- Variety: no activity type on the tablets more than three times in a lesson, and never the same
+  type on two steps running. A lesson that is mostly votes is a failed plan.
+- Tell them when they are right: any question that has a right answer is a multiple_choice or
+  true_or_false WITH its answer set (correct / correct_tf), or sits in a question_round or
+  questions_answers. On a tablet the learner sees "Correct" or the answer at once, and a
+  question_round runs at their own pace with a score. Use voting only when there is no right
+  answer, or when the answer must stay hidden for now (a prediction, the opening question).
+- Never show the answer on the big screen while the tablets are asking the question. Ask on one
+  step, reveal on the next.
+- Thinking, not only remembering: at least two steps ask "why?" or "which is best, and why?"
+  (a hard case to vote on and argue over, comparing examples), and at least one step has learners
+  make something of their own (a message, a plan) and then judge examples of it.
+- Hands-on early: learners do something of substance on their own screen within the first 10
+  minutes. Do not save every activity for the end.
+- No more than two steps running where the tablet only shows words to read; a read-only step
+  always carries a talk prompt ("Tell your neighbour one you got wrong").
+- Pictures on the tablets only when learners must look closely (finding things in a photo).
+  Every other picture goes on the big screen only: 40 phones each download their own copy.
+- Start and end with the same question: a vote near the start (answer hidden), the same
+  question as multiple_choice with its answer at the end, so learners see how far they have come.
 For "Both", follow these rules: they also work in the immersive room.
 ═══════════════════════════════════════════════════════════════`;
 

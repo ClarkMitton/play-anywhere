@@ -7,7 +7,7 @@
 //   /tablet-demo?s=<name>        one screen
 
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { SlotRenderer, type SlotContent } from "@/components/SlotRenderer";
+import { AnswerFeedback, SlotRenderer, type SlotContent } from "@/components/SlotRenderer";
 import { ChoosePartner, Centre, EndCheck, Finished, GroupBanner, TabletStage, Thanks, WaitingRoom } from "@/components/TabletScreens";
 import { HostClassContext, TabletContext, type Me } from "@/lib/tablet";
 import { EndCheckHost, TabletLobby } from "@/components/TabletRoster";
@@ -48,6 +48,9 @@ const SLIDES: Record<string, SlotContent> = {
   confidence10: { type: "confidence_checker", prompt: "Rate your confidence", scale_mode: "numbers", max: 10, optional_qualitative: true },
   voting: { type: "voting", question: "Which one spreads germs fastest?", options: ["Door handles", "Pens", "Phones", "Taps"] },
   mc: { type: "multiple_choice", text: "Which of these is a micro-organism?", options: ["Bacteria", "Gloves", "Soap", "Mirror"], correct: 0 },
+  // Long answers: three whole sentences as the choices (a "which is clearest?" question).
+  mclong: { type: "multiple_choice", text: "Which text to parents is clearest?", options: ["There is a bug in school. Be careful.", "SICKNESS BUG!!! Year 2 is very bad. We are very worried. Please help us.", "Sickness bug in Year 2. Keep your child home until 48 hours after it stops. Wash hands with soap."], correct: 2 },
+  tflong: { type: "true_or_false", text: "The first aider is out on a school trip. You should look after the child yourself until they are back.", correct_tf: false },
   tf: { type: "true_or_false", text: "Hot water alone kills every germ on your hands.", correct_tf: false },
   round: {
     type: "question_round",
@@ -86,7 +89,7 @@ function Demo() {
       </Centre>
     );
 
-  const names = ["waiting", "conf", "g-star", "g-tot", "g-snake", "g-dino", "g-flappy", "endcheck3", "hostlobby-tot", "hostlobby-snake", "endcheck", "thanks", "finished", "hostlobby", "hostend", "findpartner", "teamslide", "pairslide", "hostqa", "hosthotspots", "hostactivity", ...Object.keys(SLIDES)];
+  const names = ["waiting", "conf", "g-star", "g-tot", "g-snake", "g-dino", "g-flappy", "endcheck3", "hostlobby-tot", "hostlobby-snake", "endcheck", "thanks", "finished", "hostlobby", "hostend", "findpartner", "fb-right", "fb-wrong", "teamslide", "pairslide", "hostqa", "hosthotspots", "hostactivity", ...Object.keys(SLIDES)];
   const size = audit?.match(/^(\d+)x(\d+)$/);
   if (size)
     return (
@@ -139,6 +142,15 @@ function Demo() {
         ]} />
       </HostClassContext.Provider>
     );
+  else if (s === "fb-right" || s === "fb-wrong")
+    body = (
+      <TabletStage>
+        <AnswerFeedback right={s === "fb-right"} kicker="Question 2 of 3"
+          text={s === "fb-right" ? "False" : "First aider: help them use their own inhaler, 999 if it does not help"}>
+          <button type="button" className="h-14 px-12 rounded-md bg-primary text-primary-foreground text-lg uppercase tracking-widest font-extrabold">Next question ▶</button>
+        </AnswerFeedback>
+      </TabletStage>
+    );
   else if (s === "findpartner")
     body = <TabletStage><ChoosePartner current={null} onChoose={() => {}} /></TabletStage>;
   else if (s === "hostqa" || s === "hosthotspots")
@@ -163,7 +175,8 @@ function Demo() {
         <h1 className="text-3xl font-extrabold text-glow">Your tutor is running this one at the front</h1>
       </Centre>
     );
-  else body = <TabletStage><SlotRenderer content={SLIDES[s]} screen="screen1" /></TabletStage>;
+  // Questions get a pretend session so answering can be tried here (lib/tablet.ts accepts the "demo" secret).
+  else body = <TabletStage><SlotRenderer content={SLIDES[s]} screen="screen1" sessionId={["round", "mc", "tf", "mclong", "tflong"].includes(s) ? "demo" : undefined} /></TabletStage>;
 
   return <TabletContext.Provider value={tablet}>{body}</TabletContext.Provider>;
 }

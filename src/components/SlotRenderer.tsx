@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { sounds } from "@/lib/audio";
 import { checkProfanity, PROFANITY_MESSAGE } from "@/lib/profanity";
@@ -317,6 +317,12 @@ export function SlotRenderer({
 
     case "question_round": {
       const c = content as Extract<SlotContent, { type: "question_round" }>;
+      if (tablet && screen !== "host") {
+        const qs = (c.questions ?? []).filter(q => q && q.type);
+        if (qs.length)
+          return <TabletQuestionRound questions={qs} sessionId={sessionId} slotId={slotId} screen={screen}
+            roundKey={contentKey(qs.map(q => q.text ?? "").join("|"))} />;
+      }
       return <QuestionRoundRenderer content={c} screen={screen} sessionId={sessionId} slotId={slotId} />;
     }
 
@@ -1209,7 +1215,17 @@ function QuestionRendererTS2({ content, sessionId, slotId, screen = "screen2" }:
     setSubmitted(true);
   };
 
-  if (submitted) return <SubmittedState />;
+  if (submitted) {
+    // One learner per device: tell them now. (A shared room screen waits for the Host.)
+    const checked = tablet ? checkAnswer(content as Checkable, answer) : null;
+    if (checked)
+      return (
+        <AnswerFeedback right={checked.right} text={checked.text}>
+          <div className="text-[clamp(0.8rem,2.4vmin,1.1rem)] text-muted-foreground uppercase tracking-widest">Wait for your tutor</div>
+        </AnswerFeedback>
+      );
+    return <SubmittedState />;
+  }
 
   // True / False
   if (content.type === "true_or_false") {
@@ -1692,6 +1708,133 @@ function QuestionRoundHost({ question, qIndex, total, revealed, isLast, sessionI
           </Button>
         )}
       </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// RIGHT OR WRONG, ON A LEARNER'S OWN DEVICE
+// A tablet or phone is one learner, so a question with a set answer tells them
+// straight away. (Room touch screens are shared and wait for the Host's reveal.)
+// ─────────────────────────────────────────────
+type Checkable = { type: string; options?: string[]; correct?: number; correct_tf?: boolean };
+
+/** Whether an answer is right and the right answer in words; null when the slide sets no answer. */
+export function checkAnswer(q: Checkable, answer: number | string | null): { right: boolean; text: string } | null {
+  if (q.type === "true_or_false") {
+    if (typeof q.correct_tf !== "boolean") return null;
+    return { right: String(answer) === String(q.correct_tf), text: q.correct_tf ? "True" : "False" };
+  }
+  if (typeof q.correct !== "number" || !q.options?.[q.correct]) return null;
+  return { right: Number(answer) === q.correct, text: q.options[q.correct] };
+}
+
+/** "Correct" or "Not quite" with the answer. Fits a phone without scrolling. */
+export function AnswerFeedback({ right, text, kicker, children }: { right: boolean; text: string; kicker?: string; children?: ReactNode }) {
+  const tone = right ? "var(--success)" : "var(--orange)";
+  return (
+    <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center text-center gap-[3vmin] p-[5vmin] animate-slot-in" role="status">
+      {kicker && <div className="text-[clamp(11px,2vmin,15px)] uppercase tracking-[0.4em] text-[color:var(--cyan)]">{kicker}</div>}
+      <div className="grid place-items-center rounded-full font-extrabold"
+        style={{ width: "clamp(4.5rem,22vmin,9rem)", height: "clamp(4.5rem,22vmin,9rem)", fontSize: "clamp(2.4rem,12vmin,5rem)", color: "#0b1020", background: tone }} aria-hidden>
+        {right ? "✓" : "?"}
+      </div>
+      <div className="font-extrabold text-glow leading-tight text-[clamp(1.8rem,8vmin,4rem)]" style={{ color: tone }}>{right ? "Correct" : "Not quite"}</div>
+      <div className="max-w-[90vmin] rounded-3xl border-2 border-border bg-card/70 px-[4vmin] py-[2.5vmin]">
+        <div className="text-[clamp(11px,2vmin,15px)] uppercase tracking-widest text-muted-foreground">The answer</div>
+        <div className="font-bold leading-snug text-[clamp(1.1rem,4.4vmin,2.2rem)] break-words">{text}</div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+const roundStoreKey = (sessionId: string | undefined, roundKey: string) => `qround:${sessionId ?? "x"}:${roundKey}`;
+type RoundProgress = { i: number; score: number; marked: number };
+function readRound(key: string): RoundProgress {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) ?? "null") as Partial<RoundProgress> | null;
+    if (v && typeof v.i === "number") return { i: v.i, score: v.score ?? 0, marked: v.marked ?? 0 };
+  } catch { /* private mode: start again */ }
+  return { i: 0, score: 0, marked: 0 };
+}
+
+/**
+ * A question round on a learner's own tablet or phone: at their own pace, each
+ * answer checked as they go, a score at the end. It does not wait for the Host
+ * (the Host's round view still counts every answer, by question number), so a
+ * round also works when the big screen is showing something else. Progress is
+ * kept on the device, so a reload neither restarts it nor lets it be re-done.
+ */
+function TabletQuestionRound({ questions, sessionId, slotId, screen, roundKey }: {
+  questions: RoundQ[]; sessionId?: string; slotId?: string; screen: "screen1" | "screen2"; roundKey: string;
+}) {
+  const tablet = useTablet();
+  const storeKey = roundStoreKey(sessionId, roundKey);
+  const [prog, setProg] = useState<RoundProgress>(() => readRound(storeKey));
+  const [answer, setAnswer] = useState<number | string | null>(null);
+  const [result, setResult] = useState<{ right: boolean; text: string } | null>(null);
+  const afterResult = useRef<RoundProgress | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const total = questions.length;
+  const question = questions[prog.i];
+
+  const save = (next: RoundProgress) => {
+    setProg(next);
+    try { localStorage.setItem(storeKey, JSON.stringify(next)); } catch { /* fine */ }
+  };
+  const submit = async () => {
+    if (answer === null || !question || !sessionId || submitting) return;
+    setSubmitting(true);
+    const r = await submitResponse({ tablet, sessionId, slotId, screen, type: "question", data: { type: question.type, answer, questionId: question.id ?? `q${prog.i}`, qIndex: prog.i, round: roundKey } });
+    setSubmitting(false);
+    if (r !== "ok") { toast.error(sendMessage(r) ?? ""); return; }
+    const checked = checkAnswer(question, answer);
+    const next = { i: prog.i + 1, score: prog.score + (checked?.right ? 1 : 0), marked: prog.marked + (checked ? 1 : 0) };
+    setAnswer(null);
+    if (checked) {
+      // Count it now (a reload must not offer the question again), show it until Next.
+      try { localStorage.setItem(storeKey, JSON.stringify(next)); } catch { /* fine */ }
+      afterResult.current = next;
+      setResult(checked);
+    } else save(next);
+  };
+
+  if (result)
+    return (
+      <AnswerFeedback right={result.right} text={result.text} kicker={`Question ${prog.i + 1} of ${total}`}>
+        <Button onClick={() => { setResult(null); if (afterResult.current) setProg(afterResult.current); }}
+          className="h-14 px-12 text-lg uppercase tracking-widest font-extrabold">
+          {prog.i + 1 >= total ? "See my score" : "Next question ▶"}
+        </Button>
+      </AnswerFeedback>
+    );
+
+  if (!question)
+    return (
+      <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center text-center gap-[3vmin] p-[5vmin] animate-slot-in" role="status">
+        <div className="text-[clamp(11px,2vmin,15px)] uppercase tracking-[0.4em] text-[color:var(--success)]">All done</div>
+        {prog.marked > 0 ? (
+          <>
+            <div className="font-extrabold text-glow leading-none text-[clamp(3rem,18vmin,8rem)] tabular-nums">{prog.score} <span className="text-[0.45em] text-muted-foreground">of {prog.marked}</span></div>
+            <div className="font-bold text-[clamp(1.1rem,4vmin,2rem)]">{prog.score === prog.marked ? "Every one right!" : prog.score >= prog.marked / 2 ? "Good work." : "Now you know."}</div>
+          </>
+        ) : (
+          <div className="font-extrabold text-glow text-[clamp(2rem,9vmin,4.5rem)]">Thank you!</div>
+        )}
+        <div className="text-[clamp(0.8rem,2.4vmin,1.1rem)] text-muted-foreground uppercase tracking-widest">Wait for your tutor</div>
+      </div>
+    );
+
+  return (
+    <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-[4vmin] gap-[3vmin] animate-slot-in">
+      <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--cyan)]">Question {prog.i + 1} of {total}</div>
+      <div className="font-bold text-center max-w-2xl leading-snug text-[clamp(1.2rem,4.6vmin,2.2rem)]">{question.text || "Question"}</div>
+      <QuestionInputUI question={question} answer={answer} setAnswer={setAnswer} />
+      <Button onClick={submit} disabled={answer === null || submitting}
+        className="h-14 px-12 text-lg uppercase tracking-widest font-extrabold disabled:opacity-30">
+        {submitting ? "Sending…" : "Check my answer"}
+      </Button>
     </div>
   );
 }

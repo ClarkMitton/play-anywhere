@@ -16,7 +16,7 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 
 - **Built:** 4 December 2026
 - **For:** Preparing to work in schools, Level 1, adult community learners (many are parents or carers). The first lesson built for tablets and phones.
-- **Length:** 77 minutes, 16 steps. No moves: everyone is on their own device all session.
+- **Length:** 79 minutes, 22 steps (version 2, 4 December 2026; version 1 was 77 minutes, 16 steps). No moves: everyone is on their own device all session.
 - **Source:** "PWS1 Healthy Safe & well Session 4.pptx" (8 slides: aims, accidents and sudden illness, responding on duty, how infection spreads, the Edpuzzle video, stopping the spread, a poster for parents). Clark chose design A, "Duty Day", then asked for real teaching between activities (adult learners) and dropped the poster (too small on a phone).
 - **Lesson file:** [pws1-duty-day.sql](pws1-duty-day.sql) (delivery: tablet). Activity page: `public/activities/pws1-duty-day/on-duty.html`.
 - **Video:** the deck's own Edpuzzle (the college pays for it): BBC School, Dr Michael Mosley's UV germ-gel experiment, played on the big screen through Edpuzzle's embed link (its normal page refuses to be framed; the embed page allows it).
@@ -33,8 +33,19 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 - **Predict, watch, close it.** Learners vote on where classroom germs come from (most say sneezes), then the germ-gel video shows it is mostly hands, and the pairs talk closes the prediction.
 - **One thread.** One child brings it in (the video), and the outbreak simulation on the On duty page lets learners find that no single habit stops it: they work together. Tuned so no habits gives 24 of 24, one habit 18 to 24, all four about 2.
 - **A real product that fits a phone.** A text message to parents, judged against three checks, replaced the poster.
-- **Drawing that suits a phone.** The whiteboard is used to circle germs on a lunch-hall photo, not to draw a poster.
+- **Looking closely, with a score.** Learners tap the four germ spots on a lunch-hall photo and are told how many they found (version 1 used free circling, which told them nothing).
 - **Facts checked** against NHS (when to call 999) and UKHSA (48 hours after sickness or diarrhoea stops) guidance on the day of the build.
+
+### Version 2: what changed after Clark played it (4 December 2026)
+
+Clark's notes from playing version 1: the Canva-style activities were hidden at step 13 of 16, learners never found out if they were right, votes were used six times, and most of it was recall. Version 2 follows [the tablet lesson guide](../tablet-lesson-guide.md), written from this lesson.
+
+- **Activities spread out.** The On duty page opens on one activity at a time: In the right order at minute 8, 999 or first aider at minute 17, Stop the outbreak near the end (Sort it and Match the words for early finishers).
+- **Told when they are right.** Tablets now show "Correct" or the answer after any question with a set answer, and a question round runs at the learner's own pace with a score (app change, all lessons). Version 1's true-or-false round was stuck after question 1 because the big screen was on another slide; the new round does not wait for the Host.
+- **Ask, then reveal.** Teaching slides no longer show the answer while the tablets ask: order the steps first, then see them; sort 999 or first aider first, then the lists; true or false first, then the habits.
+- **Variety.** Votes 3 (was 6), each for a reason: the opening question (answer hidden), the hard case, the prediction. Nothing runs twice in a row.
+- **Thinking.** "What goes wrong if you skip a step?", a hard head-bump case to vote on and argue over, "why did one child's germ reach so many, and which one change stops the most?", judging three texts to parents before improving your own, and "one thing I will do differently on Monday".
+- **Same question, start and end.** 10:30 on the playground: a vote at the start, the same question with its answer at the end.
 
 ### Even better if (build)
 
