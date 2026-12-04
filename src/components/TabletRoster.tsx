@@ -170,9 +170,8 @@ export function TabletLobby({
       <div className="text-center shrink-0">
         {lessonTitle && <div className="text-lg text-muted-foreground">{lessonTitle}</div>}
         <div className="text-2xl md:text-4xl font-extrabold">
-          Go to <span className="text-[color:var(--cyan)]">{origin ? origin.replace(/^https?:\/\//, "") : SITE_HOST}/join</span> and type this code
+          Join at <span className="text-[color:var(--cyan)]">{origin ? origin.replace(/^https?:\/\//, "") : SITE_HOST}/join</span>
         </div>
-        <div className="text-base md:text-lg text-muted-foreground mt-1">College tablets: open the Class Tablet app. Phones: scan the code.</div>
       </div>
 
       <div className="flex-1 min-h-0 grid gap-5 lg:grid-cols-[1.25fr_1fr]">
@@ -185,10 +184,7 @@ export function TabletLobby({
               <div className="bg-white rounded-2xl p-2 shrink-0">
                 <QRCodeSVG value={joinUrl} size={150} />
               </div>
-              <div className="text-left text-muted-foreground max-w-48">
-                <div className="font-bold text-foreground">Phones: scan to join</div>
-                <div className="text-sm break-all">{origin.replace(/^https?:\/\//, "")}/join</div>
-              </div>
+              <div className="text-xl font-bold">Or scan<br />with a phone</div>
             </div>
           )}
           <div className="text-3xl font-extrabold">{joined.length} joined</div>
@@ -271,19 +267,17 @@ export function TabletLobby({
             </Button>
           )}
           <Button variant="outline" onClick={() => void roster.setLocked(!roster.locked)}>
-            {roster.locked ? "🔒 Closed to new joiners (open it)" : "Close to new joiners"}
+            {roster.locked ? "🔒 Joining closed" : "Close joining"}
           </Button>
-          <Button variant="outline" onClick={() => void roster.setNamesMode(roster.namesMode === "auto" ? "choose" : "auto")}>
-            {roster.namesMode === "auto" ? "Names: given only (allow first names)" : "Names: first names allowed (given only)"}
+          <Button variant="outline" onClick={() => void roster.setNamesMode(roster.namesMode === "auto" ? "choose" : "auto")}
+            title={roster.namesMode === "auto" ? "Learners get a made-up name. Press to let them type their first name." : "Learners may type their first name. Press to give everyone a made-up name instead."}>
+            {roster.namesMode === "auto" ? "Names: made up" : "Names: first names"}
           </Button>
           <Button onClick={onStart} disabled={joined.length === 0} className="h-16 px-14 text-2xl uppercase tracking-widest font-extrabold">
             Start the lesson ▶
           </Button>
           <Button variant="ghost" onClick={onEnd}>End</Button>
         </div>
-        <p className="text-sm text-muted-foreground text-center">
-          1 Wait until everyone is in · 2 Press Start · 3 Press Next slide (or the → key) · 4 Press End when you are finished: the class answers quick questions first
-        </p>
       </div>
     </div>
   );
@@ -324,12 +318,7 @@ function GameBoard({ game, people }: { game: LobbyGame; people: RosterEntry[] })
     return () => window.clearInterval(id);
   }, [game]);
   const meta = LOBBY_GAMES.find((g) => g.id === game)!;
-  if (game === "none")
-    return (
-      <section className="rounded-2xl border border-border bg-card/50 p-4 text-muted-foreground">
-        No game this time. Learners answer the confidence question, then wait.
-      </section>
-    );
+  if (game === "none") return null; // the Game switch already says No game
   if (game === "tot") {
     // Show a pair someone has answered, cycling.
     const answered = THIS_OR_THAT.map((_, k) => k).filter((k) => { const t = totSplit(people, k); return t.a + t.b > 0; });

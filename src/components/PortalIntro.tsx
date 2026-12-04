@@ -1,4 +1,4 @@
-// The opening animation of the Class Tablet app (and /join on a phone): Clark
+// The opening animation of the DLP tablet app (and /join on a phone): Clark
 // chose design "5D, the lightbulb moment" on 4 Dec 2026 (it was first shown
 // as a published preview page, Portal Intros).
 //
