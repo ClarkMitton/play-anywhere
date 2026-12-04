@@ -31,11 +31,14 @@ export type AccountState =
   | { status: "loading" }
   | { status: "signed_out" }
   | { status: "error"; message: string }
-  | { status: "ready"; account: Account; isAdmin: boolean; isStaff: boolean };
+  | { status: "ready"; account: Account; isAdmin: boolean; isStaff: boolean }
+  /** Opened a lesson file without an account (anonymous sign-in, /load). Not staff. */
+  | { status: "file_runner"; id: string };
 
 async function loadAccount(): Promise<AccountState> {
   const { data: sess } = await supabase.auth.getSession();
   if (!sess.session) return { status: "signed_out" };
+  if ((sess.session.user as { is_anonymous?: boolean }).is_anonymous) return { status: "file_runner", id: sess.session.user.id };
   const { data, error } = await db().rpc("my_account");
   if (error) return { status: "error", message: error.message };
   if (!data) return { status: "signed_out" };
@@ -63,6 +66,16 @@ export function useAccount(): AccountState & { reload: () => void } {
   }, [tick]);
 
   return { ...state, reload: () => setTick((t) => t + 1) };
+}
+
+/** The name a tutor typed on the Load your session page (kept on this PC). */
+export const RUNNER_NAME_KEY = "dlp:name";
+export function readRunnerName(): string {
+  try {
+    return localStorage.getItem(RUNNER_NAME_KEY) ?? "";
+  } catch {
+    return "";
+  }
 }
 
 /** Staff accounts are college accounts only. */

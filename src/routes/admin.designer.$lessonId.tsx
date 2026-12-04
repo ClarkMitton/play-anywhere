@@ -27,7 +27,7 @@ import { rotationTotalSecs } from "@/components/RotationTimer";
 import type { Hotspot } from "@/components/HazardHotspots";
 import { HotspotEditorDialog } from "@/components/HotspotEditor";
 import { differenceScreens } from "@/lib/spotDifference";
-import { shrinkPicture, type PictureTarget } from "@/lib/pictures";
+import { LESSON_MEDIA_CACHE, shrinkPicture, type PictureTarget } from "@/lib/pictures";
 import { questionReady, type QAQuestion } from "@/lib/questionsAnswers";
 import { DesignedSlideEditor, NEW_DESIGNED_SLIDE } from "@/components/DesignedSlideEditor";
 import type { DesignedSlideContent } from "@/components/DesignedSlide";
@@ -345,7 +345,7 @@ async function uploadToStorage(
   const file = await shrinkPicture(original, target);
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
   const path = `lessons/${lessonId}/${Date.now()}_${safeName}`;
-  const { error } = await supabase.storage.from("lesson-media").upload(path, file);
+  const { error } = await supabase.storage.from("lesson-media").upload(path, file, { cacheControl: LESSON_MEDIA_CACHE });
   if (error) {
     console.error("Storage upload error:", error);
     return null;

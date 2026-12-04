@@ -45,7 +45,7 @@ export const Route = createFileRoute("/host")({
   // The Host moves the lesson on, which changes the session: only its tutor or
   // an admin may. Touch screens need no sign-in.
   component: () => (
-    <RequireAccess role="staff">
+    <RequireAccess role="staff" allowFileRunner>
       <HostScreen />
     </RequireAccess>
   ),
@@ -964,8 +964,10 @@ Cancel: keep this lesson running until then.`,
           url={screen2Url}
           connected={!!session?.screen2_connected}
         />
-        {/* Remote control QR — host scans with phone to drive all screens */}
-        {session?.id && origin ? (
+        {/* Remote control QR — host scans with phone to drive all screens.
+            Not for a session run from a lesson file without an account: the
+            remote needs a staff sign-in on the phone. */}
+        {session?.id && origin && me.isStaff ? (
           <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card/40 p-3">
             <div className="text-[10px] uppercase tracking-[0.3em] text-[color:var(--cyan)] text-center">
               Host Remote · Scan with phone

@@ -6,7 +6,7 @@
 import { useEffect, type ReactNode } from "react";
 import { createContext, useContext } from "react";
 import { Button } from "@/components/ui/button";
-import { signOut, useAccount, type Account } from "@/lib/account";
+import { readRunnerName, signOut, useAccount, type Account } from "@/lib/account";
 
 type Ready = { account: Account; isAdmin: boolean; isStaff: boolean };
 const AccountContext = createContext<Ready | null>(null);
@@ -22,10 +22,20 @@ function currentPath() {
   return window.location.pathname + window.location.search;
 }
 
-export function RequireAccess({ role, children }: { role: "staff" | "admin"; children: ReactNode }) {
+export function RequireAccess({ role, children, allowFileRunner }: {
+  role: "staff" | "admin";
+  children: ReactNode;
+  /**
+   * Also let in a tutor who opened a lesson file without an account (/load).
+   * Only the Host and preview pages: the database lets them drive only the
+   * sessions they started from the file.
+   */
+  allowFileRunner?: boolean;
+}) {
   const state = useAccount();
 
-  const signedOut = state.status === "signed_out";
+  // A file runner on any other page is treated as signed out (sent to sign in).
+  const signedOut = state.status === "signed_out" || (state.status === "file_runner" && !allowFileRunner);
   const mustChange = state.status === "ready" && state.account.active && state.account.must_change_password;
   useEffect(() => {
     if (signedOut) window.location.replace(`/sign-in?next=${encodeURIComponent(currentPath())}`);
@@ -33,6 +43,18 @@ export function RequireAccess({ role, children }: { role: "staff" | "admin"; chi
   }, [signedOut, mustChange]);
 
   if (state.status === "loading" || signedOut || mustChange) return <Notice title="Loading…" />;
+
+  if (state.status === "file_runner") {
+    const account: Account = {
+      id: state.id,
+      email: "",
+      display_name: readRunnerName() || null,
+      active: true,
+      must_change_password: false,
+      roles: [],
+    };
+    return <AccountContext.Provider value={{ account, isAdmin: false, isStaff: false }}>{children}</AccountContext.Provider>;
+  }
 
   if (state.status === "error")
     return (

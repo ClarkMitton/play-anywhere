@@ -3,6 +3,7 @@
 // writes the finished lesson. Validation reuses sessionRepair/sessionSchema,
 // so an agent-built lesson meets exactly the rules a generated one does.
 
+import { LESSON_MEDIA_CACHE } from "@/lib/pictures";
 import { supabase } from "@/integrations/supabase/client";
 import { makeSlot } from "./slotDefaults";
 import { deriveEndBehaviour, repairAndValidate, type RepairWarning } from "./sessionRepair";
@@ -350,7 +351,7 @@ export async function uploadToLessonMedia(folder: string, name: string, body: Bl
   const path = `${folder}/${Date.now().toString(36)}_${safe}`;
   // A stuck connection must not leave the file "uploading" for ever and block sending.
   const { error } = await Promise.race([
-    supabase.storage.from("lesson-media").upload(path, body, { contentType }),
+    supabase.storage.from("lesson-media").upload(path, body, { contentType, cacheControl: LESSON_MEDIA_CACHE }),
     new Promise<never>((_, reject) => setTimeout(() => reject(new Error("the upload took too long; remove it and add it again")), 90_000)),
   ]);
   if (error) throw new Error(error.message);

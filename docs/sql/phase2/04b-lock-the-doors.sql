@@ -45,9 +45,11 @@ DROP POLICY IF EXISTS "anyone write sessions" ON public.sessions;
 DROP POLICY IF EXISTS "anyone update sessions" ON public.sessions;
 DROP POLICY IF EXISTS "anyone delete sessions" ON public.sessions;
 DROP POLICY IF EXISTS "drivers update sessions" ON public.sessions;
+-- can_drive_session (04a, widened in 08 for lesson files): an admin, or the
+-- session's own tutor.
 CREATE POLICY "drivers update sessions" ON public.sessions FOR UPDATE TO authenticated
-  USING (public.is_admin() OR (owner_id = auth.uid() AND public.is_staff()))
-  WITH CHECK (public.is_admin() OR (owner_id = auth.uid() AND public.is_staff()));
+  USING (public.can_drive_session(id))
+  WITH CHECK (public.can_drive_session(id));
 DROP POLICY IF EXISTS "admins delete sessions" ON public.sessions;
 CREATE POLICY "admins delete sessions" ON public.sessions FOR DELETE TO authenticated
   USING (public.is_admin());

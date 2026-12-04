@@ -33,7 +33,7 @@ export const Route = createFileRoute("/preview/$lessonId")({
     { name: "twitter:card", content: "summary" },
   ] }),
   component: () => (
-    <RequireAccess role="staff">
+    <RequireAccess role="staff" allowFileRunner>
       <PreviewPage />
     </RequireAccess>
   ),

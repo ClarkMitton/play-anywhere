@@ -13,6 +13,14 @@
 
 export type PictureTarget = "host" | "learner";
 
+/**
+ * How long screens may keep a lesson file before asking again: a year. Every
+ * upload gets a new name (a time stamp is added), so a file never changes
+ * under the same address and there is nothing to go stale. A tablet that has
+ * seen a picture once, in this class or a later one, does not download it again.
+ */
+export const LESSON_MEDIA_CACHE = "31536000";
+
 export const PICTURE_RULES: Record<PictureTarget, { maxPx: number; quality: number }> = {
   host: { maxPx: 1920, quality: 0.8 },
   learner: { maxPx: 1280, quality: 0.75 },

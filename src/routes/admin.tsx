@@ -5,7 +5,7 @@
 
 import { deleteLessonCompletely } from "@/lib/lessonCleanup";
 import { fetchAllResponses, fetchLiveSessions } from "@/lib/sessions";
-import { signOut } from "@/lib/account";
+import { db, signOut } from "@/lib/account";
 import { RequireAccess } from "@/components/RequireAccess";
 import { PeopleTab } from "@/components/admin/PeopleTab";
 import { RoomsTab } from "@/components/admin/RoomsTab";
@@ -13,7 +13,9 @@ import { SendTab } from "@/components/admin/SendTab";
 import { UsageTab } from "@/components/admin/UsageTab";
 import { ImpactReport } from "@/components/admin/ImpactReport";
 import { runHousekeeping } from "@/lib/usage";
-import { shrinkPicture } from "@/lib/pictures";
+import { LESSON_MEDIA_CACHE, shrinkPicture } from "@/lib/pictures";
+import { downloadLessonFile, makeLessonFile } from "@/lib/lessonFile";
+import { toast } from "sonner";
 import { buildConfidenceReport, confidenceReportCsv, scaleMaxFromContent, type SessionSummary } from "@/lib/confidenceReport";
 import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -285,7 +287,7 @@ function LessonsTab() {
 
       const { error } = await supabase.storage
         .from("lesson-media")
-        .upload(path, file, { upsert: true });
+        .upload(path, file, { upsert: true, cacheControl: LESSON_MEDIA_CACHE });
 
       if (!error) {
         const {
@@ -670,6 +672,7 @@ function LessonCard({
               Card
             </Button>
           </Link>
+          <LessonFileButtons lessonId={lesson.id} title={lesson.title} />
           <Link to="/admin/plan/$lessonId" params={{ lessonId: lesson.id }}>
             <Button
               size="sm"
@@ -1190,5 +1193,44 @@ function ConfidenceReport({ sessions, responses }: { sessions: SessionRow[]; res
         </table>
       </div>
     </section>
+  );
+}
+
+/**
+ * Download the lesson as a .dlp file to email to tutors (lib/lessonFile.ts), and
+ * stop every file made for it (an emailed file then no longer opens).
+ */
+function LessonFileButtons({ lessonId, title }: { lessonId: string; title: string }) {
+  const [busy, setBusy] = useState(false);
+  const make = async () => {
+    setBusy(true);
+    const { data, error } = await db().rpc("lesson_file_make", { p_lesson: lessonId });
+    setBusy(false);
+    if (error || typeof data !== "string")
+      return toast.error(
+        /lesson_file_make|PGRST202|schema cache/i.test(`${error?.code} ${error?.message}`)
+          ? "Lesson files need docs/sql/phase2/08-lesson-files.sql. Run it in Lovable first."
+          : (error?.message ?? "The file could not be made."),
+      );
+    downloadLessonFile(makeLessonFile(data, lessonId, title));
+    toast.success("Lesson file saved. Email it to the tutors who will run it.");
+  };
+  const stop = async () => {
+    if (!window.confirm(`Stop every lesson file made for "${title}"? Files already emailed will no longer open. Tutors who have it in their lessons list keep it.`)) return;
+    const { data, error } = await db().rpc("lesson_file_stop", { p_lesson: lessonId });
+    if (error) return toast.error(error.message);
+    toast.success(`${data ?? 0} file${data === 1 ? "" : "s"} stopped.`);
+  };
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => void make()} disabled={busy}
+        className="uppercase tracking-widest text-xs h-9 px-3" title="Download a lesson file (.dlp) to email to tutors">
+        {busy ? "Making…" : "↓ File"}
+      </Button>
+      <Button size="sm" variant="ghost" onClick={() => void stop()}
+        className="uppercase tracking-widest text-xs h-9 px-2 text-muted-foreground" title="Stop every lesson file made for this lesson">
+        Stop files
+      </Button>
+    </>
   );
 }

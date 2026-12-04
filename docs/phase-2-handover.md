@@ -312,6 +312,15 @@ Host components that answer `*_sync_request` must reply at most once every 500 m
 
 Since 3 December 2026 the app's address is **https://digitallearningportal.online**; learners join at `digitallearningportal.online/join`. Every link, QR code and address shown to people (tablet lobby QR and "…/join" text, touch-screen and remote QR codes on the Host, lesson cards, teacher plan links, the password-reset email) uses `publicOrigin()` from `src/lib/siteAddress.ts`, which gives that address except on a developer's machine or Lovable's editor preview. The Android app's built-in address is the same (`gradle.properties` in `play-anywhere-android`). For password-reset emails to land there, the address must be in the auth settings' allowed redirect URLs (Lovable Cloud).
 
+### 6.8c Lesson files (.dlp) and Load your session
+
+Clark, 4 Dec 2026: tutors may run a lesson from a file instead of the staff page, with **no account** ("staff don't need to be signed in for the file upload"), typing their name instead.
+- **Making:** Admin page, Lessons tab, "↓ File" on a lesson: `lesson_file_make()` returns a secret ticket and the browser saves `<title>.dlp` (JSON under 1 KB, `src/lib/lessonFile.ts`). The lesson and its pictures stay in the database and storage; the file only points at them. "Stop files" (`lesson_file_stop()`) switches off every file made for that lesson.
+- **Loading:** front page, "Load your session" (`/load`): drag the file in or pick it. Without an account the page signs the browser in anonymously (Supabase **anonymous sign-ins must be switched on** in Lovable's auth settings) and asks for the tutor's name (kept on that PC). `lesson_file_open(ticket, name)` then makes them a **file runner** for that lesson (`file_runners`); a tutor who is already signed in gets the lesson sent to them instead. The page shows the lesson (title, description, minutes, steps, category, level, outcomes, "What happens", Try it first) and how it runs, drawn (big screen + 2 touch screens, or big screen + tablets), with a big Start button per way it can run and a room picker. Nothing can be edited.
+- **Running:** Start calls `create_session` as usual, so sessions, reports, retention and the control room are unchanged; the control room names a file runner by the typed name (`runner_name_for`). `can_run_lesson` and `can_drive_session` (and the sessions update rule, also in 04b) allow a file runner to run that lesson and drive only the sessions they started. `RequireAccess allowFileRunner` lets them onto the Host and preview pages only; any other staff page sends them to sign in. The phone remote needs a staff sign-in, so the Host hides the remote QR code for file runners.
+- **Risk Clark accepted:** whoever has the file can run that lesson. Stop the files if one is forwarded.
+- SQL: `docs/sql/phase2/08-lesson-files.sql` (+ rollback, mirrored in migrations).
+
 ### 6.9 The Android app
 
 The tablets cannot use a browser, so the app is a thin Android shell that shows the tablet pages of the web app. All lesson features stay in the web app and update without reinstalling.
