@@ -73,6 +73,46 @@ export type Database = {
         }
         Relationships: []
       }
+      file_runners: {
+        Row: {
+          created_at: string
+          lesson_id: string
+          runner_name: string | null
+          ticket: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          lesson_id: string
+          runner_name?: string | null
+          ticket: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          lesson_id?: string
+          runner_name?: string | null
+          ticket?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "file_runners_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "file_runners_ticket_fkey"
+            columns: ["ticket"]
+            isOneToOne: false
+            referencedRelation: "lesson_files"
+            referencedColumns: ["ticket"]
+          },
+        ]
+      }
       lesson_assignments: {
         Row: {
           assigned_by: string | null
@@ -96,6 +136,45 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "lesson_assignments_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lesson_files: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          last_opened_at: string | null
+          lesson_id: string
+          opened_count: number
+          stopped: boolean
+          ticket: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          last_opened_at?: string | null
+          lesson_id: string
+          opened_count?: number
+          stopped?: boolean
+          ticket?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          last_opened_at?: string | null
+          lesson_id?: string
+          opened_count?: number
+          stopped?: boolean
+          ticket?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_files_lesson_id_fkey"
             columns: ["lesson_id"]
             isOneToOne: false
             referencedRelation: "lessons"
@@ -219,6 +298,8 @@ export type Database = {
           join_no: number
           joined_at: string
           last_seen_at: string
+          lobby: NonNullable<Json>
+          lobby_at: string | null
           lobby_taps: number
           name: string
           pair_no: number
@@ -237,6 +318,8 @@ export type Database = {
           join_no: number
           joined_at?: string
           last_seen_at?: string
+          lobby?: NonNullable<Json>
+          lobby_at?: string | null
           lobby_taps?: number
           name: string
           pair_no: number
@@ -254,6 +337,8 @@ export type Database = {
           join_no?: number
           joined_at?: string
           last_seen_at?: string
+          lobby?: NonNullable<Json>
+          lobby_at?: string | null
           lobby_taps?: number
           name?: string
           pair_no?: number
@@ -481,8 +566,10 @@ export type Database = {
       sessions: {
         Row: {
           cleared_at: string | null
+          course_code: string | null
           created_at: string
           current_slot_index: number
+          department: string | null
           ended_at: string | null
           host_code: string
           id: string
@@ -504,8 +591,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           cleared_at?: string | null
+          course_code?: string | null
           created_at?: string
           current_slot_index?: number
+          department?: string | null
           ended_at?: string | null
           host_code: string
           id?: string
@@ -526,8 +615,10 @@ export type Database = {
         }
         Update: {
           cleared_at?: string | null
+          course_code?: string | null
           created_at?: string
           current_slot_index?: number
+          department?: string | null
           ended_at?: string | null
           host_code?: string
           id?: string
@@ -689,6 +780,7 @@ export type Database = {
           screen2_code: string
         }[]
       }
+      end_if_host_gone: { Args: { p_session_id: string }; Returns: number }
       has_role: { Args: { _role: string; _user_id: string }; Returns: boolean }
       hide_response: {
         Args: { p_hidden?: boolean; p_id: string }
@@ -701,11 +793,18 @@ export type Database = {
       }
       housekeeping_prepare: { Args: { p_limit?: number }; Returns: Json }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_file_runner: { Args: { p_lesson_id: string }; Returns: boolean }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       join_session: {
         Args: { p_code: string; p_device: string; p_label?: string }
         Returns: Json
       }
+      lesson_file_make: { Args: { p_lesson: string }; Returns: string }
+      lesson_file_open: {
+        Args: { p_name?: string; p_ticket: string }
+        Returns: Json
+      }
+      lesson_file_stop: { Args: { p_lesson: string }; Returns: number }
       lock_session: {
         Args: { p_locked: boolean; p_session: string }
         Returns: undefined
@@ -733,7 +832,9 @@ export type Database = {
         Args: { p_name: string; p_secret: string }
         Returns: Json
       }
+      reset_lobby_scores: { Args: { p_session: string }; Returns: undefined }
       reset_participant_name: { Args: { p_id: string }; Returns: string }
+      runner_name_for: { Args: { p_user: string }; Returns: string }
       save_session_plan: {
         Args: { p_plan: Json; p_session: string }
         Returns: number
@@ -746,6 +847,7 @@ export type Database = {
           status: string
         }[]
       }
+      send_lobby: { Args: { p_patch: Json; p_secret: string }; Returns: string }
       send_lobby_taps: {
         Args: { p_secret: string; p_total: number }
         Returns: number
@@ -754,6 +856,10 @@ export type Database = {
       session_summary_extra: { Args: { p_id: string }; Returns: Json }
       set_names_mode: {
         Args: { p_mode: string; p_session: string }
+        Returns: undefined
+      }
+      set_session_course: {
+        Args: { p_course_code: string; p_department: string; p_session: string }
         Returns: undefined
       }
       submit_response: {
