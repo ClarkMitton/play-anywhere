@@ -7,6 +7,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { db } from "@/lib/account";
 import { deviceId, deviceLabel, engineTooOld, readToken, saveToken, type JoinToken } from "@/lib/tablet";
+import { PortalIntro, shouldPlayIntro } from "@/components/PortalIntro";
 
 export const Route = createFileRoute("/join")({
   head: () => ({ meta: [{ title: "Join a class · Digital Learning Portal" }] }),
@@ -16,11 +17,11 @@ export const Route = createFileRoute("/join")({
 });
 
 const REASONS: Record<string, string> = {
-  not_found: "That code isn't running. Check the big screen.",
-  locked: "This class is closed to new joiners. Ask your tutor.",
-  full: "This class is full. Ask your tutor.",
-  removed: "Ask your tutor.",
-  off: "Joining is switched off just now. Ask your tutor.",
+  not_found: "That code isn't recognised. Please check it and try again.",
+  locked: "This class is not taking new learners. Please speak to your tutor.",
+  full: "This class is full. Please speak to your tutor.",
+  removed: "Please speak to your tutor.",
+  off: "Joining is paused at the moment. Please speak to your tutor.",
 };
 
 function JoinPage() {
@@ -29,15 +30,26 @@ function JoinPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [tooOld, setTooOld] = useState(false);
+  // The opening animation (components/PortalIntro.tsx). "pending" covers the
+  // page in the intro's navy until we know whether it plays, so the keypad
+  // never flashes up first.
+  const [intro, setIntro] = useState<"pending" | "play" | "off">("pending");
 
   useEffect(() => {
-    if (engineTooOld()) return setTooOld(true);
+    if (engineTooOld()) {
+      setIntro("off");
+      return setTooOld(true);
+    }
     deviceLabel(); // remember ?label= from the Android app
     if (readToken()) return void window.location.replace("/play");
     if (linked && /^\d{6}$/.test(linked)) {
+      // A phone that scanned the class QR code goes straight in.
+      setIntro("off");
       setCode(linked);
       void join(linked);
+      return;
     }
+    setIntro(shouldPlayIntro() ? "play" : "off");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -53,7 +65,7 @@ function JoinPage() {
     if (err || !r || r.error) {
       setBusy(false);
       setCode("");
-      setError(r?.error ? (REASONS[r.error] ?? "That didn't work. Try again.") : "No connection. Try again.");
+      setError(r?.error ? (REASONS[r.error] ?? "That didn't work. Please try again.") : "No connection. Please try again.");
       return;
     }
     saveToken(r);
@@ -71,15 +83,17 @@ function JoinPage() {
   if (tooOld)
     return (
       <Screen>
-        <h1 className="text-4xl font-extrabold text-glow">This tablet needs updating</h1>
-        <p className="text-xl text-muted-foreground mt-4">Tell your tutor.</p>
+        <h1 className="text-4xl font-extrabold text-glow">This device needs an update</h1>
+        <p className="text-xl text-muted-foreground mt-4">Please let your tutor know.</p>
       </Screen>
     );
 
   return (
     <Screen>
-      <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)] mb-2">Join a class</div>
-      <h1 className="text-3xl md:text-4xl font-extrabold text-glow mb-6">Type the code on the big screen</h1>
+      {intro === "play" && <PortalIntro onDone={() => setIntro("off")} />}
+      {intro === "pending" && <div className="fixed inset-0 z-[100]" style={{ background: "#031741" }} />}
+      <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)] mb-2">Digital Learning Portal</div>
+      <h1 className="text-3xl md:text-4xl font-extrabold text-glow mb-6">Enter your class code</h1>
       <div className="flex justify-center gap-2 mb-4" aria-live="polite" aria-label={`Code ${code}`}>
         {Array.from({ length: 6 }, (_, i) => (
           <div
