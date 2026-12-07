@@ -94,7 +94,7 @@ export function SessionEndScreen({
 
       {/* Lesson title */}
       <h1 className="text-5xl md:text-7xl font-extrabold text-glow text-center mb-10">
-        {lessonTitle ?? "Digital Learning Portal"}
+        {lessonTitle ?? "SCREEN'D"}
       </h1>
 
       {/* Stats row */}

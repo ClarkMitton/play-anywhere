@@ -8,9 +8,10 @@ import { useEffect, useState } from "react";
 import { db } from "@/lib/account";
 import { deviceId, deviceLabel, engineTooOld, readToken, saveToken, type JoinToken } from "@/lib/tablet";
 import { PortalIntro, shouldPlayIntro } from "@/components/PortalIntro";
+import { ScreendLogo } from "@/components/ScreendLogo";
 
 export const Route = createFileRoute("/join")({
-  head: () => ({ meta: [{ title: "Join a class · Digital Learning Portal" }] }),
+  head: () => ({ meta: [{ title: "Join a class · SCREEN'D" }] }),
   // /join?code=123456 (from the big screen's QR code) fills the code in and joins.
   validateSearch: (s: Record<string, unknown>) => ({ code: typeof s.code === "string" ? s.code : undefined }),
   component: JoinPage,
@@ -92,7 +93,7 @@ function JoinPage() {
     <Screen>
       {intro === "play" && <PortalIntro onDone={() => setIntro("off")} />}
       {intro === "pending" && <div className="fixed inset-0 z-[100]" style={{ background: "#031741" }} />}
-      <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)] mb-2">Digital Learning Portal</div>
+      <div className="mb-3 flex justify-center"><ScreendLogo size="1.7rem" /></div>
       <h1 className="text-3xl md:text-4xl font-extrabold text-glow mb-6">Enter your class code</h1>
       <div className="flex justify-center gap-2 mb-4" aria-live="polite" aria-label={`Code ${code}`}>
         {Array.from({ length: 6 }, (_, i) => (

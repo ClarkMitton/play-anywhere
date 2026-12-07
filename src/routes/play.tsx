@@ -31,7 +31,7 @@ import { sendConfidence, useConfidence } from "@/components/TabletScreens";
 import { ChoosePartner, Centre, EndCheck, endCheckKey, Finished, GroupBanner, TabletStage, Thanks, WaitingRoom } from "@/components/TabletScreens";
 
 export const Route = createFileRoute("/play")({
-  head: () => ({ meta: [{ title: "My lesson · Digital Learning Portal" }] }),
+  head: () => ({ meta: [{ title: "My lesson · SCREEN'D" }] }),
   component: PlayPage,
 });
 

@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/change-password")({
-  head: () => ({ meta: [{ title: "Choose a password · Digital Learning Portal" }] }),
+  head: () => ({ meta: [{ title: "Choose a password · SCREEN'D" }] }),
   validateSearch: (s: Record<string, unknown>) => ({
     next: typeof s.next === "string" ? s.next : undefined,
   }),

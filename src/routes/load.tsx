@@ -29,7 +29,7 @@ function readCourse(): string {
 }
 
 export const Route = createFileRoute("/load")({
-  head: () => ({ meta: [{ title: "Load your session · Digital Learning Portal" }] }),
+  head: () => ({ meta: [{ title: "Load your session · SCREEN'D" }] }),
   component: LoadPage,
 });
 
@@ -183,7 +183,7 @@ function LoadPage() {
   return (
     <div className="min-h-screen bg-immersive bg-grid">
       <header className="flex items-center justify-between gap-4 px-6 md:px-10 py-6">
-        <a href="/" className="text-sm uppercase tracking-widest text-muted-foreground hover:text-[color:var(--cyan)]">← Digital Learning Portal</a>
+        <a href="/" className="text-sm uppercase tracking-widest text-muted-foreground hover:text-[color:var(--cyan)]">← SCREEN'D</a>
         <Steps current={step === "ready" ? 2 : step === "name" ? 1 : step === "opening" ? 2 : 1} />
       </header>
 

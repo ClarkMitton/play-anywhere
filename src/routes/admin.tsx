@@ -44,6 +44,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { CATEGORIES, LEVELS, hasLevels, filterLessons } from "@/lib/categories";
+import { ScreendLogo } from "@/components/ScreendLogo";
 
 
 // ─────────────────────────────────────────────
@@ -103,9 +104,9 @@ type ResponseRow = {
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Lesson admin · Digital Learning Portal" },
+      { title: "Lesson admin · SCREEN'D" },
       { name: "description", content: "Manage immersive lessons, agent drafts and session reports." },
-      { property: "og:title", content: "Lesson admin · Digital Learning Portal" },
+      { property: "og:title", content: "Lesson admin · SCREEN'D" },
       { property: "og:description", content: "Manage immersive lessons, agent drafts and session reports." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -144,7 +145,7 @@ function AdminPanel() {
           <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">
             Admin
           </div>
-          <h1 className="text-3xl font-extrabold mt-1 text-glow">Digital Learning Portal</h1>
+          <h1 className="mt-2"><ScreendLogo layout="inline" size="1.5rem" /></h1>
         </div>
         <div className="flex items-center gap-3">
           <a

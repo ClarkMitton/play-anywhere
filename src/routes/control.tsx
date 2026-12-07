@@ -23,7 +23,7 @@ import {
 } from "@/components/SessionHandover";
 
 export const Route = createFileRoute("/control")({
-  head: () => ({ meta: [{ title: "Control room · Digital Learning Portal" }] }),
+  head: () => ({ meta: [{ title: "Control room · SCREEN'D" }] }),
   component: () => (
     <RequireAccess role="admin">
       <ControlRoom />

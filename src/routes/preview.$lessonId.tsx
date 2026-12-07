@@ -25,9 +25,9 @@ import {
 
 export const Route = createFileRoute("/preview/$lessonId")({
   head: () => ({ meta: [
-    { title: "Lesson preview · Digital Learning Portal" },
+    { title: "Lesson preview · SCREEN'D" },
     { name: "description", content: "Preview lesson activities across the host and both touch screens." },
-    { property: "og:title", content: "Lesson preview · Digital Learning Portal" },
+    { property: "og:title", content: "Lesson preview · SCREEN'D" },
     { property: "og:description", content: "Preview lesson activities across the host and both touch screens." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },

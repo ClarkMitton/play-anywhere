@@ -1,11 +1,11 @@
-// The opening animation of the DLP tablet app (and /join on a phone): Clark
+// The opening animation of the SCREEN'D tablet app (and /join on a phone): Clark
 // chose design "5D, the lightbulb moment" on 4 Dec 2026 (it was first shown
 // as a published preview page, Portal Intros).
 //
-//   1. "Digital Learning Portal" rises in as outlines and fills white (~1.6 s).
+//   1. "SCREEN'D" rises in as outlines in the logo's font (Titan One) and fills white (~1.4 s).
 //   2. The lightbulb in the background flickers on and a spark flies from it
 //      to the floor, where it opens a portal (~0.9 s).
-//   3. Each word leaps into the portal and bursts into sparks (~1.3 s).
+//   3. The name leaps into the portal and bursts into sparks (~0.9 s).
 //   4. The portal closes and the intro fades away, showing the keypad.
 // About 4.5 s in all. A tap anywhere skips it. It plays once each time the
 // app is opened (sessionStorage), never for a learner rejoining a class, a
@@ -17,9 +17,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const WORDS = ["Digital", "Learning", "Portal"];
+// The app was renamed from Digital Learning Portal to SCREEN'D on 7 Dec 2026.
+const WORDS = ["SCREEN'D"];
 const SPARK = ["#f7941d", "#ef4a1e", "#1b4fb5", "#c4307d", "#ffb627", "#ffffff"];
-const FONT_URL = "https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap";
+const FONT_URL = "https://fonts.googleapis.com/css2?family=Titan+One&display=swap";
 const SEEN_KEY = "dlp:intro-seen";
 
 /** Whether the intro should play now (once per app open, not when reduced motion is set). */
@@ -113,7 +114,7 @@ export function PortalIntro({ onDone }: { onDone: () => void }) {
 
     (async () => {
       // Give the display font a moment (never more than 0.6 s): a fallback face still looks fine.
-      await Promise.race([document.fonts?.load?.('400 40px "Archivo Black"') ?? Promise.resolve(), wait(600)]).catch(() => {});
+      await Promise.race([document.fonts?.load?.('400 40px "Titan One"') ?? Promise.resolve(), wait(600)]).catch(() => {});
       if (!alive) return;
       // 1. Outlines rise in letter by letter, then fill white with a warm glow.
       const chs = words.flatMap((w) => [...w.children]);
@@ -176,7 +177,7 @@ export function PortalIntro({ onDone }: { onDone: () => void }) {
       className={`pi-root${portrait ? " pi-tall" : ""}`}
       role="presentation"
       onPointerDown={() => finish(true)}
-      aria-label="Digital Learning Portal. Tap to skip."
+      aria-label="SCREEN'D. Tap to skip."
     >
       <style>{CSS}</style>
       {portrait ? <ArtPortrait /> : <ArtLandscape />}
@@ -203,11 +204,11 @@ const CSS = `
 .pi-art { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pi-clip { position: absolute; inset: 0 0 20% 0; overflow: hidden; z-index: 3; }
 .pi-line { position: absolute; left: 0; right: 0; top: 42.5%; display: flex; justify-content: center; align-items: baseline; gap: .34em; padding: 0 3vw;
-  font-family: "Archivo Black", "Archivo", Impact, "Arial Black", sans-serif; font-weight: 900; font-size: clamp(20px, min(6.2vw, 10vh), 120px); letter-spacing: .01em;
+  font-family: "Titan One", "Archivo Black", Impact, "Arial Black", sans-serif; font-weight: 400; font-size: clamp(28px, min(11vw, 16vh), 200px); letter-spacing: .02em;
   color: transparent; -webkit-text-stroke: .034em #ffffff; white-space: nowrap; }
 .pi-word { display: inline-block; will-change: transform, opacity; }
 /* Upright phones and tablets: one word per line, big. */
-.pi-tall .pi-line { top: 30%; flex-direction: column; align-items: center; gap: .08em; font-size: clamp(30px, min(13vw, 7.5vh), 130px); line-height: 1.05; }
+.pi-tall .pi-line { top: 34%; font-size: clamp(30px, min(15vw, 9vh), 150px); line-height: 1.05; }
 .pi-ch { display: inline-block; white-space: pre; opacity: 0; }
 .pi-portal { position: absolute; left: 50%; top: 80%; width: clamp(200px, 46vw, 760px); aspect-ratio: 5 / 1; transform: translate(-50%, -50%) scaleX(0); border-radius: 50%; pointer-events: none; }
 .pi-portal-back { z-index: 2; background: radial-gradient(closest-side, #010818 52%, #0f2a6e 74%, rgba(27,79,181,0) 100%); box-shadow: 0 0 6vmin 1.5vmin rgba(247,148,29,.45); }

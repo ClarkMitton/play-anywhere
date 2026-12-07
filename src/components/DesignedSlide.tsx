@@ -1,4 +1,4 @@
-// A designed slide, drawn in the Digital Learning Portal brand kit.
+// A designed slide, drawn in the SCREEN'D brand kit.
 //
 // Everything comes from the room's background (public/learning_background.jpg):
 // midnight ground, royal blue, flame, amber, magenta and the lightbulb yellow,

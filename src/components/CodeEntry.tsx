@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ScreendLogo } from "@/components/ScreendLogo";
 
 export function CodeEntry({
   screenLabel,
@@ -19,9 +20,7 @@ export function CodeEntry({
   return (
     <div className="min-h-screen bg-immersive bg-grid flex items-center justify-center p-6">
       <div className="w-full max-w-xl text-center animate-slot-in">
-        <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)] mb-3">
-          Digital Learning Portal
-        </div>
+        <div className="mb-4 flex justify-center"><ScreendLogo layout="inline" size="1.6rem" /></div>
         <h1 className="text-5xl md:text-6xl font-extrabold mb-2 text-glow">{screenLabel}</h1>
         <p className="text-muted-foreground mb-10 text-lg">Enter the 6-character code shown on the Host display.</p>
 

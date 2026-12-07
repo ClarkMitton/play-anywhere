@@ -22,9 +22,9 @@ import { slidePayload, slideState } from "@/lib/slideState";
 
 export const Route = createFileRoute("/remote/$sessionId")({
   head: () => ({ meta: [
-    { title: "Host Remote · Digital Learning Portal" },
+    { title: "Host Remote · SCREEN'D" },
     { name: "description", content: "Control lesson slides and live activities remotely." },
-    { property: "og:title", content: "Host Remote · Digital Learning Portal" },
+    { property: "og:title", content: "Host Remote · SCREEN'D" },
     { property: "og:description", content: "Control lesson slides and live activities remotely." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },

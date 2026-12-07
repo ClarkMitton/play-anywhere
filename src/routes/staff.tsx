@@ -15,7 +15,7 @@ import { describeIssues, tabletIssues, type CheckSlot } from "@/lib/tabletCheck"
 import { fmtTime, type DayPlan } from "@/components/SessionHandover";
 
 export const Route = createFileRoute("/staff")({
-  head: () => ({ meta: [{ title: "My lessons · Digital Learning Portal" }] }),
+  head: () => ({ meta: [{ title: "My lessons · SCREEN'D" }] }),
   component: () => (
     <RequireAccess role="staff">
       <StaffHome />

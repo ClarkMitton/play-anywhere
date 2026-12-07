@@ -7,13 +7,14 @@
 
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import { ScreendLogo } from "@/components/ScreendLogo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Digital Learning Portal" },
+      { title: "SCREEN'D" },
       { name: "description", content: "Immersive lessons across the host and touch screens." },
-      { property: "og:title", content: "Digital Learning Portal" },
+      { property: "og:title", content: "SCREEN'D" },
       { property: "og:description", content: "Immersive lessons across the host and touch screens." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/")({
 function FrontDoor() {
   return (
     <div className="min-h-screen bg-immersive bg-grid flex flex-col items-center justify-center p-8 gap-12">
-      <h1 className="text-5xl md:text-6xl font-extrabold text-glow text-center">Digital Learning Portal</h1>
+      <h1 className="text-center"><ScreendLogo size="clamp(2.4rem, 6vw, 4.2rem)" /></h1>
 
       <div className="w-full max-w-3xl grid gap-4 md:grid-cols-3">
         <a href="/join">

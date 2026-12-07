@@ -29,15 +29,15 @@ import { EndCheckHost, TabletLobby, TabletPanel, useRoster } from "@/components/
 import { QRCodeSVG } from "qrcode.react";
 
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import { ScreendCorner } from "@/components/ScreendLogo";
+import { ScreendCorner, ScreendLogo } from "@/components/ScreendLogo";
 
 export const Route = createFileRoute("/host")({
   head: () => ({
     meta: [
-      { title: "Host · Digital Learning Portal" },
-      { name: "description", content: "Host display for Digital Learning Portal." },
-      { property: "og:title", content: "Host · Digital Learning Portal" },
-      { property: "og:description", content: "Host display for Digital Learning Portal." },
+      { title: "Host · SCREEN'D" },
+      { name: "description", content: "Host display for SCREEN'D." },
+      { property: "og:title", content: "Host · SCREEN'D" },
+      { property: "og:description", content: "Host display for SCREEN'D." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -1052,7 +1052,7 @@ Cancel: keep this lesson running until then.`,
           <div className="text-[10px] uppercase tracking-[0.4em] text-[color:var(--cyan)]">
             Host
           </div>
-          <h1 className="text-2xl font-extrabold mt-0.5 text-glow">Digital Learning Portal</h1>
+          <h1 className="mt-1"><ScreendLogo layout="inline" size="1.25rem" /></h1>
         </div>
         <div className="text-right">
           <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Session</div>

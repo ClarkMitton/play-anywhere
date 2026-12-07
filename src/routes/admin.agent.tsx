@@ -61,9 +61,9 @@ export const Route = createFileRoute("/admin/agent")({
     chat: typeof search.chat === "string" ? search.chat : undefined,
   }),
   head: () => ({ meta: [
-    { title: "Lesson agent · Digital Learning Portal" },
+    { title: "Lesson agent · SCREEN'D" },
     { name: "description", content: "Plan and build immersive lessons from your teaching resources." },
-    { property: "og:title", content: "Lesson agent · Digital Learning Portal" },
+    { property: "og:title", content: "Lesson agent · SCREEN'D" },
     { property: "og:description", content: "Plan and build immersive lessons from your teaching resources." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },

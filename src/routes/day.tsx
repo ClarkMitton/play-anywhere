@@ -21,7 +21,7 @@ import {
 export const Route = createFileRoute("/day")({
   head: () => ({
     meta: [
-      { title: "Plan the day · Digital Learning Portal" },
+      { title: "Plan the day · SCREEN'D" },
       { name: "description", content: "Set the room's lessons and when the screens turn over." },
     ],
   }),

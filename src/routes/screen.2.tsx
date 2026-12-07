@@ -4,9 +4,9 @@ import { ScreenJoin } from "./screen.1";
 
 export const Route = createFileRoute("/screen/2")({
   head: () => ({ meta: [
-    { title: "Touch Screen 2 · Digital Learning Portal" },
+    { title: "Touch Screen 2 · SCREEN'D" },
     { name: "description", content: "Join and take part in lessons on student screen two." },
-    { property: "og:title", content: "Touch Screen 2 · Digital Learning Portal" },
+    { property: "og:title", content: "Touch Screen 2 · SCREEN'D" },
     { property: "og:description", content: "Join and take part in lessons on student screen two." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },

@@ -1,4 +1,4 @@
-// Supabase Realtime helper for the Digital Learning Portal platform.
+// Supabase Realtime helper for the SCREEN'D platform.
 // All three screens (Host, Touch Screen 1, Touch Screen 2) subscribe to the
 // same channel keyed by session id, plus listen to row changes on `sessions`
 // and `slots` so any screen can drive the others.

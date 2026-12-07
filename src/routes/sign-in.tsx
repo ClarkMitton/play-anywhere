@@ -10,9 +10,10 @@ import { isStaffEmail, safeNext, STAFF_DOMAIN } from "@/lib/account";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ScreendLogo } from "@/components/ScreendLogo";
 
 export const Route = createFileRoute("/sign-in")({
-  head: () => ({ meta: [{ title: "Staff sign in · Digital Learning Portal" }] }),
+  head: () => ({ meta: [{ title: "Staff sign in · SCREEN'D" }] }),
   validateSearch: (s: Record<string, unknown>) => ({
     next: typeof s.next === "string" ? s.next : undefined,
   }),
@@ -106,9 +107,7 @@ function SignIn() {
     <div className="min-h-screen bg-immersive bg-grid flex items-center justify-center p-6">
       <form onSubmit={submit} className="w-full max-w-sm space-y-6 animate-slot-in">
         <div className="text-center">
-          <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)] mb-2">
-            Digital Learning Portal
-          </div>
+          <div className="mb-4 flex justify-center"><ScreendLogo size="1.9rem" /></div>
           <h1 className="text-4xl font-extrabold text-glow">Staff sign in</h1>
         </div>
         <div className="space-y-2">

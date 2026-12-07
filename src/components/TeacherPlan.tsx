@@ -191,7 +191,7 @@ export function TeacherPlan({ lesson, slots }: { lesson: PlanLesson; slots: Plan
       <style>{TEACHER_CSS}</style>
 
       <header className="plan-header">
-        <div className="plan-eyebrow">Digital Learning Portal</div>
+        <div className="plan-eyebrow">SCREEN'D</div>
         <h1>{lesson.title}</h1>
         {lesson.description && <p className="plan-desc">{lesson.description}</p>}
         <dl className="plan-meta">

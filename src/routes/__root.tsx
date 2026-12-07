@@ -11,6 +11,7 @@ import {
 import { Toaster } from "@/components/ui/sonner";
 
 import appCss from "../styles.css?url";
+import { SITE_URL } from "@/lib/siteAddress";
 
 function NotFoundComponent() {
   return (
@@ -74,40 +75,44 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Digital Learning Portal" },
+      { title: "SCREEN'D" },
       {
         name: "description",
         content:
-          "Digital Learning Portal: interactive lessons across the host and touch screens.",
+          "SCREEN'D: interactive lessons across the big screen, touch screens and tablets.",
       },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Digital Learning Portal" },
+      { property: "og:title", content: "SCREEN'D" },
       {
         property: "og:description",
         content:
-          "Digital Learning Portal: interactive lessons across the host and touch screens.",
+          "SCREEN'D: interactive lessons across the big screen, touch screens and tablets.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "theme-color", content: "#021841" },
       { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:title", content: "Digital Learning Portal" },
+      { name: "twitter:title", content: "SCREEN'D" },
       {
         name: "twitter:description",
         content:
-          "Digital Learning Portal: interactive lessons across the host and touch screens.",
+          "SCREEN'D: interactive lessons across the big screen, touch screens and tablets.",
       },
       {
         property: "og:image",
         content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/26fc11fb-5026-4337-97f3-0354546b09ff/id-preview-3b68b998--9d03923c-8536-417c-b491-52851e57128a.lovable.app-1778827408496.png",
+          `${SITE_URL}/brand/share-card.jpg`,
       },
       {
         name: "twitter:image",
         content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/26fc11fb-5026-4337-97f3-0354546b09ff/id-preview-3b68b998--9d03923c-8536-417c-b491-52851e57128a.lovable.app-1778827408496.png",
+          `${SITE_URL}/brand/share-card.jpg`,
       },
     ],
     links: [
+      { rel: "icon", type: "image/svg+xml", href: "/brand/screend-app-icon.svg" },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/brand/favicon-32.png" },
+      { rel: "apple-touch-icon", href: "/brand/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Titan+One&display=swap" },
