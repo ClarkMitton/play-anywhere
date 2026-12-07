@@ -17,7 +17,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { sounds } from "@/lib/audio";
 import { checkProfanity, PROFANITY_MESSAGE } from "@/lib/profanity";
-import { latestPerLearner, sendMessage, submitResponse, TEAM, useHostClass, useTablet } from "@/lib/tablet";
+import { latestPerLearner, sendMessage, submitResponse, useHostClass, useTablet } from "@/lib/tablet";
+import { ActivityTag, BlobMark, BrandButton, BRAND, letter, optionTone, TEAM_TONES } from "@/components/BrandKit";
 import { hitTest, type Hotspot } from "@/components/HazardHotspots";
 import { answerLabel, isCorrect, type QAContent, type QAQuestion } from "@/lib/questionsAnswers";
 import type { SpotDifferenceContent } from "@/lib/spotDifference";
@@ -436,10 +437,11 @@ export function TabletQuestionsAnswersHost({ content, sessionId }: { content: QA
   const teamScore = (team: "blue" | "red") =>
     doneQs.reduce((a, q) => a + (byQuestion.get(q.id) ?? []).filter((r) => r.team === team && isCorrect(q, r.data.answer)).length, 0);
   const scores = (
-    <div className="flex gap-3 text-[clamp(1rem,1.8vw,2rem)] font-extrabold tabular-nums">
+    <div className="flex gap-[1vw] font-extrabold tabular-nums" style={{ fontSize: "clamp(1rem, 2vw, 2rem)" }}>
       {(["blue", "red"] as const).map((t) => (
-        <div key={t} className="rounded-2xl px-4 py-1 border-2 bg-[#0b1020]" style={{ borderColor: TEAM[t].colour, color: TEAM[t].colour }}>
-          {TEAM[t].name} {teamScore(t)}
+        <div key={t} className="rounded-full flex items-center gap-[1vw] pl-[1.4vw] pr-[0.5vw] py-[0.5vh]" style={{ background: TEAM_TONES[t].bg }}>
+          {TEAM_TONES[t].name}
+          <span className="rounded-full px-[1vw]" style={{ background: BRAND.navy, fontSize: "1.15em" }}>{teamScore(t)}</span>
         </div>
       ))}
     </div>
@@ -452,17 +454,17 @@ export function TabletQuestionsAnswersHost({ content, sessionId }: { content: QA
     });
     const hardest = [...results].filter((r) => r.n > 0).sort((x, y) => x.right / x.n - y.right / y.n)[0];
     return (
-      <div className="h-screen w-full bg-stage flex flex-col items-center p-8 pb-24 gap-5 overflow-hidden">
-        <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">{content.title || "Questions & Answers"} · Results</div>
+      <div className="h-screen w-full bg-stage flex flex-col items-center px-[6vw] pt-[12vh] pb-24 gap-[3vh] overflow-hidden">
+        <ActivityTag kind="quiz">{content.title || "Blue v Red"} · Results</ActivityTag>
         {scores}
-        <div className="w-full max-w-4xl flex-1 min-h-0 overflow-hidden space-y-2">
+        <div className="w-full max-w-5xl flex-1 min-h-0 overflow-hidden grid content-start gap-[1.4vh]">
           {results.map(({ q, n, right }, i) => (
-            <div key={q.id} className="flex items-center gap-3">
-              <div className="w-10 text-right font-bold text-muted-foreground">{i + 1}</div>
-              <div className="flex-1 h-8 rounded-full bg-foreground/10 overflow-hidden">
-                <div className="h-full bg-[color:var(--success)]" style={{ width: `${pct(right, n)}%` }} />
+            <div key={q.id} className="flex items-center gap-[1.2vw]" style={{ fontSize: "clamp(0.95rem, 1.6vw, 1.6rem)" }}>
+              <BlobMark bg={BRAND.navy3} fg={BRAND.ink}>{i + 1}</BlobMark>
+              <div className="flex-1 rounded-full overflow-hidden" style={{ height: "clamp(16px, 3vh, 32px)", background: BRAND.navy2 }}>
+                <div className="h-full rounded-full" style={{ width: `${pct(right, n)}%`, background: BRAND.right }} />
               </div>
-              <div className="w-48 tabular-nums font-bold">{pct(right, n)}% right ({n})</div>
+              <div className="w-[11em] tabular-nums font-bold">{pct(right, n)}% right ({n})</div>
             </div>
           ))}
         </div>
@@ -476,37 +478,44 @@ export function TabletQuestionsAnswersHost({ content, sessionId }: { content: QA
   const right = answered.filter((r) => isCorrect(q, r.data.answer)).length;
   const opts = (q.options ?? []).map((o, i) => ({ o, i })).filter((x) => x.o.trim());
   return (
-    <div className="h-screen w-full bg-stage flex flex-col items-center p-8 pb-24 gap-6 overflow-hidden">
-      <div className="w-full flex items-center justify-between gap-4 flex-wrap">
-        <div className="text-sm uppercase tracking-[0.3em] text-muted-foreground">Question {step.index + 1} of {questions.length}</div>
-        {scores}
-      </div>
-      <div className="text-[clamp(1.8rem,4vw,4.5rem)] font-extrabold text-center max-w-6xl leading-tight whitespace-pre-line">{q.prompt}</div>
+    <div className="h-screen w-full bg-stage flex flex-col items-center px-[6vw] pt-[12vh] pb-24 gap-[3vh] overflow-hidden">
+      <ActivityTag kind="quiz">Blue v Red · Question {step.index + 1} of {questions.length}</ActivityTag>
+      <div className="absolute z-10" style={{ right: "max(2.4vmin, 12px)", top: "max(2.4vmin, 12px)" }}>{scores}</div>
+      <div className="font-extrabold text-center max-w-6xl leading-tight whitespace-pre-line" style={{ fontSize: "clamp(1.8rem, 4vw, 4.5rem)", textWrap: "balance" }}>{q.prompt}</div>
       {q.kind === "multiple_choice" && (
-        <div className="grid grid-cols-2 gap-4 w-full max-w-5xl">
+        <div className="grid grid-cols-2 gap-[1.6vw] w-full max-w-6xl">
           {opts.map(({ o, i }) => {
             const n = answered.filter((r) => r.data.answer === String(i)).length;
             const isRight = q.correct_index === i;
+            const tone = optionTone(i);
             return (
-              <div key={i} className={`relative rounded-2xl border-2 bg-[#0b1020] px-5 py-4 text-[clamp(1rem,2vw,2rem)] font-bold overflow-hidden ${step.revealed ? (isRight ? "border-[color:var(--success)]" : "border-border opacity-60") : "border-[color:var(--cyan)]/50"}`}>
-                {step.revealed && <div className="absolute inset-y-0 left-0 bg-[color:var(--success)]/20" style={{ width: `${pct(n, answered.length)}%` }} />}
-                <div className="relative flex justify-between gap-3"><span>{o}</span>{step.revealed && <span className="tabular-nums">{n}</span>}</div>
+              <div key={i} className="relative rounded-[1.6vw] overflow-hidden flex items-center gap-[1.2vw] px-[1.6vw] py-[1.8vh] font-bold"
+                style={{
+                  background: tone.bg, color: tone.fg, fontSize: "clamp(1rem, 2vw, 2rem)",
+                  opacity: step.revealed && !isRight ? 0.4 : 1,
+                  boxShadow: step.revealed && isRight ? `0 0 0 6px ${BRAND.right}` : "none",
+                }}>
+                <BlobMark bg="rgba(255,255,255,0.92)" fg={BRAND.navy}>{step.revealed && isRight ? "✓" : letter(i)}</BlobMark>
+                <span className="flex-1 min-w-0">{o}</span>
+                {step.revealed && <span className="tabular-nums font-extrabold rounded-full px-[0.8vw]" style={{ background: "rgba(2,24,65,0.35)", color: "#fff" }}>{n}</span>}
               </div>
             );
           })}
         </div>
       )}
-      {step.revealed && q.kind === "typed" && <div className="text-[clamp(1.4rem,3vw,3rem)] font-extrabold text-[color:var(--success)]">Answer: {q.answer}</div>}
-      <div className="text-[clamp(1.2rem,2.4vw,2.6rem)] font-extrabold tabular-nums">
+      {step.revealed && q.kind === "typed" && (
+        <div className="font-extrabold rounded-full px-[2vw] py-[1vh]" style={{ background: BRAND.right, color: BRAND.navy, fontSize: "clamp(1.4rem, 3vw, 3rem)" }}>✓ {q.answer}</div>
+      )}
+      <div className="font-extrabold tabular-nums" style={{ fontSize: "clamp(1.2rem, 2.4vw, 2.6rem)" }}>
         {step.revealed ? `${right} of ${answered.length} got it right (${pct(right, answered.length)}%)` : `${answered.length} answered`}
       </div>
       <div className="flex gap-3">
         {!step.revealed ? (
-          <Button onClick={() => go({ index: step.index, revealed: true })} className="h-14 px-10 text-lg uppercase tracking-widest font-extrabold">Reveal the answer</Button>
+          <BrandButton onClick={() => go({ index: step.index, revealed: true })}>Reveal the answer</BrandButton>
         ) : (
-          <Button onClick={() => go({ index: step.index + 1, revealed: false })} className="h-14 px-10 text-lg uppercase tracking-widest font-extrabold">
+          <BrandButton onClick={() => go({ index: step.index + 1, revealed: false })}>
             {step.index + 1 >= questions.length ? "Show the results" : "Next question →"}
-          </Button>
+          </BrandButton>
         )}
       </div>
     </div>
