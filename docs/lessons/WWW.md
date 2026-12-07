@@ -12,6 +12,31 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 
 ---
 
+## The Jigsaw: Keeping Children Safe (PWS1 Session 5)
+
+- **Built:** 7 December 2026
+- **For:** the same Level 1 adult group as Duty Day. Tablets or phones, no whiteboard tables, printing yes.
+- **Length:** 84 minutes, 21 steps.
+- **Source:** "PWS1 Healthy Safe & Well Session 5.pptx". Kept: its definition, four forms of abuse, signs, how schools keep children safe, what to do, its Wordwall (97227285) and two Edpuzzle videos. Dropped: the wordsearch and the first video.
+- **Files:** [pws1-safeguarding-jigsaw.sql](pws1-safeguarding-jigsaw.sql); pack at `public/lessons/pws1-safeguarding/printables.pdf` (tutor sheet, ranking cards, saw/guessing sheet, record of concern).
+- **Corrected from the deck:** KCSIE 2025 to 2026; "safeguarding officer" to "designated safeguarding lead"; added never promise secrecy and no leading questions.
+
+### WWW in the build
+
+- **Mostly talk and paper**, after Clark said the lessons leaned too much on the app: think-pair-share, could-it-be-something-else, diamond nine, saw v guessing, role play, take a side, then a written record checked by a partner.
+- **No activity used twice.** One vote (with the same question answered at the end), one Wordwall, one word cloud, one wheel, one question round. The two videos have different watching tasks.
+- **Thinking climbs:** name the forms and signs, analyse alternative explanations, judge a response, write the record.
+- **Safe for the room:** one made-up child, nothing asks about real experiences, a step-out rule and helpline at the start.
+
+### Even better if (build)
+
+- Watch both Edpuzzle videos before teaching: the second has no public title to check against.
+- The Wordwall still says "peer-on-peer abuse"; the current term is child-on-child (in the tutor note).
+
+### WWW in the room
+
+-
+
 ## Duty Day: Keeping Children Healthy, Safe and Well (PWS1 Session 4)
 
 - **Built:** 4 December 2026

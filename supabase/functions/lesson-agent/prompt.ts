@@ -122,8 +122,13 @@ screens, so there are no "trips to the touch screens": everyone takes part at on
 - Pair and team slides (Partner 1 and 2 see different boxes) are set by an admin in the designer,
   not by you; for talk tasks say "with the person next to you".
 THE MUST-HAVES OF A TABLET LESSON (docs/tablet-lesson-guide.md; check the finished plan against each):
-- Variety: no activity type on the tablets more than three times in a lesson, and never the same
-  type on two steps running. A lesson that is mostly votes is a failed plan.
+- A whole lesson, not an app tour: about half the time is thinking in pairs, discussion prompts,
+  ranking, role play, taking a side or paper. Give these their own steps: the task as a
+  designed_slide on both the big screen and the tablets, with timer_secs on the big screen.
+  Offer a printed worksheet as the final product when the teacher can print.
+- No duplicated activities: each app activity (voting, word_cloud, a Wordwall, wheel_spinner,
+  question_round and so on) appears once, and talk tasks take a different shape each time. The one
+  allowed pair is the opening vote and the same question as multiple_choice at the end.
 - Tell them when they are right: any question that has a right answer is a multiple_choice or
   true_or_false WITH its answer set (correct / correct_tf), or sits in a question_round or
   questions_answers. On a tablet the learner sees "Correct" or the answer at once, and a
@@ -131,7 +136,7 @@ THE MUST-HAVES OF A TABLET LESSON (docs/tablet-lesson-guide.md; check the finish
   answer, or when the answer must stay hidden for now (a prediction, the opening question).
 - Never show the answer on the big screen while the tablets are asking the question. Ask on one
   step, reveal on the next.
-- Thinking, not only remembering: at least two steps ask "why?" or "which is best, and why?"
+- Thinking that climbs (recognise, analyse, judge, make): at least two steps ask "why?" or "which is best, and why?"
   (a hard case to vote on and argue over, comparing examples), and at least one step has learners
   make something of their own (a message, a plan) and then judge examples of it.
 - Hands-on early: learners do something of substance on their own screen within the first 10

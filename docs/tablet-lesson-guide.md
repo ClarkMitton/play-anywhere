@@ -6,15 +6,16 @@ The lesson builder (`/admin/agent`) follows the same list: it is written into `s
 
 ## The must-haves
 
-1. **Every screen gives the learner something to do.** A vote, a word, an answer, a tap, a talk prompt. Never "look at the big screen".
-2. **Variety.** No activity type more than three times in a lesson, and never the same type on two steps running. Different activities on one of our own activity pages count separately.
-3. **Tell them when they are right.** A question with a right answer has its answer set, so the learner sees "Correct" or the answer straight away. Use a plain vote only when there is no right answer, or when the answer must stay hidden for now (a prediction, the opening question).
-4. **Ask, then reveal.** The answer is never on the big screen while the tablets are still asking. Ask on one step, show the answer on the next.
-5. **Thinking, not only remembering.** At least two steps ask "why?" or "which is best, and why?", and at least one step has learners make something of their own and then judge examples of it.
-6. **Hands-on in the first 10 minutes.** Nothing saved up for the end.
-7. **No more than two read-only screens running.** A read-only screen always carries a talk prompt.
-8. **Pictures on the tablets only when learners must look closely.** Every other picture is on the big screen only: 40 phones each download their own copy.
-9. **Start and end with the same question.** A vote near the start with the answer hidden, the same question with its answer at the end. With the confidence question in the waiting room and at End, learners and the tutor see how far the class has come.
+1. **A whole lesson, not an app tour.** About half the time is away from the screen: thinking in pairs, discussion prompts, ranking, role play, taking a side, paper. These get their own steps, with the prompt on the tablet and a timer on the big screen. A printed worksheet to finish is welcome.
+2. **Every screen gives the learner something to do.** A vote, a word, an answer, a tap, a talk prompt. Never "look at the big screen".
+3. **No duplicated activities.** Each app activity (vote, word cloud, matching game, wheel, question round...) appears once. Talk tasks take a different shape each time. The one allowed pair is the opening vote and the same question, with its answer, at the end.
+4. **Tell them when they are right.** A question with a right answer has its answer set, so the learner sees "Correct" or the answer straight away. Use a plain vote only when there is no right answer, or when the answer must stay hidden for now (a prediction, the opening question).
+5. **Ask, then reveal.** The answer is never on the big screen while the tablets are still asking. Ask on one step, show the answer on the next.
+6. **Thinking that climbs.** The lesson moves from recognising, to analysing, to judging, to making. At least two steps ask "why?" or "which is best, and why?", and it ends with learners making something of their own and checking it against criteria.
+7. **Hands-on in the first 10 minutes.** Nothing saved up for the end.
+8. **No more than two read-only screens running.** A read-only screen always carries a talk prompt.
+9. **Pictures on the tablets only when learners must look closely.** Every other picture is on the big screen only: 40 phones each download their own copy.
+10. **Start and end with the same question.** A vote near the start with the answer hidden, the same question with its answer at the end. With the confidence question in the waiting room and at End, learners and the tutor see how far the class has come.
 
 ## What each activity is good for
 
@@ -36,4 +37,4 @@ The lesson builder (`/admin/agent`) follows the same list: it is written into `s
 
 Play it once on a phone as a learner, with the Host open on a second screen, and ask at each step: what am I doing, do I find out if I was right, and have I just done this same thing?
 
-Worked example: `docs/lessons/pws1-duty-day.sql` (version 2) and its notes in `docs/lessons/WWW.md`.
+Worked example: `docs/lessons/pws1-safeguarding-jigsaw.sql` and its notes in `docs/lessons/WWW.md`.
