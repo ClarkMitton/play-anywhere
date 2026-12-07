@@ -10,6 +10,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { sessionChannel } from "@/lib/realtime";
 import { pollSession, type SessionPoller } from "@/lib/sessionSync";
+import { slidePayload, slideState } from "@/lib/slideState";
 import { sounds } from "@/lib/audio";
 import { StatusDot } from "@/components/StatusDot";
 import { SlotRenderer, type SlotContent } from "@/components/SlotRenderer";
@@ -478,53 +479,14 @@ function HostScreen() {
 
   // ── Session actions ─────────────────────────────
 
-  // Word clouds on the three screens can carry different titles/prompts, so a
-  // key derived from each screen's own text would not match. Stamp one shared
-  // key (the slot id) onto every word_cloud so screens and Host agree.
-  const stampCloud = (c: SlotContent, id: string): SlotContent =>
-    (c as { type?: string })?.type === "word_cloud" ? ({ ...c, cloud_key: id } as SlotContent) : c;
-  const slotState = (s: SlotDef | undefined) =>
-    s
-      ? {
-          host: stampCloud(s.host_content, s.id),
-          screen1: stampCloud(s.screen1_content, s.id),
-          screen2: stampCloud(s.screen2_content, s.id),
-        }
-      : {
-          host: { type: "waiting" as const },
-          screen1: { type: "waiting" as const },
-          screen2: { type: "waiting" as const },
-        };
-
-  const initialState = (idx: number) => ({
-    slot: slotState(slots[idx]),
-    indices: { host: idx, screen1: idx, screen2: idx },
-    screen_delay_secs: slots[idx]?.screen_delay_secs ?? 0,
-    tablet_grouping: slots[idx]?.tablet_grouping ?? "everyone",
-  });
+  const initialState = (idx: number) => slideState(slots[idx], idx);
 
   // Tablets do not watch the session row; the Host tells them each new slide
   // on the session channel, with the rev so a late message is ignored.
   // (They also poll play_rev, so a missed message only delays them.)
   const tellTablets = (row: Partial<SessionRow> | null | undefined) => {
     if (!row || session?.mode !== "tablet") return;
-    void channelRef.current?.send({
-      type: "broadcast",
-      event: "slide",
-      payload: {
-        rev: row.rev,
-        status: row.status,
-        current_slot_index: row.current_slot_index,
-        screen1: row.state?.slot?.screen1 ?? null,
-        screen2: row.state?.slot?.screen2 ?? null,
-        host_type: (row.state?.slot?.host as { type?: string } | undefined)?.type ?? null,
-        grouping: row.state?.tablet_grouping ?? "everyone",
-        input_paused: !!row.state?.input_paused,
-        end_check: !!row.state?.end_check,
-        lobby_game: (row.state as { lobby_game?: string } | undefined)?.lobby_game ?? "star",
-        lobby_round: (row.state as { lobby_round?: number } | undefined)?.lobby_round ?? 0,
-      },
-    });
+    void channelRef.current?.send({ type: "broadcast", event: "slide", payload: slidePayload(row) });
   };
   const SLIDE_COLS = "rev, status, current_slot_index, state" as "status, current_slot_index, state";
 
@@ -685,12 +647,8 @@ function HostScreen() {
         status: "active",
         ended_at: null,
         current_slot_index: 0,
-        state: {
-          slot: slotState(next[0]),
-          indices: { host: 0, screen1: 0, screen2: 0 },
-          screen_delay_secs: 0,
-          tablet_grouping: next[0]?.tablet_grouping ?? "everyone",
-        } as never,
+        // A handover starts its first slide with no touch screen delay.
+        state: { ...slideState(next[0], 0), screen_delay_secs: 0 } as never,
       })
       .eq("id", session.id)
       .select(SLIDE_COLS)

@@ -1209,7 +1209,7 @@ function QuestionRendererTS2({ content, sessionId, slotId, screen = "screen2" }:
   const handleSubmit = async () => {
     if (answer === null || !sessionId || submitting) return;
     setSubmitting(true);
-    const r = await submitResponse({ tablet, sessionId, slotId, screen, type: "question", data: { type: content.type, answer, questionId: content.id ?? "unknown" } });
+    const r = await submitResponse({ tablet, sessionId, slotId, screen, type: "question", data: { type: content.type, answer, questionId: content.id ?? "unknown", key: questionKey(content) } });
     setSubmitting(false);
     if (r !== "ok") { toast.error(sendMessage(r) ?? ""); return; }
     setSubmitted(true);
@@ -1263,7 +1263,7 @@ type ResponseRow = {
   id?: string;
   screen_role?: string;
   participant_id?: string | null;
-  response_data: { answer: number | string; thoughts?: string[]; qIndex?: number; round?: string };
+  response_data: { answer: number | string; thoughts?: string[]; qIndex?: number; round?: string; key?: string };
 };
 
 /** Short stable tag for a piece of content, so answers to one activity are not mixed with another's. */
@@ -1273,55 +1273,72 @@ function contentKey(text: string): string {
   return (h >>> 0).toString(36);
 }
 
+/** Which single question an answer belongs to. From the words only: the Host and learner copies may differ in the rest. */
+function questionKey(content: QuestionContent): string {
+  const c = content as { type: string; text?: string };
+  return contentKey(`question|${c.type}|${(c.text ?? "").trim()}`);
+}
+
 function QuestionRendererHost({ content, sessionId }: { content: QuestionContent; sessionId?: string }) {
-  const [revealed, setRevealed] = useState(false);
-  const [responseCount, setResponseCount] = useState(0);
-  const [responses, setResponses] = useState<ResponseRow[]>([]);
-  const revealedRef = useRef(revealed);
-  useEffect(() => { revealedRef.current = revealed; }, [revealed]);
+  const key = questionKey(content);
+  // What has been loaded is tagged with its question, so the next slide never
+  // shows the last one's count or reveal.
+  const [answers, setAnswers] = useState<{ key: string; rows: ResponseRow[] }>({ key, rows: [] });
+  const [revealedKey, setRevealedKey] = useState<string | null>(null);
+  const rows = answers.key === key ? answers.rows : [];
+  const revealed = revealedKey === key;
+  const keyRef = useRef(key);
+  keyRef.current = key;
+
+  // Adds rows for the question on screen, each once (the load and the live feed overlap).
+  const add = useCallback((incoming: ResponseRow[]) => {
+    setAnswers(prev => {
+      const have = prev.key === keyRef.current ? prev.rows : [];
+      const ids = new Set(have.map(r => r.id));
+      const fresh = incoming.filter(r => r.response_data?.key === keyRef.current && !ids.has(r.id));
+      return { key: keyRef.current, rows: [...have, ...fresh] };
+    });
+  }, []);
+
+  const load = useCallback(async () => {
+    if (!sessionId) return;
+    const { data } = await supabase.from("responses").select("id,response_data,screen_role,participant_id,created_at")
+      .eq("session_id", sessionId).eq("response_type", "question").order("created_at");
+    add((data ?? []) as unknown as ResponseRow[]);
+  }, [sessionId, add]);
 
   useEffect(() => {
     if (!sessionId) return;
-    (async () => {
-      const { count } = await supabase.from("responses").select("id", { count: "exact" })
-        .eq("session_id", sessionId).eq("response_type", "question");
-      if (count !== null) setResponseCount(count);
-    })();
-
-    const respCh = supabase.channel(`qh-resp:${sessionId}`);
+    setRevealedKey(null);
+    void load();
+    const respCh = supabase.channel(`qh-resp:${sessionId}:${key}`);
     respCh.on("postgres_changes", { event: "INSERT", schema: "public", table: "responses", filter: `session_id=eq.${sessionId}` },
       (payload) => {
-        if ((payload.new as { response_type: string }).response_type === "question")
-          setResponseCount(c => c + 1);
+        const row = payload.new as ResponseRow & { response_type: string };
+        if (row.response_type === "question") add([row]);
       }).subscribe();
-
     return () => { supabase.removeChannel(respCh); };
-  }, [sessionId]);
+  }, [sessionId, key, load, add]);
 
-  // Listen for reveal trigger from phone remote.
+  // Reveal is controlled here on the Host screen, or from the phone remote.
+  const handleReveal = useCallback(async () => {
+    if (!sessionId) return;
+    const asked = keyRef.current;
+    await load();
+    sounds.questionReveal();
+    setRevealedKey(asked);
+  }, [sessionId, load]);
+
+  const revealedRef = useRef(revealed);
+  revealedRef.current = revealed;
   useEffect(() => {
     if (!sessionId) return;
     const revCh = supabase.channel(`qh-rev:${sessionId}`, { config: { broadcast: { self: true } } });
-    revCh.on("broadcast", { event: "reveal" }, async () => {
-      if (revealedRef.current) return;
-      const { data } = await supabase.from("responses").select("id,response_data,screen_role,participant_id,created_at").order("created_at")
-        .eq("session_id", sessionId).eq("response_type", "question").order("created_at");
-      setResponses((data ?? []) as unknown as ResponseRow[]);
-      sounds.questionReveal();
-      setRevealed(true);
+    revCh.on("broadcast", { event: "reveal" }, () => {
+      if (!revealedRef.current) void handleReveal();
     }).subscribe();
     return () => { supabase.removeChannel(revCh); };
-  }, [sessionId]);
-
-  // Reveal is controlled here on the Host screen.
-  const handleReveal = async () => {
-    if (!sessionId) return;
-    const { data } = await supabase.from("responses").select("id,response_data,screen_role,participant_id,created_at").order("created_at")
-      .eq("session_id", sessionId).eq("response_type", "question").order("created_at");
-    setResponses((data ?? []) as unknown as ResponseRow[]);
-    sounds.questionReveal();
-    setRevealed(true);
-  };
+  }, [sessionId, handleReveal]);
 
   if (!revealed) {
     const text = (content as { text?: string }).text;
@@ -1331,14 +1348,14 @@ function QuestionRendererHost({ content, sessionId }: { content: QuestionContent
         {text && <div className="text-2xl md:text-4xl font-bold text-center max-w-2xl">{text}</div>}
         <div>
           <div className="text-xs uppercase tracking-widest text-muted-foreground mb-1 text-center">Responses</div>
-          <div className="text-8xl font-extrabold text-glow">{responseCount}</div>
+          <div className="text-8xl font-extrabold text-glow">{rows.length}</div>
         </div>
         <div className="flex gap-2">
           <span className="w-2 h-2 rounded-full bg-[color:var(--cyan)] animate-pulse" />
           <span className="w-2 h-2 rounded-full bg-[color:var(--cyan)] animate-pulse [animation-delay:200ms]" />
           <span className="w-2 h-2 rounded-full bg-[color:var(--cyan)] animate-pulse [animation-delay:400ms]" />
         </div>
-        <Button onClick={handleReveal} disabled={responseCount === 0}
+        <Button onClick={handleReveal} disabled={rows.length === 0}
           className="h-16 px-12 text-xl uppercase tracking-widest font-extrabold disabled:opacity-30">
           Reveal Results
         </Button>
@@ -1347,7 +1364,7 @@ function QuestionRendererHost({ content, sessionId }: { content: QuestionContent
   }
 
   // A single question is answered on Touch Screen 2 only.
-  return <QuestionResults content={content} responses={responses} screens={["screen2"]} />;
+  return <QuestionResults content={content} responses={rows} screens={["screen2"]} />;
 }
 
 const SCREEN_NAMES: Record<string, string> = { screen1: "Screen 1", screen2: "Screen 2" };

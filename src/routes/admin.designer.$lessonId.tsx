@@ -2526,47 +2526,46 @@ function ContentTypeForm({
     }
 
     case "whiteboard":
-      {
-        return (
-          <div className="space-y-3">
-            <div className="space-y-1.5">
-              <Label className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                Title (optional)
-              </Label>
-              <Input
-                value={String(content.title ?? "")}
-                onChange={(e) => onChange({ title: e.target.value })}
-                placeholder="e.g. Sketch your answer"
-                className="h-8 text-xs bg-background/60 border-border focus-visible:border-[color:var(--cyan)]"
-              />
-            </div>
-            <FileUploadField
-              label="Picture to draw on (optional)"
-              accept="image/png,image/jpeg,image/webp"
-              currentFileName={content.file_name ? String(content.file_name) : undefined}
-              lessonId={lessonId}
-              maxSizeMb={50}
-              onUpload={(u, file_name) => onChange({ image_url: u, file_name })}
+      return (
+        <div className="space-y-3">
+          <div className="space-y-1.5">
+            <Label className="text-[10px] uppercase tracking-widest text-muted-foreground">
+              Title (optional)
+            </Label>
+            <Input
+              value={String(content.title ?? "")}
+              onChange={(e) => onChange({ title: e.target.value })}
+              placeholder="e.g. Sketch your answer"
+              className="h-8 text-xs bg-background/60 border-border focus-visible:border-[color:var(--cyan)]"
             />
-            {content.image_url ? (
-              <button
-                type="button"
-                onClick={() => onChange({ image_url: "", file_name: "" })}
-                className="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-destructive"
-              >
-                Remove picture
-              </button>
-            ) : null}
-            <p className="text-[10px] text-muted-foreground">
-              Free-draw canvas on the touch screens, with colours, brush sizes and clear. Each
-              screen draws on its own copy. Learners press Send to big screen to show their
-              drawing on the Host, labelled Screen 1 or Screen 2. Put the whiteboard on the Host
-              too (use Mirror) so the drawings have somewhere to appear.
-            </p>
           </div>
-        );
-      }
+          <FileUploadField
+            label="Picture to draw on (optional)"
+            accept="image/png,image/jpeg,image/webp"
+            currentFileName={content.file_name ? String(content.file_name) : undefined}
+            lessonId={lessonId}
+            maxSizeMb={50}
+            onUpload={(u, file_name) => onChange({ image_url: u, file_name })}
+          />
+          {content.image_url ? (
+            <button
+              type="button"
+              onClick={() => onChange({ image_url: "", file_name: "" })}
+              className="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-destructive"
+            >
+              Remove picture
+            </button>
+          ) : null}
+          <p className="text-[10px] text-muted-foreground">
+            Free-draw canvas on the touch screens, with colours, brush sizes and clear. Each
+            screen draws on its own copy. Learners press Send to big screen to show their
+            drawing on the Host, labelled Screen 1 or Screen 2. Put the whiteboard on the Host
+            too (use Mirror) so the drawings have somewhere to appear.
+          </p>
+        </div>
+      );
 
+    case "quiz_buzzer":
       return (
         <div className="space-y-3">
           <QuizQuestionsEditor

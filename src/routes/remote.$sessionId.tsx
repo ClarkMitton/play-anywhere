@@ -17,6 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { sessionChannel } from "@/lib/realtime";
 import { Button } from "@/components/ui/button";
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { slidePayload, slideState } from "@/lib/slideState";
 
 
 export const Route = createFileRoute("/remote/$sessionId")({
@@ -122,22 +123,11 @@ function RemotePage() {
       if (lessonId) {
         const { data: sl } = await supabase
           .from("slots")
-          .select("id, order_index, screen_delay_secs, host_content, screen1_content, screen2_content")
+          .select("id, order_index, screen_delay_secs, tablet_grouping, host_content, screen1_content, screen2_content" as "id, order_index, screen_delay_secs, host_content, screen1_content, screen2_content")
           .eq("lesson_id", lessonId)
           .is("session_id", null)
           .order("order_index");
-        // Same shared word-cloud key the Host stamps, so screens and Host agree.
-        const stamp = (c: ContentDef, id: string): ContentDef =>
-          c?.type === "word_cloud" ? { ...c, cloud_key: id } : c;
-        if (!cancelled && sl)
-          setSlots(
-            (sl as unknown as SlotRow[]).map((r) => ({
-              ...r,
-              host_content: stamp(r.host_content, r.id),
-              screen1_content: stamp(r.screen1_content, r.id),
-              screen2_content: stamp(r.screen2_content, r.id),
-            })),
-          );
+        if (!cancelled && sl) setSlots(sl as unknown as SlotRow[]);
       }
     })();
     return () => {
@@ -236,28 +226,27 @@ function RemotePage() {
     [session, slots, busy],
   );
 
+  // Moves every screen to a slide, writing what the Host would write and telling
+  // tablets straight away (they do not watch the session row).
+  const goTo = async (index: number, extra: { status?: "active" } = {}) => {
+    if (!session) return;
+    const { data } = await supabase
+      .from("sessions")
+      .update({ ...extra, current_slot_index: index, state: slideState(slots[index], index) as never })
+      .eq("id", session.id)
+      .select("rev, status, current_slot_index, state" as "status, current_slot_index, state")
+      .single();
+    if (data && session.mode === "tablet")
+      void channelRef.current?.send({ type: "broadcast", event: "slide", payload: slidePayload(data as never) });
+  };
+
   const moveAll = useCallback(
     async (delta: number) => {
       if (!session || slots.length === 0 || busy) return;
       const cur = Math.max(currentIndex("host"), currentIndex("screen1"), currentIndex("screen2"));
       const next = Math.max(0, Math.min(slots.length - 1, cur + delta));
-      const slot = slots[next];
       setBusy(true);
-      await supabase
-        .from("sessions")
-        .update({
-          current_slot_index: next,
-          state: {
-            slot: {
-              host: slot.host_content,
-              screen1: slot.screen1_content,
-              screen2: slot.screen2_content,
-            },
-            indices: { host: next, screen1: next, screen2: next },
-            screen_delay_secs: slot.screen_delay_secs ?? 0,
-          } as never,
-        })
-        .eq("id", session.id);
+      await goTo(next);
       setBusy(false);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -277,24 +266,8 @@ function RemotePage() {
 
   const launchSession = useCallback(async () => {
     if (!session || slots.length === 0 || busy) return;
-    const slot = slots[0];
     setBusy(true);
-    await supabase
-      .from("sessions")
-      .update({
-        status: "active",
-        current_slot_index: 0,
-        state: {
-          slot: {
-            host: slot.host_content,
-            screen1: slot.screen1_content,
-            screen2: slot.screen2_content,
-          },
-          indices: { host: 0, screen1: 0, screen2: 0 },
-          screen_delay_secs: slot.screen_delay_secs ?? 0,
-        } as never,
-      })
-      .eq("id", session.id);
+    await goTo(0, { status: "active" });
     setBusy(false);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, slots, busy]);
