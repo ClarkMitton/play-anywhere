@@ -20,6 +20,7 @@ import { cleanReport, isActivityPage } from "@/lib/activityReport";
 import { TabletHazardHotspots, TabletQuestionsAnswers, TabletQuestionsAnswersHost, TabletSpotDifference } from "@/components/TabletActivities";
 import { latestPerLearner, sendMessage, submitResponse, TEAM, useHostClass, useTablet } from "@/lib/tablet";
 import { TabletThanks } from "@/components/TabletScreens";
+import { ScreendLogo } from "@/components/ScreendLogo";
 import { ActivityTag, AnswerButton, BlobMark, BrandButton, BRAND, HeroPanel, letter, optionTone, WaitDots } from "@/components/BrandKit";
 
 // ─────────────────────────────────────────────
@@ -613,8 +614,9 @@ function Waiting({ screen }: { screen: "host" | "screen1" | "screen2" }) {
   return (
     <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-10">
       <HeroPanel>
-        <div className="font-bold uppercase" style={{ color: BRAND.amber, letterSpacing: "0.09em", fontSize: "clamp(0.8rem, 1.9vmin, 1.2rem)" }}>{label}</div>
-        <div className="font-extrabold leading-tight" style={{ fontSize: "clamp(2.2rem, 8vmin, 5rem)" }}>Standing by</div>
+        <ScreendLogo size="clamp(1.4rem, 5vmin, 3.2rem)" />
+        <div className="font-bold uppercase mt-[1vmin]" style={{ color: BRAND.amber, letterSpacing: "0.09em", fontSize: "clamp(0.8rem, 1.9vmin, 1.2rem)" }}>{label}</div>
+        <div className="font-extrabold leading-tight" style={{ fontSize: "clamp(2rem, 7vmin, 4.4rem)" }}>Standing by</div>
         <WaitDots />
       </HeroPanel>
     </div>

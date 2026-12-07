@@ -19,6 +19,7 @@
 // thumbnail.
 
 import { useEffect, type CSSProperties, type ReactNode } from "react";
+import { ScreendLogo } from "@/components/ScreendLogo";
 
 export const LOOKS = ["clean", "paper", "bold", "calm", "night"] as const;
 export const LAYOUTS = ["cover", "split", "steps", "statement", "compare", "question"] as const;
@@ -96,6 +97,9 @@ const CSS = `
 .ds-cover .t { left: 6cqw; top: 0; bottom: 0; width: 46cqw; color: var(--ink); gap: 1.8cqw; }
 .ds-cover.noimg .t { width: 70cqw; }
 .ds-cover .k { color: var(--amber); margin-left: 0; }
+/* The SCREEN'D logo sits above the title on covers (the lesson's first slide). */
+.ds .brand { align-self: flex-start; margin: 0 0 1.2cqw -1.2cqw; background: #021841; border-radius: 99px; padding: .7cqw 1.6cqw .7cqw 1cqw; }
+.ds-tall .brand { margin: 0 0 2cqw -2cqw; padding: 1.4cqw 3cqw 1.4cqw 2cqw; }
 .ds-cover p { font-size: 2.4cqw; }
 .ds-cover .ring { right: 3cqw; top: 9%; width: 44cqw; height: 82%; }
 /* split and question */
@@ -259,7 +263,7 @@ export function DesignedSlideCard({ content: c, tall = false, className = "" }: 
         {paper && <div className="ds-card" />}
         <div className="stack">
           {img && <Photo url={img} />}
-          <div className="t">{kicker}<h3>{c.title}</h3>{body}</div>
+          <div className="t">{shape === "cover" && <div className="brand"><ScreendLogo layout="inline" size="5.6cqw" /></div>}{kicker}<h3>{c.title}</h3>{body}</div>
           {shape === "question" && !img && <Bulb />}
         </div>
       </div>
@@ -279,7 +283,7 @@ export function DesignedSlideCard({ content: c, tall = false, className = "" }: 
       return frame(
         <>
           {img && <Photo url={img} />}
-          <div className="t">{kicker}<h3>{c.title}</h3>{c.text && <p>{c.text}</p>}</div>
+          <div className="t"><div className="brand"><ScreendLogo layout="inline" size="2.9cqw" /></div>{kicker}<h3>{c.title}</h3>{c.text && <p>{c.text}</p>}</div>
         </>,
         img ? "" : "noimg",
       );

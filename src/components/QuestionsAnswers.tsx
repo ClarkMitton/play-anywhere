@@ -167,13 +167,13 @@ export function QuestionsAnswersRenderer({ content, screen, sessionId, slotId }:
       )}
       <div className="grid grid-cols-2 gap-[2vw] flex-1 min-h-0">{team("blue")}{team("red")}</div>
       {!finished && (
-        <div className="flex items-center justify-between gap-4">
-          <p role="status" className="text-muted-foreground font-semibold" style={{ fontSize: "clamp(0.9rem, 1.6vw, 1.4rem)" }}>
-            {revealed ? "Both teams have answered." : "Next opens when both teams have answered."}
-          </p>
+        <div className="flex flex-col items-center gap-[1vh]">
           <BrandButton disabled={!revealed} onClick={() => publish({ ...current.current, index: current.current.index + 1 })}>
             {state.index + 1 >= questions.length ? "Show the final score" : "Next question →"}
           </BrandButton>
+          <p role="status" className="text-muted-foreground font-semibold" style={{ fontSize: "clamp(0.9rem, 1.6vw, 1.4rem)" }}>
+            {revealed ? "Both teams have answered." : "Next opens when both teams have answered."}
+          </p>
         </div>
       )}
     </section>

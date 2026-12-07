@@ -29,6 +29,7 @@ import { EndCheckHost, TabletLobby, TabletPanel, useRoster } from "@/components/
 import { QRCodeSVG } from "qrcode.react";
 
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { ScreendCorner } from "@/components/ScreendLogo";
 
 export const Route = createFileRoute("/host")({
   head: () => ({
@@ -232,6 +233,12 @@ function SlotNavBar({
 /** Quiet looping track under a lesson. Stands aside while a clip or sound file plays. */
 const AMBIENT_VOLUME = 0.22;
 const MEDIA_TYPES = new Set(["youtube", "video", "audio"]);
+
+/** A designed cover carries the full logo itself, so it gets no corner mark. */
+function isCoverSlide(c: unknown): boolean {
+  const x = c as { type?: string; layout?: string } | null | undefined;
+  return x?.type === "designed_slide" && x.layout === "cover";
+}
 
 function ambientUrlOf(notes: unknown): string | undefined {
   const u = (notes as { ambient_url?: unknown } | null)?.ambient_url;
@@ -930,6 +937,7 @@ Cancel: keep this lesson running until then.`,
             channel={channelRef.current ?? undefined}
             onMediaEnded={advanceAfterVideo}
           />
+          {!isCoverSlide(hostContent) && <ScreendCorner fixed={false} />}
         </div>
         {/* Bottom 40% — screen2 content */}
         <div
@@ -995,6 +1003,7 @@ Cancel: keep this lesson running until then.`,
             onMediaEnded={advanceAfterVideo}
           />
         </HostClassContext.Provider>
+        {!isCoverSlide(content) && <ScreendCorner />}
         {/* Floating slot navigation bar */}
         <div className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-50 ${inPreview ? "hidden" : ""}`}>
           <SlotNavBar
