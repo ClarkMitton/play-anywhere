@@ -20,13 +20,13 @@ import { cleanReport, isActivityPage } from "@/lib/activityReport";
 import { TabletHazardHotspots, TabletQuestionsAnswers, TabletQuestionsAnswersHost, TabletSpotDifference } from "@/components/TabletActivities";
 import { latestPerLearner, sendMessage, submitResponse, TEAM, useHostClass, useTablet } from "@/lib/tablet";
 import { TabletThanks } from "@/components/TabletScreens";
-import { ActivityTag, AnswerButton, BlobMark, BrandButton, BRAND, letter, optionTone } from "@/components/BrandKit";
+import { ActivityTag, AnswerButton, BlobMark, BrandButton, BRAND, HeroPanel, letter, optionTone, WaitDots } from "@/components/BrandKit";
 
 // ─────────────────────────────────────────────
 // CONFETTI — celebratory burst (wheel result, confidence improvement)
 // ─────────────────────────────────────────────
 
-const CONFETTI_COLORS = ["var(--cyan)", "var(--orange)", "var(--success)", "oklch(0.82 0.18 80)", "oklch(0.72 0.18 300)"];
+const CONFETTI_COLORS = ["#1b4fb5", "#f44614", "#fd9404", "#c4307d", "#ffd30c"];
 
 function Confetti({ count = 44 }: { count?: number }) {
   const pieces = useMemo(
@@ -593,12 +593,14 @@ function TitleBox({ text, small = false }: { text: string; small?: boolean }) {
   const len = text.length;
   const vw = (len > 60 ? 2.6 : len > 40 ? 3.4 : len > 20 ? 4.4 : 5.5) * (small ? 0.8 : 1);
   return (
-    <h2
-      className="shrink-0 max-w-[92vw] rounded-2xl border-4 border-[color:var(--cyan)] bg-black/50 px-[2.5vw] py-[1.2vh] text-center font-extrabold leading-tight text-glow whitespace-pre-line"
-      style={{ fontSize: `clamp(1.25rem, ${vw}vw, 5rem)`, color: "var(--cyan)" }}
-    >
-      {text}
-    </h2>
+    <div className="shrink-0 max-w-[92vw] flex flex-col items-center gap-[1.2vh]">
+      <h2 className="text-center font-extrabold leading-tight whitespace-pre-line"
+        style={{ fontSize: `clamp(1.25rem, ${vw}vw, 5rem)`, color: BRAND.ink, textWrap: "balance" }}>
+        {text}
+      </h2>
+      {/* An amber stroke under the title, in place of the old glowing box. */}
+      <span aria-hidden="true" className="block rounded-full" style={{ width: "min(14vw, 9rem)", height: "clamp(5px, 0.8vh, 10px)", background: BRAND.amber }} />
+    </div>
   );
 }
 
@@ -610,13 +612,11 @@ function Waiting({ screen }: { screen: "host" | "screen1" | "screen2" }) {
   const label = screen === "host" ? "Host" : screen === "screen1" ? "Touch Screen 1" : "Touch Screen 2";
   return (
     <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-10">
-      <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--cyan)] mb-6 animate-float-glow">{label}</div>
-      <div className="text-5xl md:text-7xl font-extrabold text-glow text-center max-w-3xl">Standing by</div>
-      <div className="mt-8 flex gap-2">
-        <span className="w-2 h-2 rounded-full bg-[color:var(--cyan)] animate-pulse" />
-        <span className="w-2 h-2 rounded-full bg-[color:var(--cyan)] animate-pulse [animation-delay:200ms]" />
-        <span className="w-2 h-2 rounded-full bg-[color:var(--cyan)] animate-pulse [animation-delay:400ms]" />
-      </div>
+      <HeroPanel>
+        <div className="font-bold uppercase" style={{ color: BRAND.amber, letterSpacing: "0.09em", fontSize: "clamp(0.8rem, 1.9vmin, 1.2rem)" }}>{label}</div>
+        <div className="font-extrabold leading-tight" style={{ fontSize: "clamp(2.2rem, 8vmin, 5rem)" }}>Standing by</div>
+        <WaitDots />
+      </HeroPanel>
     </div>
   );
 }
@@ -631,13 +631,12 @@ function Waiting({ screen }: { screen: "host" | "screen1" | "screen2" }) {
 function SubmittedState() {
   return (
     <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-10 animate-slot-in">
-      <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--success)] mb-6">Response received</div>
-      <div className="text-5xl md:text-7xl font-extrabold text-glow text-center">Waiting for next activity…</div>
-      <div className="mt-8 flex gap-2">
-        <span className="w-2 h-2 rounded-full bg-[color:var(--cyan)] animate-pulse" />
-        <span className="w-2 h-2 rounded-full bg-[color:var(--cyan)] animate-pulse [animation-delay:200ms]" />
-        <span className="w-2 h-2 rounded-full bg-[color:var(--cyan)] animate-pulse [animation-delay:400ms]" />
-      </div>
+      <HeroPanel>
+        <BlobMark bg={BRAND.right} fg={BRAND.navy} size="clamp(4rem, 14vmin, 8rem)" style={{ fontSize: "clamp(2rem, 7vmin, 4rem)" }}>✓</BlobMark>
+        <div className="font-extrabold leading-tight" style={{ fontSize: "clamp(2rem, 7vmin, 4.4rem)" }}>Answer sent</div>
+        <div className="text-muted-foreground font-semibold" style={{ fontSize: "clamp(1rem, 2.6vmin, 1.6rem)" }}>Waiting for the next activity</div>
+        <WaitDots />
+      </HeroPanel>
     </div>
   );
 }
@@ -1023,7 +1022,14 @@ function ConfidenceCompareHost({ content, sessionId }: {
 // WHEEL SPINNER
 // ─────────────────────────────────────────────
 
-const WHEEL_COLORS = ["var(--cyan)", "var(--orange)", "var(--success)", "oklch(0.72 0.18 300)", "oklch(0.82 0.18 80)"];
+// The wheel's slices take the answer colours in order. With one slice over a
+// multiple of four, the last would match the first beside it, so it takes a
+// lighter blue instead.
+function wheelTone(i: number, n: number): { bg: string; fg: string } {
+  if (n > 1 && i === n - 1 && i % 4 === 0) return { bg: "#3a6fd8", fg: "#ffffff" };
+  const t = optionTone(i);
+  return { bg: t.bg, fg: t.fg };
+}
 
 function WheelSpinnerRenderer({ content, screen, sessionId }: {
   content: { items: string[]; prompt?: string }; screen: "host" | "screen1" | "screen2"; sessionId?: string;
@@ -1117,25 +1123,30 @@ function WheelSpinnerRenderer({ content, screen, sessionId }: {
 
   const sectorDeg = items.length > 0 ? 360 / items.length : 360;
   const conicParts = items.length > 0
-    ? items.map((_, i) => `${WHEEL_COLORS[i % WHEEL_COLORS.length]} ${i * sectorDeg}deg ${(i + 1) * sectorDeg}deg`).join(", ")
+    ? items.map((_, i) => `${wheelTone(i, items.length).bg} ${i * sectorDeg}deg ${(i + 1) * sectorDeg}deg`).join(", ")
     : "var(--muted) 0deg 360deg";
 
   return (
-    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center gap-8 animate-slot-in">
+    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center gap-[3.4vmin] pt-[max(9vmin,56px)] pb-8 animate-slot-in">
+      <ActivityTag kind="teach">Spin the wheel</ActivityTag>
       {prompt && (
-        <div className="text-3xl md:text-5xl font-extrabold text-glow text-center max-w-[90vw] px-6 whitespace-pre-line">
+        <div className="font-extrabold text-center max-w-[90vw] px-6 whitespace-pre-line leading-tight" style={{ fontSize: "clamp(1.6rem, 4.4vmin, 3.6rem)", textWrap: "balance" }}>
           {prompt}
         </div>
       )}
       <div className="relative">
-        <div className="absolute left-1/2 -translate-x-1/2 z-10 text-4xl leading-none select-none"
-          style={{ top: "-28px", filter: "drop-shadow(0 2px 10px color-mix(in oklab, var(--cyan) 60%, transparent))" }}>▼</div>
-        <div className={`w-72 h-72 md:w-[400px] md:h-[400px] rounded-full relative ${spinning ? "animate-wheel-flash" : ""}`}
+        {/* The pointer: an amber blob-edged triangle above the wheel. */}
+        <div className="absolute left-1/2 -translate-x-1/2 z-10 select-none" aria-hidden="true"
+          style={{ top: "calc(min(56vmin, 86vw) * -0.06)", width: 0, height: 0,
+            borderLeft: "calc(min(56vmin, 86vw) * 0.045) solid transparent", borderRight: "calc(min(56vmin, 86vw) * 0.045) solid transparent",
+            borderTop: `calc(min(56vmin, 86vw) * 0.08) solid ${BRAND.amber}`, filter: "drop-shadow(0 3px 0 #021841)" }} />
+        <div className={`rounded-full relative ${spinning ? "animate-wheel-flash" : ""}`}
           style={{
+            width: "min(56vmin, 86vw)", height: "min(56vmin, 86vw)",
             background: `conic-gradient(${conicParts})`,
             transform: `rotate(${rotation}deg)`,
             transition: spinning ? "transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99)" : "none",
-            boxShadow: "0 0 60px color-mix(in oklab, var(--cyan) 30%, transparent), 0 0 120px color-mix(in oklab, var(--cyan) 15%, transparent)",
+            boxShadow: `0 0 0 calc(min(56vmin, 86vw) * 0.018) ${BRAND.navy2}, 0 0 0 calc(min(56vmin, 86vw) * 0.03) ${BRAND.amber}`,
           }}>
           {items.map((item, i) => {
             const angle = i * sectorDeg + sectorDeg / 2;
@@ -1143,37 +1154,37 @@ function WheelSpinnerRenderer({ content, screen, sessionId }: {
             const x = 50 + 30 * Math.cos(rad);
             const y = 50 + 30 * Math.sin(rad);
             return (
-              <span key={i} className="absolute text-[10px] md:text-xs font-extrabold text-white leading-tight text-center pointer-events-none break-words"
-                style={{ left: `${x}%`, top: `${y}%`, width: "34%", transform: `translate(-50%, -50%) rotate(${angle - 90}deg)`, textShadow: "0 1px 4px rgba(0,0,0,0.9)" }}>
+              <span key={i} className="absolute font-extrabold leading-tight text-center pointer-events-none break-words"
+                style={{ left: `${x}%`, top: `${y}%`, width: "34%", transform: `translate(-50%, -50%) rotate(${angle - 90}deg)`,
+                  color: wheelTone(i, items.length).fg, fontSize: `calc(min(56vmin, 86vw) * ${items.length > 10 ? 0.026 : 0.034})` }}>
                 {item}
               </span>
             );
           })}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-background border-[3px] border-[color:var(--cyan)]" />
+            <div className="rounded-full" style={{ width: "16%", height: "16%", background: BRAND.navy, border: `calc(min(56vmin, 86vw) * 0.012) solid ${BRAND.amber}` }} />
           </div>
         </div>
       </div>
       {result && prompt && (
-        <div className="animate-slot-in text-5xl md:text-7xl font-extrabold text-glow text-center">{result}</div>
+        <div className="animate-slot-in font-extrabold text-center rounded-full px-[4vmin] py-[1.2vmin]" style={{ background: BRAND.amber, color: BRAND.navy, fontSize: "clamp(1.8rem, 6vmin, 4.4rem)" }}>{result}</div>
       )}
       {result && tablet && result === tablet.me.name && (
-        <div className="animate-slot-in text-3xl md:text-5xl font-extrabold text-[color:var(--orange)]">It's you!</div>
+        <div className="animate-slot-in font-extrabold" style={{ color: BRAND.orangeHi, fontSize: "clamp(1.6rem, 5vmin, 3rem)" }}>It's you!</div>
       )}
       {result && !prompt && (
         <>
           <Confetti />
           <div className="animate-slot-in text-center">
-            <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--orange)] mb-2">Winner</div>
-            <div className="text-5xl md:text-7xl font-extrabold text-glow">{result}</div>
+            <div className="font-bold uppercase mb-2" style={{ color: BRAND.amber, letterSpacing: "0.09em", fontSize: "clamp(0.8rem, 1.9vmin, 1.2rem)" }}>Picked</div>
+            <div className="font-extrabold rounded-full px-[4vmin] py-[1.2vmin]" style={{ background: BRAND.amber, color: BRAND.navy, fontSize: "clamp(1.8rem, 6vmin, 4.4rem)" }}>{result}</div>
           </div>
         </>
       )}
       {pool.length > 0 && !tablet && (
-        <Button onClick={handleSpin} disabled={spinning}
-          className={`h-16 px-14 text-xl uppercase tracking-widest font-extrabold disabled:opacity-50 ${spinning ? "animate-pulse" : ""}`}>
+        <BrandButton onClick={handleSpin} disabled={spinning} className={spinning ? "animate-pulse" : ""}>
           {spinning ? "Spinning…" : "Spin!"}
-        </Button>
+        </BrandButton>
       )}
       {items.length === 0 && <div className="text-sm text-muted-foreground uppercase tracking-widest">{useClass ? "Nobody has joined yet" : "No items configured"}</div>}
       {tabletClass && (
@@ -1715,17 +1726,16 @@ export function checkAnswer(q: Checkable, answer: number | string | null): { rig
 
 /** "Correct" or "Not quite" with the answer. Fits a phone without scrolling. */
 export function AnswerFeedback({ right, text, kicker, children }: { right: boolean; text: string; kicker?: string; children?: ReactNode }) {
-  const tone = right ? "var(--success)" : "var(--orange)";
+  const tone = right ? BRAND.right : BRAND.orange;
   return (
     <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center text-center gap-[3vmin] p-[5vmin] animate-slot-in" role="status">
-      {kicker && <div className="text-[clamp(11px,2vmin,15px)] uppercase tracking-[0.4em] text-[color:var(--cyan)]">{kicker}</div>}
-      <div className="grid place-items-center rounded-full font-extrabold"
-        style={{ width: "clamp(4.5rem,22vmin,9rem)", height: "clamp(4.5rem,22vmin,9rem)", fontSize: "clamp(2.4rem,12vmin,5rem)", color: "#0b1020", background: tone }} aria-hidden>
+      {kicker && <div className="text-[clamp(11px,2vmin,15px)] uppercase font-bold" style={{ color: BRAND.orangeHi, letterSpacing: "0.09em" }}>{kicker}</div>}
+      <BlobMark bg={tone} fg={right ? BRAND.navy : "#ffffff"} size="clamp(4.5rem,22vmin,9rem)" style={{ fontSize: "clamp(2.4rem,12vmin,5rem)" }}>
         {right ? "✓" : "?"}
-      </div>
-      <div className="font-extrabold text-glow leading-tight text-[clamp(1.8rem,8vmin,4rem)]" style={{ color: tone }}>{right ? "Correct" : "Not quite"}</div>
-      <div className="max-w-[90vmin] rounded-3xl border-2 border-border bg-card/70 px-[4vmin] py-[2.5vmin]">
-        <div className="text-[clamp(11px,2vmin,15px)] uppercase tracking-widest text-muted-foreground">The answer</div>
+      </BlobMark>
+      <div className="font-extrabold leading-tight text-[clamp(1.8rem,8vmin,4rem)]" style={{ color: right ? BRAND.right : BRAND.orangeHi }}>{right ? "Correct" : "Not quite"}</div>
+      <div className="max-w-[90vmin] rounded-3xl px-[4vmin] py-[2.5vmin]" style={{ background: BRAND.cream, color: BRAND.navy }}>
+        <div className="text-[clamp(11px,2vmin,15px)] uppercase font-bold" style={{ color: BRAND.orange, letterSpacing: "0.09em" }}>The answer</div>
         <div className="font-bold leading-snug text-[clamp(1.1rem,4.4vmin,2.2rem)] break-words">{text}</div>
       </div>
       {children}
@@ -1964,38 +1974,62 @@ function CountdownTimerRenderer({ content, screen, sessionId }: {
   };
 
   return (
-    <div className="min-h-screen w-full bg-focus flex flex-col items-center justify-center gap-8 animate-slot-in">
-      {content.label && (
-        <div className="text-2xl md:text-4xl font-bold text-center max-w-2xl px-8 whitespace-pre-line">{content.label}</div>
-      )}
-      <div
-        className={`text-[22vw] font-extrabold font-mono leading-none tabular-nums transition-colors duration-500
-          ${done ? "text-destructive text-glow" : urgent ? "text-[color:var(--orange)] text-glow" : "text-foreground"}`}
-      >
-        {timeStr}
-      </div>
-      {screen === "host" && (
-        <div className="flex gap-4">
-          {running ? (
-            <Button onClick={handlePause} variant="outline" className="h-14 px-10 text-lg uppercase tracking-widest">
-              Pause
-            </Button>
-          ) : !done ? (
-            <Button onClick={handleResume} className="h-14 px-10 text-lg uppercase tracking-widest font-extrabold">
-              Resume
-            </Button>
-          ) : null}
-          <Button onClick={handleReset} variant="outline" className="h-14 px-10 text-lg uppercase tracking-widest">
-            Reset
-          </Button>
+    <TimerFace label={content.label} secsLeft={secsLeft} total={content.duration_secs} timeStr={timeStr}
+      urgent={urgent} done={done} flash={flashRed}
+      controls={screen === "host" ? { running, onPause: handlePause, onResume: handleResume, onReset: handleReset } : undefined} />
+  );
+}
+
+/**
+ * The brand face for both timers: on the Focus ground, the task beside an
+ * amber ring that runs down as time goes (stacked on portrait screens).
+ * The last ten seconds turn flame; at zero the ring is full flame and
+ * "Time's up" shows.
+ */
+function TimerFace({ label, secsLeft, total, timeStr, urgent, done, flash, controls }: {
+  label?: string; secsLeft: number; total: number; timeStr: string; urgent: boolean; done: boolean; flash: boolean;
+  controls?: { running: boolean; onPause: () => void; onResume: () => void; onReset: () => void };
+}) {
+  const tone = done || urgent ? BRAND.orange : BRAND.amber;
+  const C = 2 * Math.PI * 44;
+  const left = total > 0 ? Math.max(0, Math.min(1, secsLeft / total)) : 0;
+  const quiet = { tone: BRAND.navy3, fg: BRAND.ink };
+  return (
+    <div className="min-h-screen w-full bg-focus flex flex-col landscape:flex-row items-center justify-center gap-[5vmin] px-[7vw] py-[8vh] animate-slot-in">
+      <ActivityTag kind="time">Timer</ActivityTag>
+      {label && (
+        <div className="max-w-[42rem] flex flex-col gap-[2vmin] text-center landscape:text-left">
+          <div className="font-bold uppercase" style={{ color: BRAND.amber, letterSpacing: "0.09em", fontSize: "clamp(0.8rem, 1.9vmin, 1.2rem)" }}>Your task</div>
+          <div className="font-extrabold leading-tight whitespace-pre-line" style={{ fontSize: "clamp(1.6rem, 5vmin, 3.8rem)", textWrap: "balance" }}>{label}</div>
         </div>
       )}
-      {done && (
-        <div className="text-xl uppercase tracking-[0.3em] text-destructive animate-pulse font-bold">Time's up!</div>
-      )}
-      {flashRed && (
-        <div className="fixed inset-0 pointer-events-none z-50 bg-destructive/50 animate-pulse" />
-      )}
+      <div className="flex flex-col items-center gap-[3vmin]">
+        <div className="relative" style={{ width: "min(62vmin, 80vw)", aspectRatio: "1" }}>
+          <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90" aria-hidden="true">
+            <circle cx="50" cy="50" r="44" fill="none" stroke={BRAND.navy2} strokeWidth="7" />
+            <circle cx="50" cy="50" r="44" fill="none" stroke={tone} strokeWidth="7" strokeLinecap="round"
+              strokeDasharray={C} strokeDashoffset={done ? 0 : C * (1 - left)} style={{ transition: "stroke-dashoffset 0.25s linear, stroke 0.5s" }} />
+          </svg>
+          <div className="absolute inset-0 grid place-items-center font-extrabold tabular-nums leading-none transition-colors duration-500"
+            style={{ fontSize: "min(15vmin, 19vw)", color: done || urgent ? BRAND.orangeHi : BRAND.ink }} role="timer" aria-live="off">
+            {timeStr}
+          </div>
+        </div>
+        {done && (
+          <div className="rounded-full font-extrabold animate-pulse px-[3vmin] py-[1vmin]" style={{ background: BRAND.orange, color: "#fff", fontSize: "clamp(1.2rem, 3.4vmin, 2.2rem)" }}>Time's up!</div>
+        )}
+        {controls && (
+          <div className="flex gap-3">
+            {controls.running ? (
+              <BrandButton onClick={controls.onPause} tone={quiet.tone} fg={quiet.fg}>Pause</BrandButton>
+            ) : !done ? (
+              <BrandButton onClick={controls.onResume}>Resume</BrandButton>
+            ) : null}
+            <BrandButton onClick={controls.onReset} tone={quiet.tone} fg={quiet.fg}>Start again</BrandButton>
+          </div>
+        )}
+      </div>
+      {flash && <div className="fixed inset-0 pointer-events-none z-50 animate-pulse" style={{ background: "rgba(244,70,20,0.45)" }} />}
     </div>
   );
 }
@@ -2071,37 +2105,9 @@ function HostTimerRenderer({ content }: {
   };
 
   return (
-    <div className="min-h-screen w-full bg-focus flex flex-col items-center justify-center gap-8 animate-slot-in">
-      {content.label && (
-        <div className="text-2xl md:text-4xl font-bold text-center max-w-2xl px-8 whitespace-pre-line">{content.label}</div>
-      )}
-      <div
-        className={`text-[22vw] font-extrabold font-mono leading-none tabular-nums transition-colors duration-500
-          ${done ? "text-destructive text-glow" : urgent ? "text-[color:var(--orange)] text-glow" : "text-foreground"}`}
-      >
-        {timeStr}
-      </div>
-      <div className="flex gap-4">
-        {running ? (
-          <Button onClick={handlePause} variant="outline" className="h-14 px-10 text-lg uppercase tracking-widest">
-            Pause
-          </Button>
-        ) : !done ? (
-          <Button onClick={handleResume} className="h-14 px-10 text-lg uppercase tracking-widest font-extrabold">
-            Resume
-          </Button>
-        ) : null}
-        <Button onClick={handleReset} variant="outline" className="h-14 px-10 text-lg uppercase tracking-widest">
-          Reset
-        </Button>
-      </div>
-      {done && (
-        <div className="text-xl uppercase tracking-[0.3em] text-destructive animate-pulse font-bold">Time's up!</div>
-      )}
-      {flashRed && (
-        <div className="fixed inset-0 pointer-events-none z-50 bg-destructive/50 animate-pulse" />
-      )}
-    </div>
+    <TimerFace label={content.label} secsLeft={secsLeft} total={content.duration_secs} timeStr={timeStr}
+      urgent={urgent} done={done} flash={flashRed}
+      controls={{ running, onPause: handlePause, onResume: handleResume, onReset: handleReset }} />
   );
 }
 
@@ -2591,7 +2597,8 @@ function TabletBuzzer({ content, sessionId }: {
 // ─────────────────────────────────────────────
 
 
-const CLOUD_COLORS = ["var(--cyan)", "var(--orange)", "var(--success)", "oklch(0.75 0.18 300)", "oklch(0.82 0.18 80)"];
+// The cloud's words take the brand's colours that read on midnight.
+const CLOUD_COLORS = [BRAND.ink, BRAND.amber, BRAND.magentaHi, BRAND.blueHi, BRAND.orangeHi];
 
 function WordCloudRenderer({ content, screen, sessionId, slotId }: {
   content: { title?: string; prompt?: string; max_words?: number };
@@ -2633,10 +2640,10 @@ function WordCloudInput({ content, screen, sessionId, slotId }: {
   };
 
   return (
-    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center p-6 gap-6 animate-slot-in">
-      <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--cyan)]">Word Cloud</div>
-      {content.title && <div className="text-3xl md:text-4xl font-extrabold text-glow text-center max-w-2xl">{content.title}</div>}
-      <div className="text-lg md:text-2xl text-center max-w-2xl whitespace-pre-line text-muted-foreground">{content.prompt || "Type a word"}</div>
+    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center p-6 pt-[max(9vmin,56px)] gap-[clamp(14px,3vmin,26px)] animate-slot-in">
+      <ActivityTag kind="ideas">Word cloud</ActivityTag>
+      {content.title && <div className="font-extrabold text-center max-w-2xl leading-tight" style={{ fontSize: "clamp(1.6rem, 5vmin, 3rem)" }}>{content.title}</div>}
+      <div className="text-center max-w-2xl whitespace-pre-line text-muted-foreground font-semibold" style={{ fontSize: "clamp(1.1rem, 3vmin, 1.6rem)" }}>{content.prompt || "Type a word"}</div>
 
       <input
         ref={inputRef}
@@ -2646,12 +2653,12 @@ function WordCloudInput({ content, screen, sessionId, slotId }: {
         onKeyDown={(e) => { if (e.key === "Enter") submit(); }}
         maxLength={40}
         placeholder="Your word…"
-        className="w-full max-w-lg h-20 text-3xl text-center bg-card/60 border-2 border-[color:var(--cyan)]/40 focus:border-[color:var(--cyan)] outline-none rounded-2xl px-6"
+        className="w-full max-w-lg h-20 text-3xl text-center outline-none rounded-full px-6 border-4 transition-colors"
+        style={{ background: BRAND.navy2, borderColor: word.trim() ? BRAND.magenta : BRAND.navy3 }}
       />
-      {error && <div className="text-destructive uppercase tracking-widest text-sm">{error}</div>}
-      <Button onClick={submit} disabled={!word.trim() || submitting || (!!tablet && submitted.length >= 3)}
-        className="h-14 px-10 text-lg uppercase tracking-widest font-extrabold">Send</Button>
-      <div className="text-sm uppercase tracking-widest text-muted-foreground">
+      {error && <div className="font-semibold" style={{ color: BRAND.orangeHi }}>{error}</div>}
+      <BrandButton onClick={submit} disabled={!word.trim() || submitting || (!!tablet && submitted.length >= 3)}>Send</BrandButton>
+      <div className="text-sm font-semibold text-muted-foreground">
         {tablet
           ? submitted.length === 0
             ? "Up to 3 words. Send one at a time."
@@ -2664,7 +2671,7 @@ function WordCloudInput({ content, screen, sessionId, slotId }: {
       {submitted.length > 0 && (
         <div className="flex flex-wrap gap-2 justify-center max-w-xl mt-2">
           {submitted.slice(-12).map((w, i) => (
-            <span key={i} className="px-3 py-1.5 rounded-full bg-[color:var(--cyan)]/20 text-[color:var(--cyan)] text-sm font-bold">{w}</span>
+            <span key={i} className="px-3 py-1.5 rounded-full text-sm font-bold" style={{ background: BRAND.magenta, color: "#fff" }}>{w}</span>
           ))}
         </div>
       )}
@@ -2772,12 +2779,13 @@ function ShowControls({ modes, mode, setMode, page, pages, setPage, total, revea
       <div className="flex rounded-full border border-border overflow-hidden">
         {modes.map(m => (
           <button key={m} type="button" onClick={() => { setMode(m); setPage(0); }}
-            className={`px-3 py-1.5 font-semibold ${mode === m ? "bg-[color:var(--cyan)] text-black" : "bg-card/60"}`}>{SHOW_LABEL[m]}</button>
+            className={`px-3 py-1.5 font-semibold ${mode === m ? "" : "bg-card/60"}`}
+            style={mode === m ? { background: BRAND.amber, color: BRAND.navy } : undefined}>{SHOW_LABEL[m]}</button>
         ))}
       </div>
       {mode === "reveal" && reveal && (
         <div className="flex items-center gap-2">
-          <button type="button" className={`${btn} !bg-[color:var(--cyan)] !text-black font-bold`} disabled={reveal.left <= 0} onClick={() => reveal.next(1)}>Reveal next</button>
+          <button type="button" className={`${btn} font-bold`} style={{ background: BRAND.amber, color: BRAND.navy }} disabled={reveal.left <= 0} onClick={() => reveal.next(1)}>Reveal next</button>
           <button type="button" className={btn} disabled={reveal.left <= 0} onClick={() => reveal.next(3)}>Reveal 3</button>
           <button type="button" className={btn} disabled={reveal.shown <= 0} onClick={reveal.reset}>Start again</button>
           <span className="tabular-nums text-muted-foreground">{reveal.shown} shown · {reveal.left} still to come</span>
@@ -2906,10 +2914,10 @@ function WordCloudHost({ content, sessionId, slotId }: {
   );
 
   return (
-    <div className="h-screen w-full bg-stage flex flex-col items-center px-10 pt-[5vh] pb-28 gap-4 overflow-hidden animate-slot-in">
-      <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)] shrink-0">Word Cloud · Live</div>
-      {content.title && <TitleBox text={content.title} small />}
-      {content.prompt && <div className="text-lg md:text-2xl text-muted-foreground text-center max-w-3xl whitespace-pre-line shrink-0">{content.prompt}</div>}
+    <div className="h-screen w-full bg-stage flex flex-col items-center px-10 pt-[11vh] pb-28 gap-3 overflow-hidden animate-slot-in">
+      <ActivityTag kind="ideas">Word cloud · Live</ActivityTag>
+      {content.title && <div className="font-extrabold text-center max-w-5xl leading-tight shrink-0" style={{ fontSize: "clamp(1.6rem, 3.6vw, 3.6rem)", textWrap: "balance" }}>{content.title}</div>}
+      {content.prompt && <div className="text-muted-foreground font-semibold text-center max-w-4xl whitespace-pre-line shrink-0" style={{ fontSize: "clamp(1rem, 1.8vw, 1.8rem)" }}>{content.prompt}</div>}
       <div ref={boxRef} className="relative flex-1 min-h-0 w-full">
         {freq.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center text-2xl text-muted-foreground">Waiting for words…</div>
@@ -2928,7 +2936,7 @@ function WordCloudHost({ content, sessionId, slotId }: {
           </span>
         ))}
       </div>
-      <div className="text-sm text-muted-foreground uppercase tracking-widest shrink-0">
+      <div className="text-muted-foreground font-semibold shrink-0" style={{ fontSize: "clamp(0.9rem, 1.4vw, 1.3rem)" }}>
         {words.length} word{words.length === 1 ? "" : "s"} sent
       </div>
     </div>
@@ -2941,13 +2949,13 @@ function WordCloudHost({ content, sessionId, slotId }: {
 // response_data={text:string}.
 // ─────────────────────────────────────────────
 
+// Every note is cream with midnight words; only the strip along its top
+// changes colour, through the brand's four.
 const PADLET_COLORS = [
-  { bg: "oklch(0.94 0.12 90)", ink: "#3b2b0a" },   // yellow
-  { bg: "oklch(0.9 0.14 200)", ink: "#062a3a" },   // cyan
-  { bg: "oklch(0.9 0.15 340)", ink: "#3a0a2a" },   // pink
-  { bg: "oklch(0.92 0.14 140)", ink: "#0a2a12" },  // green
-  { bg: "oklch(0.92 0.14 40)",  ink: "#3a1a06" },  // orange
-  { bg: "oklch(0.9 0.14 290)",  ink: "#20083a" },  // purple
+  { bg: BRAND.cream, ink: BRAND.navy, top: BRAND.magenta },
+  { bg: BRAND.cream, ink: BRAND.navy, top: BRAND.amber },
+  { bg: BRAND.cream, ink: BRAND.navy, top: BRAND.blue },
+  { bg: BRAND.cream, ink: BRAND.navy, top: BRAND.orange },
 ];
 
 // Same idea as voteKey: two shared boards in one lesson must not share notes.
@@ -2991,9 +2999,9 @@ function PadletInput({ content, screen, sessionId, slotId }: {
   };
 
   return (
-    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center p-6 gap-5 animate-slot-in">
-      <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--cyan)]">Post Your Answer</div>
-      <div className="text-2xl md:text-3xl font-bold text-center max-w-2xl whitespace-pre-line">{content.question || "Answer"}</div>
+    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center p-6 pt-[max(9vmin,56px)] gap-[clamp(12px,2.6vmin,22px)] animate-slot-in">
+      <ActivityTag kind="ideas">Ideas wall</ActivityTag>
+      <div className="font-extrabold text-center max-w-2xl whitespace-pre-line leading-tight" style={{ fontSize: "clamp(1.4rem, 4vmin, 2.4rem)" }}>{content.question || "Answer"}</div>
       <textarea
         autoFocus
         value={text}
@@ -3002,16 +3010,16 @@ function PadletInput({ content, screen, sessionId, slotId }: {
         maxLength={240}
         placeholder={tablet ? "Type your answer here" : "Type your answer… (Ctrl/⌘+Enter to send)"}
         rows={4}
-        className="w-full max-w-lg text-xl bg-card/60 border-2 border-[color:var(--cyan)]/40 focus:border-[color:var(--cyan)] outline-none rounded-2xl p-4 resize-none"
+        className="w-full max-w-lg text-xl outline-none rounded-2xl p-4 resize-none font-medium"
+        style={{ background: BRAND.cream, color: BRAND.navy, borderTop: `10px solid ${text.trim() ? BRAND.magenta : BRAND.navy3}` }}
       />
-      {error && <div className="text-destructive uppercase tracking-widest text-sm">{error}</div>}
+      {error && <div className="font-semibold" style={{ color: BRAND.orangeHi }}>{error}</div>}
       <div className="flex items-center gap-4">
-        <div className="text-xs uppercase tracking-widest text-muted-foreground">{text.length}/240</div>
-        <Button onClick={submit} disabled={!text.trim() || submitting || (!!tablet && count >= 2)}
-          className="h-14 px-10 text-lg uppercase tracking-widest font-extrabold">Post</Button>
+        <div className="text-sm font-semibold text-muted-foreground tabular-nums">{text.length}/240</div>
+        <BrandButton onClick={submit} disabled={!text.trim() || submitting || (!!tablet && count >= 2)}>Post to the wall</BrandButton>
       </div>
       {count > 0 && (
-        <div className="text-sm text-[color:var(--success)] uppercase tracking-widest">
+        <div className="text-sm font-semibold" style={{ color: BRAND.right }}>
           {tablet ? `✓ ${count} of 2 posted${count >= 2 ? ". Well done!" : ". You can post one more."}` : `✓ ${count} posted — send more if you like`}
         </div>
       )}
@@ -3062,11 +3070,11 @@ function PadletHost({ content, sessionId, slotId }: {
     ? { shown: revealed, pages: 1, page: 0 }
     : showSlice(mode === "all" ? notes : shuffledNotes, mode, page, 12);
   return (
-    <div className="min-h-screen w-full bg-stage flex flex-col p-8 gap-6 animate-slot-in">
+    <div className="min-h-screen w-full bg-stage flex flex-col px-8 pb-8 pt-[11vh] gap-6 animate-slot-in">
+      <ActivityTag kind="ideas">Ideas wall · Live</ActivityTag>
       <div className="text-center shrink-0">
-        <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)] mb-2">Padlet · Live</div>
-        <div className="text-3xl md:text-5xl font-extrabold text-glow max-w-5xl mx-auto whitespace-pre-line">{content.question || "Answer wall"}</div>
-        <div className="text-sm text-muted-foreground uppercase tracking-widest mt-3">{notes.length} response{notes.length === 1 ? "" : "s"}</div>
+        <div className="font-extrabold max-w-5xl mx-auto whitespace-pre-line leading-tight" style={{ fontSize: "clamp(1.6rem, 3.4vw, 3.4rem)", textWrap: "balance" }}>{content.question || "Answer wall"}</div>
+        <div className="text-muted-foreground font-semibold mt-3" style={{ fontSize: "clamp(0.9rem, 1.4vw, 1.3rem)" }}>{notes.length} answer{notes.length === 1 ? "" : "s"}</div>
         {notes.length > 8 && (
           <div className="mt-3">
             <ShowControls modes={["reveal", "pages", "one", "all"]} mode={mode} setMode={setMode} page={shownNotes.page} pages={shownNotes.pages} setPage={setPage} total={notes.length} reveal={reveal} />
@@ -3083,7 +3091,7 @@ function PadletHost({ content, sessionId, slotId }: {
             const rot = ((i * 37) % 7) - 3; // -3° … +3°
             return (
               <div key={n.id} className="group relative rounded-2xl p-5 shadow-xl animate-slot-in break-words"
-                style={{ background: c.bg, color: c.ink, transform: `rotate(${rot}deg)`, minHeight: 120 }}>
+                style={{ background: c.bg, color: c.ink, borderTop: `8px solid ${c.top}`, transform: `rotate(${rot}deg)`, minHeight: 120 }}>
                 <button type="button" title="Hide from the big screen"
                   onClick={async () => { if (await hideResponses([n.id])) setNotes(p => p.filter(x => x.id !== n.id)); }}
                   className="absolute top-1 right-2 text-lg opacity-0 group-hover:opacity-70 hover:!opacity-100">✕</button>

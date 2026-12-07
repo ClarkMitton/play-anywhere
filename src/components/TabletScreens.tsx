@@ -10,6 +10,7 @@ import { db } from "@/lib/account";
 import { checkProfanity, PROFANITY_MESSAGE } from "@/lib/profanity";
 import { iconFor, sendMessage, submitResponse, TEAM, type Me, type PairRole } from "@/lib/tablet";
 import { ArcadeGame, CONF_FACES, ConfidenceStart, confKey, readLocalConf, ThisOrThatGame, type Lobby, type LobbyGame } from "@/components/LobbyGames";
+import { BlobMark, BRAND, HeroPanel, WaitDots } from "@/components/BrandKit";
 
 /** Holds a lesson slide on a learner's screen, fitted to the visible area (styles.css .tablet-fit). */
 export function TabletStage({ children }: { children: ReactNode }) {
@@ -258,18 +259,17 @@ function TapGame({ secret, initial }: { secret: string; initial: number }) {
 export function TabletThanks({ detail, onChange }: { detail?: string; onChange?: () => void }) {
   return (
     <Centre>
-      <div className="leading-none text-[color:var(--success)]" style={{ fontSize: "clamp(3rem, 14vmin, 6rem)" }}>✓</div>
-      <h1 className="font-extrabold text-glow mt-2" style={{ fontSize: "clamp(1.8rem, 7vmin, 3.4rem)" }}>Thank you!</h1>
-      {detail && <p className="mt-2 text-muted-foreground" style={{ fontSize: "clamp(1rem, 3vmin, 1.5rem)" }}>{detail}</p>}
-      <div className="mt-5 flex gap-2 justify-center">
-        <span className="w-2 h-2 rounded-full bg-[color:var(--cyan)] animate-pulse" />
-        <span className="w-2 h-2 rounded-full bg-[color:var(--cyan)] animate-pulse [animation-delay:200ms]" />
-        <span className="w-2 h-2 rounded-full bg-[color:var(--cyan)] animate-pulse [animation-delay:400ms]" />
-      </div>
-      <p className="mt-3 text-muted-foreground" style={{ fontSize: "clamp(0.8rem, 2vmin, 1rem)" }}>Waiting for your tutor</p>
-      {onChange && (
-        <button type="button" onClick={onChange} className="mt-4 text-sm underline text-muted-foreground">Change my answer</button>
-      )}
+      <HeroPanel>
+        <BlobMark bg={BRAND.right} fg={BRAND.navy} size="clamp(4rem, 16vmin, 7rem)" style={{ fontSize: "clamp(2rem, 8vmin, 3.6rem)" }}>✓</BlobMark>
+        <h1 className="font-extrabold" style={{ fontSize: "clamp(1.8rem, 7vmin, 3.4rem)" }}>Thank you!</h1>
+        {detail && <p className="text-muted-foreground font-semibold" style={{ fontSize: "clamp(1rem, 3vmin, 1.5rem)" }}>{detail}</p>}
+        <WaitDots />
+        <p className="text-muted-foreground" style={{ fontSize: "clamp(0.8rem, 2vmin, 1rem)" }}>Waiting for your tutor</p>
+        {onChange && (
+          <button type="button" onClick={onChange} className="rounded-full font-bold px-5 py-2"
+            style={{ background: BRAND.navy3, color: BRAND.ink, fontSize: "clamp(0.9rem, 2.2vmin, 1.1rem)" }}>Change my answer</button>
+        )}
+      </HeroPanel>
     </Centre>
   );
 }

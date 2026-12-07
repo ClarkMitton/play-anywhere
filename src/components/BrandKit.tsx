@@ -122,6 +122,30 @@ export function AnswerButton({ index, children, onClick, chosen, faded, disabled
   );
 }
 
+/** Three pulsing dots in blue, flame and amber: "waiting for something". */
+export function WaitDots() {
+  return (
+    <div className="flex gap-2 justify-center" aria-hidden="true">
+      {[BRAND.blue, BRAND.orange, BRAND.amber].map((c, i) => (
+        <span key={c} className="rounded-full animate-pulse" style={{ width: "clamp(8px, 1.4vmin, 14px)", height: "clamp(8px, 1.4vmin, 14px)", background: c, animationDelay: `${i * 200}ms` }} />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * A midnight panel for the full background (waiting, thanks): the words sit
+ * on it so they never cross the artwork.
+ */
+export function HeroPanel({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={`flex flex-col items-center text-center ${className}`}
+      style={{ background: "rgba(2,24,65,0.86)", borderRadius: "clamp(20px, 4vmin, 44px)", padding: "clamp(22px, 5vmin, 56px) clamp(26px, 7vmin, 80px)", gap: "clamp(12px, 2.4vmin, 24px)" }}>
+      {children}
+    </div>
+  );
+}
+
 /** The amber pill button used to send an answer or move on. */
 export function BrandButton({ children, onClick, disabled, className = "", tone = BRAND.amber, fg = BRAND.navy }: {
   children: ReactNode; onClick?: () => void; disabled?: boolean; className?: string; tone?: string; fg?: string;

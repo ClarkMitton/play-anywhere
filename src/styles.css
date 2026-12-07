@@ -233,8 +233,8 @@ h1, h2, h3, .font-extrabold { font-weight: 700; }
 
 /* Wheel "charging" flash while it spins */
 @keyframes wheel-flash {
-  0%, 100% { box-shadow: 0 0 40px color-mix(in oklab, var(--cyan) 35%, transparent), 0 0 90px color-mix(in oklab, var(--cyan) 18%, transparent); }
-  50%      { box-shadow: 0 0 70px color-mix(in oklab, var(--orange) 60%, transparent), 0 0 140px color-mix(in oklab, var(--orange) 30%, transparent); }
+  0%, 100% { box-shadow: 0 0 0 1vmin #0a2456, 0 0 0 1.7vmin #fd9404, 0 0 6vmin rgba(253,148,4,0.35); }
+  50%      { box-shadow: 0 0 0 1vmin #0a2456, 0 0 0 1.7vmin #f44614, 0 0 9vmin rgba(244,70,20,0.5); }
 }
 .animate-wheel-flash { animation: wheel-flash 0.4s ease-in-out infinite; }
 
