@@ -171,7 +171,7 @@ export function HazardHotspotsRenderer({
 
   if (!content.url) {
     return (
-      <div className="min-h-screen w-full bg-immersive bg-grid flex items-center justify-center text-3xl font-bold text-muted-foreground">
+      <div className="min-h-screen w-full bg-stage flex items-center justify-center text-3xl font-bold text-muted-foreground">
         No image set
       </div>
     );

@@ -206,7 +206,7 @@ function TabletFind({ sessionId, type, keyStr, url, alt, title, hotspots, reveal
       : message;
 
   return (
-    <div className="h-screen w-full bg-immersive flex flex-col p-[2vmin] gap-[1.5vmin] overflow-hidden select-none">
+    <div className="h-screen w-full bg-stage flex flex-col p-[2vmin] gap-[1.5vmin] overflow-hidden select-none">
       <div className="shrink-0 flex items-center gap-[2vmin]">
         <h2 className="flex-1 font-extrabold text-glow leading-tight text-[clamp(17px,3.4vmin,34px)] line-clamp-2">{title}</h2>
         <div className={`shrink-0 rounded-2xl px-[2vmin] py-[1vmin] font-extrabold tabular-nums text-[clamp(16px,3vmin,30px)] ${n === total ? "bg-[color:var(--success)] text-black" : "bg-[#0b1020] border border-border"}`}>
@@ -328,7 +328,7 @@ export function TabletQuestionsAnswers({ content, sessionId }: { content: QACont
   const score = questions.filter((q) => isCorrect(q, answers[q.id])).length;
   if (index >= questions.length)
     return (
-      <div className="h-screen w-full bg-immersive flex flex-col items-center justify-center gap-[2vmin] p-[3vmin] text-center">
+      <div className="h-screen w-full bg-stage flex flex-col items-center justify-center gap-[2vmin] p-[3vmin] text-center">
         <div className="text-[clamp(14px,2.4vmin,20px)] uppercase tracking-[0.3em] text-[color:var(--cyan)]">{content.title || "Questions & Answers"}</div>
         <div className="text-[clamp(36px,9vmin,96px)] font-extrabold text-glow">{score} of {questions.length}</div>
         <div className="text-[clamp(16px,3vmin,28px)] text-muted-foreground">Look at the big screen for the class results.</div>
@@ -358,7 +358,7 @@ export function TabletQuestionsAnswers({ content, sessionId }: { content: QACont
   const right = revealed ? isCorrect(q, mine) : null;
 
   return (
-    <div className="h-screen w-full bg-immersive flex flex-col p-[3vmin] gap-[2vmin] overflow-hidden">
+    <div className="h-screen w-full bg-stage flex flex-col p-[3vmin] gap-[2vmin] overflow-hidden">
       <div className="shrink-0 flex items-center justify-between text-[clamp(12px,2vmin,18px)] text-muted-foreground uppercase tracking-[0.2em]">
         <span>Question {index + 1} of {questions.length}</span>
         <span className="tabular-nums">Score {score}</span>
@@ -452,7 +452,7 @@ export function TabletQuestionsAnswersHost({ content, sessionId }: { content: QA
     });
     const hardest = [...results].filter((r) => r.n > 0).sort((x, y) => x.right / x.n - y.right / y.n)[0];
     return (
-      <div className="h-screen w-full bg-immersive bg-grid flex flex-col items-center p-8 pb-24 gap-5 overflow-hidden">
+      <div className="h-screen w-full bg-stage flex flex-col items-center p-8 pb-24 gap-5 overflow-hidden">
         <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">{content.title || "Questions & Answers"} · Results</div>
         {scores}
         <div className="w-full max-w-4xl flex-1 min-h-0 overflow-hidden space-y-2">
@@ -476,7 +476,7 @@ export function TabletQuestionsAnswersHost({ content, sessionId }: { content: QA
   const right = answered.filter((r) => isCorrect(q, r.data.answer)).length;
   const opts = (q.options ?? []).map((o, i) => ({ o, i })).filter((x) => x.o.trim());
   return (
-    <div className="h-screen w-full bg-immersive bg-grid flex flex-col items-center p-8 pb-24 gap-6 overflow-hidden">
+    <div className="h-screen w-full bg-stage flex flex-col items-center p-8 pb-24 gap-6 overflow-hidden">
       <div className="w-full flex items-center justify-between gap-4 flex-wrap">
         <div className="text-sm uppercase tracking-[0.3em] text-muted-foreground">Question {step.index + 1} of {questions.length}</div>
         {scores}

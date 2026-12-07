@@ -109,6 +109,53 @@
 }
 .bg-grid { }
 
+/* Brand kit grounds (see the brand kit note in AGENTS.md).
+   bg-immersive above is Hero: the full background, for waiting rooms, joins,
+   thanks and endings. Activities sit on calmer grounds so their words never
+   run over the art:
+   Stage: midnight with two corner blobs, for every activity and text slide.
+   Focus: midnight with one small blob, for timers and sound, where nothing
+   should sit behind the numbers.
+   Sizes follow the longer side of a landscape screen and the height of a
+   portrait one, so the blobs keep to the corners on the big screen, the
+   portrait touch screens and tablets. */
+.bg-stage, .bg-focus {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background-color: #021841;
+}
+.bg-stage::before, .bg-stage::after, .bg-focus::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 47% 53% 61% 39% / 45% 39% 61% 55%;
+}
+.bg-stage::before {
+  --bw: max(28vw, 22vh);
+  width: var(--bw); height: calc(var(--bw) * 0.76);
+  left: calc(var(--bw) * -0.45); top: calc(var(--bw) * -0.45);
+  background: linear-gradient(135deg, #1b4fb5 55%, #fd9404 56%);
+}
+.bg-stage::after {
+  --bw: max(22vw, 17vh);
+  width: var(--bw); height: calc(var(--bw) * 0.76);
+  right: calc(var(--bw) * -0.46); bottom: calc(var(--bw) * -0.46);
+  background: linear-gradient(315deg, #f44614, #fd9404);
+}
+/* Learner tablets and phones fill every edge with buttons and labels, so they
+   keep only a small blob in the bottom corner. */
+.tablet-fit .bg-stage::before { display: none; }
+.tablet-fit .bg-stage::after { --bw: max(16vw, 11vh); }
+.tablet-fit .bg-focus::before { --bw: max(12vw, 9vh); }
+.bg-focus::before {
+  --bw: max(18vw, 14vh);
+  width: var(--bw); height: calc(var(--bw) * 0.8);
+  right: calc(var(--bw) * -0.35); top: calc(var(--bw) * -0.35);
+  background: var(--focus-blob, #fd9404);
+}
+
 /* Softer headings and labels: no shouty capitals or wide letter spacing */
 h1, h2, h3, .font-extrabold { font-weight: 700; }
 .uppercase.tracking-widest, .uppercase.tracking-wider, .uppercase.tracking-\[0\.3em\] {

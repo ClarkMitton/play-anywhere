@@ -273,7 +273,7 @@ export function RotationTimerRenderer({
   );
 
   return (
-    <div className="relative isolate min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center gap-6 p-8 animate-slot-in">
+    <div className="relative isolate min-h-screen w-full bg-focus flex flex-col items-center justify-center gap-6 p-8 animate-slot-in">
       {isMove && (
         <div className="absolute inset-0 -z-10 pointer-events-none bg-[color:var(--orange)]/20 animate-pulse" />
       )}

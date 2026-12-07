@@ -159,7 +159,7 @@ export function SlotRenderer({
       return (
         <div
           key={String(c.text) + String(c.subtitle ?? "") + slideTitle}
-          className={`h-screen w-full bg-immersive bg-grid flex flex-col items-center p-8 overflow-hidden animate-slot-in ${slideTitle ? "pt-[7vh]" : ""}`}
+          className={`h-screen w-full bg-stage flex flex-col items-center p-8 overflow-hidden animate-slot-in ${slideTitle ? "pt-[7vh]" : ""}`}
         >
           {/* The title is pinned near the top; the text keeps the middle of what is left. */}
           {slideTitle && <TitleBox text={slideTitle} />}
@@ -387,7 +387,7 @@ function EmbedFrame({ url, sessionId, screen }: { url: string; sessionId?: strin
   }, [url, sessionId, screen, tablet]);
   if (error) {
     return (
-      <div className="h-screen w-full bg-immersive bg-grid flex items-center justify-center p-10 text-center">
+      <div className="h-screen w-full bg-stage flex items-center justify-center p-10 text-center">
         <div className="max-w-xl space-y-3">
           <div className="text-2xl font-bold">This Wordwall can't be shown here</div>
           <div className="text-muted-foreground">{error}. In Wordwall, open the activity, press Share, then Embed, and paste that embed link into this step.</div>
@@ -395,7 +395,7 @@ function EmbedFrame({ url, sessionId, screen }: { url: string; sessionId?: strin
       </div>
     );
   }
-  if (!src) return <div className="h-screen w-full bg-immersive bg-grid" />;
+  if (!src) return <div className="h-screen w-full bg-stage" />;
   return (
     <div className="min-h-screen w-full bg-background animate-slot-in">
       <iframe
@@ -539,7 +539,7 @@ function AudioPlayer({ url, title, withSound }: { url: string; title: string; wi
   };
 
   return (
-    <div className="h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center gap-[5vh] p-8 overflow-hidden animate-slot-in">
+    <div className="h-screen w-full bg-focus flex flex-col items-center justify-center gap-[5vh] p-8 overflow-hidden animate-slot-in">
       {title && <TitleBox text={title} />}
       <div className={`text-[16vh] leading-none ${playing ? "animate-pulse" : "opacity-60"}`} aria-hidden>
         🔊
@@ -710,7 +710,7 @@ function ConfidenceCheckerInput({ content, screen, sessionId, slotId }: {
   // After everyone on this screen has answered — final confirmation.
   if (phase === "done") {
     return (
-      <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-10 animate-slot-in gap-6">
+      <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center p-10 animate-slot-in gap-6">
         <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--success)]">All responses in</div>
         <div className="text-5xl md:text-6xl font-extrabold text-glow text-center">That's everyone!</div>
         <div className="text-xl text-muted-foreground">
@@ -728,7 +728,7 @@ function ConfidenceCheckerInput({ content, screen, sessionId, slotId }: {
   // Just submitted — choose to take the next person or finish the round.
   if (phase === "confirm") {
     return (
-      <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-10 animate-slot-in gap-8">
+      <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center p-10 animate-slot-in gap-8">
         <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--success)]">Person {personNum} recorded</div>
         <div className="text-4xl md:text-5xl font-extrabold text-glow text-center">Thank you!</div>
         <div className="text-sm text-muted-foreground uppercase tracking-widest">
@@ -754,7 +754,7 @@ function ConfidenceCheckerInput({ content, screen, sessionId, slotId }: {
   }
 
   return (
-    <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-8 gap-7 animate-slot-in">
+    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center p-8 gap-7 animate-slot-in">
       {!tablet && <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--cyan)]">Person {personNum}</div>}
       <div className="text-2xl md:text-3xl font-bold text-center max-w-lg leading-snug whitespace-pre-line">
         {content.prompt || "How confident are you?"}
@@ -869,7 +869,7 @@ function ConfidenceCheckerHost({ content, sessionId, slotId }: {
   };
 
   return (
-    <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-12 gap-10 animate-slot-in">
+    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center p-12 gap-10 animate-slot-in">
       <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">Confidence Checker · Live</div>
       <div className="flex items-end gap-4 md:gap-8">
         {options.map((n, i) => (
@@ -978,7 +978,7 @@ function ConfidenceCompareHost({ content, sessionId }: {
   const fmt = (v: number | null) => (v === null ? "—" : v.toFixed(1));
 
   return (
-    <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-10 gap-8 animate-slot-in">
+    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center p-10 gap-8 animate-slot-in">
       {improved && <Confetti />}
       <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">Confidence · Start vs Now</div>
 
@@ -1120,7 +1120,7 @@ function WheelSpinnerRenderer({ content, screen, sessionId }: {
     : "var(--muted) 0deg 360deg";
 
   return (
-    <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center gap-8 animate-slot-in">
+    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center gap-8 animate-slot-in">
       {prompt && (
         <div className="text-3xl md:text-5xl font-extrabold text-glow text-center max-w-[90vw] px-6 whitespace-pre-line">
           {prompt}
@@ -1230,7 +1230,7 @@ function QuestionRendererTS2({ content, sessionId, slotId, screen = "screen2" }:
   // True / False
   if (content.type === "true_or_false") {
     return (
-      <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-8 gap-8 animate-slot-in">
+      <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center p-8 gap-8 animate-slot-in">
         <div className="text-2xl md:text-3xl font-bold text-center max-w-lg">{(content as { text: string }).text || "True or False?"}</div>
         <TrueFalseButtons answer={answer} setAnswer={setAnswer} />
         <Button onClick={handleSubmit} disabled={answer === null || submitting}
@@ -1244,7 +1244,7 @@ function QuestionRendererTS2({ content, sessionId, slotId, screen = "screen2" }:
   // Multiple choice
   const opts = (content as { options?: string[] }).options ?? [];
   return (
-    <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-8 gap-6 animate-slot-in">
+    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center p-8 gap-6 animate-slot-in">
       <div className="text-2xl md:text-3xl font-bold text-center max-w-lg">{(content as { text: string }).text || "Question"}</div>
       <OptionButtons options={opts} answer={answer} setAnswer={setAnswer} />
       <Button onClick={handleSubmit} disabled={answer === null || submitting}
@@ -1343,7 +1343,7 @@ function QuestionRendererHost({ content, sessionId }: { content: QuestionContent
   if (!revealed) {
     const text = (content as { text?: string }).text;
     return (
-      <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center gap-8 animate-slot-in">
+      <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center gap-8 animate-slot-in">
         <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">Question Live</div>
         {text && <div className="text-2xl md:text-4xl font-bold text-center max-w-2xl">{text}</div>}
         <div>
@@ -1394,7 +1394,7 @@ function QuestionResults({ content, responses, screens = ["screen1", "screen2"] 
     const most = Math.max(1, ...choices.map(count));
     const right = correct === null ? null : count(correct);
     return (
-      <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center px-12 pt-12 pb-44 gap-6 animate-slot-in">
+      <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center px-12 pt-12 pb-44 gap-6 animate-slot-in">
         <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">Results · {latest.length} answered</div>
         {c.text && <div className="text-2xl md:text-4xl font-bold text-center max-w-3xl">{c.text}</div>}
         <div className="w-full max-w-4xl space-y-3">
@@ -1425,7 +1425,7 @@ function QuestionResults({ content, responses, screens = ["screen1", "screen2"] 
   }
 
   return (
-    <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center px-12 pt-12 pb-44 gap-8 animate-slot-in">
+    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center px-12 pt-12 pb-44 gap-8 animate-slot-in">
       <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">Results</div>
       {c.text && <div className="text-2xl md:text-4xl font-bold text-center max-w-3xl">{c.text}</div>}
       {correct !== null && (
@@ -1630,7 +1630,7 @@ function QuestionRoundTS2({ question, qIndex, total, screen, sessionId, slotId, 
 
   if (submitted) {
     return (
-      <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-10 gap-5 animate-slot-in">
+      <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center p-10 gap-5 animate-slot-in">
         <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--success)]">Answer recorded</div>
         <div className="text-4xl md:text-5xl font-extrabold text-glow text-center">Nice!</div>
         <div className="text-sm text-muted-foreground uppercase tracking-widest">Waiting for the next question…</div>
@@ -1639,7 +1639,7 @@ function QuestionRoundTS2({ question, qIndex, total, screen, sessionId, slotId, 
   }
 
   return (
-    <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-8 gap-7 animate-slot-in">
+    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center p-8 gap-7 animate-slot-in">
       <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--cyan)]">Question {qIndex + 1} of {total}</div>
       <div className="text-2xl md:text-3xl font-bold text-center max-w-lg">{question.text || "Question"}</div>
       <QuestionInputUI question={question} answer={answer} setAnswer={setAnswer} />
@@ -1696,7 +1696,7 @@ function QuestionRoundHost({ question, qIndex, total, revealed, isLast, sessionI
 
   if (!revealed) {
     return (
-      <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center gap-8 pb-28 animate-slot-in">
+      <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center gap-8 pb-28 animate-slot-in">
         <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">Question {qIndex + 1} of {total} · Live</div>
         {question.text && <div className="text-2xl md:text-4xl font-bold text-center max-w-2xl">{question.text}</div>}
         <div>
@@ -1750,7 +1750,7 @@ export function checkAnswer(q: Checkable, answer: number | string | null): { rig
 export function AnswerFeedback({ right, text, kicker, children }: { right: boolean; text: string; kicker?: string; children?: ReactNode }) {
   const tone = right ? "var(--success)" : "var(--orange)";
   return (
-    <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center text-center gap-[3vmin] p-[5vmin] animate-slot-in" role="status">
+    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center text-center gap-[3vmin] p-[5vmin] animate-slot-in" role="status">
       {kicker && <div className="text-[clamp(11px,2vmin,15px)] uppercase tracking-[0.4em] text-[color:var(--cyan)]">{kicker}</div>}
       <div className="grid place-items-center rounded-full font-extrabold"
         style={{ width: "clamp(4.5rem,22vmin,9rem)", height: "clamp(4.5rem,22vmin,9rem)", fontSize: "clamp(2.4rem,12vmin,5rem)", color: "#0b1020", background: tone }} aria-hidden>
@@ -1829,7 +1829,7 @@ function TabletQuestionRound({ questions, sessionId, slotId, screen, roundKey }:
 
   if (!question)
     return (
-      <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center text-center gap-[3vmin] p-[5vmin] animate-slot-in" role="status">
+      <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center text-center gap-[3vmin] p-[5vmin] animate-slot-in" role="status">
         <div className="text-[clamp(11px,2vmin,15px)] uppercase tracking-[0.4em] text-[color:var(--success)]">All done</div>
         {prog.marked > 0 ? (
           <>
@@ -1844,7 +1844,7 @@ function TabletQuestionRound({ questions, sessionId, slotId, screen, roundKey }:
     );
 
   return (
-    <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-[4vmin] gap-[3vmin] animate-slot-in">
+    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center p-[4vmin] gap-[3vmin] animate-slot-in">
       <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--cyan)]">Question {prog.i + 1} of {total}</div>
       <div className="font-bold text-center max-w-2xl leading-snug text-[clamp(1.2rem,4.6vmin,2.2rem)]">{question.text || "Question"}</div>
       <QuestionInputUI question={question} answer={answer} setAnswer={setAnswer} />
@@ -1997,7 +1997,7 @@ function CountdownTimerRenderer({ content, screen, sessionId }: {
   };
 
   return (
-    <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center gap-8 animate-slot-in">
+    <div className="min-h-screen w-full bg-focus flex flex-col items-center justify-center gap-8 animate-slot-in">
       {content.label && (
         <div className="text-2xl md:text-4xl font-bold text-center max-w-2xl px-8 whitespace-pre-line">{content.label}</div>
       )}
@@ -2104,7 +2104,7 @@ function HostTimerRenderer({ content }: {
   };
 
   return (
-    <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center gap-8 animate-slot-in">
+    <div className="min-h-screen w-full bg-focus flex flex-col items-center justify-center gap-8 animate-slot-in">
       {content.label && (
         <div className="text-2xl md:text-4xl font-bold text-center max-w-2xl px-8 whitespace-pre-line">{content.label}</div>
       )}
@@ -2188,7 +2188,7 @@ function VotingInput({ question, options, screen, sessionId, slotId }: {
 
   if (phase === "done") {
     return (
-      <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center gap-6 p-10 animate-slot-in">
+      <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center gap-6 p-10 animate-slot-in">
         <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--success)]">All votes in</div>
         <div className="text-5xl md:text-7xl font-extrabold text-glow text-center">That's everyone!</div>
         <div className="text-xl text-muted-foreground">{recorded} {recorded === 1 ? "vote" : "votes"} recorded</div>
@@ -2201,7 +2201,7 @@ function VotingInput({ question, options, screen, sessionId, slotId }: {
 
   if (phase === "confirm") {
     return (
-      <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center gap-8 p-10 animate-slot-in">
+      <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center gap-8 p-10 animate-slot-in">
         <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--success)]">Person {personNum} recorded</div>
         <div className="text-4xl md:text-5xl font-extrabold text-glow text-center">Thanks!</div>
         {picked !== null && (
@@ -2217,7 +2217,7 @@ function VotingInput({ question, options, screen, sessionId, slotId }: {
   }
 
   return (
-    <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-8 gap-8 animate-slot-in">
+    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center p-8 gap-8 animate-slot-in">
       {!tablet && <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--cyan)]">Person {personNum}</div>}
       <div className="text-2xl md:text-4xl font-bold text-center max-w-2xl whitespace-pre-line">{question || "Cast your vote"}</div>
       {/* Short words (Red, Blue) stay big capitals in two columns. Whole sentences
@@ -2275,7 +2275,7 @@ function VotingHost({ question, options, sessionId, slotId }: {
   const maxCount = Math.max(...counts, 1);
 
   return (
-    <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center px-12 pb-12 pt-[10vh] gap-8 animate-slot-in">
+    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center px-12 pb-12 pt-[10vh] gap-8 animate-slot-in">
       <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">Voting · Live</div>
       <TitleBox text={question || "Voting"} small />
       <div className="w-full max-w-4xl space-y-5">
@@ -2429,7 +2429,7 @@ function RoomBuzzer({ content, screen, sessionId }: {
     const isMe = state.buzzed === team;
     const other = state.buzzed && !isMe;
     return (
-      <div className="min-h-screen w-full bg-immersive flex flex-col p-6 gap-4 animate-slot-in">
+      <div className="min-h-screen w-full bg-stage flex flex-col p-6 gap-4 animate-slot-in">
         <div className="text-center">
           <div className="text-xs uppercase tracking-[0.4em] text-muted-foreground">{qLabel}</div>
           <div className="text-3xl md:text-5xl font-extrabold mt-1" style={{ color }}>{name}</div>
@@ -2476,7 +2476,7 @@ function RoomBuzzer({ content, screen, sessionId }: {
   };
 
   return (
-    <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-10 gap-8 animate-slot-in">
+    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center p-10 gap-8 animate-slot-in">
       <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">{qLabel}</div>
       {currentQ && (
         <div className="text-3xl md:text-5xl font-bold text-center max-w-4xl">{currentQ}</div>
@@ -2582,7 +2582,7 @@ function TabletBuzzer({ content, sessionId }: {
   const won = state.buzzed === mine;
 
   return (
-    <div className="h-screen w-full bg-immersive flex flex-col p-[2.5vmin] gap-[2vmin] overflow-hidden">
+    <div className="h-screen w-full bg-stage flex flex-col p-[2.5vmin] gap-[2vmin] overflow-hidden">
       <div className="text-center shrink-0">
         <div className="text-[clamp(11px,1.8vmin,15px)] uppercase tracking-[0.4em] text-muted-foreground">
           {questions.length > 1 ? `Question ${q + 1} of ${questions.length}` : "Quiz"}
@@ -2667,7 +2667,7 @@ function WordCloudInput({ content, screen, sessionId, slotId }: {
   };
 
   return (
-    <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-6 gap-6 animate-slot-in">
+    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center p-6 gap-6 animate-slot-in">
       <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--cyan)]">Word Cloud</div>
       {content.title && <div className="text-3xl md:text-4xl font-extrabold text-glow text-center max-w-2xl">{content.title}</div>}
       <div className="text-lg md:text-2xl text-center max-w-2xl whitespace-pre-line text-muted-foreground">{content.prompt || "Type a word"}</div>
@@ -2940,7 +2940,7 @@ function WordCloudHost({ content, sessionId, slotId }: {
   );
 
   return (
-    <div className="h-screen w-full bg-immersive bg-grid flex flex-col items-center px-10 pt-[5vh] pb-28 gap-4 overflow-hidden animate-slot-in">
+    <div className="h-screen w-full bg-stage flex flex-col items-center px-10 pt-[5vh] pb-28 gap-4 overflow-hidden animate-slot-in">
       <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)] shrink-0">Word Cloud · Live</div>
       {content.title && <TitleBox text={content.title} small />}
       {content.prompt && <div className="text-lg md:text-2xl text-muted-foreground text-center max-w-3xl whitespace-pre-line shrink-0">{content.prompt}</div>}
@@ -3025,7 +3025,7 @@ function PadletInput({ content, screen, sessionId, slotId }: {
   };
 
   return (
-    <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col items-center justify-center p-6 gap-5 animate-slot-in">
+    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center p-6 gap-5 animate-slot-in">
       <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--cyan)]">Post Your Answer</div>
       <div className="text-2xl md:text-3xl font-bold text-center max-w-2xl whitespace-pre-line">{content.question || "Answer"}</div>
       <textarea
@@ -3096,7 +3096,7 @@ function PadletHost({ content, sessionId, slotId }: {
     ? { shown: revealed, pages: 1, page: 0 }
     : showSlice(mode === "all" ? notes : shuffledNotes, mode, page, 12);
   return (
-    <div className="min-h-screen w-full bg-immersive bg-grid flex flex-col p-8 gap-6 animate-slot-in">
+    <div className="min-h-screen w-full bg-stage flex flex-col p-8 gap-6 animate-slot-in">
       <div className="text-center shrink-0">
         <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)] mb-2">Padlet · Live</div>
         <div className="text-3xl md:text-5xl font-extrabold text-glow max-w-5xl mx-auto whitespace-pre-line">{content.question || "Answer wall"}</div>
@@ -3231,7 +3231,7 @@ function WhiteboardHost({ content, sessionId }: { content: WhiteboardContent; se
       : showSlice(mode === "all" ? tabletShots : shuffledShots, mode, page, 6);
     const one = mode === "one";
     return (
-      <div className="h-screen w-full bg-immersive bg-grid flex flex-col px-6 pt-[3vh] pb-28 gap-3 overflow-hidden">
+      <div className="h-screen w-full bg-stage flex flex-col px-6 pt-[3vh] pb-28 gap-3 overflow-hidden">
         <div className="flex items-center justify-between gap-4 shrink-0">
           <TitleBox text={content.title || "Your drawings"} small />
           {held > 0 && (
@@ -3280,7 +3280,7 @@ function WhiteboardHost({ content, sessionId }: { content: WhiteboardContent; se
   const heading = content.title || "Draw on the touch screens";
 
   return (
-    <div className="h-screen w-full bg-immersive bg-grid flex flex-col items-center px-8 pt-[4vh] pb-28 gap-4 overflow-hidden animate-slot-in">
+    <div className="h-screen w-full bg-stage flex flex-col items-center px-8 pt-[4vh] pb-28 gap-4 overflow-hidden animate-slot-in">
       <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--cyan)] shrink-0">Whiteboard</div>
       <TitleBox text={heading} small />
       {shown.length === 0 ? (
