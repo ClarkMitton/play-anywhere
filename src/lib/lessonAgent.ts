@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { makeSlot } from "./slotDefaults";
 import { deriveEndBehaviour, repairAndValidate, type RepairWarning } from "./sessionRepair";
 import { LEVELS, type Brief, type GeneratedSession } from "./sessionSchema";
-import { fetchImage } from "./fetchImage";
+import { fetchImage, pickPhoto, rankPhotos, searchPhotos } from "./fetchImage";
 
 export type AgentResource = {
   id: string;
@@ -432,6 +432,7 @@ export function fixRoomRules(d: any): RepairWarning[] {
       if (typeof c.image_url !== "string" || !c.image_url.includes("/storage/v1/object/public/lesson-media/")) {
         c.image_search = typeof c.image_search === "string" && c.image_search ? c.image_search : String(c.title ?? "");
         delete c.image_url;
+        delete c.image_credit;
         warnings.push({ slotIndex: i, message: "replaced a picture address the agent made up with a stock photo search" });
       }
     }
@@ -456,10 +457,12 @@ export function fixRoomRules(d: any): RepairWarning[] {
 }
 
 /**
- * Fill each designed slide's image_search with a free stock photo (Pexels,
- * through fetch-image, saved to lesson-media). The same search on several
- * screens of one step is fetched once. A search that finds nothing leaves the
- * slide without a picture, which every layout handles.
+ * Fill each designed slide's image_search with a free stock photo from Pexels,
+ * Pixabay and Openverse (through fetch-image, saved to lesson-media). Each
+ * search asks all three at once, orders the results by their own descriptions
+ * (rankPhotos), then downloads and checks only the best few. The same search
+ * on several screens of one step is fetched once. A search that finds nothing
+ * leaves the slide without a picture, which every layout handles.
  */
 /** Ask the cheapest picture model whether a stock photo suits the lesson. */
 export async function checkPhoto(url: string, wanted: string): Promise<{ suitable: boolean; reason: string }> {
@@ -481,7 +484,7 @@ export async function fillStockPhotos(
   session: GeneratedSession,
   onProgress?: (done: number, total: number) => void,
 ): Promise<{ found: number; missed: string[]; rejected: number; drawn: number }> {
-  type Slide = { type: string; title?: string; image_url?: string; image_search?: string };
+  type Slide = { type: string; title?: string; image_url?: string; image_search?: string; image_credit?: string };
   const wanted = new Map<string, Slide[]>();
   for (const slot of session.slots) {
     for (const screen of ["host", "screen1", "screen2"] as const) {
@@ -511,16 +514,25 @@ export async function fillStockPhotos(
     }
     // We are in the UK: ask for UK pictures unless the search already says where.
     const where = /\b(uk|british|britain|england|english|bradford|yorkshire|london)\b/i.test(query) ? query : `${query} UK`;
-    // Up to three results, each looked at before it is used.
-    let res: Awaited<ReturnType<typeof fetchImage>> = { ok: false, error: "nothing found" };
-    for (let skip = 0; skip < 3; skip++) {
-      let next = await fetchImage("stock", where, slides[0].title ?? "", "image", { skip });
-      // The photo search allows a burst of requests a minute; wait once if it is busy.
-      if (!next.ok && /too many|wait a minute|429/i.test(next.error)) {
+    // One search across the three libraries, ordered by each photo's own
+    // description. Whiteboards cannot show a credit line, so they skip the
+    // Openverse pictures that need one.
+    const busy = (e: string) => /too many|wait a minute|429/i.test(e);
+    let hits = await searchPhotos(where);
+    if (!hits.ok && busy(hits.error)) {
+      await new Promise((r) => setTimeout(r, 15_000));
+      hits = await searchPhotos(where);
+    }
+    const ranked = hits.ok ? rankPhotos(hits.candidates.filter((c) => !board || !c.credit), query) : [];
+    // The best three, each downloaded and looked at before it is used.
+    let res: { ok: true; url: string; credit?: string } | { ok: false; error: string } = { ok: false, error: "nothing found" };
+    for (const c of ranked.slice(0, 3)) {
+      let next = await pickPhoto(c);
+      if (!next.ok && busy(next.error)) {
         await new Promise((r) => setTimeout(r, 15_000));
-        next = await fetchImage("stock", where, slides[0].title ?? "", "image", { skip });
+        next = await pickPhoto(c);
       }
-      if (!next.ok) break;
+      if (!next.ok) continue;
       const verdict = await checkPhoto(next.url, query);
       if (verdict.suitable) {
         res = next;
@@ -529,7 +541,11 @@ export async function fillStockPhotos(
       rejected++;
     }
     for (const s of slides) {
-      if (res.ok) s.image_url = res.url;
+      if (res.ok) {
+        s.image_url = res.url;
+        if (res.credit) s.image_credit = res.credit;
+        else delete s.image_credit;
+      }
       delete s.image_search;
     }
     if (res.ok) found++;

@@ -252,6 +252,10 @@ const designedSlide = z.object({
   chip: z.string().optional(),
   image_url: z.string().optional(),
   image_search: z.string().optional(),
+  /** Who took the photo and its licence, shown small on the slide (Openverse pictures need it). */
+  image_credit: z.string().max(200).optional(),
+  /** The photo's frame (components/DesignedSlide.tsx PHOTO_FRAMES); unset picks from the photo's shape. */
+  image_frame: z.enum(["auto", "wide", "tall", "square", "screen"]).optional(),
   /** Starts the Host's corner timer when this slide opens. */
   timer_secs: z.number().int().positive().optional(),
 });

@@ -8,12 +8,28 @@
 // url still cannot.
 //
 // Two sources:
-//   "stock"  Pexels search. Real photographs. Preferred for anything that must
-//            look like a real workplace, because a generated image can quietly
-//            depict unsafe practice as correct.
+//   "stock"  Real photographs. Preferred for anything that must look like a
+//            real workplace, because a generated image can quietly depict
+//            unsafe practice as correct.
 //   "ai"     Image generation through the Lovable AI Gateway. Better for staged
 //            scenarios and diagrams stock does not have, and steerable for
 //            representation.
+//
+// Stock photos come from three free libraries, each used only when it can be:
+//   Pexels     PEXELS_API_KEY (no credit needed on the slide)
+//   Pixabay    PIXABAY_API_KEY (no credit needed; its terms ask for a copy to be
+//              kept rather than linking to theirs, which is what we do)
+//   Openverse  no key needed; OPENVERSE_CLIENT_ID and OPENVERSE_CLIENT_SECRET
+//              raise the daily allowance. Creative Commons pictures, so each one
+//              comes back with a credit line that the slide shows.
+//
+// Two steps, so nothing is downloaded until it is chosen:
+//   { mode: "search", query, orientation }  descriptions and thumbnails from
+//                                           every library that is set up
+//   { mode: "pick", source, id }            looks the photo up again by its id
+//                                           (never a url from the browser),
+//                                           stores it and returns url + credit
+// The old { source: "stock", skip } call still works (Pexels only).
 // ─────────────────────────────────────────────────────────────
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
@@ -161,6 +177,163 @@ async function fromModel(prompt: string): Promise<{ bytes: Uint8Array; contentTy
   };
 }
 
+// ── Three stock libraries ────────────────────────────────────
+
+type Orientation = "landscape" | "portrait";
+type Candidate = {
+  source: "pexels" | "pixabay" | "openverse";
+  id: string;
+  thumb: string;
+  /** What the photo shows, in words: the library's description, tags or title. */
+  alt: string;
+  width: number;
+  height: number;
+  /** Shown on the slide. Only Openverse pictures need one. */
+  credit?: string;
+};
+
+// The biggest file we will keep. Lesson pictures are shown at most 1920 px wide.
+const MAX_BYTES = 8 * 1024 * 1024;
+
+async function pexelsSearch(query: string, orientation: Orientation): Promise<Candidate[]> {
+  const key = Deno.env.get("PEXELS_API_KEY");
+  if (!key) return [];
+  const url = `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=20&orientation=${orientation}`;
+  const res = await fetch(url, { headers: { Authorization: key } });
+  if (!res.ok) throw new Error(`Pexels search failed (${res.status}).`);
+  const data = await res.json();
+  return (data?.photos ?? []).map((p: Record<string, any>) => ({
+    source: "pexels", id: String(p.id), thumb: p.src?.medium ?? p.src?.small, alt: String(p.alt ?? ""),
+    width: Number(p.width) || 0, height: Number(p.height) || 0,
+  }));
+}
+
+async function pexelsFile(id: string): Promise<{ url: string; credit?: string }> {
+  const key = Deno.env.get("PEXELS_API_KEY");
+  if (!key) throw new Error("Pexels is not set up (PEXELS_API_KEY).");
+  const res = await fetch(`https://api.pexels.com/v1/photos/${encodeURIComponent(id)}`, { headers: { Authorization: key } });
+  if (!res.ok) throw new Error(`That Pexels photo could not be found (${res.status}).`);
+  const p = await res.json();
+  return { url: p?.src?.large2x ?? p?.src?.large ?? p?.src?.original };
+}
+
+async function pixabaySearch(query: string, orientation: Orientation): Promise<Candidate[]> {
+  const key = Deno.env.get("PIXABAY_API_KEY");
+  if (!key) return [];
+  const o = orientation === "portrait" ? "vertical" : "horizontal";
+  const url = `https://pixabay.com/api/?key=${encodeURIComponent(key)}&q=${encodeURIComponent(query.slice(0, 100))}&image_type=photo&orientation=${o}&safesearch=true&per_page=20&lang=en`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Pixabay search failed (${res.status}).`);
+  const data = await res.json();
+  return (data?.hits ?? []).map((h: Record<string, any>) => ({
+    source: "pixabay", id: String(h.id), thumb: h.webformatURL ?? h.previewURL, alt: String(h.tags ?? ""),
+    width: Number(h.imageWidth) || 0, height: Number(h.imageHeight) || 0,
+  }));
+}
+
+async function pixabayFile(id: string): Promise<{ url: string; credit?: string }> {
+  const key = Deno.env.get("PIXABAY_API_KEY");
+  if (!key) throw new Error("Pixabay is not set up (PIXABAY_API_KEY).");
+  const res = await fetch(`https://pixabay.com/api/?key=${encodeURIComponent(key)}&id=${encodeURIComponent(id)}`);
+  if (!res.ok) throw new Error(`That Pixabay photo could not be found (${res.status}).`);
+  const h = (await res.json())?.hits?.[0];
+  if (!h) throw new Error("That Pixabay photo could not be found.");
+  return { url: h.largeImageURL ?? h.webformatURL };
+}
+
+// Openverse gives a token for a registered app; without one it still answers,
+// with a smaller daily allowance. The token is kept while this function stays warm.
+let openverseToken: { token: string; until: number } | null = null;
+async function openverseHeaders(): Promise<Record<string, string>> {
+  const id = Deno.env.get("OPENVERSE_CLIENT_ID"), secret = Deno.env.get("OPENVERSE_CLIENT_SECRET");
+  if (!id || !secret) return {};
+  if (openverseToken && openverseToken.until > Date.now()) return { Authorization: `Bearer ${openverseToken.token}` };
+  try {
+    const res = await fetch("https://api.openverse.org/v1/auth_tokens/token/", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ grant_type: "client_credentials", client_id: id, client_secret: secret }),
+    });
+    if (!res.ok) return {};
+    const t = await res.json();
+    openverseToken = { token: t.access_token, until: Date.now() + (Number(t.expires_in) || 3600) * 900 };
+    return { Authorization: `Bearer ${openverseToken.token}` };
+  } catch {
+    return {};
+  }
+}
+
+// Only licences that allow cropping and use in teaching without asking:
+// public domain, CC0, CC BY and CC BY-SA. No "no derivatives" or "non-commercial".
+const OPENVERSE_LICENCES = "cc0,pdm,by,by-sa";
+
+function openverseCredit(r: Record<string, any>): string {
+  const who = String(r.creator ?? "").trim() || "Unknown";
+  const lic = String(r.license ?? "").toLowerCase();
+  const name = lic === "cc0" ? "CC0" : lic === "pdm" ? "Public domain" : `CC ${lic.toUpperCase()}${r.license_version ? ` ${r.license_version}` : ""}`;
+  return `Photo: ${who.slice(0, 80)}, ${name}, via Openverse`;
+}
+
+async function openverseSearch(query: string, orientation: Orientation): Promise<Candidate[]> {
+  const aspect = orientation === "portrait" ? "tall" : "wide";
+  const url = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(query)}&license=${OPENVERSE_LICENCES}&category=photograph&aspect_ratio=${aspect}&mature=false&page_size=20`;
+  const res = await fetch(url, { headers: await openverseHeaders() });
+  if (res.status === 429) return []; // Over today's allowance: the other libraries still answer.
+  if (!res.ok) throw new Error(`Openverse search failed (${res.status}).`);
+  const data = await res.json();
+  return (data?.results ?? []).map((r: Record<string, any>) => ({
+    source: "openverse", id: String(r.id), thumb: r.thumbnail ?? r.url, alt: String(r.title ?? ""),
+    width: Number(r.width) || 0, height: Number(r.height) || 0, credit: openverseCredit(r),
+  }));
+}
+
+async function openverseFile(id: string): Promise<{ url: string; credit?: string }> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Error("Not an Openverse picture.");
+  const res = await fetch(`https://api.openverse.org/v1/images/${id}/`, { headers: await openverseHeaders() });
+  if (!res.ok) throw new Error(`That Openverse picture could not be found (${res.status}).`);
+  const r = await res.json();
+  if (!OPENVERSE_LICENCES.split(",").includes(String(r.license ?? "").toLowerCase()))
+    throw new Error("That picture's licence does not allow it to be used here.");
+  return { url: r.url, credit: openverseCredit(r) };
+}
+
+/** Every library that is set up, side by side. One failing does not stop the others. */
+async function searchAll(query: string, orientation: Orientation) {
+  const runs = await Promise.allSettled([pexelsSearch(query, orientation), pixabaySearch(query, orientation), openverseSearch(query, orientation)]);
+  const candidates = runs.flatMap((r) => (r.status === "fulfilled" ? r.value : [])).filter((c) => c.thumb);
+  const errors = runs.flatMap((r) => (r.status === "rejected" ? [String((r.reason as Error)?.message ?? r.reason)] : []));
+  return {
+    candidates,
+    errors,
+    libraries: { pexels: !!Deno.env.get("PEXELS_API_KEY"), pixabay: !!Deno.env.get("PIXABAY_API_KEY"), openverse: true },
+  };
+}
+
+async function download(url: string): Promise<{ bytes: Uint8Array; contentType: string }> {
+  if (!/^https:\/\//.test(url)) throw new Error("That picture has no safe address.");
+  const img = await fetch(url);
+  if (!img.ok) throw new Error("Could not download the photo.");
+  const contentType = img.headers.get("content-type") ?? "image/jpeg";
+  if (!/^image\/(jpeg|png|webp)/.test(contentType)) throw new Error("That file is not a photo we can use.");
+  const bytes = new Uint8Array(await img.arrayBuffer());
+  if (bytes.byteLength > MAX_BYTES) throw new Error("That photo is too big to use. Pick another.");
+  return { bytes, contentType };
+}
+
+async function store(bytes: Uint8Array, contentType: string): Promise<string> {
+  const supabase = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
+  const ext = contentType.includes("png") ? "png" : contentType.includes("webp") ? "webp" : "jpg";
+  // Not under lessons/<id>/ because the lesson does not exist yet at review time.
+  const path = `generated/${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.${ext}`;
+  const { error: uploadError } = await supabase.storage
+    .from(BUCKET)
+    // A year: every picture gets a new name, so it never changes under the same address
+    // and a device that has it already does not download it again (lib/pictures.ts).
+    .upload(path, bytes, { contentType, upsert: false, cacheControl: "31536000" });
+  if (uploadError) throw new Error(`Could not store the image: ${uploadError.message}`);
+  return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
 serve(async (req) => {
   const pre = preflight(req);
   if (pre) return pre;
@@ -173,11 +346,34 @@ serve(async (req) => {
 
     const ip = getClientIp(req);
     // A lesson can ask for several photos in a row (the lesson agent fills up to six).
-    if (isRateLimited(ip, 20)) {
+    if (isRateLimited(ip, 60)) {
       return json({ ok: false, error: "Too many image requests. Wait a moment." }, 429);
     }
 
     const body = await req.json().catch(() => null);
+
+    // Search the three libraries: words and thumbnails only, nothing stored.
+    if (body?.mode === "search") {
+      const q = String(body?.query ?? "").trim().slice(0, 120);
+      if (!q) return badRequest("A description is required.");
+      const orientation: Orientation = body?.orientation === "portrait" ? "portrait" : "landscape";
+      return json({ ok: true, ...(await searchAll(q, orientation)) });
+    }
+
+    // Keep one chosen photo: looked up again by its id, then stored in lesson media.
+    if (body?.mode === "pick") {
+      const src = String(body?.source ?? ""), id = String(body?.id ?? "").slice(0, 64);
+      if (!id) return badRequest("Which photo?");
+      const found = src === "pexels" ? await pexelsFile(id)
+        : src === "pixabay" ? await pixabayFile(id)
+        : src === "openverse" ? await openverseFile(id)
+        : null;
+      if (!found?.url) return badRequest("Unknown photo library.");
+      const { bytes, contentType } = await download(found.url);
+      const url = await store(bytes, contentType);
+      return json({ ok: true, url, source: src, ...(found.credit ? { credit: found.credit } : {}) });
+    }
+
     const source = String(body?.source ?? "stock");
     const skip = Math.max(0, Math.min(4, Number(body?.skip) || 0));
     const drawing = body?.style === "drawing";
@@ -220,24 +416,8 @@ serve(async (req) => {
     const { bytes, contentType } =
       source === "ai" ? await fromModel(prompt) : await fromPexels(query, skip);
 
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-    );
-
-    const ext = contentType.includes("png") ? "png" : contentType.includes("webp") ? "webp" : "jpg";
-    // Not under lessons/<id>/ because the lesson does not exist yet at review time.
-    const path = `generated/${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.${ext}`;
-
-    const { error: uploadError } = await supabase.storage
-      .from(BUCKET)
-      // A year: every picture gets a new name, so it never changes under the same address
-      // and a device that has it already does not download it again (lib/pictures.ts).
-      .upload(path, bytes, { contentType, upsert: false, cacheControl: "31536000" });
-    if (uploadError) throw new Error(`Could not store the image: ${uploadError.message}`);
-
-    const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
-    return json({ ok: true, url: data.publicUrl, source });
+    const url = await store(bytes, contentType);
+    return json({ ok: true, url, source });
   } catch (err) {
     const message = err instanceof Error ? err.message : "unknown error";
     console.error("fetch-image failed:", message);

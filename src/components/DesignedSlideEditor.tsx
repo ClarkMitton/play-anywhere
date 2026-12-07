@@ -12,10 +12,13 @@ import {
   LAYOUTS,
   LOOK_LABELS,
   LOOKS,
+  PHOTO_FRAME_LABELS,
+  PHOTO_FRAMES,
   type DesignedSlideContent,
+  type PhotoFrame,
   type Layout,
 } from "@/components/DesignedSlide";
-import { fetchImage } from "@/lib/fetchImage";
+import { pickPhoto, rankPhotos, searchPhotos, type PhotoCandidate, type PhotoSource } from "@/lib/fetchImage";
 import { prepareImage, uploadToLessonMedia } from "@/lib/lessonAgent";
 
 /** A new designed slide, so the type can be picked from the list and shows something at once. */
@@ -29,6 +32,7 @@ export const NEW_DESIGNED_SLIDE: DesignedSlideContent = {
 const field = "bg-background/60 border-border focus-visible:border-[color:var(--cyan)]";
 const label = "text-[10px] uppercase tracking-widest text-muted-foreground";
 const PICTURE_LAYOUTS: Layout[] = ["cover", "split", "question"];
+const SOURCE_NAME: Record<PhotoSource, string> = { pexels: "Pexels", pixabay: "Pixabay", openverse: "Openverse" };
 const POINT_LAYOUTS: Layout[] = ["split", "steps", "question"];
 
 export function DesignedSlideEditor({
@@ -42,7 +46,10 @@ export function DesignedSlideEditor({
   tall: boolean;
   onChange: (patch: Partial<DesignedSlideContent>) => void;
 }) {
-  const [busy, setBusy] = useState<null | "upload" | "search">(null);
+  const [busy, setBusy] = useState<null | "upload" | "search" | "pick">(null);
+  const [options, setOptions] = useState<PhotoCandidate[] | null>(null);
+  const [libraries, setLibraries] = useState<Record<PhotoSource, boolean> | null>(null);
+  const [picking, setPicking] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState(content.image_search ?? "");
   const layout = content.layout ?? "statement";
@@ -59,7 +66,7 @@ export function DesignedSlideEditor({
     try {
       const { blob } = await prepareImage(file);
       const url = await uploadToLessonMedia(`lessons/${lessonId}`, file.name.replace(/\.[^.]+$/, "") + ".jpg", blob, "image/jpeg");
-      onChange({ image_url: url, image_search: undefined });
+      onChange({ image_url: url, image_search: undefined, image_credit: undefined });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed");
     } finally {
@@ -67,16 +74,34 @@ export function DesignedSlideEditor({
     }
   };
 
+  // Search Pexels, Pixabay and Openverse together and show the best matches
+  // first; nothing is downloaded until a photo is chosen. The touch-screen
+  // version asks for upright photos.
   const findPhoto = async () => {
     const query = search.trim() || content.title;
     if (!query) return;
     setBusy("search");
     setError(null);
     const where = /\b(uk|british|britain|england|english|bradford|yorkshire|london)\b/i.test(query) ? query : `${query} UK`;
-    const res = await fetchImage("stock", where, content.title);
+    const res = await searchPhotos(where, tall ? "portrait" : "landscape");
     setBusy(null);
-    if (res.ok) onChange({ image_url: res.url, image_search: undefined });
-    else setError(res.error);
+    if (!res.ok) { setError(res.error); return; }
+    setLibraries(res.libraries);
+    const ranked = rankPhotos(res.candidates, query);
+    setOptions(ranked.slice(0, 18));
+    if (!ranked.length) setError("No photos found. Try fewer or simpler words.");
+  };
+
+  const choose = async (c: PhotoCandidate) => {
+    setBusy("pick");
+    setPicking(c.source + c.id);
+    setError(null);
+    const res = await pickPhoto(c);
+    setBusy(null);
+    setPicking(null);
+    if (!res.ok) { setError(res.error); return; }
+    onChange({ image_url: res.url, image_search: undefined, image_credit: res.credit });
+    setOptions(null);
   };
 
   return (
@@ -156,16 +181,48 @@ export function DesignedSlideEditor({
           <div className="flex gap-2">
             <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Describe a photo to find" className={field}
               onKeyDown={(e) => e.key === "Enter" && findPhoto()} />
-            <Button size="sm" variant="outline" onClick={findPhoto} disabled={!!busy}>{busy === "search" ? "Finding…" : "Find photo"}</Button>
+            <Button size="sm" variant="outline" onClick={findPhoto} disabled={!!busy}>{busy === "search" ? "Finding…" : "Find photos"}</Button>
           </div>
+          {options && options.length > 0 && (
+            <div className="space-y-1">
+              <div className="grid grid-cols-3 gap-1.5 max-h-64 overflow-y-auto pr-1">
+                {options.map((c) => (
+                  <button key={c.source + c.id} type="button" onClick={() => void choose(c)} disabled={!!busy}
+                    title={`${c.alt || "No description"} · ${SOURCE_NAME[c.source]}${c.credit ? ` · ${c.credit}` : ""}`}
+                    className="relative aspect-[4/3] rounded overflow-hidden border border-border hover:ring-2 hover:ring-[color:var(--primary)] disabled:opacity-50 bg-card">
+                    <img src={c.thumb} alt={c.alt} loading="lazy" className="w-full h-full object-cover" />
+                    <span className="absolute left-1 bottom-1 rounded-full bg-black/70 px-1.5 text-[9px] font-semibold text-white">
+                      {picking === c.source + c.id ? "Adding…" : SOURCE_NAME[c.source]}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="text-[10px] text-muted-foreground underline" onClick={() => setOptions(null)}>Hide photos</button>
+            </div>
+          )}
           <div className="flex items-center gap-2">
             <label className="text-xs underline cursor-pointer">
               {busy === "upload" ? "Uploading…" : "Upload your own"}
               <input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ""; }} />
             </label>
-            {content.image_url && <button className="text-xs text-muted-foreground hover:text-destructive" onClick={() => onChange({ image_url: undefined })}>Remove picture</button>}
+            {content.image_url && <button className="text-xs text-muted-foreground hover:text-destructive" onClick={() => onChange({ image_url: undefined, image_credit: undefined })}>Remove picture</button>}
           </div>
-          <p className="text-[10px] text-muted-foreground">Free stock photos from Pexels. Check the people pictured are a real mix, and that workplace photos show safe practice.</p>
+          {content.image_url && (
+            <div className="flex items-center gap-2">
+              <Label className={label}>Frame</Label>
+              <Select value={content.image_frame ?? "auto"} onValueChange={(v) => onChange({ image_frame: v === "auto" ? undefined : (v as PhotoFrame) })}>
+                <SelectTrigger className={`${field} h-8 text-xs`}><SelectValue /></SelectTrigger>
+                <SelectContent className="bg-card border-border">
+                  {PHOTO_FRAMES.map((f) => <SelectItem key={f} value={f}>{PHOTO_FRAME_LABELS[f]}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+          {content.image_url && content.image_credit && <p className="text-[10px] text-muted-foreground">Credit shown on the slide: {content.image_credit}</p>}
+          <p className="text-[10px] text-muted-foreground">
+            Free photos from {libraries ? (Object.keys(SOURCE_NAME) as PhotoSource[]).filter((k) => libraries[k]).map((k) => SOURCE_NAME[k]).join(", ") : "Pexels, Pixabay and Openverse"}, best matches first.
+            Openverse photos show a small credit on the slide. Check the people pictured are a real mix, and that workplace photos show safe practice.
+          </p>
           {error && <p className="text-[10px] text-destructive">{error}</p>}
         </div>
       )}
