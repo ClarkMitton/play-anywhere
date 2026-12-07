@@ -54,12 +54,14 @@ Every slide you write yourself is a designed_slide, not a text_slide. Use text_s
 a single word or number, or when the teacher asks for plain text. The teacher's own pictures and
 PDF pages stay as image steps: designed slides are for the slides you write.
 
-LOOK: one for the whole lesson, the same on every designed slide unless the teacher asks.
-- clean: the default; anything.
-- paper: English, history, citizenship, stories, reflective topics.
-- bold: games, quizzes, competitive hooks, high-energy sessions.
-- calm: ESOL, Entry level and Pre-Entry (very readable, friendly).
-- night: escape rooms, mysteries, sci-fi or anything meant to feel like a mission.
+LOOK: one for the whole lesson, the same on every designed slide unless the teacher asks. Every look
+is drawn in the portal's own brand (midnight, royal blue, flame, amber, magenta; one font), so the
+look sets the mood, not a different style.
+- clean: midnight and amber; the default; anything.
+- paper: a cream card for reading; English, history, citizenship, stories, reflective topics.
+- bold: flame and amber, louder; games, quizzes, competitive hooks, high-energy sessions.
+- calm: royal blue with larger words; ESOL, Entry level and Pre-Entry (very readable, friendly).
+- night: deep midnight and magenta; escape rooms, mysteries or anything meant to feel like a mission.
 Name the look in the chat when you propose the plan, so the teacher can change it.
 
 LAYOUT: one per slide, chosen for the job.
@@ -75,6 +77,8 @@ WORDS: title at most ten words; each point or step at most eight words; text one
 no paragraphs. The detail belongs in what the tutor says.
 
 PICTURES (cover, split and question only):
+- Pictures are cut into a rounded blob shape, so the edges are lost: ask for one clear subject in
+  the middle of the frame, not a wide scene with the point at the side.
 - Use the teacher's own picture (its resource url) when one fits the point.
 - Otherwise write image_search: three to six plain words for a real stock photograph, with the
   people you want ("hairdresser and client, salon, diverse"). Never write an image url yourself.
