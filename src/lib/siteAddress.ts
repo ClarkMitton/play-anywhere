@@ -1,14 +1,15 @@
 // The app's public address. QR codes, addresses shown on the big screen and
 // links in emails always use the college's own address, even when a page was
 // opened on Lovable's published address, so learners only ever see one:
-// digitallearningportal.online/join.
+// screend.online/join. (The app moved here from digitallearningportal.online on
+// 7 Dec 2026, when it was renamed SCREEN'D.)
 //
 // Development and Lovable's editor preview keep their own address, so links
 // made while testing stay on the copy being tested.
 
-export const SITE_URL = "https://digitallearningportal.online";
+export const SITE_URL = "https://screend.online";
 
-/** The address part people see, without https:// (e.g. "digitallearningportal.online"). */
+/** The address part people see, without https:// (e.g. "screend.online"). */
 export const SITE_HOST = SITE_URL.replace(/^https?:\/\//, "");
 
 /** True on a developer's machine or in Lovable's editor preview. */

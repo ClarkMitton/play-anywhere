@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { isTestCopy, SITE_HOST } from "./siteAddress";
 
 test("learners are always sent to the college address", () => {
-  assert.equal(SITE_HOST, "digitallearningportal.online");
+  assert.equal(SITE_HOST, "screend.online");
+  assert.equal(isTestCopy("screend.online"), false);
+  // The old address is not a test copy either: its links send people to the new one.
   assert.equal(isTestCopy("digitallearningportal.online"), false);
   assert.equal(isTestCopy("play-anywhere.lovable.app"), false);
 });

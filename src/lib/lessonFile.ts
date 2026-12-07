@@ -27,7 +27,7 @@ export function makeLessonFile(ticket: string, lessonId: string, title: string, 
     lesson_id: lessonId,
     title,
     made: made.toISOString().slice(0, 10),
-    note: "Open digitallearningportal.online, press Load your session and drop this file in.",
+    note: "Open screend.online, press Load your session and drop this file in.",
   };
 }
 
