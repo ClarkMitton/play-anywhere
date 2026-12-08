@@ -70,10 +70,11 @@ these was in the Us vs AI and Phantom of the Opera builds.
 
 1. **The brief, agreed in chat first** (see "Before building"). Offer objectives to pick from. If Clark drops one, build to what was chosen and say what the lesson does not reach.
 2. **`docs/lessons/<slug>.sql`.** Make it with a small script, not by hand: single quotes in the JSON are easy to break. Check every step against `contentSchema` in `src/lib/sessionSchema.ts` before saving. Tutor notes (`teacher_says`, `watch_for`) for every step, with the technique named.
-3. **The pictures and sound, uploaded to the app's media storage** at `lesson-media/lessons/<slug>/`, and the lesson pointing at them by their full storage address. Check each one loads before handing over. Keep a copy in `public/lessons/<slug>/`, with `printables.html` if there are packs (page one the answer sheet, then one page per envelope).
-4. **A WWW entry** in [WWW.md](WWW.md), "in the build" filled in, "in the room" blank.
-5. **Commit and push** to the connected branch, additive only (see AGENTS.md).
-6. **Tell Clark what to do:** run the SQL, push, print the packs, watch the clips.
+3. **The pictures and sound, uploaded to the app's media storage** at `lesson-media/lessons/<slug>/`, and the lesson pointing at them by their full storage address. Check each one loads before handing over. Keep a copy in `public/lessons/<slug>/`, with `printables.html` if there are packs: one page per activity, cut-out cards learners handle (no staff guide or answer sheet: the answers go in the tutor notes in the app). **Shrink every picture first, by the same rules as the app's own uploads** (`PICTURE_RULES` in `src/lib/pictures.ts`): big screen only, longest side 1920 px at JPEG quality 0.8; anything a tablet, phone or touch screen shows, 1280 px at 0.75, because each of 40 devices downloads its own copy. A picture used on both sides at one address (a tap-the-photo step keys its results by the address) gets the learner size. Aim for under 150 KB on the learner side, and give each version a new file name: storage will not replace a file.
+4. **Photos on the slides we write.** The photo search (Pexels, Pixabay, Openverse) runs only in the app, so a lesson built as SQL has none unless it asks. Put `"image_search": "three to six plain words"` on the big-screen cover and on a few picture-and-words or question slides (statement, steps and compare slides take no picture; on tablet lessons, big screen only). After running the SQL, open the lesson in the designer and press **Find photos**. Running the SQL again puts the requests back, so press it again.
+5. **A WWW entry** in [WWW.md](WWW.md), "in the build" filled in, "in the room" blank.
+6. **Commit and push** to the connected branch, additive only (see AGENTS.md).
+7. **Tell Clark what to do:** run the SQL, press Find photos, push, print the packs, watch the clips.
 
 ## Escape-room lessons
 
@@ -94,6 +95,7 @@ Only if the brief said yes to the whiteboard tables. Printed packs only if it sa
 - **Learners stand at the whiteboard tables and write on the table,** around the printed sheet. Nothing is written on the paper, so packs can be reused.
 - **Print one pack per table, in an envelope,** opened on cue. Design it so it works with any number of tables.
 - **Make the printouts feel like something:** a case file with evidence, cards to sort, a role card. Not a worksheet.
+- **Print learning, not admin.** Clark, December 2026: a staff guide, answer sheet and scorecard were "rubbish" as printables. Print things learners do with their hands: a diamond nine to rank, cards to sort into groups, strips to put in order (with decoys to bin), plus a card to take away.
 - **Give the tutor an answer sheet** as page one of the pack.
 - **Use the rotation timer for two rounds:** do the task, then move and check or challenge another table's work.
 - **Put the brief and the success criteria on the big screen** while tables work.

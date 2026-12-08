@@ -31,6 +31,8 @@ import { LESSON_MEDIA_CACHE, shrinkPicture, type PictureTarget } from "@/lib/pic
 import { questionReady, type QAQuestion } from "@/lib/questionsAnswers";
 import { DesignedSlideEditor, NEW_DESIGNED_SLIDE } from "@/components/DesignedSlideEditor";
 import type { DesignedSlideContent } from "@/components/DesignedSlide";
+import { fillStockPhotos } from "@/lib/lessonAgent";
+import type { GeneratedSession } from "@/lib/sessionSchema";
 
 // ─────────────────────────────────────────────
 // Constants
@@ -464,6 +466,50 @@ function DesignerPage() {
   // a pending edit would otherwise lose it.
   const handleSave = () => saveAll();
 
+  // ── Photos still to find ─────────────────────
+  // A lesson built by hand (SQL) or edited here can carry image_search on a
+  // designed slide or whiteboard with no picture yet. The agent page fills
+  // those as it builds; this does the same for a lesson already saved.
+  const photosWanted = new Set(
+    slots.flatMap((s) =>
+      [s.host_content, s.screen1_content, s.screen2_content]
+        .map((c) => c as { type?: string; image_url?: string; image_search?: string })
+        .filter((c) => (c?.type === "designed_slide" || c?.type === "whiteboard") && !c.image_url && c.image_search?.trim())
+        .map((c) => c.image_search!.trim().toLowerCase()),
+    ),
+  ).size;
+  const [photoStatus, setPhotoStatus] = useState<string | null>(null);
+
+  const handleFindPhotos = async () => {
+    if (photoStatus) return;
+    const copy = structuredClone(slotsRef.current);
+    const session = {
+      slots: copy.map((s) => ({ host: s.host_content, screen1: s.screen1_content, screen2: s.screen2_content })),
+    } as unknown as GeneratedSession;
+    setPhotoStatus("Finding photos…");
+    try {
+      const res = await fillStockPhotos(session, (done, total) => setPhotoStatus(`Finding photos ${done}/${total}…`));
+      // Keep any edits made while the search ran: only the three contents of
+      // steps that are still here are replaced.
+      const byId = new Map(copy.map((s) => [s.id, s]));
+      setSlots((prev) =>
+        prev.map((s) => {
+          const f = byId.get(s.id);
+          return f ? { ...s, host_content: f.host_content, screen1_content: f.screen1_content, screen2_content: f.screen2_content } : s;
+        }),
+      );
+      markDirty();
+      alert(
+        `Found ${res.found} photo${res.found === 1 ? "" : "s"}` +
+          (res.rejected ? `, turned down ${res.rejected} that did not fit` : "") +
+          (res.missed.length ? `.\nNothing suitable for: ${res.missed.join(", ")}. Those slides have no picture; search for one on the slide itself.` : ".") +
+          "\nCheck the people and settings suit your group.",
+      );
+    } finally {
+      setPhotoStatus(null);
+    }
+  };
+
   // ── Sync to active session ───────────────────
 
   const handleSync = async () => {
@@ -674,6 +720,9 @@ function DesignerPage() {
         showMissing={showMissingEndBehaviour}
         onSave={handleSave}
         onSync={handleSync}
+        photosWanted={photosWanted}
+        photoStatus={photoStatus}
+        onFindPhotos={handleFindPhotos}
       />
 
       {/* AI draft notice — a label, not a gate: the lesson can still be taught */}
@@ -799,12 +848,18 @@ function DesignerHeader({
   showMissing,
   onSave,
   onSync,
+  photosWanted,
+  photoStatus,
+  onFindPhotos,
 }: {
   lesson: LessonRow | null;
   saveStatus: SaveStatus;
   showMissing: boolean;
   onSave: () => void | Promise<void>;
   onSync: () => void;
+  photosWanted: number;
+  photoStatus: string | null;
+  onFindPhotos: () => void;
 }) {
   const navigate = useNavigate();
   const { agentChat, agentSource } = Route.useSearch();
@@ -846,6 +901,17 @@ function DesignerHeader({
           </span>
         )}
         <span className={`text-xs uppercase tracking-widest ${statusColour}`}>{statusLabel}</span>
+        {(photosWanted > 0 || photoStatus) && (
+          <Button
+            size="sm"
+            onClick={onFindPhotos}
+            disabled={!!photoStatus}
+            className="h-9 px-4 uppercase tracking-widest text-xs"
+            title="Searches Pexels, Pixabay and Openverse for each slide that asks for a photo, checks each one, and adds the best"
+          >
+            {photoStatus ?? `Find ${photosWanted} photo${photosWanted === 1 ? "" : "s"}`}
+          </Button>
+        )}
         <Button
           size="sm"
           variant="outline"
