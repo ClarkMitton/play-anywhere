@@ -437,6 +437,44 @@ _To fill in after the lesson has been taught._
 
 ---
 
+## The Science of Shampooing (Phoebe, Blue v Red)
+
+- **Built:** 8 December 2026, for 9 December, 2 to 3pm
+- **For:** Phoebe's Level 1 hairdressing group, two teams at the two touch screens
+- **Length:** 60 minutes, 17 steps: Launch 10, Establish 17, Apply 20, Demonstrate 13
+- **Source:** her deck `The-Science-of-Shampooing.pptx` (its diagrams, ingredient sort, true or false and quiz), the YouTube clip from her slide 8 (0:51 to 1:21), her Chalkie audio, and her feedback on Hair, Skin and pH
+- **Lesson file:** [phoebe-shampoo-science.sql](phoebe-shampoo-science.sql)
+- **Pictures:** `public/lessons/phoebe-shampoo-science/` and the media storage
+- **Table packs:** none. Nothing printed.
+
+### WWW in the build
+
+- **Built from her feedback.** Competition all the way: Blue (Touch Screen 1) v Red (Touch Screen 2), every step a round with a winner. Nothing is delivered from the front: the clip plays on each team's own screen and the pH facts are read as a team, each followed straight away by a scored round.
+- **Recap first,** as two Wordwall label races (skin, then the hair shaft) from her last lesson.
+- **Her final quiz, with what we have:** the hotspot race on one tall quiz sheet. Nine questions, A to D boxes, tap the right answer to tick each one off (a wrong tap flashes a cross), and the big screen shows Blue against Red live out of 9; first to 9/9 wins. The right answers were shuffled so they do not fall in a pattern.
+- **Her ordering and sorting slides became whiteboard rounds,** with the reveal showing both teams' boards on the big screen and the answer on each touch screen.
+- **Questions & Answers** for the scored rounds (hook, key words, pH and heat, true or false).
+
+### Even better if (build)
+
+- **No lesson-long leader board exists.** A learner scorekeeper keeps BLUE | RED on a whiteboard table; a running team score on the big screen would be a new feature.
+- **The final race can be gamed:** wrong taps cost nothing, so the rule is one tap per question, watched by the tutor.
+- **Her Chalkie audio cannot be framed** (it refuses), so a button on the big screen opens it in a new tab.
+- **Not played through in the preview:** the database now only takes lessons from an admin, so the throwaway-copy play-through used before is no longer possible from here. Every screen passed the content rules and the SQL ran against a database engine.
+- Storage refuses to replace a picture: a changed picture needs a new file name (the quiz sheet is `quiz-race-v2.png`).
+
+### WWW in the room
+
+_To fill in after the lesson has been taught._
+
+-
+
+### Even better if (room)
+
+-
+
+---
+
 ## Hair, Skin and pH (Phoebe)
 
 - **Built:** 23 November 2026
