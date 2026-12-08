@@ -11,7 +11,7 @@
 //             line per session shape out. Fast model.
 //   create    Create, call 2: topic, aims and a chosen shape in; the whole
 //             session in that shape's fixed order out, each swap step with its
-//             alternative ready (_shared/sessionShapes.ts). Checked on the
+//             alternatives ready (_shared/sessionShapes.ts). Checked on the
 //             client by src/lib/shapedSession.ts.
 //
 // Every call records its token usage in usage_events (event_type
@@ -46,7 +46,8 @@ import {
   type CreateInput,
   type Resource,
 } from "./prompt.ts";
-import { LENGTHS, planSession, SHAPES, swapsForPrompt, type SessionLength, type ShapeId, type TopicFlags } from "../_shared/sessionShapes.ts";
+import { TOPIC_TYPES, type TopicType } from "../_shared/activityBank.ts";
+import { LENGTHS, planSession, SHAPES, SWAPS_PER_STEP, swapsForPrompt, type SessionLength, type ShapeId, type TopicFlags } from "../_shared/sessionShapes.ts";
 
 const EVENT = "lesson_agent";
 const DAILY_CALLS = 400;
@@ -232,6 +233,7 @@ function cleanOutline(d: any) {
     title: clip(d?.title, 120),
     aims,
     video_search: clip(d?.video_search, 120),
+    topic_type: TOPIC_TYPES.includes(d?.topic_type) ? (d.topic_type as TopicType) : "judgement",
     flags: { sensitive: f.sensitive === true, safety_critical: f.safety_critical === true, opinion: f.opinion === true, nothing_to_argue: f.nothing_to_argue === true },
     shapes,
   };
@@ -529,6 +531,7 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
         nothingToArgue: given.nothing_to_argue === true,
         printed: input.printed,
         lowReading: LOW_READING.test(input.level),
+        topicType: TOPIC_TYPES.includes(body?.topic_type) ? body.topic_type : undefined,
       };
       // One clip search before writing, so the model only ever picks from real
       // clips with transcripts. Nothing found (or search off) changes E1's form.
@@ -587,14 +590,20 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
         await recordUsage(supabase, ip, { mode, model, outcome: "failed", ...usage, ms: Date.now() - started }, EVENT);
         return json({ ok: false, error: "The session was not usable. Try again.", issues }, 422);
       }
-      // The model now and then leaves out a swap (10 of the first 13 test
-      // sessions missed at least one). Ask once more, for those swaps only.
+      // The model now and then leaves out swaps (the first shapes test: 32
+      // missing across 16 of 30 sessions). Ask once more, for those steps only.
       // deno-lint-ignore no-explicit-any
       const created = data as any;
       // deno-lint-ignore no-explicit-any
-      const missing = steps.filter((p) => p.swap && !created.slots?.find((s: any) => s?.step === p.id)?.alternative?.host).map((p) => p.id);
+      const altsOf = (id: string): any[] => {
+        // deno-lint-ignore no-explicit-any
+        const slot = created.slots?.find((s: any) => s?.step === id);
+        // deno-lint-ignore no-explicit-any
+        return (Array.isArray(slot?.alternatives) ? slot.alternatives : []).filter((a: any) => a?.host && a?.screen1);
+      };
+      const missing = steps.filter((p) => p.swap && altsOf(p.id).length < SWAPS_PER_STEP).map((p) => p.id);
       if (missing.length) {
-        emit?.({ type: "activity", text: `Writing ${missing.length} missing swap${missing.length === 1 ? "" : "s"} (${missing.join(", ")})` });
+        emit?.({ type: "activity", text: `Writing the missing swaps for ${missing.join(", ")}` });
         const more = await callModel(apiKey, {
           model,
           temperature: 0.3,
@@ -608,10 +617,10 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
 You wrote this session:
 ${JSON.stringify(created).slice(0, 60_000)}
 
-These steps are missing their "alternative" (the swap):
+These steps need exactly ${SWAPS_PER_STEP} "alternatives" each, chosen from their menus, different from the activity in the slot and from each other:
 ${swapsForPrompt(steps, missing)}
 
-Write only those swaps, each complete (name, kind, host, screen1, screen2 identical to screen1, teacher_says, watch_for), different from what the step already has and not repeating an app activity used elsewhere. Return ONLY JSON: {"alternatives": {"${missing[0]}": {...}}}`,
+Write the complete alternatives for only those steps (activity, name, kind, host, screen1, screen2 identical to screen1, teacher_says, watch_for). Return ONLY JSON: {"alternatives": {"${missing[0]}": [{...}, {...}]}}`,
             },
           ],
         }).catch(() => null);
@@ -621,10 +630,11 @@ Write only those swaps, each complete (name, kind, host, screen1, screen2 identi
           // deno-lint-ignore no-explicit-any
           const alts = (parseLoosely(more.text) as any)?.alternatives ?? {};
           for (const id of missing) {
-            const alt = alts?.[id];
+            // deno-lint-ignore no-explicit-any
+            const fresh = (Array.isArray(alts?.[id]) ? alts[id] : []).filter((a: any) => a?.host && a?.screen1);
             // deno-lint-ignore no-explicit-any
             const slot = created.slots?.find((s: any) => s?.step === id);
-            if (slot && alt?.host && alt?.screen1) slot.alternative = alt;
+            if (slot && fresh.length) slot.alternatives = [...altsOf(id), ...fresh].slice(0, SWAPS_PER_STEP);
           }
         }
       }

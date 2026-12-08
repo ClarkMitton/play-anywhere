@@ -2,33 +2,42 @@
 // into a lesson, and checking it against the shape it was asked for.
 //
 // No database import, so scripts/shapes-test.ts runs exactly these checks.
-// The shapes themselves are in supabase/functions/_shared/sessionShapes.ts.
+// The shapes are in supabase/functions/_shared/sessionShapes.ts and the
+// activities they choose from in supabase/functions/_shared/activityBank.ts.
 
 import { validateAgentBuild, type AgentDraft } from "./agentValidate";
 import { contentSchema } from "./sessionSchema";
 import {
+  kindOf,
   planSession,
   SHAPES,
   STEP_KINDS,
+  SWAPS_PER_STEP,
   type PlannedStep,
   type SessionLength,
   type ShapeId,
   type StepKind,
   type TopicFlags,
 } from "../../supabase/functions/_shared/sessionShapes";
+import { activityById, BANK, TOPIC_TYPES, type TopicType } from "../../supabase/functions/_shared/activityBank";
 
 /** Clark (8 Dec 2026): a quiz (question round, Questions & Answers, quiz buzzer) has at least this many questions. */
 export const MIN_QUIZ_QUESTIONS = 5;
 
 export {
+  activityById,
+  BANK,
   planSession,
   SHAPES,
   STEP_KINDS,
+  SWAPS_PER_STEP,
+  TOPIC_TYPES,
   type PlannedStep,
   type SessionLength,
   type ShapeId,
   type StepKind,
   type TopicFlags,
+  type TopicType,
 };
 
 export type ShapeFit = "good" | "ok" | "not_recommended";
@@ -38,6 +47,7 @@ export type SessionOutline = {
   title: string;
   aims: string[];
   video_search: string;
+  topic_type: TopicType;
   flags: {
     sensitive: boolean;
     safety_critical: boolean;
@@ -53,6 +63,7 @@ export type CreateRequest = {
   shape: ShapeId;
   aims: string[];
   flags: SessionOutline["flags"];
+  topic_type?: TopicType;
   video_search: string;
   /** False switches the clip search off (the shapes test uses it). */
   videos?: boolean;
@@ -67,48 +78,52 @@ export type CreateReply = {
 };
 
 type Screen = Record<string, unknown> & { type?: string };
-type RawStep = {
-  step?: string;
+type RawAlt = {
+  activity?: string;
   name?: string;
-  lead_phase?: string;
   kind?: string;
   host?: Screen;
   screen1?: Screen;
   screen2?: Screen;
   teacher_says?: string;
   watch_for?: string;
-  alternative?: {
-    name?: string;
-    kind?: string;
-    host?: Screen;
-    screen1?: Screen;
-    screen2?: Screen;
-    teacher_says?: string;
-    watch_for?: string;
-  };
 };
+type RawStep = RawAlt & {
+  step?: string;
+  lead_phase?: string;
+  alternatives?: RawAlt[];
+  /** The first version of the shapes had one swap here; still read. */
+  alternative?: RawAlt;
+};
+export type Printable = { step?: string; activity?: string; piece?: string; title?: string; per?: string; items?: string[]; what?: string };
 type Raw = {
   lesson?: { title?: string; description?: string; level?: string };
   aims?: unknown[];
   teaching_notes?: Record<string, unknown>;
-  printables?: { title?: string; what?: string }[];
+  printables?: Printable[];
   slots?: RawStep[];
+};
+
+/** One ready activity for a step: what is in the slot, or one to swap to. */
+export type StepChoice = {
+  activity: string | null;
+  name: string;
+  kind: StepKind;
+  host: Screen;
+  screen1: Screen;
+  screen2: Screen;
+  teacher_says: string;
+  watch_for: string;
 };
 
 /** Per step, what the Clock view and Swap need beside the lesson itself. */
 export type StepMeta = {
   step: string;
+  activity: string | null;
   kind: StepKind;
   optional: boolean;
-  alt: null | {
-    name: string;
-    kind: StepKind;
-    host: Screen;
-    screen1: Screen;
-    screen2: Screen;
-    teacher_says: string;
-    watch_for: string;
-  };
+  /** The other activities ready to swap in (two on a swap step). */
+  alts: StepChoice[];
 };
 
 const SCREENS = ["host", "screen1", "screen2"] as const;
@@ -124,15 +139,7 @@ const INTERACTIVE = [
   "true_or_false",
 ];
 const QUESTIONS = ["voting", "multiple_choice", "true_or_false", "question_round", "quiz_buzzer"];
-const NOT_IN_CREATE = [
-  "rotation_timer",
-  "hazard_hotspots",
-  "embed",
-  "image",
-  "video",
-  "audio",
-  "text_slide",
-];
+const NOT_IN_CREATE = ["rotation_timer", "hazard_hotspots", "embed", "image", "video", "audio", "text_slide"];
 const asKind = (k: unknown, fallback: StepKind): StepKind =>
   STEP_KINDS.includes(k as StepKind) ? (k as StepKind) : fallback;
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -152,11 +159,18 @@ const youTubeId = (url: unknown) =>
     String(url ?? ""),
   )?.[1] ?? null;
 
+/** A step's swaps, from the current shape ("alternatives") or the first one ("alternative"). */
+function altsOf(s: RawStep): RawAlt[] {
+  const list = Array.isArray(s.alternatives) ? s.alternatives : s.alternative ? [s.alternative] : [];
+  return list.filter((a) => a && typeof a === "object");
+}
+
 /**
  * Small slips the model makes now and then, put right before anything is
  * checked (from the shapes test, 8 Dec 2026): a question written under
- * "question" instead of "text", and a learner screen 2 that differs from
- * screen 1. Returns a tidied copy and a note for each fix.
+ * "question" instead of "text", a learner screen 2 that differs from screen 1,
+ * and several questions where the closing question should be one. Returns a
+ * tidied copy and a note for each fix.
  */
 export function tidyCreated(raw: unknown): { data: Raw; fixes: string[] } {
   const data = JSON.parse(JSON.stringify(raw ?? {})) as Raw;
@@ -169,9 +183,29 @@ export function tidyCreated(raw: unknown): { data: Raw; fixes: string[] } {
       fixes.push(`${where}: question written as "question", moved to "text"`);
     }
   };
-  for (const s of Array.isArray(data.slots) ? data.slots : []) {
-    for (const holder of [s, s.alternative]) {
-      if (!holder) continue;
+  const slots = Array.isArray(data.slots) ? data.slots : [];
+  for (const s of slots) {
+    if (!s.alternatives && s.alternative) {
+      s.alternatives = [s.alternative];
+      delete s.alternative;
+    }
+  }
+  // The closing question is ONE question: the opening one, now with its
+  // answer. When the model writes several, keep the one that matches the
+  // opening vote (or the first).
+  const opening = norm(slots.find((x) => x.step === "L3")?.screen1?.question);
+  for (const s of slots) {
+    if (s.step !== "D3") continue;
+    for (const k of SCREENS) {
+      const c = s[k];
+      const qs = Array.isArray(c?.questions) ? (c!.questions as Screen[]) : [];
+      if (c?.type !== "question_round" || qs.length < 2) continue;
+      c.questions = [qs.find((q) => norm(q.text ?? q.question) === opening) ?? qs[0]];
+      if (k === "screen1") fixes.push(`D3: kept the one closing question (it had ${qs.length})`);
+    }
+  }
+  for (const s of slots) {
+    for (const holder of [s, ...altsOf(s)]) {
       for (const k of SCREENS) {
         const c = holder[k];
         fixQuestion(c, `${s.step} ${k}`);
@@ -179,7 +213,7 @@ export function tidyCreated(raw: unknown): { data: Raw; fixes: string[] } {
       }
       if (holder.screen1 && !same(holder.screen1, holder.screen2)) {
         holder.screen2 = JSON.parse(JSON.stringify(holder.screen1));
-        fixes.push(`${s.step}${holder === s ? "" : " swap"}: screen2 made the same as screen1`);
+        fixes.push(`${s.step}${holder === s ? "" : ` swap ${holder.activity ?? ""}`}: screen2 made the same as screen1`);
       }
     }
   }
@@ -193,38 +227,37 @@ function closingQuestion(c: Screen): Screen | null {
   return c.type === "question_round" && qs.length === 1 && qs[0]?.type === "multiple_choice" ? qs[0] : null;
 }
 
+const choiceOf = (a: RawAlt, p: PlannedStep | undefined): StepChoice => ({
+  activity: a.activity ?? null,
+  name: String(a.name ?? p?.label ?? "Swap"),
+  kind: asKind(a.kind, (p && kindOf(p, a.activity)) ?? "activity"),
+  host: a.host ?? {},
+  screen1: a.screen1 ?? {},
+  screen2: a.screen2 ?? a.screen1 ?? {},
+  teacher_says: String(a.teacher_says ?? ""),
+  watch_for: String(a.watch_for ?? ""),
+});
+
 /**
  * The create reply in the lesson agent's build shape, so it goes through the
  * same repair and checks as every other AI-written lesson. Minutes come from
  * the plan, never the model, so the session always adds up.
  */
-export function toBuild(
-  raw: unknown,
-  plan: PlannedStep[],
-): { build: Record<string, unknown>; meta: StepMeta[] } {
+export function toBuild(raw: unknown, plan: PlannedStep[]): { build: Record<string, unknown>; meta: StepMeta[] } {
   const d = tidyCreated(raw).data;
   const slots = Array.isArray(d.slots) ? d.slots : [];
   const byStep = new Map(plan.map((p) => [p.id, p]));
   const meta: StepMeta[] = [];
   const built = slots.map((s, i) => {
     const p = (s.step && byStep.get(s.step)) || plan[i];
-    const a = s.alternative;
     meta.push({
       step: s.step ?? p?.id ?? `?${i}`,
-      kind: asKind(s.kind, p?.default.kind ?? "slide"),
+      activity: s.activity ?? null,
+      kind: asKind(s.kind, (p && kindOf(p, s.activity)) ?? "slide"),
       optional: !!p?.optional,
-      alt:
-        a && a.host && a.screen1
-          ? {
-              name: String(a.name ?? p?.label ?? "Swap"),
-              kind: asKind(a.kind, p?.alt?.kind ?? "activity"),
-              host: a.host,
-              screen1: a.screen1,
-              screen2: a.screen2 ?? a.screen1,
-              teacher_says: String(a.teacher_says ?? ""),
-              watch_for: String(a.watch_for ?? ""),
-            }
-          : null,
+      alts: altsOf(s)
+        .filter((a) => a.host && a.screen1)
+        .map((a) => choiceOf(a, p)),
     });
     return {
       name: s.name ?? p?.label ?? `Step ${i + 1}`,
@@ -258,7 +291,16 @@ export type ShapeCheck = {
   problems: string[];
   /** Worth knowing, not a failure (repairs made, small gaps). */
   notes: string[];
-  stats: { steps: number; minutes: number; awayPct: number; swaps: number; swapsReady: number };
+  stats: {
+    steps: number;
+    minutes: number;
+    awayPct: number;
+    swaps: number;
+    swapsReady: number;
+    /** Distinct activities across the session, in the slots and ready to swap. */
+    activities: number;
+    printables: number;
+  };
   /** The repaired lesson, when it passed validation. */
   draft: AgentDraft | null;
   meta: StepMeta[];
@@ -266,8 +308,10 @@ export type ShapeCheck = {
 
 /**
  * Check a created session against its plan: the shape's order and phases,
- * aims, no activity twice, ask then reveal, time away from screens, every swap
- * ready, clips only from the search, reading load. Then the same repair and
+ * aims, activities chosen from each step's menu and done as described, no
+ * activity twice, ask then reveal, time away from screens, every swap step
+ * with two complete and different alternatives, clips only from the search,
+ * printed resources listed, reading load. Then the same repair and
  * validation as every other AI-written lesson.
  */
 export function checkShapedSession(
@@ -282,24 +326,42 @@ export function checkShapedSession(
   const slots: RawStep[] = Array.isArray(d.slots) ? d.slots : [];
   const flags = opts.flags ?? {};
   const allowed = new Set((opts.videos ?? []).map(youTubeId).filter(Boolean));
+  const planOf = (id?: string) => plan.find((x) => x.id === id);
 
   // Order and phases.
   const got = slots.map((s) => String(s.step ?? "?"));
   const want = plan.map((p) => p.id);
-  if (!same(got, want))
-    problems.push(`steps are ${got.join(" ")} but the shape asks for ${want.join(" ")}`);
+  if (!same(got, want)) problems.push(`steps are ${got.join(" ")} but the shape asks for ${want.join(" ")}`);
   slots.forEach((s, i) => {
-    const p = plan.find((x) => x.id === s.step);
+    const p = planOf(s.step);
     const label = s.step ?? `slot ${i + 1}`;
-    if (p && s.lead_phase !== p.phase)
-      problems.push(`${label}: phase is ${s.lead_phase} but should be ${p.phase}`);
+    if (p && s.lead_phase !== p.phase) problems.push(`${label}: phase is ${s.lead_phase} but should be ${p.phase}`);
     if (!STEP_KINDS.includes(s.kind as StepKind))
       problems.push(`${label}: kind "${s.kind}" is not one of ${STEP_KINDS.join(", ")}`);
-    else if (p && s.kind !== p.default.kind)
-      notes.push(`${label}: kind is ${s.kind}, the shape expected ${p.default.kind}`);
     if (!String(s.teacher_says ?? "").trim() || !String(s.watch_for ?? "").trim())
       problems.push(`${label}: tutor note missing`);
   });
+
+  // Each chosen activity comes from the step's menu and is done as it says.
+  const doneAs = (where: string, a: RawAlt, p: PlannedStep) => {
+    const item = p.menu?.find((m) => m.id === a.activity);
+    if (!item) {
+      problems.push(`${where}: activity "${a.activity ?? "none"}" is not on this step's menu (${p.menu?.map((m) => m.id).join(", ")})`);
+      return;
+    }
+    if (a.screen1?.type !== item.type) problems.push(`${where}: ${item.id} should show a ${item.type} on the learner screens, not ${a.screen1?.type}`);
+    if (item.hostType && a.host?.type !== item.hostType) problems.push(`${where}: ${item.id} should show a ${item.hostType} on the big screen`);
+    if (a.kind && a.kind !== item.kind) notes.push(`${where}: kind is ${a.kind}, ${item.id} is ${item.kind}`);
+  };
+  const usedIds = new Map<string, string[]>();
+  for (const s of slots) {
+    const p = planOf(s.step);
+    if (!p?.menu) continue;
+    doneAs(String(s.step), s, p);
+    if (s.activity) usedIds.set(s.activity, [...(usedIds.get(s.activity) ?? []), String(s.step)]);
+  }
+  for (const [id, where] of usedIds)
+    if (where.length > 1) problems.push(`${id} is used in ${where.length} slots (${where.join(", ")})`);
 
   const at = (id: string) => slots.find((s) => s.step === id);
   const learner = (s?: RawStep) => s?.screen1 ?? {};
@@ -308,11 +370,7 @@ export function checkShapedSession(
   const aims = Array.isArray(d.aims) ? d.aims.map(String).filter(Boolean) : [];
   if (aims.length !== 3) problems.push(`there should be 3 learning aims, not ${aims.length}`);
   const aimsSlide = at("L2")?.host;
-  if (
-    aimsSlide?.type !== "designed_slide" ||
-    !Array.isArray(aimsSlide.points) ||
-    aimsSlide.points.length !== 3
-  )
+  if (aimsSlide?.type !== "designed_slide" || !Array.isArray(aimsSlide.points) || aimsSlide.points.length !== 3)
     problems.push("L2 should be a designed slide listing the three aims");
 
   // The opening question, asked again at the end.
@@ -320,75 +378,61 @@ export function checkShapedSession(
   const close = learner(at("D3"));
   if (open.type !== "voting") problems.push(`L3 should be a vote, not ${open.type}`);
   if (flags.opinion) {
-    if (close.type !== "voting")
-      problems.push(`D3 should repeat the opening vote (opinion topic), not ${close.type}`);
+    if (close.type !== "voting") problems.push(`D3 should repeat the opening vote (opinion topic), not ${close.type}`);
   } else if (typeof closingQuestion(close)?.correct !== "number") {
     problems.push("D3 should be one multiple choice question with its answer set");
   }
-  if (
-    open.type &&
-    close.type &&
-    norm(open.question) !== norm(close.type === "voting" ? close.question : closingQuestion(close)?.text)
-  )
+  if (open.type && close.type && norm(open.question) !== norm(close.type === "voting" ? close.question : closingQuestion(close)?.text))
     notes.push("D3 does not use exactly the same words as L3");
 
   // The quick check has every answer set.
   const check = learner(at("E4"));
   if (at("E4")) {
     const qs = Array.isArray(check.questions) ? (check.questions as Screen[]) : [];
-    if (check.type !== "question_round")
-      problems.push(`E4 should be a question round, not ${check.type}`);
-    else if (
-      qs.some((q) =>
-        q.type === "multiple_choice"
-          ? typeof q.correct !== "number"
-          : typeof q.correct_tf !== "boolean",
-      )
-    )
+    if (check.type !== "question_round") problems.push(`E4 should be a question round, not ${check.type}`);
+    else if (qs.some((q) => (q.type === "multiple_choice" ? typeof q.correct !== "number" : typeof q.correct_tf !== "boolean")))
       problems.push("E4 has a question with no answer set");
   }
 
-  // Clips only from the search, and none at all when there were none.
+  // Every screen, in the slots and in the swaps.
   const everyScreen: [string, Screen][] = [];
   slots.forEach((s) => {
     for (const k of SCREENS) if (s[k]) everyScreen.push([`${s.step} ${k}`, s[k]!]);
-    for (const k of SCREENS)
-      if (s.alternative?.[k]) everyScreen.push([`${s.step} swap ${k}`, s.alternative[k]!]);
+    altsOf(s).forEach((a, n) => {
+      for (const k of SCREENS) if (a[k]) everyScreen.push([`${s.step} swap${n + 1} ${k}`, a[k]!]);
+    });
   });
   for (const [where, c] of everyScreen) {
     if (c.type === "youtube" && !allowed.has(youTubeId(c.url)))
       problems.push(`${where}: a YouTube clip that the search did not find (${c.url})`);
-    if (NOT_IN_CREATE.includes(String(c.type)))
-      problems.push(`${where}: ${c.type} is not used in Create`);
+    if (NOT_IN_CREATE.includes(String(c.type))) problems.push(`${where}: ${c.type} is not used in Create`);
     if (c.image_url) notes.push(`${where}: wrote an image address; it becomes a photo search`);
   }
-  // Clark (8 Dec 2026): every quiz has at least 5 questions. Checked once per step.
+  // Clark (8 Dec 2026): every quiz has at least 5 questions. Checked once per step and swap.
   const quizChecked = new Set<string>();
   for (const [where, c] of everyScreen) {
     const step = where.split(" ").slice(0, -1).join(" ");
     // The closing question (D3) is one question on purpose, not a quiz.
     if (quizChecked.has(step) || step.startsWith("D3")) continue;
-    const qs = c.type === "question_round" || c.type === "questions_answers" || c.type === "quiz_buzzer"
-      ? (Array.isArray(c.questions) ? c.questions.length : 0) : null;
+    const qs =
+      c.type === "question_round" || c.type === "questions_answers" || c.type === "quiz_buzzer"
+        ? Array.isArray(c.questions)
+          ? c.questions.length
+          : 0
+        : null;
     if (qs === null) continue;
     quizChecked.add(step);
     if (qs < MIN_QUIZ_QUESTIONS) problems.push(`${step}: a quiz needs at least ${MIN_QUIZ_QUESTIONS} questions (has ${qs})`);
   }
-  if (!flags.noVideo && host(at("E1")).type !== "youtube")
-    problems.push("E1 should play one of the clips found");
 
-  // Same on both learner screens (tablets show screen1; the room shows both).
+  // Ask, then reveal; a job on every learner screen.
   slots.forEach((s) => {
-    if (s.screen1?.type === "waiting")
-      problems.push(`${s.step}: the learner screen has nothing to do`);
-    // Ask, then reveal: a question on the learner screens is the same question on the big screen.
+    if (s.screen1?.type === "waiting") problems.push(`${s.step}: the learner screen has nothing to do`);
     if (QUESTIONS.includes(String(s.screen1?.type)) && s.host?.type !== s.screen1?.type)
-      problems.push(
-        `${s.step}: learners answer a ${s.screen1?.type} but the big screen shows a ${s.host?.type}`,
-      );
+      problems.push(`${s.step}: learners answer a ${s.screen1?.type} but the big screen shows a ${s.host?.type}`);
   });
 
-  // No app activity twice among what is made (the opening vote may come back at the end).
+  // No app activity twice among the slots (the opening vote may come back at the end).
   const counts = new Map<string, string[]>();
   for (const s of slots) {
     const t = String(s.screen1?.type);
@@ -401,34 +445,43 @@ export function checkShapedSession(
       problems.push(`${t.replace(/_/g, " ")} is used ${where.length} times (${where.join(", ")})`);
   }
 
-  // Every swap is ready, complete and different.
+  // Every swap step has two complete alternatives, different from the slot and each other.
   let swapsReady = 0;
   const swaps = plan.filter((p) => p.swap);
   for (const p of swaps) {
     const s = at(p.id);
-    const a = s?.alternative;
-    if (!a?.host || !a.screen1) {
-      problems.push(`${p.id}: the swap is missing`);
-      continue;
+    const alts = s ? altsOf(s) : [];
+    const ready = alts.filter((a) => a.host && a.screen1);
+    if (ready.length < SWAPS_PER_STEP) {
+      problems.push(`${p.id}: ${ready.length} of ${SWAPS_PER_STEP} swaps ready`);
     }
-    const bad = SCREENS.filter((k) => a[k] && !contentSchema.safeParse(a[k]).success);
-    if (bad.length) problems.push(`${p.id}: the swap's ${bad.join(" and ")} would not show`);
-    // Two talk tasks may both be slides (take a side, role play); they must still differ.
-    if (
-      same(a.screen1, s?.screen1) ||
-      (a.screen1.type === s?.screen1?.type &&
-        norm(a.screen1.title ?? a.screen1.prompt ?? a.screen1.question) ===
-          norm(s?.screen1?.title ?? s?.screen1?.prompt ?? s?.screen1?.question))
-    )
-      problems.push(`${p.id}: the swap is the same as the default`);
-    if (!String(a.teacher_says ?? "").trim()) problems.push(`${p.id}: the swap has no tutor note`);
-    const t = String(a.screen1.type);
-    const elsewhere = counts.get(t)?.filter((x) => x !== p.id) ?? [];
-    if (INTERACTIVE.includes(t) && elsewhere.length)
-      notes.push(
-        `${p.id}: the swap repeats the ${t.replace(/_/g, " ")} at ${elsewhere.join(", ")}`,
-      );
-    if (!bad.length) swapsReady++;
+    const ids = [s?.activity, ...ready.map((a) => a.activity)];
+    if (new Set(ids).size < ids.length) problems.push(`${p.id}: the swaps repeat an activity (${ids.join(", ")})`);
+    ready.forEach((a, n) => {
+      const where = `${p.id} swap${n + 1}`;
+      doneAs(where, a, p);
+      const bad = SCREENS.filter((k) => a[k] && !contentSchema.safeParse(a[k]).success);
+      if (bad.length) problems.push(`${where}: its ${bad.join(" and ")} would not show`);
+      if (!String(a.teacher_says ?? "").trim()) problems.push(`${where}: no tutor note`);
+      const t = String(a.screen1?.type);
+      const elsewhere = counts.get(t)?.filter((x) => x !== p.id) ?? [];
+      if (INTERACTIVE.includes(t) && elsewhere.length)
+        notes.push(`${where}: repeats the ${t.replace(/_/g, " ")} at ${elsewhere.join(", ")}`);
+      if (!bad.length) swapsReady++;
+    });
+  }
+
+  // Printed resources: listed for every printed activity used, none when nothing is printed.
+  const printables = Array.isArray(d.printables) ? d.printables.filter((x) => x && typeof x === "object") : [];
+  if (flags.printed === false && printables.length) problems.push(`nothing is printed, but ${printables.length} printed resources are listed`);
+  if (flags.printed !== false) {
+    for (const s of slots) {
+      const item = planOf(s.step)?.menu?.find((m) => m.id === s.activity);
+      if (!item?.printed) continue;
+      const listed = printables.find((x) => x.step === s.step || x.activity === s.activity);
+      if (!listed) problems.push(`${s.step}: ${item.id} is printed but has no printed resource listed`);
+      else if (!Array.isArray(listed.items) || listed.items.length < 2) notes.push(`${s.step}: the printed ${item.print} lists no card words`);
+    }
   }
 
   // Reading load.
@@ -439,8 +492,7 @@ export function checkShapedSession(
       const options = [c, ...((c.questions as Screen[] | undefined) ?? [])]
         .map((q) => q.options)
         .filter(Array.isArray) as unknown[][];
-      if (options.some((o) => o.length > 3))
-        problems.push(`${where}: more than three options for the level`);
+      if (options.some((o) => o.length > 3)) problems.push(`${where}: more than three options for the level`);
     }
   }
 
@@ -450,7 +502,7 @@ export function checkShapedSession(
       (s.kind === "paper" || s.kind === "talk") &&
       s.host?.type === "designed_slide" &&
       !s.host.timer_secs &&
-      !["L2", "D4", "BREAK"].includes(String(s.step))
+      !["L1", "L2", "D4", "BREAK"].includes(String(s.step))
     )
       notes.push(`${s.step}: ${s.kind} step with no timer on the big screen`);
   });
@@ -458,16 +510,11 @@ export function checkShapedSession(
   // Time away from the screens.
   const minutes = plan.reduce((n, p) => n + p.mins, 0);
   const away = slots.reduce(
-    (n, s) =>
-      n +
-      (s.kind === "talk" || s.kind === "paper"
-        ? (plan.find((p) => p.id === s.step)?.mins ?? 0)
-        : 0),
+    (n, s) => n + (s.kind === "talk" || s.kind === "paper" ? (planOf(s.step)?.mins ?? 0) : 0),
     0,
   );
   const awayPct = minutes ? Math.round((away / minutes) * 100) : 0;
-  if (awayPct < 30)
-    problems.push(`only ${awayPct}% of the time is talk or paper (aim for about half)`);
+  if (awayPct < 30) problems.push(`only ${awayPct}% of the time is talk or paper (aim for about half)`);
 
   // The same repair and validation as every AI-written lesson.
   const { build, meta } = toBuild(raw, plan);
@@ -476,33 +523,22 @@ export function checkShapedSession(
   if (v.ok) {
     draft = v.draft;
     for (const w of v.draft.warnings)
-      notes.push(
-        `repaired: ${w.slotIndex === null ? "" : `step ${w.slotIndex + 1}, `}${w.message}`,
-      );
+      notes.push(`repaired: ${w.slotIndex === null ? "" : `step ${w.slotIndex + 1}, `}${w.message}`);
   } else {
     problems.push(...v.issues.map((x) => `validation: ${x}`));
   }
 
+  const activities = new Set(meta.flatMap((m) => [m.activity, ...m.alts.map((a) => a.activity)]).filter(Boolean)).size;
   return {
     problems,
     notes,
-    stats: { steps: slots.length, minutes, awayPct, swaps: swaps.length, swapsReady },
+    stats: { steps: slots.length, minutes, awayPct, swaps: swaps.length, swapsReady, activities, printables: printables.length },
     draft,
     meta,
   };
 }
 
-function host(s?: RawStep): Screen {
-  return s?.host ?? {};
-}
-
 /** Which shapes suit this topic, from the outline (the page greys out "not recommended"). */
-export function shapeAdvice(
-  outline: SessionOutline,
-): { id: ShapeId; name: string; line: string; fit: ShapeFit; why: string }[] {
-  return (Object.keys(SHAPES) as ShapeId[]).map((id) => ({
-    id,
-    name: SHAPES[id].name,
-    ...outline.shapes[id],
-  }));
+export function shapeAdvice(outline: SessionOutline): { id: ShapeId; name: string; line: string; fit: ShapeFit; why: string }[] {
+  return (Object.keys(SHAPES) as ShapeId[]).map((id) => ({ id, name: SHAPES[id].name, ...outline.shapes[id] }));
 }

@@ -725,12 +725,19 @@ For each shape write one line (at most 20 words) saying what THIS topic would lo
 fit of "good", "ok" or "not_recommended", and why in a few words. A sensitive topic is
 "not_recommended" for race (Head to head). nothing_to_argue makes talk (Talk it through) at best "ok".
 
+TOPIC TYPE (one of these, the best fit):
+- method: a procedure, calculation or technique learners must be able to do (fractions, Ohm's law,
+  mixing mortar, a colouring process).
+- language: learners must say and use words and phrases (ESOL, customer phrases, a foreign language).
+- judgement: weighing up cases and choices (safeguarding, client care, business decisions, ethics).
+- knowledge: facts, ideas and how things work (history, biology, how a system works).
+
 VIDEO: plain words a teacher would type into YouTube to find a short clip that opens this topic up
 (a real case, a demonstration, a myth to bust), with "UK" where practice differs by country.
 
 British English. No em dashes.
 Return ONLY JSON:
-{"title":"...","aims":["...","...","..."],"video_search":"...",
+{"title":"...","aims":["...","...","..."],"video_search":"...","topic_type":"method|language|judgement|knowledge",
  "flags":{"sensitive":false,"safety_critical":false,"opinion":false,"nothing_to_argue":false},
  "shapes":{"race":{"line":"...","fit":"good","why":"..."},"talk":{...},"make":{...}}}`;
 }
@@ -754,7 +761,10 @@ const CREATE_RULES = `
 - Ask, then reveal: the answer is never on the big screen while learners are answering.
 - No activity twice: voting appears only at L3 and (for an opinion topic) D3; every other app
   activity (word_cloud, padlet, wheel_spinner, question_round, quiz_buzzer, whiteboard) at most
-  once among the default steps. An alternative may repeat a type only if its default does not.
+  once among the activities in the slots. An alternative may repeat one only if nothing else does.
+- Paper and talk activities are the heart of the session and must be exciting: a story with made-up
+  names, something to handle, a trap or decoy, no single right answer where learners must argue, a
+  challenge that climbs for fast finishers. Never a plain worksheet.
 - Every learner screen gives the learner something to do or say. Never "look at the big screen".
 - Paper and talk steps: the task, and what good looks like, are on the big screen in large words,
   with timer_secs on the host's designed_slide.
@@ -796,10 +806,14 @@ ${INCLUSION_BLOCK}
     "verify_before_teaching": ["what the tutor must check first: the clip, any fact that could have changed"],
     "safety_note": null
   },
-  "printables": [{ "title": "short name", "what": "what is on it, and for which step" }],
+  "printables": [
+    { "step": "A1", "activity": "diamond_nine", "piece": "big cards (9)", "title": "short name",
+      "per": "pair|table|learner", "items": ["💡 Light on your face", "📶 A strong connection"] }
+  ],
   "slots": [
     {
       "step": "L1",
+      "activity": "the menu id you chose (omit on FIXED steps)",
       "name": "short label",
       "lead_phase": "Launch|Establish|Apply|Demonstrate",
       "kind": "slide|talk|paper|video|activity|check",
@@ -808,16 +822,18 @@ ${INCLUSION_BLOCK}
       "screen2": { "type": "..." },
       "teacher_says": "...",
       "watch_for": "...",
-      "alternative": {
-        "name": "short label", "kind": "...",
-        "host": { "type": "..." }, "screen1": { "type": "..." }, "screen2": { "type": "..." },
-        "teacher_says": "...", "watch_for": "..."
-      }
+      "alternatives": [
+        { "activity": "another menu id", "name": "short label", "kind": "...",
+          "host": { "type": "..." }, "screen1": { "type": "..." }, "screen2": { "type": "..." },
+          "teacher_says": "...", "watch_for": "..." },
+        { "activity": "a third menu id", "...": "complete, the same fields" }
+      ]
     }
   ]
 }
-- One slot per step, in the order given, with "step" set to its id. "alternative" only on steps with a SWAP line.
-- Do not output duration_mins, end_behaviour, order_index or alternatives (plural): the minutes are fixed by the shape.`;
+- One slot per step, in the order given, with "step" set to its id. "alternatives" (exactly two) only on
+  steps that CHOOSE 3; none on the others.
+- Do not output duration_mins, end_behaviour or order_index: the minutes are fixed by the shape.`;
 }
 
 export function createUserMessage(i: CreateInput, aims: string[], videos: string): string {

@@ -24,8 +24,10 @@ import { createClient } from "@supabase/supabase-js";
 import { createInterface } from "node:readline";
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import {
+  activityById,
   checkShapedSession,
   SHAPES,
+  SWAPS_PER_STEP,
   type CreateReply,
   type CreateRequest,
   type SessionOutline,
@@ -385,6 +387,7 @@ async function run(): Promise<Saved[]> {
         shape: c.shape,
         aims: o.outline.aims,
         flags: o.outline.flags,
+        topic_type: o.outline.topic_type,
         video_search: o.outline.video_search,
         videos: c.videos !== false,
       };
@@ -470,10 +473,10 @@ function report(results: Saved[]): string {
         ? `${c.problems.length} problem${c.problems.length === 1 ? "" : "s"}`
         : "passes";
     const clip = x.r.reply?.videos.length ? "yes" : "no";
-    return `| [${x.r.case.id}](#${x.r.case.id}) | ${SHAPES[x.r.case.shape].name} | ${x.r.case.why} | ${status} | ${c ? `${c.stats.awayPct}%` : ""} | ${c ? `${c.stats.swapsReady}/${c.stats.swaps}` : ""} | ${clip} | ${x.r.seconds}s | |`;
+    return `| [${x.r.case.id}](#${x.r.case.id}) | ${SHAPES[x.r.case.shape].name} | ${x.r.outline?.topic_type ?? ""} | ${x.r.case.why} | ${status} | ${c ? `${c.stats.awayPct}%` : ""} | ${c ? `${c.stats.swapsReady}/${c.stats.swaps * SWAPS_PER_STEP}` : ""} | ${c ? c.stats.activities : ""} | ${c ? c.stats.printables : ""} | ${clip} | ${x.r.seconds}s | |`;
   };
   const head =
-    "| Session | Shape | Why it is here | Code checks | Talk and paper | Swaps ready | Clip found | Time | Would you teach it tomorrow? |\n|---|---|---|---|---|---|---|---|---|";
+    "| Session | Shape | Topic type | Why it is here | Code checks | Talk and paper | Swaps ready | Activities | Printed | Clip | Time | Would you teach it tomorrow? |\n|---|---|---|---|---|---|---|---|---|---|---|---|";
   const detail = checked.map((x) => {
     const r = x.r;
     const o = r.outline;
@@ -499,14 +502,15 @@ function report(results: Saved[]): string {
     if (!r.reply) return [...lines, `Failed: ${r.error}`, ""].join("\n");
     const data = r.reply.data as {
       lesson?: { title?: string };
-      printables?: { title?: string }[];
+      printables?: { title?: string; piece?: string; per?: string; step?: string; items?: string[] }[];
       slots?: (Record<string, unknown> & {
         step?: string;
         name?: string;
         kind?: string;
         screen1?: Screen;
         teacher_says?: string;
-        alternative?: { name?: string; kind?: string };
+        activity?: string;
+        alternatives?: { activity?: string; name?: string; kind?: string }[];
       })[];
     };
     lines.push(
@@ -514,17 +518,26 @@ function report(results: Saved[]): string {
       "",
     );
     lines.push(
-      "| Step | Min | What it is | Kind | Learners see | Swap |",
+      "| Step | Min | Activity | Kind | Learners see | Or swap to |",
       "|---|---|---|---|---|---|",
     );
+    const clean = (t: unknown) => String(t ?? "").replace(/\|/g, "/");
+    const named = (id?: string) => (id ? (activityById(id)?.name ?? id) : "");
     for (const s of data.slots ?? []) {
       const p = r.reply.plan.find((x) => x.id === s.step);
+      const swaps = (s.alternatives ?? []).map((a) => `${named(a.activity)}: ${clean(a.name)}`).join("<br>");
       lines.push(
-        `| ${s.step} | ${p?.mins ?? ""} | ${String(s.name ?? "").replace(/\|/g, "/")} | ${s.kind} | ${says(s.screen1)} | ${s.alternative ? `${String(s.alternative.name ?? "").replace(/\|/g, "/")} (${s.alternative.kind})` : ""} |`,
+        `| ${s.step} | ${p?.mins ?? ""} | ${s.activity ? `**${named(s.activity)}**: ` : ""}${clean(s.name)} | ${s.kind} | ${says(s.screen1)} | ${swaps} |`,
       );
     }
     if (data.printables?.length)
-      lines.push("", `Printed resources wanted: ${data.printables.map((p) => p.title).join("; ")}`);
+      lines.push(
+        "",
+        "**Printed resources**",
+        ...data.printables.map(
+          (p) => `- ${p.step ?? ""} · **${clean(p.title)}** (${p.piece ?? "?"}, per ${p.per ?? "?"}): ${(p.items ?? []).slice(0, 12).map(clean).join(" · ")}`,
+        ),
+      );
     const c = x.check!;
     lines.push(
       "",

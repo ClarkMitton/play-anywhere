@@ -1,0 +1,110 @@
+/* SCREEN'D print kit: every printed resource is built from this file.
+   The rules are in docs/lessons/PRINT-STYLE.md; the model pack is
+   public/lessons/camera-on/printables.html (Clark, 8 Dec 2026: "diamond nine
+   with engaging colours and images"). A4, cut on the dashes, the brand kit
+   colours, Lexend only, one picture and a few big words on every card.
+
+   Link it from a pack:  <link rel="stylesheet" href="/print-kit/print-kit.css">
+   and the font:         <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet"> */
+
+@page { size: A4; margin: 12mm; }
+:root {
+  --mid: #021841; --royal: #1b4fb5; --flame: #f44614; --amber: #fd9404; --mag: #c4307d; --bulb: #ffd30c;
+  /* Tints for card faces: light, so a page is not a solid block of ink. */
+  --royal-t: #e6eeff; --flame-t: #fff1e6; --amber-t: #fff4d6; --mag-t: #fbe9f2; --green-t: #e8f7ee;
+  --rule: #9aa3b5; --cutline: #999;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Lexend, "Segoe UI", Arial, sans-serif; color: var(--mid); font-size: 10pt; line-height: 1.3; }
+.page { page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+
+/* The one line at the top of every page: what it is, how many, how to cut. */
+.cut { font-size: 9pt; color: #555; margin: 0 0 3mm; }
+.cut b { color: var(--mid); }
+
+/* ── Cut cards ─────────────────────────────────────────────
+   .grid.g9  nine big cards (diamond nine, ranking, odd one out)
+   .grid.g18 eighteen small cards (sorting, matching, headings + cards)
+   .grid.g12 twelve cards (matching pairs, role cards)
+   A card: <div class="c blue"><span class="tag">SET NAME</span><span class="ic">💡</span><b>Words</b></div>
+   Colour sets: blue, orange, amber, pink, green. One colour per set, so mixed
+   sets can be sorted back after class. Headings: <div class="c head">AFTER</div> */
+.grid { display: grid; gap: 0; border-left: 1px dashed var(--cutline); border-top: 1px dashed var(--cutline); }
+.grid .c { border-right: 1px dashed var(--cutline); border-bottom: 1px dashed var(--cutline); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 3mm; gap: 2mm; position: relative; }
+.g9 { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 82mm; }
+.g12 { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 61mm; }
+.g18 { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 41mm; }
+.c .ic { font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; font-size: 26pt; line-height: 1; }
+.g9 .c .ic { font-size: 40pt; }
+.c b { font-size: 14pt; line-height: 1.15; }
+.g9 .c b { font-size: 18pt; }
+.c small { font-size: 9pt; line-height: 1.25; }
+.c .tag { position: absolute; top: 4.5mm; font-size: 7pt; font-weight: 800; letter-spacing: .08em; }
+.c.blue { background: var(--royal-t); box-shadow: inset 0 0 0 2.5mm var(--royal); } .c.blue .tag { color: var(--royal); }
+.c.orange { background: var(--flame-t); box-shadow: inset 0 0 0 2mm var(--flame); } .c.orange .tag { color: var(--flame); }
+.c.amber { background: var(--amber-t); box-shadow: inset 0 0 0 2mm var(--amber); } .c.amber .tag { color: #a85f00; }
+.c.pink { background: var(--mag-t); box-shadow: inset 0 0 0 2mm var(--mag); } .c.pink .tag { color: var(--mag); }
+.c.green { background: var(--green-t); box-shadow: inset 0 0 0 2mm #2f9e63; } .c.green .tag { color: #1f7a4a; }
+.c.head { background: var(--mid); color: var(--bulb); font-weight: 800; font-size: 15pt; letter-spacing: .03em; }
+/* Challenge levels for question cards that get harder. */
+.c .lvl { position: absolute; bottom: 4mm; font-size: 8pt; font-weight: 800; letter-spacing: .06em; padding: .5mm 3mm; border-radius: 99px; background: var(--mid); color: #fff; }
+.c .lvl.l1 { background: var(--royal); } .c .lvl.l2 { background: var(--amber); color: var(--mid); } .c .lvl.l3 { background: var(--flame); }
+
+/* ── Strips: put in order, with a trap ─────────────────────
+   <div class="set"><div class="sethead">RAVI'S ANSWER · put it in order · bin 2</div><div class="strip">...</div></div> */
+.set { border: 1px dashed var(--cutline); margin-bottom: 6mm; }
+.sethead { background: var(--mag); color: #fff; font-weight: 800; padding: 2mm 4mm; font-size: 10pt; letter-spacing: .04em; }
+.strip { border-top: 1px dashed var(--cutline); padding: 3.2mm 5mm; font-size: 14pt; font-weight: 600; background: var(--mag-t); box-shadow: inset 2mm 0 0 var(--mag); min-height: 16mm; display: flex; align-items: center; }
+
+/* ── Evidence: a case file of things to examine ────────────
+   <div class="evidence"><div class="ev"><span class="evno">EXHIBIT A</span><b>Title</b><p>What it says</p></div>...</div> */
+.evidence { display: grid; grid-template-columns: 1fr 1fr; border-left: 1px dashed var(--cutline); border-top: 1px dashed var(--cutline); }
+.ev { border-right: 1px dashed var(--cutline); border-bottom: 1px dashed var(--cutline); padding: 6mm; min-height: 122mm; background: #fbfaf6; position: relative; }
+.ev .evno { display: inline-block; background: var(--mid); color: var(--bulb); font-weight: 800; font-size: 8pt; letter-spacing: .1em; padding: .8mm 3mm; border-radius: 1.5mm; margin-bottom: 2mm; }
+.ev b { display: block; font-size: 15pt; margin-bottom: 1.5mm; }
+.ev p { margin: 0; font-size: 12pt; line-height: 1.45; }
+.ev .ic { font-family: "Segoe UI Emoji", "Apple Color Emoji", sans-serif; font-size: 30pt; display: block; margin: 2mm 0; }
+.ev .stamp { position: absolute; right: 5mm; top: 5mm; border: 2px solid var(--flame); color: var(--flame); font-weight: 800; font-size: 8pt; letter-spacing: .1em; padding: .5mm 2mm; transform: rotate(6deg); }
+
+/* ── Role cards ────────────────────────────────────────────
+   <div class="role"><div class="rh"><span class="ic">👩‍⚕️</span><b>You are: the nurse</b></div><p>...</p><div class="secret">Secret: ...</div></div> */
+.roles { display: grid; grid-template-columns: 1fr 1fr; border-left: 1px dashed var(--cutline); border-top: 1px dashed var(--cutline); }
+.role { border-right: 1px dashed var(--cutline); border-bottom: 1px dashed var(--cutline); padding: 5mm; min-height: 124mm; }
+.role .rh { display: flex; align-items: center; gap: 3mm; background: var(--royal); color: #fff; border-radius: 3mm; padding: 2mm 4mm; margin-bottom: 3mm; }
+.role .rh b { font-size: 13pt; }
+.role .rh .ic { font-family: "Segoe UI Emoji", "Apple Color Emoji", sans-serif; font-size: 20pt; }
+.role.b .rh { background: var(--flame); }
+.role p { font-size: 12pt; margin: 0 0 2mm; line-height: 1.4; }
+.role .secret { background: var(--amber-t); border-left: 2mm solid var(--amber); padding: 2mm 3mm; font-size: 10pt; font-weight: 600; }
+
+/* ── A mat to work on: diamond, sorting columns, organisers ──
+   <div class="mat"><div class="mathead">Title</div><div class="cols3"><div class="col"><h3>Heading</h3></div>...</div></div> */
+.mat { border: 2.5px solid var(--mid); border-radius: 5mm; padding: 4mm; height: 268mm; display: flex; flex-direction: column; gap: 3mm; }
+.mathead { background: var(--mid); color: #fff; border-radius: 3mm; padding: 3mm 5mm; font-size: 16pt; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+.mathead span { color: var(--bulb); font-size: 10pt; }
+.cols2, .cols3, .cols4 { display: grid; gap: 3mm; flex: 1; }
+.cols2 { grid-template-columns: 1fr 1fr; } .cols3 { grid-template-columns: repeat(3, 1fr); } .cols4 { grid-template-columns: repeat(4, 1fr); }
+.col { border: 2px dashed var(--rule); border-radius: 4mm; padding: 3mm; }
+.col h3 { margin: 0; text-align: center; font-size: 13pt; color: var(--royal); }
+.diamond { display: grid; grid-template-columns: repeat(3, 44mm); grid-template-rows: repeat(5, 30mm); gap: 3mm; justify-content: center; flex: 1; align-content: center; }
+.diamond div { border: 2px dashed var(--rule); border-radius: 3mm; display: flex; align-items: center; justify-content: center; color: var(--rule); font-weight: 800; }
+.diamond .d1 { grid-column: 2; grid-row: 1; } .diamond .d2a { grid-column: 1; grid-row: 2; } .diamond .d2b { grid-column: 3; grid-row: 2; }
+.diamond .d3a { grid-column: 1; grid-row: 3; } .diamond .d3b { grid-column: 2; grid-row: 3; } .diamond .d3c { grid-column: 3; grid-row: 3; }
+.diamond .d4a { grid-column: 1; grid-row: 4; } .diamond .d4b { grid-column: 3; grid-row: 4; } .diamond .d5 { grid-column: 2; grid-row: 5; }
+
+/* ── The take-away card: what learners make and keep ───────
+   Two per A4 page. Header bar, numbered sections, write-on lines with a
+   starter, and an amber checklist of the criteria at the bottom. */
+.card { height: 133mm; border: 2.5px dashed var(--mid); border-radius: 5mm; padding: 4mm 5mm; margin-bottom: 4mm; display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 5mm; }
+.card .head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; background: var(--mid); color: #fff; border-radius: 3mm; padding: 2mm 4mm; }
+.card .head b { font-size: 15pt; }
+.card .head span { color: var(--bulb); font-weight: 800; }
+.card h3 { margin: 0 0 1mm; font-size: 10.5pt; color: var(--royal); }
+.card .w { border-bottom: 1px solid var(--rule); height: 6.5mm; font-size: 8.5pt; color: #6b7280; padding-top: 1mm; }
+.card .full { grid-column: 1 / -1; }
+.tick { display: inline-block; width: 4mm; height: 4mm; border: 1.5px solid var(--mid); border-radius: 1mm; margin-right: 1.5mm; vertical-align: -0.6mm; }
+.ls { font-size: 9pt; line-height: 1.6; }
+.check { grid-column: 1 / -1; background: var(--amber-t); border-radius: 3mm; padding: 2mm 4mm; font-size: 9pt; display: grid; grid-template-columns: 1fr 1fr; gap: 0 4mm; }
+
+@media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

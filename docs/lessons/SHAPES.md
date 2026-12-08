@@ -1,67 +1,95 @@
 # Session shapes
 
-What Create makes. A shape is a fixed running order: the topic changes, the
-order does not, so staff learn it. The code version is
-`supabase/functions/_shared/sessionShapes.ts`, which the AI prompt, the Create
-page and the shapes test all read. **Change both together.**
+What Create makes. The code is in `supabase/functions/_shared/sessionShapes.ts`
+(the order) and `activityBank.ts` (the activities), which the AI prompt, the
+Create page and the shapes test all read. **Change this page and the code
+together.** Printed pieces follow [PRINT-STYLE.md](PRINT-STYLE.md).
 
-Every session follows LEAD (Launch, Establish, Apply, Demonstrate), and works
-in the room and on tablets without changes.
+## Fixed, and chosen
+
+The first test (8 December 2026) kept the order perfectly but gave every
+subject the same activities: maths got "write three rules", ESOL got a ranking
+task. So:
+
+- **Fixed every time** (what makes a session good): the LEAD order, the
+  bookends (starter, aims, opening question; the same question again with its
+  answer, aims revisited), the teaching slides, the quick check, and the rules
+  (teach before test, ask then reveal, half the time off screens).
+- **Chosen per topic** (what makes it fit): each middle step is a job with a
+  menu from the activity bank. The topic type narrows the menu, the shape
+  orders it, and the AI picks the best fit for the subject.
+- **Three to choose from:** every swap step is made with the activity used and
+  two more from the same menu, ready to swap in with no waiting.
 
 ## The running order (60 minutes)
 
-| Step | LEAD | What it is | Minutes | Notes |
+| Step | LEAD | Job | Minutes | |
 |---|---|---|---|---|
-| L1 | Launch | Starter | 3 | Needs no explaining. **Swap** |
-| L2 | Launch | Learning aims | 2 | Three aims, climbing Bloom's |
-| L3 | Launch | Opening question | 3 | A vote, answer hidden. Asked again at D3 |
-| E1 | Establish | Watch with a task | 5 | Video on the big screen, questions on learner screens |
-| E2 | Establish | Talk about it | 4 | The same questions, never new ones |
-| E3 | Establish | The key ideas | 5 | Two or three, what the tasks need |
-| E4 | Establish | Quick check | 4 | Question round, at least 5 questions. Dropped at 45 minutes |
-| A1 | Apply | Main task | 9 | **Swap** |
-| A2 | Apply | Second task | 6 | **Swap.** Dropped at 45 minutes |
-| A3 | Apply | The hard case | 5 | "Which is best, and why?" **Swap.** Dropped at 30 |
-| D1 | Demonstrate | Make it | 7 | Against criteria. **Swap** |
-| D2 | Demonstrate | Check it | 3 | Peer check, or the other team scores |
-| D3 | Demonstrate | Opening question again | 2 | Now with the answer |
-| D4 | Demonstrate | Aims revisited | 2 | Which can you do now? Feed forward |
+| L1 | Launch | Starter | 3 | Chosen, 3 choices |
+| L2 | Launch | Learning aims | 2 | Fixed |
+| L3 | Launch | Opening question | 3 | Fixed: a vote, answer hidden |
+| E1 | Establish | The way in | 5 | Chosen: a clip, a worked example, a model dialogue, a case read aloud or a marketplace |
+| E2 | Establish | Talk about it | 4 | Fixed: the same questions as E1 |
+| E3 | Establish | The key ideas | 5 | Fixed |
+| E4 | Establish | Quick check | 4 | Fixed: 5 questions. Dropped at 45 minutes |
+| A1 | Apply | Main task | 9 | Chosen, 3 choices |
+| A2 | Apply | Second task | 6 | Chosen, 3 choices. Dropped at 45 minutes |
+| A3 | Apply | The hard case | 5 | Chosen, 3 choices. Dropped at 30 |
+| D1 | Demonstrate | Make it | 7 | Chosen, 3 choices |
+| D2 | Demonstrate | Check it | 3 | Chosen |
+| D3 | Demonstrate | Opening question again | 2 | Fixed: one question, with its answer |
+| D4 | Demonstrate | Aims revisited | 2 | Fixed |
 
-At 90 minutes a 5 minute break comes after Establish and a second Apply round
-(A4, **swap**) after the hard case. Other lengths stretch or squeeze the
-minutes; the aims, the break and the closing steps keep theirs.
+At 90 minutes a break comes after Establish and a second Apply round (A4,
+3 choices) after the hard case. Other lengths stretch or squeeze the minutes.
 
-## What each shape puts in the steps
+## Topic types
 
-First is what is made; second is the swap, made at the same time.
+The outline decides which one a topic is.
 
-| Step | Head to head | Talk it through | Make and prove it |
+| Type | For example | What it needs |
+|---|---|---|
+| Method | Fractions, Ohm's law, mixing mortar | See it done, try it, practice that climbs |
+| Language | ESOL, customer phrases | A model, then saying it out loud, many times |
+| Judgement | Safeguarding, client care, pricing | Cases to weigh up, choices to defend |
+| Knowledge | How something works, history, biology | Meet it, sort it, connect it, explain it |
+
+## The activity bank
+
+41 activities, 11 of them printed in the print style. All but two (Marketplace and
+Card match race) also have a version for when nothing is printed.
+
+| Job | Activities |
+|---|---|
+| Starter | Closest guess wins · What's going on here? · Odd one out · One word · A real case · Mystery object · True or myth? |
+| The way in | Watch with a task (only with a clip) · Worked example · Model dialogue · A case read aloud · Marketplace (paper) |
+| Main and second task | **Diamond nine** · **Sort into piles** · **Card match race** · **Put it in order** (with a trap) · **Case file** · **Challenge ladder** (bronze to boss) · **Role play** · **Spot the fakes** · **Graphic organiser** · Buzzer round · Team whiteboard · Circle it on the photo · The wheel picks who defends · Message wall · 30-second explain |
+| The hard case | Take a side · Spot the mistake · Best answer · What would you do next? · Team huddle · Role play · 30-second explain |
+| Make it | **Take-away card** · Three rules · 30-second briefing · Write the exam question · Team product · Write and perform · Team whiteboard · Message wall |
+| Check it | Partner ticks it · Score the other team · Gallery walk |
+
+Bold: printed pieces.
+
+## What each shape favours
+
+| | Head to head | Talk it through | Make and prove it |
 |---|---|---|---|
-| Feel | Blue v Red all session, the tutor keeps score | Pairs and the room talking | One realistic case, then make something |
-| L1 | Closest guess wins (word cloud) / picture puzzle | Picture talk / one-word cloud | The case on a slide / one-word cloud |
-| A1 | Buzzer round applying the ideas / team whiteboard | Rank up to six cards on paper / ranking ladder on the whiteboard | Mark up the case file on paper / circle it on a photo |
-| A2 | Table race on paper / wheel of cases | Wheel picks a pair to defend / message wall | A second case on the message wall / wheel of cases |
-| A3 | Team huddle on a hard case / take a side | Take a side / role play | Would your answer hold up? / two answers compared |
-| A4 (90 min) | Harder case on the message wall / argued aloud | Think, pair, share / message wall | Third case on paper / talked through |
-| D1 | Team product on paper / on the message wall | Write three rules / 30 second briefing | Make the product on paper / on the whiteboard |
-| D2 | The other team scores it | Partner ticks it | Another pair checks it |
+| Feel | Blue v Red all session, the tutor keeps score | Pairs and the room talking | One realistic case runs through it; learners make something |
+| Leans to | Closest guess, card match race, buzzer, spot the fakes, team huddle, team product, score the other team | Picture talk, odd one out, diamond nine, role play, the wheel, take a side, three rules, briefing | A real case, case file, challenge ladder, circle it on the photo, what next, take-away card, partner ticks it |
 
-## When a step cannot be filled
-
-The order holds; the step changes form.
+## When something is missing
 
 | Problem | What happens |
 |---|---|
-| No usable video | E1 becomes a picture and a short real-life case the tutor reads, with the same questions |
-| No photo found | The slide uses a layout without one |
+| No clip found | "Watch with a task" leaves the E1 menu; a worked example, model dialogue or case read aloud takes its place |
 | Opinion topic | The opening and closing questions become the same vote: who changed their mind? |
-| Nothing to argue (facts, a method) | The hard case becomes "spot the mistake" |
+| Nothing to argue | The hard case chooses from the method menu: spot the mistake first |
 | Sensitive topic | One made-up person, nothing about learners' own lives, a step-out rule; Head to head is not recommended |
-| Low reading (Pre-Entry, Entry) | Six words a title, three options at most, the tutor reads aloud |
+| Low reading | Short titles, three options at most, a picture on every card, the tutor reads aloud |
 | Safety-critical | No figures or legal claims stated as fact; a check-before-teaching list |
-| No printed resources | Paper tasks use plain paper or exercise books |
+| No printed resources | Printed activities use their paperless version, or are left out |
 
 ## Is it working?
 
-The shapes are tested before the Create page is built: see
-[SHAPES-TEST.md](SHAPES-TEST.md) and `scripts/shapes-test.ts`.
+`bun run shapes-test` builds 24 sessions and six awkward runs and writes
+[SHAPES-TEST.md](SHAPES-TEST.md).

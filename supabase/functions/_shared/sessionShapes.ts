@@ -1,14 +1,21 @@
-// The three session shapes for Create (docs/create-handover.md, section 4).
+// The three session shapes for Create (docs/lessons/SHAPES.md).
 //
 // One definition, used in three places: the lesson-agent prompt (Deno), the
 // Create page and its code checks (src/lib/shapedSession.ts), and the shapes
-// test (scripts/shapes-test.ts). Plain TypeScript with no imports, so all
-// three can load it. The human version is docs/lessons/SHAPES.md: change both
-// together.
+// test (scripts/shapes-test.ts). The human version is docs/lessons/SHAPES.md:
+// change both together.
 //
-// A shape is a fixed running order. The topic changes; the order does not, so
-// staff learn it. Each step says what goes on the screens. Steps marked swap
-// are made with a second activity, so a swap needs no AI call.
+// What is fixed, and what is chosen (Clark, 8 Dec 2026, after the first test
+// gave every subject the same activities):
+// - FIXED every time: the LEAD order, the bookends (starter, aims, opening
+//   question; the same question again, aims revisited), the teaching slides
+//   and the quick check.
+// - CHOSEN per topic: each middle step is a job with a menu from the activity
+//   bank (activityBank.ts), narrowed by the topic type and ordered by what the
+//   shape favours. A swap step gets three activities from its menu: the one
+//   used and two to swap to, so a tutor can change it with no waiting.
+
+import { menuFor, type MenuItem, type TopicType } from "./activityBank.ts";
 
 export type ShapeId = "race" | "talk" | "make";
 export type Phase = "Launch" | "Establish" | "Apply" | "Demonstrate";
@@ -17,8 +24,10 @@ export type SessionLength = 30 | 45 | 60 | 90;
 
 export const STEP_KINDS: StepKind[] = ["slide", "talk", "paper", "video", "activity", "check"];
 export const LENGTHS: SessionLength[] = [30, 45, 60, 90];
+/** Activities to swap to on each swap step (so three to choose from in all). */
+export const SWAPS_PER_STEP = 2;
 
-/** What one form of a step is: its kind and what to put on the screens. */
+/** What a fixed step is: its kind and what to put on the screens. */
 export type StepForm = { kind: StepKind; what: string };
 
 type BaseStep = {
@@ -27,7 +36,7 @@ type BaseStep = {
   label: string;
   /** Minutes in a 60 minute session. */
   mins: number;
-  /** Made with a second activity to swap to. */
+  /** Made with two more activities to swap to. */
   swap?: boolean;
   /** Left out of a 45 minute session (and kept "optional" in a 60, so it can be dropped later). */
   short?: boolean;
@@ -44,7 +53,7 @@ export const BASE_STEPS: BaseStep[] = [
   { id: "L1", phase: "Launch", label: "Starter", mins: 3, swap: true },
   { id: "L2", phase: "Launch", label: "Learning aims", mins: 2, fixed: true },
   { id: "L3", phase: "Launch", label: "Opening question", mins: 3 },
-  { id: "E1", phase: "Establish", label: "Watch with a task", mins: 5 },
+  { id: "E1", phase: "Establish", label: "The way in", mins: 5 },
   { id: "E2", phase: "Establish", label: "Talk about it", mins: 4 },
   { id: "E3", phase: "Establish", label: "The key ideas", mins: 5 },
   { id: "E4", phase: "Establish", label: "Quick check", mins: 4, short: true },
@@ -59,8 +68,8 @@ export const BASE_STEPS: BaseStep[] = [
   { id: "D4", phase: "Demonstrate", label: "Aims revisited", mins: 2, fixed: true },
 ];
 
-/** Steps every shape fills the same way. */
-const COMMON: Record<string, StepForm> = {
+/** Steps every session fills the same way. */
+const FIXED: Record<string, StepForm> = {
   L2: {
     kind: "slide",
     what: `designed_slide, layout "steps", kicker "Today", title "By the end you can", points = the three learning aims, the same on all three screens.`,
@@ -69,13 +78,9 @@ const COMMON: Record<string, StepForm> = {
     kind: "activity",
     what: `voting on all three screens (identical): a question whose answer the session teaches, 2 to 4 options, answer hidden (a prediction). Asked again at D3.`,
   },
-  E1: {
-    kind: "video",
-    what: `youtube on the host: one clip from VIDEOS, trimmed with &start= and &end= to at most 4 minutes, chosen from its transcript. screen1 and screen2: designed_slide layout "question", kicker "Watch for", two or three watching questions as points.`,
-  },
   E2: {
     kind: "talk",
-    what: `designed_slide layout "question" on all three screens with the SAME watching questions as E1 (never a new question), timer_secs on the host. Pairs talk, then the room.`,
+    what: `designed_slide layout "question" on all three screens with the SAME questions learners had at E1 (never a new question), timer_secs on the host. Pairs talk, then the room.`,
   },
   E3: {
     kind: "slide",
@@ -99,8 +104,6 @@ const COMMON: Record<string, StepForm> = {
   },
 };
 
-type ShapeSteps = Record<string, { default: StepForm; alt?: StepForm }>;
-
 export type Shape = {
   id: ShapeId;
   name: string;
@@ -109,7 +112,6 @@ export type Shape = {
   /** How the whole session should feel, for the prompt. */
   feel: string;
   look: "clean" | "paper" | "bold" | "calm" | "night";
-  steps: ShapeSteps;
 };
 
 export const SHAPES: Record<ShapeId, Shape> = {
@@ -117,82 +119,8 @@ export const SHAPES: Record<ShapeId, Shape> = {
     id: "race",
     name: "Head to head",
     line: "Blue v Red all session. Points on screen and on paper, a final, a winner.",
-    feel: "Two teams, Blue and Red, all session (Blue is screen1 and Red screen2 in the room; on tablets the class is split at join). The tutor keeps score on the board. Every task can win a point. Fast, loud, but every point still needs a reason.",
+    feel: "Two teams, Blue and Red, all session (Blue is screen1 and Red screen2 in the room; on tablets the class is split at join). The tutor keeps score on the board. Every task can win a point, including the talk and paper ones. Fast, loud, but every point still needs a reason.",
     look: "bold",
-    steps: {
-      L1: {
-        default: {
-          kind: "activity",
-          what: `word_cloud on all three screens: "Closest guess wins". A number question about the topic with a surprising answer; learners send one number; the tutor reveals the real figure and the closest team gets the first point. Never state a legal or safety figure as fact.`,
-        },
-        alt: {
-          kind: "talk",
-          what: `designed_slide layout "question" with image_search: a picture that raises the session's question, "What is going on here?". Teams shout guesses; best guess wins a point.`,
-        },
-      },
-      E2: {
-        default: {
-          kind: "talk",
-          what: `As E1's questions, but each team agrees an answer to each; a point for each good answer.`,
-        },
-      },
-      A1: {
-        default: {
-          kind: "activity",
-          what: `quiz_buzzer, 5 or 6 questions that APPLY the ideas to cases (not recall), one-word or short answers. Leave team1_name and team2_name empty.`,
-        },
-        alt: {
-          kind: "activity",
-          what: `whiteboard on all three screens, title = a team challenge to draw or label (with image_search if it needs a picture to draw on). Each team sends one drawing; the better one wins the point.`,
-        },
-      },
-      A2: {
-        default: {
-          kind: "paper",
-          what: `A table race on paper: designed_slide layout "steps" on all three screens with the task and the rules, timer_secs on the host. First team to finish correctly wins 3 points.`,
-        },
-        alt: {
-          kind: "activity",
-          what: `wheel_spinner on all three screens: up to 8 short cases or questions; the wheel picks one, the team that answers it best wins a point.`,
-        },
-      },
-      A3: {
-        default: {
-          kind: "talk",
-          what: `Team huddle: designed_slide layout "question", one hard case where two answers both look right, "Which is best, and why?", timer_secs on the host. Each team gives one answer with a reason.`,
-        },
-        alt: {
-          kind: "talk",
-          what: `Take a side: designed_slide layout "compare", two columns for the two sides of a hard case. Each team is given a side and must win the other team over.`,
-        },
-      },
-      A4: {
-        default: {
-          kind: "activity",
-          what: `padlet on all three screens: each team posts its answer to a new, harder case; the tutor reads both and awards the point.`,
-        },
-        alt: {
-          kind: "talk",
-          what: `designed_slide layout "question": a new, harder case argued out loud, one speaker per team.`,
-        },
-      },
-      D1: {
-        default: {
-          kind: "paper",
-          what: `Each team makes something on paper (a plan, a set of rules, a checklist): designed_slide layout "steps" on all three screens listing what a good one has (the criteria), timer_secs on the host.`,
-        },
-        alt: {
-          kind: "activity",
-          what: `padlet on all three screens: each team writes its product there (a plan, rules, a message) against the criteria on the host.`,
-        },
-      },
-      D2: {
-        default: {
-          kind: "talk",
-          what: `designed_slide layout "steps": each team scores the OTHER team's product against the criteria, out of 5. The tutor adds the scores and names the winning team.`,
-        },
-      },
-    },
   },
   talk: {
     id: "talk",
@@ -200,154 +128,20 @@ export const SHAPES: Record<ShapeId, Shape> = {
     line: "Mostly pairs and the room talking. Vote, argue, see the answer, talk about why.",
     feel: "Pairs and the whole room talking: think, pair, share; ranking; taking a side; explaining. The screens carry the prompts and collect what is said. Calm and thoughtful; nobody shares their own private experience.",
     look: "paper",
-    steps: {
-      L1: {
-        default: {
-          kind: "talk",
-          what: `Picture talk: designed_slide layout "question" with image_search, "What do you notice?", on all three screens. Pairs talk for a minute.`,
-        },
-        alt: {
-          kind: "activity",
-          what: `word_cloud on all three screens: "One word that comes to mind when you hear ..." (one word each).`,
-        },
-      },
-      A1: {
-        default: {
-          kind: "paper",
-          what: `Ranking in pairs: designed_slide layout "steps" with up to six cards as points (the things to rank), title "Rank these: most to least important", timer_secs on the host. Pairs rank them on paper and must agree the top one.`,
-        },
-        alt: {
-          kind: "activity",
-          what: `whiteboard on all three screens, title "Draw your ranking as a ladder: most important at the top", listing the same items in the title or as a short list. Pairs send their ladder.`,
-        },
-      },
-      A2: {
-        default: {
-          kind: "activity",
-          what: `wheel_spinner on all three screens with the pairs' table numbers or 6 to 8 items: the wheel picks a pair to defend their top card ("Our top card is ... because ...").`,
-        },
-        alt: {
-          kind: "activity",
-          what: `padlet on all three screens: each pair posts its top card and one reason.`,
-        },
-      },
-      A3: {
-        default: {
-          kind: "talk",
-          what: `Take a side: designed_slide layout "compare" with the two sides of a hard case; learners pick a side, give a reason, and may move if persuaded.`,
-        },
-        alt: {
-          kind: "talk",
-          what: `Role play: designed_slide layout "question" with a short scene and two roles; pairs act it, then swap roles.`,
-        },
-      },
-      A4: {
-        default: {
-          kind: "talk",
-          what: `Think, pair, share on a new, harder case: designed_slide layout "question", timer_secs on the host.`,
-        },
-        alt: {
-          kind: "activity",
-          what: `padlet on all three screens: each pair writes what they would do in a new, harder case.`,
-        },
-      },
-      D1: {
-        default: {
-          kind: "paper",
-          what: `Write it: designed_slide layout "steps" on all three screens, "Write three rules for someone new", with what good rules look like (the criteria), timer_secs on the host. Written on paper.`,
-        },
-        alt: {
-          kind: "talk",
-          what: `Say it: designed_slide layout "steps", "Give a 30 second briefing to your partner", with what a good briefing has (the criteria).`,
-        },
-      },
-      D2: {
-        default: {
-          kind: "talk",
-          what: `designed_slide layout "steps": partners swap and tick each other's work against the criteria, one thing to improve.`,
-        },
-      },
-    },
   },
   make: {
     id: "make",
     name: "Make and prove it",
     line: "A real case first, then learners make something and test it against a checklist.",
-    feel: "Built around one realistic case (made up but true to life, never a real named person). Learners judge the case before being taught, then make something that would have prevented it, and test it against criteria.",
+    feel: "Built around one realistic case (made up but true to life, never a real named person) that runs through the session. Learners judge the case before being taught, then make something that would have prevented it, and test it against criteria.",
     look: "clean",
-    steps: {
-      L1: {
-        default: {
-          kind: "talk",
-          what: `The case: designed_slide layout "split" with image_search, title naming what happened, text = the case in one or two short lines, "What went wrong?" on all three screens.`,
-        },
-        alt: {
-          kind: "activity",
-          what: `word_cloud on all three screens: "One word: what went wrong here?" beside the case in the prompt.`,
-        },
-      },
-      A1: {
-        default: {
-          kind: "paper",
-          what: `Case file: designed_slide layout "steps" with what to find in the case (three or four things), timer_secs on the host. Pairs mark it up on paper.`,
-        },
-        alt: {
-          kind: "activity",
-          what: `whiteboard on all three screens with image_search of the scene: "Circle what went wrong" (learners draw on the photo and send it).`,
-        },
-      },
-      A2: {
-        default: {
-          kind: "activity",
-          what: `padlet on all three screens: a second, different case; each pair writes what should happen next.`,
-        },
-        alt: {
-          kind: "activity",
-          what: `wheel_spinner on all three screens with up to 8 short cases; the wheel picks one and the room solves it.`,
-        },
-      },
-      A3: {
-        default: {
-          kind: "talk",
-          what: `designed_slide layout "question": "Would your answer have held up?" A twist on the case where two answers both look right; pairs decide which is best, and why.`,
-        },
-        alt: {
-          kind: "talk",
-          what: `designed_slide layout "compare": two answers to the case side by side; "Which is better, and why?"`,
-        },
-      },
-      A4: {
-        default: {
-          kind: "paper",
-          what: `A third case on paper: designed_slide layout "steps" with the case and what to decide, timer_secs on the host.`,
-        },
-        alt: {
-          kind: "talk",
-          what: `designed_slide layout "question": a third case talked through in pairs.`,
-        },
-      },
-      D1: {
-        default: {
-          kind: "paper",
-          what: `Make it: designed_slide layout "steps" on all three screens, the product (a plan, checklist, sheet or poster that would have prevented the case) and what a good one has (the criteria), timer_secs on the host.`,
-        },
-        alt: {
-          kind: "activity",
-          what: `whiteboard on all three screens: make the product as a drawing or labelled plan (image_search if it needs a picture to draw on).`,
-        },
-      },
-      D2: {
-        default: {
-          kind: "talk",
-          what: `designed_slide layout "steps": swap with another pair and check their product against the criteria, one thing to fix.`,
-        },
-      },
-    },
   },
 };
 
-/** When a step cannot be filled the usual way, it changes form; the order holds. */
+/** What is known about the topic and the room. */
 export type TopicFlags = {
+  /** method, language, judgement or knowledge (from the outline). */
+  topicType?: TopicType;
   /** No usable clip was found (or video search is off). */
   noVideo?: boolean;
   /** An opinion topic: there is no right answer to the opening question. */
@@ -364,29 +158,9 @@ export type TopicFlags = {
   lowReading?: boolean;
 };
 
-const FORMS = {
-  noVideo: {
-    E1: {
-      kind: "slide" as StepKind,
-      what: `NO VIDEO: designed_slide layout "split" with image_search on the host, a short real-life case in two lines (the tutor reads the rest from teacher_says). screen1 and screen2: designed_slide layout "question", kicker "Listen for", the same two or three questions. Never write a YouTube link.`,
-    },
-  },
-  opinion: {
-    L3: {
-      kind: "activity" as StepKind,
-      what: `voting on all three screens: a strong statement about the topic, options "Agree", "Not sure", "Disagree".`,
-    },
-    D3: {
-      kind: "activity" as StepKind,
-      what: `voting on all three screens: the SAME statement and options as L3. Title it so the room sees who changed their mind.`,
-    },
-  },
-  nothingToArgue: {
-    A3: {
-      kind: "talk" as StepKind,
-      what: `Spot the mistake: designed_slide layout "compare", a worked example with one mistake beside the correct one (or two answers, one wrong); "Which is right? Find the mistake and explain it."`,
-    },
-  },
+const OPINION: Record<string, StepForm> = {
+  L3: { kind: "activity", what: `voting on all three screens: a strong statement about the topic, options "Agree", "Not sure", "Disagree".` },
+  D3: { kind: "activity", what: `voting on all three screens: the SAME statement and options as L3. Title it so the room sees who changed their mind.` },
 };
 
 export type PlannedStep = {
@@ -394,20 +168,19 @@ export type PlannedStep = {
   phase: Phase;
   label: string;
   mins: number;
+  /** Made with two more activities from the menu to swap to. */
   swap: boolean;
   /** In this plan, but dropped when the session is shortened to 45 minutes. */
   optional: boolean;
-  default: StepForm;
-  alt?: StepForm;
+  /** A step every session fills the same way. */
+  fixed?: StepForm;
+  /** A step chosen from the activity bank: the activities that fit, best first. */
+  menu?: MenuItem[];
 };
 
-/** The exact steps, forms and minutes for a shape, a length and a topic. */
-export function planSession(
-  shapeId: ShapeId,
-  length: SessionLength,
-  flags: TopicFlags = {},
-): PlannedStep[] {
-  const shape = SHAPES[shapeId];
+/** The exact steps, menus and minutes for a shape, a length and a topic. */
+export function planSession(shapeId: ShapeId, length: SessionLength, flags: TopicFlags = {}): PlannedStep[] {
+  const topic: TopicType = flags.topicType ?? (flags.nothingToArgue ? "method" : "judgement");
   const kept = BASE_STEPS.filter((s) => {
     if (s.long) return length === 90;
     if (s.short) return length >= 60;
@@ -415,33 +188,23 @@ export function planSession(
     return true;
   });
   const steps: PlannedStep[] = kept.map((s) => {
-    const own = shape.steps[s.id];
-    let def: StepForm = own?.default ?? COMMON[s.id];
-    let alt = own?.alt;
-    if (flags.noVideo && s.id === "E1") def = FORMS.noVideo.E1;
-    if (flags.opinion && (s.id === "L3" || s.id === "D3")) def = FORMS.opinion[s.id];
-    if (flags.nothingToArgue && s.id === "A3") {
-      alt = def;
-      def = FORMS.nothingToArgue.A3;
-    }
-    if (!def) throw new Error(`Shape ${shapeId} has nothing for step ${s.id}`);
-    return {
-      id: s.id,
-      phase: s.phase,
-      label: s.label,
-      mins: s.mins,
-      swap: !!s.swap && !!alt,
-      optional: length === 60 && !!s.short,
-      default: def,
-      alt: s.swap ? alt : undefined,
-    };
+    const base = { id: s.id, phase: s.phase, label: s.label, mins: s.mins, swap: !!s.swap, optional: length === 60 && !!s.short };
+    const fixed = (flags.opinion && OPINION[s.id]) || FIXED[s.id];
+    if (fixed) return { ...base, swap: false, fixed };
+    // Nothing to argue about: the hard case is a mistake to spot, not a debate,
+    // so it chooses from what a method topic would.
+    const hardAsMethod = flags.nothingToArgue && s.id === "A3";
+    let menu = menuFor(s.id, shapeId, hardAsMethod ? "method" : topic, { printed: flags.printed !== false, video: !flags.noVideo, min: s.swap ? 3 : 1 });
+    if (hardAsMethod)
+      menu = [...menu.filter((m) => m.id === "spot_the_mistake"), ...menu.filter((m) => m.id !== "spot_the_mistake" && m.id !== "take_a_side")];
+    if (!menu.length) throw new Error(`No activity in the bank for step ${s.id}`);
+    return { ...base, swap: !!s.swap && menu.length >= 1 + SWAPS_PER_STEP, menu };
   });
   // Stretch or squeeze to the length: fixed steps keep their minutes, the
   // rest share what is left in proportion, at least 2 minutes each.
-  const fixedMins = steps
-    .filter((s) => BASE_STEPS.find((b) => b.id === s.id)?.fixed)
-    .reduce((n, s) => n + s.mins, 0);
-  const flexible = steps.filter((s) => !BASE_STEPS.find((b) => b.id === s.id)?.fixed);
+  const isFixed = (id: string) => !!BASE_STEPS.find((b) => b.id === id)?.fixed;
+  const fixedMins = steps.filter((s) => isFixed(s.id)).reduce((n, s) => n + s.mins, 0);
+  const flexible = steps.filter((s) => !isFixed(s.id));
   const flexTotal = flexible.reduce((n, s) => n + s.mins, 0);
   const room = length - fixedMins;
   for (const s of flexible) s.mins = Math.max(2, Math.round((s.mins * room) / flexTotal));
@@ -453,80 +216,86 @@ export function planSession(
   return steps;
 }
 
+/** The kind of a step once its activity is chosen. */
+export function kindOf(step: PlannedStep, activityId?: string): StepKind | undefined {
+  if (step.fixed) return step.fixed.kind;
+  return step.menu?.find((m) => m.id === activityId)?.kind;
+}
+
+function menuLines(menu: MenuItem[]): string {
+  return menu
+    .map((m) => `    - ${m.id} (${m.kind}${m.printed ? `, printed: ${m.print}` : ""}): ${m.what}`)
+    .join("\n");
+}
+
 /** The plan as the model reads it: one block per step. */
 export function planForPrompt(steps: PlannedStep[]): string {
   return steps
     .map((s) => {
       const head = `${s.id} · ${s.phase} · ${s.label} · ${s.mins} min${s.optional ? " · optional" : ""}`;
-      const def = `  DEFAULT (kind ${s.default.kind}): ${s.default.what}`;
-      const alt = s.alt
-        ? `\n  SWAP (kind ${s.alt.kind}), written in "alternative": ${s.alt.what}`
-        : "";
-      return `${head}\n${def}${alt}`;
+      if (s.fixed) return `${head}\n  FIXED (kind ${s.fixed.kind}): ${s.fixed.what}`;
+      const how = s.swap
+        ? `  CHOOSE 3 different activities from this menu: the best fit for the topic goes in the slot ("activity"), the next two in "alternatives" (complete, ready to swap in). Prefer ones higher in the list.`
+        : `  CHOOSE 1 activity from this menu (the best fit for the topic) and set "activity" to its id.`;
+      return `${head}\n${how}\n${menuLines(s.menu ?? [])}`;
     })
     .join("\n");
 }
 
+/** The menu lines for some steps only, for asking again for swaps the model left out. */
+export function swapsForPrompt(steps: PlannedStep[], ids: string[]): string {
+  return steps
+    .filter((s) => s.menu && ids.includes(s.id))
+    .map((s) => `${s.id} · ${s.phase} · ${s.label}\n${menuLines(s.menu!)}`)
+    .join("\n");
+}
+
+const TOPIC_NOTES: Record<TopicType, string> = {
+  method: "A METHOD (a procedure, a calculation, a technique): learners need to see it done, try it, and get faster and harder; practice that climbs matters more than debate.",
+  language: "LANGUAGE: learners need a model, then to say and use the words themselves, out loud, many times; speaking matters more than writing.",
+  judgement: "JUDGEMENT (care, safety, business, people): learners need cases to weigh up, choices to defend and consequences to think through.",
+  knowledge: "KNOWLEDGE (facts, ideas, how something works): learners need to meet it, sort it, connect it and explain it in their own words.",
+};
+
 /** What changes for this topic, for the prompt. */
 export function flagsForPrompt(flags: TopicFlags, shapeId: ShapeId): string {
   const lines: string[] = [];
+  if (flags.topicType) lines.push(`TOPIC TYPE: ${TOPIC_NOTES[flags.topicType]}`);
   if (flags.sensitive)
     lines.push(
       "SENSITIVE TOPIC: use one made-up person throughout, never ask about learners' own experiences, and put a step-out rule and where to get help in the tutor note for L2." +
-        (shapeId === "race"
-          ? " Keep the competition on the tasks, never on the people in the case."
-          : ""),
+        (shapeId === "race" ? " Keep the competition on the tasks, never on what happened to the person in the case." : ""),
     );
   if (flags.safetyCritical)
-    lines.push(
-      "SAFETY-CRITICAL TOPIC: follow the safety rules (no figures, legal duties or thresholds stated as fact); list what the tutor must check in verify_before_teaching.",
-    );
+    lines.push("SAFETY-CRITICAL TOPIC: follow the safety rules (no figures, legal duties or thresholds stated as fact); list what the tutor must check in verify_before_teaching.");
   if (flags.opinion)
-    lines.push(
-      "OPINION TOPIC: there is no right answer to the opening question; checks with right answers test facts that were taught, never opinions.",
-    );
-  if (flags.nothingToArgue)
-    lines.push("FACTS OR A METHOD: the hard case is a mistake to spot, not a debate.");
+    lines.push("OPINION TOPIC: there is no right answer to the opening question; checks with right answers test facts that were taught, never opinions.");
+  if (flags.nothingToArgue) lines.push("FACTS OR A METHOD: the hard case is a mistake to spot, not a debate.");
   if (flags.lowReading)
-    lines.push(
-      'LOW READING LEVEL: every screen is short: titles of six words or fewer, three options at most on any question, aims as "I can ..." in six words or fewer, the tutor reads everything aloud.',
-    );
+    lines.push('LOW READING LEVEL: every screen and card is short: titles of six words or fewer, three options at most on any question, aims as "I can ..." in six words or fewer, a picture on every card, the tutor reads everything aloud.');
   lines.push(
-    flags.printed
-      ? 'PRINTED RESOURCES: yes. Paper steps may use a printed sheet or cards; list each in "printables" (title and what is on it). Nothing is printed yet: the tutor makes them after the session is finished.'
-      : 'PRINTED RESOURCES: no. Paper steps use plain paper or exercise books only; "printables" is an empty list.',
+    flags.printed !== false
+      ? 'PRINTED RESOURCES: yes. For every activity marked "printed" that you use (in the slot or as an alternative), add one entry to "printables": the step, the piece, a title, who gets one (per pair, per table, per learner), and the exact words of every card, strip, exhibit or role. Follow the print style: one idea and ten words at most per card, a fitting emoji for each card, made-up names that reflect the room, a trap or decoy where the piece has one, no single right answer for ranking. Nothing for the tutor to read: no answer sheets or instructions on paper.'
+      : 'PRINTED RESOURCES: no. Use each activity\'s "NOTHING IS PRINTED" version; paper steps use plain paper or exercise books; "printables" is an empty list.',
   );
   return lines.join("\n");
 }
 
-/** The SWAP lines for some steps only, for asking again for swaps the model left out. */
-export function swapsForPrompt(steps: PlannedStep[], ids: string[]): string {
-  return steps
-    .filter((s) => s.alt && ids.includes(s.id))
-    .map(
-      (s) =>
-        `${s.id} · ${s.phase} · ${s.label}\n  DEFAULT was (kind ${s.default.kind}): ${s.default.what}\n  SWAP (kind ${s.alt!.kind}): ${s.alt!.what}`,
-    )
-    .join("\n");
-}
-
 /** The whole shape section of the create prompt. */
-export function shapePromptBlock(
-  shapeId: ShapeId,
-  steps: PlannedStep[],
-  flags: TopicFlags,
-): string {
+export function shapePromptBlock(shapeId: ShapeId, steps: PlannedStep[], flags: TopicFlags): string {
   const shape = SHAPES[shapeId];
+  const swapIds = steps.filter((x) => x.swap).map((x) => x.id);
   return `
 ═══ THE SESSION SHAPE: ${shape.name.toUpperCase()} (follow it exactly) ═══
 ${shape.feel}
 Look: "${shape.look}" on every designed_slide.
 
 Write exactly these steps, in this order, one slot each, with these minutes. "step" in each slot is
-the step id below. A step with a SWAP line also has "alternative": the other activity, complete and
-ready, so the tutor can swap with no waiting. The two must be genuinely different activities.
-These steps MUST each have "alternative": ${steps.filter((x) => x.swap).map((x) => x.id).join(", ")}. A session
-missing any of them is incomplete.
+the step id below. FIXED steps are the same in every session. Other steps choose from a menu of
+activities; set "activity" to the id you chose. Choose for THIS topic: what would a good teacher
+of this subject actually do here? Never use the same activity id in two slots.
+These steps MUST each have "alternatives" with exactly ${SWAPS_PER_STEP} complete activities from their menu,
+different from the one in the slot and from each other: ${swapIds.join(", ")}. A session missing any is incomplete.
 
 ${planForPrompt(steps)}
 

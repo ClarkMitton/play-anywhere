@@ -92,7 +92,7 @@ Until the new activities exist (section 10), use the nearest existing one: vote 
 
 Rules that apply to all three, already in `prompt.ts` (WAYS, CHECKLIST, TABLET_RULES): teach before test, ask then reveal, no activity twice, hands-on in the first 10 minutes, about half the time away from screens, every screen gives the learner something to do.
 
-Write the shapes into `docs/lessons/SHAPES.md` and into the prompt as `SHAPES`. They replace `FEELS` for Create.
+**Superseded on 8 December 2026:** the swap steps now choose from an activity bank by topic type, with three choices each. See `docs/lessons/SHAPES.md` and, for printed pieces, `docs/lessons/PRINT-STYLE.md`.
 
 ## 5. Is one running order fit for every class? Test first
 
