@@ -595,7 +595,9 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
       const onDelta = emit
         ? (piece: string) => {
           written += piece;
-          const now = (written.match(/"step"\s*:/g) ?? []).length;
+          // Count the slots (each has one lead_phase); "step" also appears in
+          // the printed resources, which made the count run ahead and look done.
+          const now = (written.match(/"lead_phase"\s*:/g) ?? []).length;
           if (now > made) {
             made = now;
             emit({ type: "progress", steps: made });
@@ -643,7 +645,7 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
       };
       const missing = steps.filter((p) => p.swap && altsOf(p.id).length < SWAPS_PER_STEP).map((p) => p.id);
       if (missing.length) {
-        emit?.({ type: "activity", text: `Writing the missing swaps for ${missing.join(", ")}` });
+        emit?.({ type: "activity", text: `swaps:${missing.length}` });
         const more = await callModel(apiKey, {
           model,
           temperature: 0.3,

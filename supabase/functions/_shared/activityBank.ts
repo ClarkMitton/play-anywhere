@@ -31,7 +31,8 @@ export type PrintPiece =
   | "case file"
   | "role cards"
   | "mat"
-  | "take-away card";
+  | "take-away card"
+  | "worksheet";
 
 export type Activity = {
   id: string;
@@ -118,6 +119,27 @@ export const BANK: Activity[] = [
     what: `designed_slide layout "steps" on all three screens: a short model dialogue (four lines as points, each starting with who speaks). The tutor reads it with a learner; then pairs read it.`,
   },
   {
+    id: "demo_hook", name: "What am I doing?", kind: "talk", jobs: ["starter"], type: "designed_slide",
+    topics: ["method", "knowledge", "judgement"], lean: L(1, 1, 2),
+    what: `Practical demonstration (LEAD Launch): the tutor does something real without explaining it (a technique, a check, a mistake on purpose); learners watch, then guess with their partner what was done and why. designed_slide layout "question" on all three screens: "What am I doing, and why?" The tutor note says exactly what to show.`,
+  },
+  {
+    id: "have_a_go", name: "Have a go first", kind: "paper", jobs: ["input"], type: "designed_slide",
+    topics: ["method", "language", "knowledge"], lean: L(1, 1, 2),
+    what: `Practical activity (LEAD Establish; "do it before being told"): learners try the task before anyone shows them how, in pairs on plain paper or the table, then compare attempts; the teaching at E3 follows from what they tried. designed_slide layout "question" on all three screens with the task in one line and "No help yet: what would you try?", timer_secs on the host.`,
+  },
+  {
+    id: "guided_research", name: "Guided research", kind: "activity", jobs: ["input"], type: "padlet",
+    topics: ["knowledge", "judgement"], lean: L(1, 1, 2),
+    what: `Guided research (LEAD Establish): pairs look up three set questions on their phones or tablets (name one or two trusted sources by name, such as NHS, GOV.UK or BBC Bitesize, never a link), then post one finding each on the message wall. padlet on all three screens with the three questions in the question.`,
+  },
+  {
+    id: "structured_reading", name: "Read and find", kind: "paper", jobs: ["input"], type: "designed_slide",
+    topics: ["knowledge", "judgement", "language"], lean: L(1, 1, 2), print: "worksheet",
+    paperless: `The short text on the big screen in two parts; pairs answer the questions in their books.`,
+    what: `Structured reading (LEAD Establish): a short text (150 to 250 words, at the level) with questions that send learners back into it to find, then explain. designed_slide layout "steps" on all three screens with the questions, timer_secs on the host. The worksheet's first item is "Text: ..." (the whole text), then the questions.`,
+  },
+  {
     id: "tutor_demo", name: "Watch me do it", kind: "slide", jobs: ["input"], type: "designed_slide",
     topics: ["method", "judgement", "knowledge"], lean: L(1, 1, 2),
     what: `designed_slide layout "steps" on all three screens: the tutor shows it live (a technique, a check, a conversation) while learners tick off each step as they see it (points). Learner screens add "Spot each step" in "text"; the tutor note says exactly what to show.`,
@@ -168,6 +190,18 @@ export const BANK: Activity[] = [
     topics: ["method", "knowledge", "language"], lean: L(1, 0, 2), print: "challenge ladder",
     paperless: `Bronze, silver and gold questions on the big screen; pairs climb as far as they can in their books.`,
     what: `Challenge ladder: questions that get harder, bronze, silver, gold, then boss cards for pairs who finish (the stretch). designed_slide layout "steps" on all three screens with the rules, timer_secs on the host. List the questions by level in printables.`,
+  },
+  {
+    id: "practice_sheet", name: "Practice that climbs", kind: "paper", jobs: ["main", "second"], type: "designed_slide",
+    topics: ["method", "language", "knowledge", "judgement"], lean: L(1, 1, 2), print: "worksheet",
+    paperless: `The questions on the big screen by level; learners answer in their books and climb as far as they can.`,
+    what: `Practice that climbs (LEAD Apply: questions of increasing challenge): a worksheet that starts with one worked example ("Example: ..."), then 8 to 10 questions in three levels (Bronze, Silver, Gold) and one or two Boss questions for fast finishers. Method: calculations or procedures. Language: gap fills, then build a sentence, then write your own. Judgement or knowledge: short scenarios ("What should Dev do first?") that get harder. designed_slide layout "steps" on all three screens: start at bronze, check with your partner, climb. timer_secs on the host.`,
+  },
+  {
+    id: "case_study_sheet", name: "Case study", kind: "paper", jobs: ["main", "second", "make"], type: "designed_slide",
+    topics: ["judgement", "knowledge", "language"], lean: L(0, 2, 2), print: "worksheet",
+    paperless: `The case on the big screen; pairs answer the questions in their books.`,
+    what: `Case study (LEAD Apply: scenario-based; Demonstrate when it is the final product): a worksheet whose first item is "Case: ..." (a realistic case, 100 to 180 words, made-up people), then 6 to 8 questions that climb from what happened, to why, to what should be done and how you would justify it. designed_slide layout "question" on all three screens with the case's headline and "Read it, then answer", timer_secs on the host.`,
   },
   {
     id: "role_play", name: "Role play", kind: "talk", jobs: ["main", "second", "hard"], type: "designed_slide",
@@ -268,6 +302,17 @@ export const BANK: Activity[] = [
     what: `designed_slide layout "steps" on all three screens: pairs write one exam-style question with its answer and how many marks, then swap and answer another pair's. The criteria for a good question, timer_secs on the host.`,
   },
   {
+    id: "mini_boards", name: "Mini whiteboards quiz", kind: "check", jobs: ["make"], type: "whiteboard",
+    topics: ["method", "knowledge", "language"], lean: L(2, 1, 1),
+    what: `Mini whiteboards quiz (LEAD Demonstrate): 5 or 6 short questions, one at a time, read by the tutor and shown in the whiteboard title; every learner writes the answer on the drawing pad and sends it (or holds up a mini whiteboard), so the tutor sees every answer at once. whiteboard on all three screens, title = "Question 1 of 6: ..." with the others listed in the tutor note.`,
+  },
+  {
+    id: "exam_questions", name: "Exam-style questions", kind: "paper", jobs: ["make"], type: "designed_slide",
+    topics: ["method", "knowledge", "judgement", "language"], lean: L(1, 1, 2), print: "worksheet",
+    paperless: `The questions on the big screen with their marks; learners answer alone in their books.`,
+    what: `Exam-style questions (LEAD Demonstrate): a worksheet of 6 to 8 questions as the course's assessment asks them, each with its marks in brackets ("(2 marks)"), from a 1-mark recall question to a 4 to 6-mark explain or evaluate question. Learners answer alone, so the tutor sees what each can do. designed_slide layout "steps" on all three screens: answer alone, show your working, timer_secs on the host. The mark scheme is NOT printed: it goes on the big screen at D2.`,
+  },
+  {
     id: "team_product", name: "Team product", kind: "paper", jobs: ["make"], type: "designed_slide",
     topics: ALL, lean: L(2, 0, 1),
     what: `designed_slide layout "steps" on all three screens: each team makes the product (a plan, a guide, a checklist) on paper against criteria worth 5 points; the other team scores it at D2. timer_secs on the host.`,
@@ -283,6 +328,11 @@ export const BANK: Activity[] = [
     id: "peer_tick", name: "Partner ticks it", kind: "talk", jobs: ["check"], type: "designed_slide",
     topics: ALL, lean: L(0, 2, 2),
     what: `designed_slide layout "steps" on all three screens: swap with a partner, tick their work against each criterion, and give one thing to improve.`,
+  },
+  {
+    id: "mark_scheme", name: "Mark it against the scheme", kind: "talk", jobs: ["check"], type: "designed_slide",
+    topics: ALL, lean: L(1, 1, 2),
+    what: `Self or peer assessment (LEAD Demonstrate): designed_slide layout "steps" on all three screens with the mark scheme or success criteria, one point per line; partners swap, mark each other's work, add the total, and write one thing to do next (feed forward). If the step before was exam questions, these are the answers with their marks.`,
   },
   {
     id: "score_other_team", name: "Score the other team", kind: "talk", jobs: ["check"], type: "designed_slide",

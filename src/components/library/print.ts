@@ -36,3 +36,21 @@ export function printPages(title: string, pages: string[]): void {
     "@page{margin:0}.pg{page-break-after:always;break-after:page;height:100vh;display:flex;align-items:center;justify-content:center}.pg:last-child{page-break-after:auto;break-after:auto}.pg img{max-width:100%;max-height:100vh}",
   );
 }
+
+/** Prints a whole HTML document (the print kit's pages) through a hidden frame, once its styles have loaded. */
+export function printDocument(html: string): void {
+  const frame = document.createElement("iframe");
+  frame.setAttribute("aria-hidden", "true");
+  frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+  document.body.appendChild(frame);
+  frame.onload = () => {
+    const win = frame.contentWindow!;
+    const fonts = (win.document as Document & { fonts?: FontFaceSet }).fonts;
+    void Promise.race([fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]).then(() => {
+      win.focus();
+      win.print();
+      setTimeout(() => frame.remove(), 60_000);
+    });
+  };
+  frame.srcdoc = html;
+}

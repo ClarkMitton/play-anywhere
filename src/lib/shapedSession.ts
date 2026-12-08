@@ -6,6 +6,7 @@
 // activities they choose from in supabase/functions/_shared/activityBank.ts.
 
 import { validateAgentBuild, type AgentDraft } from "./agentValidate";
+import { printableProblems } from "./printKit";
 import { contentSchema } from "./sessionSchema";
 import {
   kindOf,
@@ -481,6 +482,7 @@ export function checkShapedSession(
       const listed = printables.find((x) => x.step === s.step || x.activity === s.activity);
       if (!listed) problems.push(`${s.step}: ${item.id} is printed but has no printed resource listed`);
       else if (!Array.isArray(listed.items) || listed.items.length < 2) notes.push(`${s.step}: the printed ${item.print} lists no card words`);
+      else problems.push(...printableProblems(listed).map((x) => `${s.step}: ${x}`));
     }
   }
 

@@ -74,7 +74,7 @@ function goodSession(plan: PlannedStep[], flags: TopicFlags = {}) {
     const screen = screenFor(pick.type, `${p.label}: ${pick.name}`);
     const host = pick.hostType === "youtube" ? { type: "youtube", url: CLIP } : screen;
     if (pick.printed)
-      printables.push({ step: p.id, activity: pick.id, piece: pick.print, title: pick.name, per: "pair", items: ["💡 One", "📶 Two"] });
+      printables.push({ step: p.id, activity: pick.id, piece: pick.print, title: pick.name, per: "pair", items: Array.from({ length: 12 }, (_, i) => `💡 Item ${i + 1}`) });
     const slot: Slot = { step: p.id, activity: pick.id, name: pick.name, lead_phase: p.phase, kind: pick.kind, host, screen1: screen, screen2: screen, ...note };
     if (p.swap) {
       slot.alternatives = menu

@@ -232,9 +232,11 @@ Run with tablets anyway?`)
               </select>
             </label>
           )}
-          <Link to="/day" className={quietLink}>
-            Plan the day
-          </Link>
+          {isAdmin && (
+            <Link to="/day" className={quietLink}>
+              Plan the day
+            </Link>
+          )}
           {isAdmin && (
             <Link to="/admin" className={quietLink}>
               Admin

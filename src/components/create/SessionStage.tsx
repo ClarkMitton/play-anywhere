@@ -1,0 +1,855 @@
+// The Create page after the topic and mode are chosen: the building screen,
+// and the finished session. The clock is the page (Clark, 8 Dec 2026): it fills
+// the window with no scrolling, every slice is a step, and clicking one pops
+// out its card, with its three activities to choose between. The full list
+// and the printed resources are tabs of their own.
+
+import { Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { LessonThumb } from "@/components/library/LibraryCard";
+import type { ContentDef } from "@/types/slot";
+import {
+  activityById,
+  planSession,
+  type CreateReply,
+  type ShapeId,
+  type StepKind,
+  type TopicType,
+} from "@/lib/shapedSession";
+import { choicesOf, printablesFor, type Picks } from "@/lib/createSession";
+import type { checkWithPicks } from "@/lib/createSession";
+import { DISPLAY, KIND_COLOUR, KIND_NAME, MODES, PHASES } from "./CreateParts";
+import { MadePages } from "./MadePages";
+
+// ── Sound ─────────────────────────────────────────────────────────────────
+// A short synthesised pop (no sound files). Off switch remembered per browser.
+
+const SOUND_KEY = "create:sound";
+let audio: AudioContext | null = null;
+
+export function soundOn(): boolean {
+  try {
+    return localStorage.getItem(SOUND_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+export function setSound(on: boolean) {
+  try {
+    localStorage.setItem(SOUND_KEY, on ? "on" : "off");
+  } catch {
+    /* not remembered */
+  }
+}
+
+/** A cartoon pop: a quick rise in pitch, then a drop, with a soft click. `n` nudges the pitch up. */
+export function playPop(n = 0) {
+  if (typeof window === "undefined" || !soundOn()) return;
+  try {
+    const Ctx =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return;
+    audio ??= new Ctx();
+    if (audio.state === "suspended") void audio.resume();
+    const t = audio.currentTime + 0.01;
+    const base = 300 * Math.pow(2, Math.min(n, 16) / 24);
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(base * 0.6, t);
+    osc.frequency.exponentialRampToValueAtTime(base * 2.6, t + 0.035);
+    osc.frequency.exponentialRampToValueAtTime(base * 1.1, t + 0.13);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.22, t + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(t);
+    osc.stop(t + 0.18);
+  } catch {
+    /* no sound available */
+  }
+}
+
+export function SoundToggle() {
+  const [on, setOn] = useState(true);
+  useEffect(() => setOn(soundOn()), []);
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={() => {
+        setSound(!on);
+        setOn(!on);
+        if (!on) setTimeout(() => playPop(4), 30);
+      }}
+      title={on ? "Sound on" : "Sound off"}
+      className="rounded-full px-3 py-1.5 text-[13px] text-[#9fb0d6] hover:text-[#f4f1ff]"
+    >
+      {on ? "🔊 Sound" : "🔈 Muted"}
+    </button>
+  );
+}
+
+// ── Building ──────────────────────────────────────────────────────────────
+
+export type BuildPhase = "clip" | "writing" | "swaps" | "finishing";
+export type BuildProgress = { phase: BuildPhase; steps: number; note: string; swapsLeft: number };
+
+/** What a server activity line means for the building screen. */
+export function readActivity(text: string, p: BuildProgress): BuildProgress {
+  if (/^swaps:(\d+)/.test(text)) return { ...p, phase: "swaps", swapsLeft: Number(RegExp.$1) };
+  if (/^Looking for a clip/.test(text))
+    return { ...p, phase: "clip", note: "Looking for a short video…" };
+  if (
+    /Supadata|transcript service|No clip|Nothing found|not set up|search failed|read 0 transcripts/i.test(
+      text,
+    )
+  )
+    return { ...p, note: "No usable video this time, so the session teaches without one." };
+  const m = /read (\d+) transcript/.exec(text);
+  if (m) return { ...p, note: `Found ${m[1]} video${m[1] === "1" ? "" : "s"} it can use.` };
+  return p;
+}
+
+export function Building({
+  shape,
+  length,
+  printed,
+  topicType,
+  title,
+  progress,
+}: {
+  shape: ShapeId;
+  length: 30 | 45 | 60 | 90;
+  printed: boolean;
+  topicType?: TopicType;
+  title: string;
+  progress: BuildProgress;
+}) {
+  const plan = useMemo(
+    () => planSession(shape, length, { topicType, printed }),
+    [shape, length, printed, topicType],
+  );
+  const total = plan.length;
+  const steps = Math.min(progress.steps, total);
+  const [secs, setSecs] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setSecs((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const heard = useRef(0);
+  useEffect(() => {
+    while (heard.current < steps) playPop(heard.current++);
+  }, [steps]);
+  const pct =
+    progress.phase === "clip"
+      ? 4
+      : progress.phase === "writing"
+        ? 8 + Math.round((80 * steps) / total)
+        : progress.phase === "swaps"
+          ? 92
+          : 99;
+  const label =
+    progress.phase === "clip"
+      ? "Looking for a short video"
+      : progress.phase === "writing"
+        ? steps
+          ? `Writing step ${Math.min(steps + 1, total)} of ${total}`
+          : "Choosing the activities"
+        : progress.phase === "swaps"
+          ? `Writing the last swap${progress.swapsLeft === 1 ? "" : "s"}`
+          : "Putting it together";
+  return (
+    <section
+      className="cr-in flex min-h-[560px] flex-col items-center justify-center gap-6 text-center"
+      aria-live="polite"
+    >
+      <span
+        className="rounded-full px-3 py-1 text-xs font-bold"
+        style={{ background: MODES[shape].bg, color: MODES[shape].ink }}
+      >
+        {MODES[shape].name}
+      </span>
+      <h2
+        style={DISPLAY}
+        className="m-0 max-w-[20ch] text-[clamp(28px,4.4vw,52px)] leading-[1.05] text-balance"
+      >
+        {title}
+      </h2>
+      <ol className="m-0 flex max-w-[860px] list-none flex-wrap justify-center gap-3 p-0">
+        {plan.map((p, i) => {
+          const done = i < steps;
+          const colour = PHASES.find((x) => x[0] === p.phase)?.[2];
+          return (
+            <li
+              key={`${p.id}-${done}`}
+              className={`rounded-2xl border-b-[6px] px-4 py-2.5 text-[17px] font-semibold ${done ? "cr-squeeze bg-[#13306b] text-[#f4f1ff]" : "bg-[#0a2456] text-[#9fb0d6] opacity-35"}`}
+              style={{ borderColor: colour }}
+            >
+              {p.label}
+            </li>
+          );
+        })}
+      </ol>
+      <div className="w-full max-w-[560px]">
+        <div className="mb-2 flex items-baseline justify-between text-sm">
+          <b>{label}…</b>
+          <span className="text-[#9fb0d6] tabular-nums">
+            {pct}% · {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}
+          </span>
+        </div>
+        <div
+          className="h-3 overflow-hidden rounded-full bg-[#0a2456]"
+          role="progressbar"
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={label}
+        >
+          <div
+            className="h-full rounded-full bg-[#fd9404] transition-[width] duration-700 ease-out"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+        <p className="mt-3 mb-0 min-h-[1.4em] text-sm text-[#9fb0d6]">
+          {progress.note ||
+            "Usually about a minute. Each main step gets three activities to choose from."}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+// ── The session ───────────────────────────────────────────────────────────
+
+type Slot = Record<string, unknown>;
+type View = "clock" | "list" | "print";
+
+const kindOf = (c: Slot): StepKind =>
+  (c.kind as StepKind) in KIND_COLOUR ? (c.kind as StepKind) : "slide";
+
+/** What a learner screen asks them to do, in a line. */
+function learnersSee(c: unknown): string {
+  const s = (c ?? {}) as Record<string, unknown>;
+  const names: Record<string, string> = {
+    voting: "Vote",
+    word_cloud: "Send a word",
+    padlet: "Post on the message wall",
+    whiteboard: "Draw and send",
+    wheel_spinner: "The wheel",
+    quiz_buzzer: "Buzzer",
+    question_round: "Answer the questions",
+    multiple_choice: "Answer",
+    designed_slide: "Read and talk",
+  };
+  const what = String(s.question ?? s.prompt ?? s.title ?? s.text ?? "");
+  const qs = Array.isArray(s.questions) ? ` (${s.questions.length} questions)` : "";
+  return `${names[String(s.type)] ?? "On screen"}${qs}${what ? `: ${what}` : ""}`;
+}
+
+export function SessionView({
+  reply,
+  shape,
+  level,
+  length,
+  picks,
+  setPicks,
+  selected,
+  setSelected,
+  check,
+  saving,
+  saved,
+  isAdmin,
+  onSave,
+  onRetry,
+}: {
+  reply: CreateReply;
+  shape: ShapeId;
+  level: string;
+  length: number;
+  picks: Picks;
+  setPicks: (p: Picks) => void;
+  selected: string;
+  setSelected: (id: string) => void;
+  check: ReturnType<typeof checkWithPicks>;
+  saving: string | null;
+  saved: string | null;
+  isAdmin: boolean;
+  onSave: () => void;
+  onRetry: () => void;
+}) {
+  const [view, setView] = useState<View>("clock");
+  const [bump, setBump] = useState(0);
+  const data = reply.data as { lesson?: { title?: string; description?: string }; slots?: Slot[] };
+  const slots = data.slots ?? [];
+  const planOf = (id: string) => reply.plan.find((p) => p.id === id);
+  const current = (s: Slot) => choicesOf(s)[picks[String(s.step)] ?? 0] ?? choicesOf(s)[0];
+  const printables = printablesFor(reply.data, picks);
+  const i = Math.max(
+    0,
+    slots.findIndex((s) => s.step === selected),
+  );
+  const go = (id: string) => {
+    if (id === selected) return;
+    setSelected(id);
+    setBump((b) => b + 1);
+    playPop(slots.findIndex((s) => s.step === id));
+  };
+  const choose = (step: string, n: number) => {
+    setPicks({ ...picks, [step]: n });
+    setBump((b) => b + 1);
+    playPop(8 + n);
+  };
+
+  if (!check.draft)
+    return (
+      <section className="cr-in mx-auto mt-16 max-w-[640px] text-center">
+        <h2 style={DISPLAY} className="m-0 text-[34px]">
+          This one did not come out right
+        </h2>
+        <p className="text-[#9fb0d6]">
+          The AI wrote something the screens cannot show. Building it again usually works.
+        </p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="cr-push mt-3 rounded-[14px] bg-[#f44614] px-6 py-3 font-bold text-white"
+        >
+          Build it again
+        </button>
+      </section>
+    );
+
+  return (
+    <section className="cr-in flex min-h-0 flex-1 flex-col">
+      <header className="mt-3 mb-3 flex flex-wrap items-end gap-x-5 gap-y-3">
+        <div className="min-w-0 flex-1">
+          <span
+            className="mb-1 inline-block rounded-full px-3 py-0.5 text-xs font-bold"
+            style={{ background: MODES[shape].bg, color: MODES[shape].ink }}
+          >
+            {MODES[shape].name} · {level} · {length} min
+          </span>
+          <h1
+            style={DISPLAY}
+            className="m-0 truncate text-[clamp(24px,3vw,38px)] leading-[1.1]"
+            title={data.lesson?.title}
+          >
+            {data.lesson?.title}
+          </h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div role="tablist" aria-label="Show" className="flex rounded-full bg-[#0a2456] p-1">
+            {(
+              [
+                ["clock", "Clock"],
+                ["list", "List"],
+                ["print", `Printed resources${printables.length ? ` (${printables.length})` : ""}`],
+              ] as [View, string][]
+            ).map(([v, name]) => (
+              <button
+                key={v}
+                role="tab"
+                type="button"
+                aria-selected={view === v}
+                onClick={() => setView(v)}
+                className={`rounded-full px-3.5 py-1.5 text-[13px] ${view === v ? "bg-[#f4f1ff] font-bold text-[#021841]" : "text-[#9fb0d6] hover:text-[#f4f1ff]"}`}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          {saved ? (
+            <SavedActions id={saved} isAdmin={isAdmin} />
+          ) : (
+            <button
+              type="button"
+              onClick={onSave}
+              disabled={!!saving}
+              className="cr-push rounded-[14px] bg-[#f44614] px-5 py-2.5 font-bold text-white disabled:opacity-70"
+            >
+              {saving ?? "Save to my library"}
+            </button>
+          )}
+        </div>
+      </header>
+
+      {check.problems.length > 0 && (
+        <details className="mb-3 rounded-xl border border-[#fd9404]/50 bg-[#2a1c05] px-3 py-1.5 text-[13px]">
+          <summary className="cursor-pointer text-[#ffcf86]">
+            {check.problems.length} thing{check.problems.length === 1 ? "" : "s"} to look at before
+            you teach it
+          </summary>
+          <ul className="mt-1 mb-1 grid max-h-[18vh] gap-0.5 overflow-auto pl-5 text-[#ffe3b8]">
+            {check.problems.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      {view === "clock" && (
+        <div className="grid min-h-0 flex-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)]">
+          <ClockFace
+            steps={slots.map((s) => {
+              const c = current(s);
+              const p = planOf(String(s.step));
+              return {
+                id: String(s.step),
+                phase: String(p?.phase ?? s.lead_phase),
+                mins: p?.mins ?? 3,
+                kind: kindOf(c),
+                name: String(c.name ?? ""),
+              };
+            })}
+            selected={String(slots[i]?.step)}
+            onSelect={go}
+            hint={`${slots.length} steps · ${reply.plan.reduce((n, p) => n + p.mins, 0)} minutes`}
+          />
+          {slots[i] && (
+            <StepCard
+              key={`${slots[i].step}-${bump}`}
+              slot={slots[i]}
+              index={i}
+              count={slots.length}
+              mins={planOf(String(slots[i].step))?.mins ?? 3}
+              phase={String(planOf(String(slots[i].step))?.phase ?? slots[i].lead_phase)}
+              pick={picks[String(slots[i].step)] ?? 0}
+              onChoose={(n) => choose(String(slots[i].step), n)}
+              onPrev={() => go(String(slots[(i - 1 + slots.length) % slots.length].step))}
+              onNext={() => go(String(slots[(i + 1) % slots.length].step))}
+            />
+          )}
+        </div>
+      )}
+
+      {view === "list" && (
+        <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+          <ListView
+            slots={slots}
+            planOf={planOf}
+            picks={picks}
+            current={current}
+            onChoose={choose}
+            onOpen={(id) => {
+              go(id);
+              setView("clock");
+            }}
+          />
+        </div>
+      )}
+
+      {view === "print" && (
+        <div className="min-h-0 flex-1">
+          <MadePages
+            list={printables}
+            title={data.lesson?.title ?? "Printed resources"}
+            zoom={0.55}
+          />
+        </div>
+      )}
+    </section>
+  );
+}
+
+type FaceStep = { id: string; phase: string; mins: number; kind: StepKind; name: string };
+
+/** The big clock: slices sized by minutes, coloured by kind, LEAD round the outside. Each slice is a button. */
+function ClockFace({
+  steps,
+  selected,
+  onSelect,
+  hint,
+}: {
+  steps: FaceStep[];
+  selected: string;
+  onSelect: (id: string) => void;
+  hint: string;
+}) {
+  const total = steps.reduce((n, s) => n + s.mins, 0) || 1;
+  const R = 150;
+  const W = 54;
+  const C = 2 * Math.PI * R;
+  let t = 0;
+  const sel = steps.find((s) => s.id === selected) ?? steps[0];
+  const key = (e: KeyboardEvent, id: string) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onSelect(id);
+    }
+  };
+  const slices = steps.map((s, n) => {
+    const len = Math.max(2, (s.mins / total) * C - 5);
+    const start = (t / total) * 360 - 90;
+    const mid = ((t + s.mins / 2) / total) * 2 * Math.PI - Math.PI / 2;
+    t += s.mins;
+    const on = s.id === sel?.id;
+    // The chosen slice pops out from the centre.
+    const out = on ? 12 : 0;
+    const dx = Math.cos(mid) * out;
+    const dy = Math.sin(mid) * out;
+    const nx = 200 + (R + 0) * Math.cos(mid) + dx;
+    const ny = 200 + (R + 0) * Math.sin(mid) + dy;
+    return (
+      <g
+        key={s.id}
+        role="button"
+        tabIndex={0}
+        aria-pressed={on}
+        aria-label={`Step ${n + 1}: ${s.name}, ${s.mins} minutes`}
+        onClick={() => onSelect(s.id)}
+        onKeyDown={(e) => key(e, s.id)}
+        className="cursor-pointer outline-none [&:focus-visible_circle]:stroke-[#ffd30c]"
+        style={{
+          transform: `translate(${dx}px, ${dy}px)`,
+          transition: "transform .35s cubic-bezier(.2,1.6,.4,1)",
+        }}
+      >
+        <title>{s.name}</title>
+        <circle
+          className="cr-arc"
+          cx="200"
+          cy="200"
+          r={R}
+          fill="none"
+          stroke={KIND_COLOUR[s.kind]}
+          strokeWidth={on ? W + 14 : W}
+          strokeDasharray={`${len.toFixed(1)} 2000`}
+          transform={`rotate(${start.toFixed(1)} 200 200)`}
+          style={{ animationDelay: `${n * 55}ms`, opacity: on ? 1 : 0.9 }}
+        />
+        {len > 18 && (
+          <text
+            x={nx - dx}
+            y={ny - dy + 5}
+            textAnchor="middle"
+            fontSize="14"
+            fontWeight="800"
+            fill="#021841"
+            style={{ pointerEvents: "none" }}
+          >
+            {n + 1}
+          </text>
+        )}
+      </g>
+    );
+  });
+  let p = 0;
+  const lead = PHASES.map(([name, letter, colour]) => {
+    const m = steps.filter((s) => s.phase === name).reduce((n, s) => n + s.mins, 0);
+    if (!m) return null;
+    const r = 196;
+    const c2 = 2 * Math.PI * r;
+    const len = (m / total) * c2 - 10;
+    const ang = (p / total) * 360 - 90;
+    const mid = ((p + m / 2) / total) * 2 * Math.PI - Math.PI / 2;
+    p += m;
+    const x = 200 + r * Math.cos(mid);
+    const y = 200 + r * Math.sin(mid);
+    return (
+      <g key={name}>
+        <circle
+          cx="200"
+          cy="200"
+          r={r}
+          fill="none"
+          stroke={colour}
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeDasharray={`${len.toFixed(1)} 2000`}
+          transform={`rotate(${ang.toFixed(1)} 200 200)`}
+        />
+        <circle cx={x} cy={y} r="13" fill={colour} />
+        <text x={x} y={y + 5} textAnchor="middle" fontSize="13" fontWeight="800" fill="#021841">
+          {letter}
+        </text>
+      </g>
+    );
+  });
+  const n = steps.findIndex((s) => s.id === sel?.id);
+  return (
+    <div className="flex min-h-0 flex-col items-center justify-center gap-2">
+      <div className="relative aspect-square h-full max-h-[calc(100dvh-210px)] min-h-[300px] w-auto max-w-full">
+        <svg
+          viewBox="-12 -12 424 424"
+          role="group"
+          aria-label="The session as a clock. Each slice is a step: choose one to see it."
+          className="block h-full w-full overflow-visible"
+        >
+          {lead}
+          {slices}
+        </svg>
+        <div className="pointer-events-none absolute inset-[30%] flex flex-col items-center justify-center text-center">
+          <small className="text-[11px] tracking-[0.14em] text-[#9fb0d6] uppercase">
+            Step {n + 1}
+          </small>
+          <b style={DISPLAY} className="text-[clamp(30px,4.4vw,52px)] leading-none">
+            {sel?.mins}
+            <span className="text-[0.4em]"> min</span>
+          </b>
+          <span className="mt-1 line-clamp-2 text-[13px] leading-tight text-[#f4f1ff]">
+            {sel?.name}
+          </span>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 text-xs text-[#9fb0d6]">
+        <span>{hint} · click a slice</span>
+        {(Object.keys(KIND_NAME) as StepKind[]).map((k) => (
+          <span key={k} className="inline-flex items-center gap-1.5">
+            <i
+              className="inline-block h-2.5 w-2.5 rounded-full"
+              style={{ background: KIND_COLOUR[k] }}
+            />
+            {KIND_NAME[k]}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The card that pops out of the clock: one step, what happens, and its three choices. */
+function StepCard({
+  slot,
+  index,
+  count,
+  mins,
+  phase,
+  pick,
+  onChoose,
+  onPrev,
+  onNext,
+}: {
+  slot: Slot;
+  index: number;
+  count: number;
+  mins: number;
+  phase: string;
+  pick: number;
+  onChoose: (n: number) => void;
+  onPrev: () => void;
+  onNext: () => void;
+}) {
+  const list = choicesOf(slot);
+  const c = list[pick] ?? list[0];
+  const kind = kindOf(c);
+  const [, letter, colour] = PHASES.find((x) => x[0] === phase) ?? PHASES[0];
+  const activity = c.activity ? activityById(String(c.activity))?.name : null;
+  return (
+    <article
+      className="cr-squeeze flex min-h-0 flex-col gap-3 overflow-hidden rounded-[26px] border-t-[6px] bg-[#0a2456] p-4"
+      style={{ borderColor: KIND_COLOUR[kind], transformOrigin: "left center" }}
+      aria-live="polite"
+    >
+      <div className="flex items-center gap-2">
+        <b
+          className="grid h-7 w-7 place-items-center rounded-[9px] text-sm font-extrabold text-[#021841]"
+          style={{ background: colour }}
+        >
+          {letter}
+        </b>
+        <span className="text-[13px] text-[#9fb0d6]">
+          Step {index + 1} of {count} · {phase} · {mins} min
+        </span>
+        <span className="ml-auto flex gap-1">
+          <button
+            type="button"
+            onClick={onPrev}
+            aria-label="Step before"
+            className="grid h-8 w-8 place-items-center rounded-full bg-[#13306b] hover:bg-[#1b4fb5]"
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            onClick={onNext}
+            aria-label="Next step"
+            className="grid h-8 w-8 place-items-center rounded-full bg-[#13306b] hover:bg-[#1b4fb5]"
+          >
+            ›
+          </button>
+        </span>
+      </div>
+      <div>
+        <small
+          className="flex items-center gap-1.5 text-xs font-semibold"
+          style={{ color: KIND_COLOUR[kind] }}
+        >
+          <i
+            className="inline-block h-2.5 w-2.5 rounded-full"
+            style={{ background: KIND_COLOUR[kind] }}
+          />
+          {activity ?? KIND_NAME[kind]}
+        </small>
+        <h2
+          style={DISPLAY}
+          className="m-0 text-[clamp(20px,2.2vw,28px)] leading-[1.1] text-balance"
+        >
+          {String(c.name ?? "")}
+        </h2>
+      </div>
+      <div className="mx-auto w-full max-w-[min(100%,calc((100dvh-520px)*16/9))] min-w-[200px]">
+        <LessonThumb
+          content={c.host as ContentDef}
+          title={String(c.name ?? "")}
+          className="rounded-2xl"
+        />
+      </div>
+      <dl className="m-0 grid gap-1.5 text-[13.5px] leading-snug">
+        <div>
+          <dt className="text-[11px] tracking-[0.14em] text-[#9fb0d6] uppercase">Learners</dt>
+          <dd className="m-0 line-clamp-2">{learnersSee(c.screen1)}</dd>
+        </div>
+        <div>
+          <dt className="text-[11px] tracking-[0.14em] text-[#9fb0d6] uppercase">You say</dt>
+          <dd className="m-0 line-clamp-3">{String(c.teacher_says ?? "")}</dd>
+        </div>
+      </dl>
+      {list.length > 1 && (
+        <div
+          role="group"
+          aria-label="Three ways to run this step"
+          className="mt-auto grid grid-cols-3 gap-1.5"
+        >
+          {list.map((a, k) => (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={k === pick}
+              onClick={() => onChoose(k)}
+              className={`rounded-xl border-2 px-2 py-1.5 text-left text-[12.5px] leading-tight transition-transform hover:-translate-y-0.5 ${
+                k === pick
+                  ? "border-[#f4f1ff] bg-[#f4f1ff] text-[#021841]"
+                  : "border-[#13306b] bg-[#021841]"
+              }`}
+            >
+              <em
+                className={`block text-[11px] not-italic ${k === pick ? "text-[#44557f]" : "text-[#9fb0d6]"}`}
+              >
+                {k === pick ? "In the session" : "Swap in"}
+              </em>
+              {activityById(String(a.activity))?.name ?? String(a.name ?? "")}
+            </button>
+          ))}
+        </div>
+      )}
+    </article>
+  );
+}
+
+function ListView({
+  slots,
+  planOf,
+  picks,
+  current,
+  onChoose,
+  onOpen,
+}: {
+  slots: Slot[];
+  planOf: (id: string) => { phase: string; mins: number; label: string } | undefined;
+  picks: Picks;
+  current: (s: Slot) => Slot;
+  onChoose: (step: string, n: number) => void;
+  onOpen: (id: string) => void;
+}) {
+  return (
+    <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+      {PHASES.map(([phase, letter, colour]) => {
+        const inPhase = slots.filter(
+          (s) => (planOf(String(s.step))?.phase ?? s.lead_phase) === phase,
+        );
+        if (!inPhase.length) return null;
+        return (
+          <section key={phase}>
+            <h3 className="m-0 mb-2 flex items-center gap-2 text-[15px]">
+              <b
+                className="grid h-7 w-7 place-items-center rounded-[9px] font-extrabold text-[#021841]"
+                style={{ background: colour }}
+              >
+                {letter}
+              </b>
+              {phase}
+              <span className="text-[13px] font-normal text-[#9fb0d6]">
+                {inPhase.reduce((n, s) => n + (planOf(String(s.step))?.mins ?? 0), 0)} min
+              </span>
+            </h3>
+            <div className="grid gap-2">
+              {inPhase.map((s) => {
+                const id = String(s.step);
+                const c = current(s);
+                const kind = kindOf(c);
+                const list = choicesOf(s);
+                return (
+                  <div
+                    key={id}
+                    className="rounded-2xl bg-[#0a2456] p-3"
+                    style={{ borderLeft: `5px solid ${KIND_COLOUR[kind]}` }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onOpen(id)}
+                      className="w-full border-0 bg-transparent p-0 text-left"
+                    >
+                      <small className="block text-xs text-[#9fb0d6]">
+                        {c.activity ? activityById(String(c.activity))?.name : planOf(id)?.label} ·{" "}
+                        {planOf(id)?.mins} min
+                      </small>
+                      <b className="text-[14.5px] font-semibold">{String(c.name ?? "")}</b>
+                    </button>
+                    {list.length > 1 && (
+                      <select
+                        aria-label={`Activity for ${String(c.name ?? id)}`}
+                        value={picks[id] ?? 0}
+                        onChange={(e) => onChoose(id, Number(e.target.value))}
+                        className="mt-2 w-full rounded-lg border border-[#27407c] bg-[#021841] px-2 py-1 text-[13px]"
+                      >
+                        {list.map((a, k) => (
+                          <option key={k} value={k}>
+                            {activityById(String(a.activity))?.name ?? String(a.name ?? "")}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function SavedActions({ id, isAdmin }: { id: string; isAdmin: boolean }) {
+  if (id === "sample")
+    return (
+      <span className="rounded-[14px] bg-[#0a2456] px-4 py-2.5 font-semibold">
+        ✓ Saved (sample)
+      </span>
+    );
+  const ghost =
+    "rounded-[14px] border-2 border-[#13306b] px-4 py-2.5 font-semibold no-underline hover:border-[#f4f1ff]";
+  return (
+    <>
+      <a
+        href={`/preview/${id}`}
+        target="_blank"
+        rel="noopener"
+        className="cr-push rounded-[14px] bg-[#f44614] px-5 py-2.5 font-bold text-white no-underline"
+      >
+        Try it first
+      </a>
+      <Link to="/staff" className={ghost}>
+        Open the library
+      </Link>
+      {isAdmin && (
+        <a href={`/admin/designer/${id}`} className={ghost}>
+          Edit in the designer
+        </a>
+      )}
+    </>
+  );
+}

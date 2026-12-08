@@ -17,20 +17,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { RequireAccess, useSignedIn } from "@/components/RequireAccess";
 import { ScreendLogo } from "@/components/ScreendLogo";
-import {
-  CreateStyles,
-  DISPLAY,
-  KIND_COLOUR,
-  KIND_NAME,
-  MODES,
-  ModeArt,
-  PHASES,
-  Panel,
-  ScreenPreview,
-  Seg,
-  SessionRing,
-  type ClockStep,
-} from "@/components/create/CreateParts";
+import { CreateStyles, DISPLAY, MODES, ModeArt, Seg } from "@/components/create/CreateParts";
+import { Building, readActivity, SessionView, SoundToggle, playPop, type BuildProgress } from "@/components/create/SessionStage";
 import {
   createShapedSession,
   outlineSession,
@@ -135,11 +123,10 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
   const [reply, setReply] = useState<CreateReply | null>(null);
   const [picks, setPicks] = useState<Picks>({});
   const [selected, setSelected] = useState("A1");
-  const [progress, setProgress] = useState({ steps: 0, note: "" });
+  const [progress, setProgress] = useState<BuildProgress>(START);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
-  const [view, setView] = useState<"session" | "print">("session");
   const stop = useRef<AbortController | null>(null);
   useEffect(() => {
     return () => stop.current?.abort();
@@ -188,8 +175,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     setSaved(null);
     setReply(null);
     setError(null);
-    setView("session");
-    setProgress({ steps: 0, note: "" });
+    setProgress(START);
     setStage("building");
     if (sample) {
       const all = (await import("@/dev/createSamples.json")).default as unknown as Record<
@@ -203,20 +189,28 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
         printed: true,
       };
       const plan = planSession(mode, 60, flags);
+      const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      setProgress({ ...START, phase: "clip", note: "Looking for a short video…" });
+      await wait(900);
+      setProgress((p) => readActivity("The transcript service (Supadata) refused", { ...p, phase: "writing" }));
       for (let i = 1; i <= plan.length; i++) {
-        await new Promise((r) => setTimeout(r, 140));
-        setProgress({ steps: i, note: "" });
+        await wait(260);
+        setProgress((p) => ({ ...p, phase: "writing", steps: i }));
       }
+      setProgress((p) => ({ ...p, phase: "swaps", swapsLeft: 2 }));
+      await wait(1100);
+      setProgress((p) => ({ ...p, phase: "finishing" }));
+      await wait(500);
       setReply({ data: all[mode].data, plan, flags, videos: [] });
       setSelected("A1");
+      playPop(12);
       return setStage("session");
     }
     stop.current = new AbortController();
     const onEvent = (e: LiveEvent) => {
-      if (e.type === "progress") setProgress((p) => ({ ...p, steps: e.steps }));
-      if (e.type === "activity") setProgress((p) => ({ ...p, note: e.text }));
-      if (e.type === "retry")
-        setProgress({ steps: 0, note: "That took too long, so it is trying again." });
+      if (e.type === "progress") setProgress((p) => ({ ...p, phase: "writing", steps: e.steps }));
+      if (e.type === "activity") setProgress((p) => readActivity(e.text, p));
+      if (e.type === "retry") setProgress({ ...START, note: "That took too long, so it is starting again." });
     };
     const res = await createShapedSession(
       {
@@ -237,8 +231,10 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       setError(res.error);
       return setStage("pick");
     }
+    setProgress((p) => ({ ...p, phase: "finishing" }));
     setReply({ data: res.data, plan: res.plan, flags: res.flags, videos: res.videos });
     setSelected("A1");
+    playPop(12);
     setStage("session");
   };
 
@@ -280,11 +276,13 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
 
   return (
     <div
-      className="min-h-screen bg-[#021841] text-[#f4f1ff]"
+      className={`bg-[#021841] text-[#f4f1ff] ${stage === "session" ? "min-h-screen lg:h-[100dvh] lg:overflow-hidden" : "min-h-screen"}`}
       style={{ fontFamily: "Lexend, system-ui, sans-serif" }}
     >
       <CreateStyles />
-      <div className="mx-auto max-w-[1180px] px-4 pt-4 pb-16 sm:px-6">
+      <div
+        className={`mx-auto flex max-w-[1320px] flex-col px-4 pt-3 sm:px-6 ${stage === "session" ? "pb-4 lg:h-full" : "pb-16"}`}
+      >
         <nav className="flex flex-wrap items-center gap-3">
           <Link to="/staff" aria-label="Back to the library" className="no-underline">
             <ScreendLogo layout="inline" size="1rem" />
@@ -295,7 +293,10 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
             hasOutline={!!outline}
             hasSession={!!reply}
           />
-          <Link to="/staff" className="ml-auto text-sm text-[#9fb0d6] hover:text-[#f4f1ff]">
+          <span className="ml-auto">
+            <SoundToggle />
+          </span>
+          <Link to="/staff" className="text-sm text-[#9fb0d6] hover:text-[#f4f1ff]">
             Library
           </Link>
         </nav>
@@ -323,10 +324,11 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
         {stage === "building" && (
           <Building
             shape={shape}
-            input={input}
-            outline={outline}
-            steps={progress.steps}
-            note={progress.note}
+            length={input.length}
+            printed={input.printed}
+            topicType={outline?.topic_type}
+            title={outline?.title ?? "Your session"}
+            progress={progress}
           />
         )}
         {stage === "session" && reply && check && (
@@ -340,13 +342,10 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
             selected={selected}
             setSelected={setSelected}
             check={check}
-            view={view}
-            setView={setView}
             saving={saving}
             saved={saved}
             isAdmin={who.isAdmin}
             onSave={save}
-            onOtherMode={() => setStage("pick")}
             onRetry={() => build(shape)}
           />
         )}
@@ -621,438 +620,7 @@ function Pick({
   );
 }
 
-function Building({
-  shape,
-  input,
-  outline,
-  steps,
-  note,
-}: {
-  shape: ShapeId;
-  input: Input;
-  outline: SessionOutline | null;
-  steps: number;
-  note: string;
-}) {
-  const plan = useMemo(
-    () =>
-      planSession(shape, input.length, { topicType: outline?.topic_type, printed: input.printed }),
-    [shape, input.length, input.printed, outline?.topic_type],
-  );
-  return (
-    <section
-      className="cr-in flex min-h-[480px] flex-col items-center justify-center gap-5 text-center"
-      aria-live="polite"
-    >
-      <span
-        className="rounded-full px-3 py-1 text-xs font-bold"
-        style={{ background: MODES[shape].bg, color: MODES[shape].ink }}
-      >
-        {MODES[shape].name}
-      </span>
-      <h2 style={DISPLAY} className="m-0 text-[clamp(26px,4vw,44px)] text-balance">
-        Building {outline?.title ?? "your session"}
-      </h2>
-      <ol className="m-0 flex max-w-[680px] list-none flex-wrap justify-center gap-1.5 p-0">
-        {plan.map((p, i) => (
-          <li
-            key={p.id}
-            className={`rounded-[10px] border-l-[5px] px-3 py-1.5 text-[13px] transition-opacity duration-300 ${i < steps ? "cr-pop bg-[#13306b]" : "bg-[#0a2456] opacity-40"}`}
-            style={{ borderColor: PHASES.find((x) => x[0] === p.phase)?.[2] }}
-          >
-            {p.label}
-          </li>
-        ))}
-      </ol>
-      <p className="m-0 min-h-[1.5em] text-sm text-[#9fb0d6]">
-        {note || (steps ? `${steps} of ${plan.length} steps written` : "Choosing the activities…")}
-      </p>
-      <p className="m-0 text-xs text-[#9fb0d6]">
-        This takes about a minute. Each main step gets three activities to choose from.
-      </p>
-    </section>
-  );
-}
-
-function SessionView({
-  reply,
-  shape,
-  level,
-  length,
-  picks,
-  setPicks,
-  selected,
-  setSelected,
-  check,
-  view,
-  setView,
-  saving,
-  saved,
-  isAdmin,
-  onSave,
-  onOtherMode,
-  onRetry,
-}: {
-  reply: CreateReply;
-  shape: ShapeId;
-  level: string;
-  length: number;
-  picks: Picks;
-  setPicks: (p: Picks) => void;
-  selected: string;
-  setSelected: (id: string) => void;
-  check: ReturnType<typeof checkWithPicks>;
-  view: "session" | "print";
-  setView: (v: "session" | "print") => void;
-  saving: string | null;
-  saved: string | null;
-  isAdmin: boolean;
-  onSave: () => void;
-  onOtherMode: () => void;
-  onRetry: () => void;
-}) {
-  const data = reply.data as {
-    lesson?: { title?: string; description?: string };
-    slots?: Record<string, unknown>[];
-  };
-  const slots = data.slots ?? [];
-  const [flipped, setFlipped] = useState<string | null>(null);
-  const stepOf = (id: string) => reply.plan.find((p) => p.id === id);
-  const current = (slot: Record<string, unknown>) =>
-    choicesOf(slot)[picks[String(slot.step)] ?? 0] ?? choicesOf(slot)[0];
-  const kindOf = (c: Record<string, unknown>): StepKind =>
-    (c.kind as StepKind) in KIND_COLOUR ? (c.kind as StepKind) : "slide";
-  const clock: ClockStep[] = slots.map((s) => {
-    const c = current(s);
-    return {
-      id: String(s.step),
-      phase: String(stepOf(String(s.step))?.phase ?? s.lead_phase),
-      mins: stepOf(String(s.step))?.mins ?? 3,
-      kind: kindOf(c),
-      name: String(c.name ?? ""),
-    };
-  });
-  const sel = slots.find((s) => s.step === selected) ?? slots[0];
-  const selChoice = sel ? current(sel) : null;
-  const printables = printablesFor(reply.data, picks);
-  const choose = (step: string, n: number) => {
-    setPicks({ ...picks, [step]: n });
-    setSelected(step);
-    setFlipped(`${step}:${n}`);
-  };
-
-  if (!check.draft)
-    return (
-      <section className="cr-in mx-auto mt-16 max-w-[640px] text-center">
-        <h2 style={DISPLAY} className="m-0 text-[34px]">
-          This one did not come out right
-        </h2>
-        <p className="text-[#9fb0d6]">
-          The AI wrote something the screens cannot show. Building it again usually works.
-        </p>
-        <button
-          type="button"
-          onClick={onRetry}
-          className="cr-push mt-3 rounded-[14px] bg-[#f44614] px-6 py-3 font-bold text-white"
-        >
-          Build it again
-        </button>
-      </section>
-    );
-
-  return (
-    <section className="cr-in">
-      <header className="mt-6 mb-5 flex flex-wrap items-end gap-4">
-        <div className="min-w-0 flex-1">
-          <span
-            className="mb-1.5 inline-block rounded-full px-3 py-0.5 text-xs font-bold"
-            style={{ background: MODES[shape].bg, color: MODES[shape].ink }}
-          >
-            {MODES[shape].name} · {level} · {length} min
-          </span>
-          <h1
-            style={DISPLAY}
-            className="m-0 text-[clamp(26px,3.6vw,42px)] leading-[1.05] text-balance"
-          >
-            {data.lesson?.title}
-          </h1>
-          <p className="mt-1 mb-0 max-w-[62ch] text-[#9fb0d6]">{data.lesson?.description}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div role="tablist" aria-label="Show" className="flex rounded-full bg-[#0a2456] p-1">
-            {(["session", "print"] as const).map((v) => (
-              <button
-                key={v}
-                role="tab"
-                type="button"
-                aria-selected={view === v}
-                onClick={() => setView(v)}
-                className={`rounded-full px-3.5 py-1.5 text-[13px] ${view === v ? "bg-[#f4f1ff] font-bold text-[#021841]" : "text-[#9fb0d6]"}`}
-              >
-                {v === "session"
-                  ? "Session"
-                  : `Printed resources${printables.length ? ` (${printables.length})` : ""}`}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={onOtherMode}
-            className="rounded-[14px] border-2 border-[#13306b] px-4 py-2.5 font-semibold hover:border-[#f4f1ff]"
-          >
-            Try another kind
-          </button>
-          {saved ? (
-            <SavedActions id={saved} isAdmin={isAdmin} />
-          ) : (
-            <button
-              type="button"
-              onClick={onSave}
-              disabled={!!saving}
-              className="cr-push rounded-[14px] bg-[#f44614] px-5 py-2.5 font-bold text-white disabled:opacity-70"
-            >
-              {saving ?? "Save to my library"}
-            </button>
-          )}
-        </div>
-      </header>
-
-      {check.problems.length > 0 && (
-        <details className="mb-5 rounded-2xl border-2 border-[#fd9404]/50 bg-[#2a1c05] px-4 py-3 text-sm">
-          <summary className="cursor-pointer font-semibold text-[#ffcf86]">
-            {check.problems.length} thing{check.problems.length === 1 ? "" : "s"} to look at before
-            you teach it
-          </summary>
-          <ul className="mt-2 mb-0 grid gap-1 pl-5 text-[#ffe3b8]">
-            {check.problems.map((p) => (
-              <li key={p}>{p}</li>
-            ))}
-          </ul>
-        </details>
-      )}
-
-      {view === "print" ? (
-        <PrintPreview printables={printables} />
-      ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-          <div className="grid min-w-0 gap-3 lg:sticky lg:top-2 lg:max-h-[100vh] lg:overflow-x-hidden lg:overflow-y-auto lg:py-1.5">
-            <SessionRing steps={clock} selected={String(sel?.step)} onSelect={setSelected} />
-            {selChoice && (
-              <div
-                key={`${sel?.step}:${picks[String(sel?.step)] ?? 0}`}
-                className="cr-flip grid gap-3"
-              >
-                <ScreenPreview content={selChoice.host} label="Big screen" />
-                <Panel className="text-sm">
-                  <h4 className="m-0 mb-1 text-[11px] tracking-[0.14em] text-[#9fb0d6] uppercase">
-                    You say
-                  </h4>
-                  <p className="m-0 mb-2.5">{String(selChoice.teacher_says ?? "")}</p>
-                  <h4 className="m-0 mb-1 text-[11px] tracking-[0.14em] text-[#9fb0d6] uppercase">
-                    Watch for
-                  </h4>
-                  <p className="m-0">{String(selChoice.watch_for ?? "")}</p>
-                </Panel>
-              </div>
-            )}
-            <div className="flex flex-wrap justify-center gap-x-3.5 gap-y-1.5 text-xs text-[#9fb0d6]">
-              {(Object.keys(KIND_NAME) as StepKind[]).map((k) => (
-                <span key={k} className="inline-flex items-center gap-1.5">
-                  <i
-                    className="inline-block h-2.5 w-2.5 rounded-full"
-                    style={{ background: KIND_COLOUR[k] }}
-                  />
-                  {KIND_NAME[k]}
-                </span>
-              ))}
-            </div>
-          </div>
-          <div>
-            {PHASES.map(([phase, letter, colour]) => {
-              const inPhase = slots.filter(
-                (s) => (stepOf(String(s.step))?.phase ?? s.lead_phase) === phase,
-              );
-              if (!inPhase.length) return null;
-              const mins = inPhase.reduce((n, s) => n + (stepOf(String(s.step))?.mins ?? 0), 0);
-              return (
-                <section key={phase} className="mb-5">
-                  <h3 className="m-0 mb-2 flex items-center gap-2.5 text-[15px]">
-                    <b
-                      className="grid h-7 w-7 place-items-center rounded-[9px] font-extrabold text-[#021841]"
-                      style={{ background: colour }}
-                    >
-                      {letter}
-                    </b>
-                    {phase}
-                    <span className="text-[13px] font-normal text-[#9fb0d6]">{mins} min</span>
-                  </h3>
-                  {inPhase.map((s) => {
-                    const id = String(s.step);
-                    const list = choicesOf(s);
-                    const n = picks[id] ?? 0;
-                    const c = list[n] ?? list[0];
-                    const kind = kindOf(c);
-                    const on = id === String(sel?.step);
-                    return (
-                      <div
-                        key={id}
-                        className={`mb-2 rounded-[18px] border-2 bg-[#0a2456] px-3.5 py-3 transition-colors ${on ? "border-[#ffd30c]" : "border-transparent"}`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setSelected(id)}
-                          className="flex w-full items-center gap-3 border-0 bg-transparent p-0 text-left"
-                        >
-                          <span
-                            className="h-11 w-3 flex-none rounded-full transition-colors duration-300"
-                            style={{ background: KIND_COLOUR[kind] }}
-                          />
-                          <span className="min-w-0 flex-1">
-                            <small className="block text-xs text-[#9fb0d6]">
-                              {c.activity
-                                ? activityById(String(c.activity))?.name
-                                : stepOf(id)?.label}{" "}
-                              · {KIND_NAME[kind]}
-                            </small>
-                            <b className="text-[15.5px] font-semibold">{String(c.name ?? "")}</b>
-                          </span>
-                          <span className="text-[13px] whitespace-nowrap text-[#9fb0d6] tabular-nums">
-                            {stepOf(id)?.mins} min
-                          </span>
-                        </button>
-                        {list.length > 1 && (
-                          <div
-                            role="group"
-                            aria-label={`Three choices for ${stepOf(id)?.label ?? id}`}
-                            className="mt-2.5 grid gap-1.5 sm:grid-cols-3"
-                          >
-                            {list.map((a, k) => (
-                              <button
-                                key={k}
-                                type="button"
-                                aria-pressed={k === n}
-                                onClick={() => choose(id, k)}
-                                className={`rounded-xl border-2 px-2.5 py-1.5 text-left text-[12.5px] leading-tight transition-transform hover:-translate-y-0.5 ${
-                                  k === n
-                                    ? "border-[#f4f1ff] bg-[#f4f1ff] text-[#021841]"
-                                    : "border-[#13306b] bg-[#021841]"
-                                } ${flipped === `${id}:${k}` ? "cr-flip" : ""}`}
-                              >
-                                <em
-                                  className={`block text-[11px] not-italic ${k === n ? "text-[#44557f]" : "text-[#9fb0d6]"}`}
-                                >
-                                  {k === n ? "In the session" : "Swap in"}
-                                </em>
-                                {activityById(String(a.activity))?.name ?? String(a.name ?? "")}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </section>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </section>
-  );
-}
-
-function SavedActions({ id, isAdmin }: { id: string; isAdmin: boolean }) {
-  if (id === "sample")
-    return (
-      <span className="rounded-[14px] bg-[#0a2456] px-4 py-2.5 font-semibold">
-        ✓ Saved (sample)
-      </span>
-    );
-  return (
-    <>
-      <a
-        href={`/preview/${id}`}
-        target="_blank"
-        rel="noopener"
-        className="cr-push rounded-[14px] bg-[#f44614] px-5 py-2.5 font-bold text-white no-underline"
-      >
-        Try it first
-      </a>
-      <Link
-        to="/staff"
-        className="rounded-[14px] border-2 border-[#13306b] px-4 py-2.5 font-semibold no-underline hover:border-[#f4f1ff]"
-      >
-        Open the library
-      </Link>
-      {isAdmin && (
-        <a
-          href={`/admin/designer/${id}`}
-          className="rounded-[14px] border-2 border-[#13306b] px-4 py-2.5 font-semibold no-underline hover:border-[#f4f1ff]"
-        >
-          Edit in the designer
-        </a>
-      )}
-    </>
-  );
-}
-
-const SET_COLOURS = [
-  ["#1b4fb5", "#e6eeff"],
-  ["#f44614", "#fff1e6"],
-  ["#c4307d", "#fbe9f2"],
-  ["#fd9404", "#fff4d6"],
-] as const;
-
-function PrintPreview({
-  printables,
-}: {
-  printables: { title?: string; piece?: string; per?: string; items?: string[] }[];
-}) {
-  if (!printables.length)
-    return (
-      <p className="cr-in mt-10 text-center text-[#9fb0d6]">
-        Nothing to print with these choices. Swap a step to a printed activity to add some.
-      </p>
-    );
-  return (
-    <div className="cr-in">
-      <p className="mt-0 mb-4 text-[#9fb0d6]">
-        Made from the activities you chose; swap a step and this changes. The print-ready pages are
-        made once you save it.
-      </p>
-      <div className="grid gap-5 sm:grid-cols-[repeat(auto-fill,minmax(260px,1fr))]">
-        {printables.map((p, i) => {
-          const [edge, tint] = SET_COLOURS[i % SET_COLOURS.length];
-          const wide = /strip|case|role|take-away/i.test(p.piece ?? "");
-          return (
-            <div
-              key={`${p.title}-${i}`}
-              className="rounded-lg bg-white p-3 text-[#021841] shadow-[0_10px_0_rgba(0,0,0,.28)]"
-            >
-              <h4 className="m-0 text-[13px]">{p.title}</h4>
-              <small className="mb-2 block text-[11px] text-[#556]">
-                {p.piece} · one per {p.per}
-              </small>
-              <div
-                className={`grid border-t border-l border-dashed border-[#999] ${wide ? "grid-cols-1" : "grid-cols-3"}`}
-              >
-                {(p.items ?? []).map((t, k) => (
-                  <div
-                    key={k}
-                    className={`flex items-center border-r border-b border-dashed border-[#999] p-2 font-bold ${wide ? "text-[11px]" : "min-h-[66px] justify-center text-center text-[10px]"}`}
-                    style={{ boxShadow: `inset 0 0 0 3px ${edge}`, background: tint }}
-                  >
-                    {t}
-                  </div>
-                ))}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
+const START: BuildProgress = { phase: "clip", steps: 0, note: "", swapsLeft: 0 };
 
 const SAMPLE_OUTLINE: SessionOutline = {
   title: "Stopping cross-contamination in a kitchen",

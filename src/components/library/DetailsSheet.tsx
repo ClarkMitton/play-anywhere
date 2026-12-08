@@ -14,6 +14,8 @@ import { readPrintedResources, totalPages, type PrintedResource } from "@/lib/pr
 import { LessonThumb } from "./LibraryCard";
 import { SlotThumbnail } from "@/components/SlotThumbnail";
 import { PrintedPane } from "./PrintedPane";
+import { MadePages } from "@/components/create/MadePages";
+import type { MadePrintable } from "@/lib/printKit";
 import { ManagePane } from "./ManagePane";
 import { escapeHtml, printHtml } from "./print";
 
@@ -131,10 +133,16 @@ export function DetailsSheet({
   };
 
   const printed = useMemo(() => readPrintedResources(lesson?.printed_resources), [lesson]);
+  // Sessions made on Create carry their printed resources as words, drawn with the print kit.
+  const made = useMemo(() => {
+    const list = (lesson?.ai_notes as { create?: { printables_wanted?: unknown } } | null)?.create?.printables_wanted;
+    return Array.isArray(list) ? (list.filter((p) => p && typeof p === "object") as MadePrintable[]) : [];
+  }, [lesson]);
+  const printCount = printed.length + made.length;
   const tabs: [Tab, string][] = [
     ["overview", "Overview"],
     ["order", "Running order"],
-    ["printed", `Printed resources${printed.length ? ` (${printed.length})` : ""}`],
+    ["printed", `Printed resources${printCount ? ` (${printCount})` : ""}`],
     ...(isAdmin ? ([["manage", "Manage"]] as [Tab, string][]) : []),
   ];
   const tabKeys = (e: KeyboardEvent, i: number) => {
@@ -204,7 +212,7 @@ export function DetailsSheet({
                 <a href={`/preview/${lesson.id}`} target="_blank" rel="noopener" className={btnGhost}>
                   Try it first
                 </a>
-                {printed.length > 0 && (
+                {printCount > 0 && (
                   <button type="button" className={btnGhost} onClick={() => setTab("printed")}>
                     Printed resources
                   </button>
@@ -242,9 +250,18 @@ export function DetailsSheet({
               ))}
             </div>
             <div id="lib-tabpanel" role="tabpanel" aria-labelledby={`lib-tab-${tab}`} tabIndex={0} className="grid gap-[18px] px-5 pt-5 pb-6 outline-none">
-              {tab === "overview" && <Overview lesson={lesson} slots={slots} printed={printed} />}
+              {tab === "overview" && <Overview lesson={lesson} slots={slots} printed={printed} made={made.length} />}
               {tab === "order" && <RunningOrder lesson={lesson} slots={slots} />}
-              {tab === "printed" && <PrintedPane list={printed} />}
+              {tab === "printed" && (
+                <>
+                  {made.length > 0 && (
+                    <div className="h-[62vh]">
+                      <MadePages list={made} title={lesson.title} zoom={0.45} />
+                    </div>
+                  )}
+                  {(printed.length > 0 || made.length === 0) && <PrintedPane list={printed} />}
+                </>
+              )}
               {tab === "manage" && isAdmin && (
                 <ManagePane
                   key={version}
@@ -266,10 +283,12 @@ export function DetailsSheet({
   );
 }
 
-function Overview({ lesson, slots, printed }: { lesson: SheetLesson; slots: PlanSlot[]; printed: PrintedResource[] }) {
+function Overview({ lesson, slots, printed, made = 0 }: { lesson: SheetLesson; slots: PlanSlot[]; printed: PrintedResource[]; made?: number }) {
   // Page counts are known once a file is in storage; until then, count the files.
   const pages = totalPages(printed);
-  const printNote = !printed.length
+  const printNote = made
+    ? `${made} printed resource${made === 1 ? "" : "s"} made with the session (see Printed resources).`
+    : !printed.length
     ? "Nothing printed."
     : printed.every((r) => r.pages)
       ? `${pages} printed page${pages === 1 ? "" : "s"} (see Printed resources).`

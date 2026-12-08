@@ -75,6 +75,8 @@ export function CreateStyles() {
 @keyframes cr-deal{from{opacity:0;transform:translateY(60px) rotate(var(--rot,0deg))}}
 .cr-pop{animation:cr-pop .4s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes cr-pop{from{opacity:0;transform:scale(.6) translateY(12px)}}
+.cr-squeeze{animation:cr-squeeze .75s cubic-bezier(.2,.8,.3,1) both;transform-origin:50% 100%}
+@keyframes cr-squeeze{0%{opacity:0;transform:translateY(48px) scale(.22,1.9)}32%{opacity:1;transform:translateY(-26px) scale(1.32,.66)}52%{transform:translateY(8px) scale(.86,1.16)}70%{transform:translateY(-6px) scale(1.08,.93)}86%{transform:translateY(2px) scale(.98,1.02)}100%{transform:none}}
 .cr-flip{animation:cr-flip .45s cubic-bezier(.2,1.2,.4,1)}
 @keyframes cr-flip{from{transform:perspective(700px) rotateX(-70deg);opacity:.2}}
 .cr-arc{transition:stroke-width .2s,stroke .3s;animation:cr-draw .5s ease-out both}
@@ -88,7 +90,7 @@ export function CreateStyles() {
 .cr-push:active{transform:translateY(4px);box-shadow:0 1px 0 #a82c08}
 .cr-lift{transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
 .cr-lift:hover{transform:translateY(-8px) rotate(-1deg)}
-@media (prefers-reduced-motion: reduce){.cr-in,.cr-deal,.cr-pop,.cr-flip,.cr-arc,.cr-blob,.cr-pulse{animation:none!important}.cr-lift:hover{transform:none}}
+@media (prefers-reduced-motion: reduce){.cr-squeeze,.cr-in,.cr-deal,.cr-pop,.cr-flip,.cr-arc,.cr-blob,.cr-pulse{animation:none!important}.cr-lift:hover{transform:none}}
 `}</style>
   );
 }

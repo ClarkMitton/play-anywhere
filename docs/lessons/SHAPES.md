@@ -65,10 +65,45 @@ The outline decides which one a topic is.
 | Judgement | Safeguarding, client care, pricing | Cases to weigh up, choices to defend |
 | Knowledge | How something works, history, biology | Meet it, sort it, connect it, explain it |
 
+## Every part of LEAD is covered
+
+Checked against the college's LEAD poster (8 December 2026). Each example on
+the poster has at least one activity in the bank.
+
+| LEAD | Poster example | In Create |
+|---|---|---|
+| Launch | Starter activity | Starter (L1): closest guess, picture, odd one out, mystery object, true or myth, a real case |
+| | Sharing learning aims | Learning aims (L2), always |
+| | Questioning | Opening question (L3), always |
+| | Student discussion and feedback | Picture talk, odd one out |
+| | Practical demonstrations | What am I doing? |
+| Establish | Video and questions | Watch with a task (with a clip) |
+| | Marketplace activity | Marketplace |
+| | Structured reading activity | Read and find (worksheet) |
+| | Guided research | Guided research |
+| | Practical activity | Have a go first, Watch me do it |
+| Apply | Card sorts | Diamond nine, sort into piles, card match race, put it in order |
+| | Questions of increasing challenge | Challenge ladder, Practice that climbs (worksheet) |
+| | Scenario-based activities | Case file, Case study (worksheet), role play, the hard case |
+| | Collaborative activities | Team whiteboard, team huddle, message wall |
+| | Graphic organisers | Graphic organiser |
+| Demonstrate | MCQs | Opening question again (D3), quick check |
+| | Exam questions | Exam-style questions (worksheet), write the exam question |
+| | Self and peer assessment | Mark it against the scheme, partner ticks it, score the other team, gallery walk |
+| | Mini whiteboards quiz | Mini whiteboards quiz |
+| | Targeted questioning | The wheel picks who defends |
+| | Feeding back and feeding forward | Aims revisited (D4), always |
+
+Worksheets are printed in the print style (a worked example, text or case at
+the top, then questions that climb, with room for working) and are used where
+LEAD puts them: reading in Establish, practice and case studies in Apply, exam
+questions in Demonstrate. Every printed piece has a minimum number of items
+(a ladder has three questions a level plus boss questions), checked before the
+session is shown.
+
 ## The activity bank
 
-41 activities, 11 of them printed in the print style. All but two (Marketplace and
-Card match race) also have a version for when nothing is printed.
+52 activities, 15 of them printed in the print style. Most printed ones also have a version for when nothing is printed.
 
 | Job | Activities |
 |---|---|
