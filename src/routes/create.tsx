@@ -23,6 +23,7 @@ import {
   createShapedSession,
   fillPhotos,
   findClips,
+  planShapedSession,
   writeSwaps,
   outlineSession,
   photosWanted,
@@ -31,6 +32,7 @@ import {
   type PhotoLogEntry,
   type PhotoSlide,
 } from "@/lib/lessonAgent";
+import { tidyPlan } from "../../supabase/functions/_shared/sessionPlan";
 import {
   activityById,
   planSession,
@@ -50,6 +52,7 @@ import {
   CREATE_LEVELS,
   ESOL_LEVELS,
   levelText,
+  planToData,
   printablesFor,
   photoResults,
   withPhotos,
@@ -160,6 +163,8 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
   const clipsStop = useRef<AbortController | null>(null);
   // The swaps are written after the session shows; "pending" until they arrive.
   const [swaps, setSwaps] = useState<"pending" | "ready" | "failed" | null>(null);
+  // The clock is drawn from the plan while the slides are still being written.
+  const [writing, setWriting] = useState(false);
   const buildNo = useRef(0);
   useEffect(() => {
     return () => {
@@ -223,6 +228,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     setPicks({});
     setPhotoLog([]);
     setSwaps(null);
+    setWriting(false);
     const thisBuild = ++buildNo.current;
     setSaved(null);
     setReply(null);
@@ -249,14 +255,26 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
         await wait(260);
         setProgress((p) => ({ ...p, phase: "writing", steps: i }));
       }
-      setProgress((p) => ({ ...p, phase: "swaps", swapsLeft: 2 }));
-      await wait(1100);
-      setProgress((p) => ({ ...p, phase: "finishing" }));
-      await wait(500);
-      setReply({ data: all[mode].data, plan, flags, videos: [] });
+      // As a live build does now: the clock from the plan first, the slides
+      // a few seconds later.
+      const sampleSlots = ((all[mode].data as { slots?: Record<string, unknown>[] }).slots ?? []);
+      const { plan: samplePlan } = tidyPlan(
+        {
+          lesson: (all[mode].data as { lesson?: unknown }).lesson,
+          steps: sampleSlots.map((x) => ({ step: x.step, activity: x.activity ?? null, name: x.name, what: x.teacher_says })),
+        },
+        plan,
+      );
+      setReply({ data: planToData(samplePlan, plan), plan, flags, videos: [] });
+      setWriting(true);
       setSelected("A1");
       playPop(12);
-      return setStage("session");
+      setStage("session");
+      await wait(4000);
+      if (buildNo.current !== thisBuild) return;
+      setReply({ data: all[mode].data, plan, flags, videos: [] });
+      setWriting(false);
+      return;
     }
     stop.current = new AbortController();
     const onEvent = (e: LiveEvent) => {
@@ -281,6 +299,59 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       video_search: outline.video_search,
       ...(found ? { clips: found } : {}),
     };
+    // 1. The plan: short, so it comes back quickly, and the clock is drawn
+    // from it at once. 2. The slides and the swaps are then written at the
+    // same time from the same plan, so they fit together.
+    const planned = await planShapedSession(request, onEvent, stop.current.signal);
+    if (buildNo.current !== thisBuild) return;
+    if (planned.ok) {
+      const steps = planned.steps;
+      setReply({ data: planToData(planned.plan, steps), plan: steps, flags: planned.flags, videos: planned.videos });
+      setWriting(true);
+      setSelected("A1");
+      playPop(12);
+      setStage("session");
+      const withPlan: CreateRequest = { ...request, plan: planned.plan };
+      const hasSwaps = steps.some((p) => p.swap);
+      let written: unknown = null;
+      let early: { alternatives: Record<string, unknown[]>; printables: unknown[] } | null = null;
+      if (hasSwaps) {
+        setSwaps("pending");
+        void (async () => {
+          let got = await writeSwaps(withPlan, null).catch(() => null);
+          if (!got?.ok) got = await writeSwaps(withPlan, null).catch(() => null);
+          if (buildNo.current !== thisBuild) return;
+          if (!got?.ok) return setSwaps("failed");
+          // Before the slides arrive, keep them; after, put them in.
+          if (!written) early = { alternatives: got.alternatives, printables: got.printables };
+          else {
+            const { alternatives, printables } = got;
+            setReply((r) => (r ? { ...r, data: tidyCreated(withSwaps(r.data, alternatives, printables)).data } : r));
+            setSwaps("ready");
+          }
+        })();
+      }
+      const made = await createShapedSession({ ...withPlan, swaps: "later" }, undefined, stop.current.signal);
+      if (buildNo.current !== thisBuild) return;
+      if (!made.ok) {
+        setWriting(false);
+        setSwaps(null);
+        setError(made.error);
+        return setStage("pick");
+      }
+      written = made.data;
+      let data = tidyCreated(made.data).data;
+      const ready = early as { alternatives: Record<string, unknown[]>; printables: unknown[] } | null;
+      if (ready) {
+        data = tidyCreated(withSwaps(data, ready.alternatives, ready.printables)).data;
+        setSwaps("ready");
+      }
+      setReply({ data, plan: made.plan, flags: made.flags, videos: made.videos });
+      setWriting(false);
+      return;
+    }
+    // No plan (it failed): the session in one call, swaps after, as before.
+    setProgress((p) => ({ ...p, phase: "writing", note: "" }));
     const res = await createShapedSession(
       { ...request, swaps: "later" },
       onEvent,
@@ -367,9 +438,11 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
   const check = useMemo(() => {
     if (!reply) return null;
     const c = checkWithPicks(reply, picks);
-    // While the swaps are on their way, their absence is not a problem yet.
+    // While the slides are written from the plan, nothing is checked yet; while
+    // the swaps are on their way, their absence is not a problem yet.
+    if (writing) return { ...c, problems: [] };
     return swaps === "pending" ? { ...c, problems: c.problems.filter((p) => !/swaps? (ready|repeat)/.test(p)) } : c;
-  }, [reply, picks, swaps]);
+  }, [reply, picks, swaps, writing]);
   const chosen = useMemo(() => (reply ? withPicks(reply.data, picks) : null), [reply, picks]);
 
   const save = async () => {
@@ -486,13 +559,16 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
             check={check}
             saving={
               saving ??
-              (photos
+              (writing
+                ? "Writing the slides…"
+                : photos
                 ? `Finding photos${photos.total ? ` ${photos.done} of ${photos.total}` : ""}…`
                 : swaps === "pending"
                   ? "Getting the swaps ready…"
                   : null)
             }
             swapsPending={swaps === "pending"}
+            writing={writing}
             swapsFailed={swaps === "failed"}
             finding={!!photos}
             onTryPhoto={sample ? undefined : tryPhoto}

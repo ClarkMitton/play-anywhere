@@ -142,6 +142,18 @@ Each session is checked two ways:
 
 **Speed (8 Dec 2026).** The clip search starts as soon as the outline arrives (mode "clips"), while staff choose the kind of session. The build is then asked for the session without its swaps, which are about a third of what the model writes, so the clock appears sooner; a second call (mode "swaps") writes both swaps for every swap step, and their printed pieces, while the tutor looks at the clock. The swap buttons say "Getting the two swaps ready…" until then, and Save waits. Photos are found three at a time.
 
+**Plan first (8 Dec 2026, Clark's idea).** The build starts with a short plan
+(lesson-agent mode "plan"): each step's activity, name and one line of what
+happens, the two swaps for each swap step, the made-up people and their story,
+the ideas taught at E3 and the opening question. The clock is drawn from it at
+once, with "Writing this step…" on each card. Then the slides ("create") and
+the swaps ("swaps") are written at the same time, both following the plan, so
+they fit together. `_shared/sessionPlan.ts` holds the plan's shape, the repair
+of a plan that strays from the menus, and the text both writers are given.
+Not yet measured: run the shapes test before and after to see the real saving.
+Splitting the slides into four parts written at once is the next step if it is
+still slow.
+
 Two calls per session, plus one small picture check per photo. Going longer after the build (45 to 60) is the only change that needs another call.
 
 Both modes go in `supabase/functions/lesson-agent` beside the existing ones, keep the NDJSON reply shape (one `result` line; no `result` means failure), and are allowed for staff as well as admins with the per-person daily limit.

@@ -47,6 +47,7 @@ import {
   type Resource,
 } from "./prompt.ts";
 import { TOPIC_TYPES, type TopicType } from "../_shared/activityBank.ts";
+import { planForWriters, planRequest, tidyPlan, type SessionPlan } from "../_shared/sessionPlan.ts";
 import { LENGTHS, planSession, SHAPES, SWAPS_PER_STEP, swapsForPrompt, type PlannedStep, type SessionLength, type ShapeId, type TopicFlags } from "../_shared/sessionShapes.ts";
 
 const EVENT = "lesson_agent";
@@ -337,7 +338,7 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
     // photo check it uses) is open to staff within a daily limit each; the
     // agent's own modes stay admin only.
     const mode = String(body?.mode ?? "");
-    const staffMode = ["outline", "clips", "create", "swaps", "check_photo"].includes(mode);
+    const staffMode = ["outline", "clips", "plan", "create", "swaps", "check_photo"].includes(mode);
     const who = staffMode ? await requireStaff(req) : await requireAdmin(req);
     if ("error" in who) return who.error;
     const callerId = who.caller.id;
@@ -371,7 +372,7 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
     let result: Record<string, any>;
     let usage: Usage;
     const chosen = typeof body?.model === "string" && MODEL_ID.test(body.model) ? body.model : null;
-    let model = chosen ?? (mode === "build" || mode === "create" ? BUILD_MODEL : MODEL);
+    let model = chosen ?? (["build", "create", "plan", "swaps"].includes(mode) ? BUILD_MODEL : MODEL);
 
     if (mode === "describe") {
       model = DESCRIBE_MODEL;
@@ -570,10 +571,49 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
         ? await findVideos(query, { want: 2, maxReads: 2 }).catch((e) => ({ videos: [] as FoundVideo[], note: `The search failed: ${e instanceof Error ? e.message : "unknown error"}` }))
         : { videos: [] as FoundVideo[], note: "No clip search for this topic" };
       result = { clips: searched.videos, note: searched.note };
-    } else if (mode === "create" || mode === "swaps") {
+    } else if (mode === "create" || mode === "swaps" || mode === "plan") {
       const setup = await createSetup(body, emit);
       if ("error" in setup) return json({ ok: false, error: setup.error }, 400);
       const { flags, steps, system, found } = setup;
+      // A plan made by "plan" first: the slides and the swaps follow it, so
+      // they can be written at the same time and still fit together.
+      const givenPlan = body?.plan ? tidyPlan(body.plan, steps).plan : null;
+      if (givenPlan) setup.user = `${setup.user}
+
+${planForWriters(givenPlan)}`;
+      if (mode === "plan") {
+        let written = "";
+        let counted = 0;
+        const reply = await callModel(apiKey, {
+          model,
+          temperature: 0.4,
+          response_format: { type: "json_object" },
+          messages: [{ role: "system", content: system }, { role: "user", content: `${setup.user}
+
+${planRequest(steps)}` }],
+        }, emit ? (piece: string) => {
+          written += piece;
+          const now = (written.match(/"what"\s*:/g) ?? []).length;
+          if (now > counted) {
+            counted = now;
+            emit({ type: "progress", steps: counted });
+          }
+        } : undefined);
+        usage = reply.usage;
+        const parsed = parseLoosely(reply.text);
+        if (!parsed) throw new Error("The plan did not come back in a usable form. Try again.");
+        const { plan, fixes } = tidyPlan(parsed, steps);
+        result = {
+          plan,
+          fixes,
+          steps,
+          flags,
+          videos: found.map(({ url, title, channel, seconds }) => ({ url, title, channel, seconds })),
+        };
+        await recordUsage(supabase, ip, { mode, model, outcome: "ok", ...usage, ms: Date.now() - started, user_id: callerId }, EVENT);
+        const today = await todayTotals(supabase);
+        return json({ ok: true, ...result, usage: { ...usage, model }, today });
+      }
       // "later": the page shows the session first and asks for the swaps in a
       // second call ("swaps") while the tutor looks at it (about a third of
       // what the model writes, so the session appears that much sooner).
@@ -585,14 +625,14 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
         // deno-lint-ignore no-explicit-any
         const session = body?.session as any;
         const ids = steps.filter((p) => p.swap).map((p) => p.id);
-        if (!Array.isArray(session?.slots) || !ids.length) return json({ ok: false, error: "There is no session to write swaps for." }, 400);
+        if ((!Array.isArray(session?.slots) && !givenPlan) || !ids.length) return json({ ok: false, error: "There is no session to write swaps for." }, 400);
         const reply = await callModel(apiKey, {
           model,
           temperature: 0.3,
           response_format: { type: "json_object" },
           messages: [
             { role: "system", content: system },
-            { role: "user", content: swapsRequest(setup.user, session, steps, ids) },
+            { role: "user", content: swapsRequest(setup.user, Array.isArray(session?.slots) ? session : null, steps, ids, givenPlan) },
           ],
         });
         usage = reply.usage;
@@ -827,13 +867,16 @@ function cleanClips(raw: any): FoundVideo[] {
 
 /** Ask for the swaps of some steps, given the session already written. */
 // deno-lint-ignore no-explicit-any
-function swapsRequest(user: string, session: any, steps: PlannedStep[], ids: string[]): string {
+function swapsRequest(user: string, session: any, steps: PlannedStep[], ids: string[], plan: SessionPlan | null = null): string {
+  const which = plan
+    ? `These steps need exactly ${SWAPS_PER_STEP} "alternatives" each: the activities the plan names in [swaps], in that order:`
+    : `These steps need exactly ${SWAPS_PER_STEP} "alternatives" each, chosen from their menus, different from the activity in the slot and from each other, and not an activity used in another slot:`;
   return `${user}
 
-You wrote this session:
-${JSON.stringify(session).slice(0, 60_000)}
+${session ? `You wrote this session:
+${JSON.stringify(session).slice(0, 60_000)}` : "The slides of the session are being written from THE PLAN at the same time; write the swaps from the plan so they fit."}
 
-These steps need exactly ${SWAPS_PER_STEP} "alternatives" each, chosen from their menus, different from the activity in the slot and from each other, and not an activity used in another slot:
+${which}
 ${swapsForPrompt(steps, ids)}
 
 Write the complete alternatives for only those steps (activity, name, kind, host, screen1, screen2 identical to screen1, teacher_says, watch_for, and bring where the tutor shows something). They follow every rule above, in the same setting and with the same people. For every printed activity among them, add its entry to "printables" (step, activity, piece, title, per, items) with the right number of items. Return ONLY JSON: {"alternatives": {"${ids[0]}": [{...}, {...}]}, "printables": [...]}`;

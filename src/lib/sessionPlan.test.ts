@@ -1,0 +1,67 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { planForWriters, tidyPlan } from "../../supabase/functions/_shared/sessionPlan";
+import { planSession, SWAPS_PER_STEP } from "../../supabase/functions/_shared/sessionShapes";
+import { planToData } from "./createSession";
+import { checkShapedSession } from "./shapedSession";
+
+const flags = { topicType: "method" as const, printed: true, noVideo: true, level: "Level 1" };
+const steps = planSession("race", 60, flags);
+
+/** What a good plan call returns: the first menu item, the next two as swaps. */
+function goodPlan() {
+  const used = new Set<string>();
+  return {
+    lesson: { title: "Mixing mortar", description: "The 4 to 1 mix." },
+    case: "Dev and Amira mix mortar on a brickwork site.",
+    key_ideas: ["Four buckets of sand to one of cement", "Level buckets, not heaped"],
+    opening_question: { question: "What is a 4 to 1 mix?", options: ["4 sand to 1 cement", "4 cement to 1 sand"], answer: 0 },
+    steps: steps.map((p) => {
+      if (!p.menu) return { step: p.id, activity: null, name: p.label, what: `Do ${p.label}` };
+      const activity = p.menu.find((m) => !used.has(m.id))!.id;
+      used.add(activity);
+      return { step: p.id, activity, name: p.label, what: `Do ${activity}` };
+    }),
+  };
+}
+
+test("a good plan is kept as it is, with two swaps on every swap step", () => {
+  const raw = goodPlan();
+  const { plan } = tidyPlan(raw, steps);
+  assert.deepEqual(plan.steps.map((s) => s.step), steps.map((s) => s.id));
+  assert.deepEqual(plan.steps.map((s) => s.activity), raw.steps.map((s) => s.activity));
+  const slotIds = new Set(plan.steps.map((s) => s.activity).filter(Boolean));
+  for (const s of plan.steps.filter((x) => steps.find((p) => p.id === x.step)?.swap)) {
+    assert.equal(s.swaps?.length, SWAPS_PER_STEP, s.step);
+    assert.ok(!s.swaps!.includes(String(s.activity)), `${s.step} swaps to itself`);
+    assert.equal(new Set(s.swaps).size, SWAPS_PER_STEP, `${s.step} repeats a swap`);
+    for (const id of s.swaps!) assert.ok(steps.find((p) => p.id === s.step)!.menu!.some((m) => m.id === id), `${id} not on ${s.step}'s menu`);
+    assert.ok(s.swaps!.every((id) => !slotIds.has(id)), `${s.step} swaps to an activity used in another step`);
+  }
+  assert.equal(plan.opening_question.answer, 0);
+});
+
+test("a plan with a missing step, an invented activity and a repeat is put right", () => {
+  const raw = goodPlan();
+  raw.steps = raw.steps.filter((s) => s.step !== "E2");
+  const a1 = raw.steps.find((s) => s.step === "A1")!;
+  a1.activity = "invented_thing";
+  const a2 = raw.steps.find((s) => s.step === "A2")!;
+  a2.activity = raw.steps.find((s) => s.step === "L1")!.activity;
+  const { plan, fixes } = tidyPlan(raw, steps);
+  assert.ok(plan.steps.find((s) => s.step === "E2"), "E2 is back");
+  assert.ok(steps.find((p) => p.id === "A1")!.menu!.some((m) => m.id === plan.steps.find((s) => s.step === "A1")!.activity));
+  const ids = plan.steps.map((s) => s.activity).filter(Boolean);
+  assert.equal(new Set(ids).size, ids.length, "an activity is used twice");
+  assert.ok(fixes.some((f) => f.startsWith("A1: activity \"invented_thing\"")));
+});
+
+test("the clock is drawn from the plan before any slide is written, and passes validation", () => {
+  const { plan } = tidyPlan(goodPlan(), steps);
+  const data = planToData(plan, steps);
+  assert.equal(data.slots!.length, steps.length);
+  assert.equal((data.slots![0].host as { title?: string }).title, plan.steps[0].name);
+  const r = checkShapedSession(data, steps, { videos: [], flags });
+  assert.ok(r.draft, "the planned clock does not validate");
+  assert.match(planForWriters(plan), /KEY IDEAS TAUGHT AT E3/);
+});

@@ -268,6 +268,7 @@ export function SessionView({
   onTryPhoto,
   swapsPending = false,
   swapsFailed = false,
+  writing = false,
 }: {
   reply: CreateReply;
   shape: ShapeId;
@@ -290,6 +291,8 @@ export function SessionView({
   /** The swaps are written after the session shows (lesson-agent "swaps"). */
   swapsPending?: boolean;
   swapsFailed?: boolean;
+  /** The clock is drawn from the plan; the slides are still being written. */
+  writing?: boolean;
 }) {
   const [view, setView] = useState<View>("clock");
   const [bump, setBump] = useState(0);
@@ -434,6 +437,7 @@ export function SessionView({
               onNext={() => go(String(slots[(i + 1) % slots.length].step))}
               finding={finding}
               onTryPhoto={onTryPhoto ? () => onTryPhoto(String(slots[i].step)) : undefined}
+              writing={writing}
               swapsNote={
                 planOf(String(slots[i].step))?.swap
                   ? swapsPending
@@ -647,6 +651,7 @@ function StepCard({
   finding = false,
   onTryPhoto,
   swapsNote = null,
+  writing = false,
 }: {
   slot: Slot;
   index: number;
@@ -661,6 +666,8 @@ function StepCard({
   onTryPhoto?: () => void;
   /** Shown where the three choices go while the swaps are not there. */
   swapsNote?: string | null;
+  /** The slide is the plan's line for now; its real slides are being written. */
+  writing?: boolean;
 }) {
   const list = choicesOf(slot);
   const c = list[pick] ?? list[0];
@@ -738,7 +745,13 @@ function StepCard({
             title={String(c.name ?? "")}
             className="rounded-2xl"
           />
-          {photo && (
+          {writing && (
+            <div className="absolute right-2 bottom-2 flex items-center gap-1.5 rounded-full bg-[#021841]/90 px-2.5 py-1 text-[11.5px] font-semibold text-[#ffd30c]">
+              <i className="cr-pulse inline-block h-2 w-2 rounded-full bg-[#ffd30c]" />
+              Writing this step…
+            </div>
+          )}
+          {!writing && photo && (
             <div className="absolute right-2 bottom-2 flex items-center gap-1.5 rounded-full bg-[#021841]/90 px-2.5 py-1 text-[11.5px] font-semibold">
               {photo === "finding" && (
                 <span className="flex items-center gap-1.5 text-[#ffd30c]">

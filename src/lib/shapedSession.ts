@@ -28,6 +28,7 @@ import {
   type TopicFlags,
 } from "../../supabase/functions/_shared/sessionShapes";
 import { activityById, BANK, TOPIC_TYPES, type TopicType } from "../../supabase/functions/_shared/activityBank";
+import type { SessionPlan } from "../../supabase/functions/_shared/sessionPlan";
 
 /** Clark (8 Dec 2026): a quiz (question round, Questions & Answers, quiz buzzer) has at least this many questions. */
 export const MIN_QUIZ_QUESTIONS = 5;
@@ -83,6 +84,8 @@ export type CreateRequest = {
   clips?: FoundClip[];
   /** "later": write no swaps now; the page asks for them with "swaps" once the session shows. */
   swaps?: "later";
+  /** The plan from "plan": the slides and the swaps are written from it at the same time. */
+  plan?: SessionPlan;
   /** False switches the clip search off (the shapes test uses it). */
   videos?: boolean;
 };

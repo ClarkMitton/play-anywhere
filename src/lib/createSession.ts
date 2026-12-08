@@ -2,6 +2,8 @@
 // createSession.test.ts): which of the three activities each step uses, the
 // session with those choices in place, and what to print for them.
 
+import type { SessionPlan } from "../../supabase/functions/_shared/sessionPlan";
+import { kindOf, type PlannedStep } from "../../supabase/functions/_shared/sessionShapes";
 import {
   checkShapedSession,
   type CreateReply,
@@ -121,6 +123,35 @@ export function withPhotos(data: unknown, found: Map<string, PhotoFields>): Raw 
         if (got) Object.assign(c, got);
       }
   return d;
+}
+
+/**
+ * The clock drawn from a plan before any slide is written: each step's
+ * activity, name and one line of what happens, on a plain slide. Marked
+ * `planned`, so the page says the slides are on their way.
+ */
+export function planToData(plan: SessionPlan, steps: PlannedStep[]): Raw {
+  return {
+    lesson: { title: plan.lesson.title, description: plan.lesson.description },
+    planned: true,
+    printables: [],
+    slots: plan.steps.map((s) => {
+      const p = steps.find((x) => x.id === s.step);
+      const slide = { type: "designed_slide", layout: "statement", look: "clean", kicker: p?.label ?? "", title: s.name, text: s.what };
+      return {
+        step: s.step,
+        activity: s.activity ?? undefined,
+        name: s.name,
+        lead_phase: p?.phase,
+        kind: (p && kindOf(p, s.activity ?? undefined)) ?? "slide",
+        host: slide,
+        screen1: slide,
+        screen2: slide,
+        teacher_says: s.what,
+        watch_for: "",
+      };
+    }),
+  };
 }
 
 /** The printed resources for the activities in the session now (not the ones swapped out). */

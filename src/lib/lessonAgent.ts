@@ -10,6 +10,7 @@ import { deriveEndBehaviour } from "./sessionRepair";
 import type { GeneratedSession } from "./sessionSchema";
 import type { AgentDraft } from "./agentValidate";
 import type { CreateReply, CreateRequest, FoundClip, SessionOutline } from "./shapedSession";
+import type { SessionPlan } from "../../supabase/functions/_shared/sessionPlan";
 // The checks have no database import, so scripts can use them too.
 export { fixRoomRules, validateAgentBuild, type AgentDraft } from "./agentValidate";
 import { fetchImage, peekPhoto, pickPhoto, rankPhotos, searchPhotos } from "./fetchImage";
@@ -305,6 +306,15 @@ export function outlineSession(input: CreateRequest["input"], onEvent?: (event: 
 /** Started on the mode screen: up to two clips with transcripts, so the build does not wait for them. */
 export function findClips(videoSearch: string, signal?: AbortSignal) {
   return streamAgent<{ clips: FoundClip[]; note: string }>({ mode: "clips", video_search: videoSearch }, undefined, signal);
+}
+
+/** Create, first: the plan (activities, names, swaps, case, ideas), drawn as the clock at once. */
+export function planShapedSession(request: CreateRequest, onEvent?: (event: LiveEvent) => void, signal?: AbortSignal) {
+  return streamAgent<{ plan: SessionPlan; fixes: string[]; steps: CreateReply["plan"]; flags: CreateReply["flags"]; videos: CreateReply["videos"] }>(
+    { mode: "plan", ...request },
+    onEvent,
+    signal,
+  );
 }
 
 /** After the session shows: two swaps for each swap step (and their printed pieces), in the background. */
