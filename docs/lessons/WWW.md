@@ -12,6 +12,43 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 
 ---
 
+## Camera On: Interviewing Online
+
+- **Built:** 8 December 2026
+- **For:** a job centre session for young people not in work or education (NEET), Level 2 reading, on their own phones. Run by job centre staff who are not teachers. A laptop on a projector or TV, no whiteboards, printing yes. Learners don't know each other, so no role play.
+- **Length:** 60 minutes, 15 steps. Nobody moves.
+- **Source:** Clark's brief. Objectives chosen by Clark: identify what puts an interviewer off, explain a free set-up, analyse how candidates come across, create a Ready to go card and check it.
+- **Lesson file:** [camera-on-online-interviews.sql](camera-on-online-interviews.sql) (delivery: tablet). Activity page: `public/activities/camera-on/set-up-the-shot.html`. Print pack: `public/lessons/camera-on/printables.pdf` (staff guide, answers, scorecard, two cards per page).
+- **Video:** BBC News, "Children interrupt BBC News interview" (Mh4f9AYRCZY, 44 s, embeddable). It is from March 2017 (Professor Robert Kelly on BBC World News), not Covid.
+- **Pictures:** one Canva AI picture (the video-call view with five mistakes) and three Pexels photos (a white woman, a South Asian man, a Black woman in a hijab), composed into the candidates board.
+
+### WWW in the build
+
+- **One thread:** the interviewer only sees what your camera sees. The BBC clip opens it (went wrong / what saved it), and its "stay calm, say sorry" comes back in the curveball rescue lines.
+- **Built for someone who isn't a teacher:** a one-page staff guide with the hour at a glance, an answers page, and a plain "say this" note on every step. The phones mark everything with a right answer.
+- **Safe for strangers:** no role play, nobody has to speak to the group ("tell the person next to you, or jot it down"), names never on the big screen, and nobody is asked to describe their home. The 5 Ls are all free fixes (phone on a pile of books), with the library and work coach named for anyone without a quiet room.
+- **Every app activity once:** vote (answered again at the end), video, word cloud, tap the photo, our own activity page, true-or-false round, message wall, wheel. About half the time is paper and thinking: the scorecard, the card, the camera try-out.
+- **Thinking climbs:** spot mistakes, use the 5 Ls in Set up the shot, judge three candidates with no single right answer, advise Leah, write your own opener (Now, Before, Next) and rescue line, check the card against five criteria.
+- **Pictures shrunk to where they are shown** (Clark, during the build): the tap-the-photo picture is on every phone, so 1280 px at 0.75 (67 KB, not 261 KB); the candidates board is big screen only, 1920 px at 0.8. Added to the build steps in WAYS-OF-WORKING.md.
+- **Checked:** all 15 steps pass `contentSchema`, the SQL runs twice cleanly in a test database (15 steps, 60 minutes), the activity page was played wrong-then-fixed at phone size, both pictures load from the media storage, and the five hotspot circles were drawn on the photo and checked.
+
+### Even better if (build)
+
+- Canva's credit cooldown stopped three more AI pictures, so the candidates are stock photos of people at laptops, seen from the side rather than through the webcam.
+- The app's photo search now needs an admin sign-in and Openverse was down, so Pexels photos were picked in the browser. Press **Find photos** in the designer for the cover photo.
+- Two earlier full-size uploads (`spot-it.jpg`, `candidates.jpg`) are unused in storage; anonymous uploads can't delete them.
+- Not played through in the app's preview: run the SQL, publish, and click through once on a phone before the session.
+
+### WWW in the room
+
+-
+
+### Even better if (room)
+
+-
+
+---
+
 ## Our Flat: Clean and Safe
 
 - **Built:** 8 December 2026

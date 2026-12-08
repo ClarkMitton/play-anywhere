@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Camera On: print pack</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 12mm; }
+  :root { --mid: #021841; --royal: #1b4fb5; --flame: #f44614; --amber: #fd9404; --mag: #c4307d; --bulb: #ffd30c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Lexend, "Segoe UI", Arial, sans-serif; color: var(--mid); font-size: 10pt; line-height: 1.3; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  h1 { font-size: 22pt; margin: 0 0 2mm; line-height: 1.1; }
+  h2 { font-size: 13pt; margin: 4mm 0 1.5mm; color: var(--royal); }
+  .kicker { display: inline-block; background: var(--amber); color: var(--mid); font-weight: 800; border-radius: 99px; padding: 1mm 4mm; font-size: 9pt; letter-spacing: .04em; margin-bottom: 2mm; }
+  .box { border: 2px solid var(--mid); border-radius: 4mm; padding: 3mm 4mm; margin: 2mm 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  ul, ol { margin: 1mm 0; padding-left: 5mm; }
+  li { margin: .6mm 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  th, td { border: 1px solid #b8c0d6; padding: .8mm 2mm; vertical-align: top; text-align: left; }
+  th { background: var(--mid); color: #fff; }
+  td.n { width: 6mm; font-weight: 800; text-align: center; }
+  td.t { width: 9mm; text-align: center; }
+  .small { font-size: 8.5pt; }
+  /* scorecard */
+  .cand { display: grid; grid-template-columns: 42mm 1fr 52mm; gap: 3mm; border: 2px solid var(--mid); border-radius: 4mm; padding: 2.5mm; margin-bottom: 3mm; align-items: start; }
+  .cand img { width: 42mm; height: 30mm; object-fit: cover; border-radius: 3mm; }
+  .cand .name { font-weight: 800; font-size: 13pt; }
+  .cand .quote { font-style: italic; margin: 1mm 0; }
+  .cand .note { color: #b5390a; font-weight: 600; font-size: 9pt; }
+  .score td { text-align: center; height: 7mm; }
+  .score td:first-child { text-align: left; font-weight: 600; }
+  .lines { border-bottom: 1px solid #9aa3b5; height: 8mm; }
+  /* card */
+  .card { height: 133mm; border: 2.5px dashed var(--mid); border-radius: 5mm; padding: 4mm 5mm; margin-bottom: 4mm; display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 5mm; }
+  .card .head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; background: var(--mid); color: #fff; border-radius: 3mm; padding: 2mm 4mm; }
+  .card .head b { font-size: 15pt; }
+  .card .head span { color: var(--bulb); font-weight: 800; }
+  .card h3 { margin: 0 0 1mm; font-size: 10.5pt; color: var(--royal); }
+  .card .w { border-bottom: 1px solid #9aa3b5; height: 6.5mm; font-size: 8.5pt; color: #6b7280; padding-top: 1mm; }
+  .tick { display: inline-block; width: 4mm; height: 4mm; border: 1.5px solid var(--mid); border-radius: 1mm; margin-right: 1.5mm; vertical-align: -0.6mm; }
+  .ls { font-size: 9pt; line-height: 1.6; }
+  .check { grid-column: 1 / -1; background: #fff4d6; border-radius: 3mm; padding: 2mm 4mm; font-size: 9pt; display: grid; grid-template-columns: 1fr 1fr; gap: 0 4mm; }
+</style>
+</head>
+<body>
+
+<!-- ───────── PAGE 1: STAFF GUIDE ───────── -->
+<div class="page">
+  <span class="kicker">FOR THE PERSON RUNNING IT</span>
+  <h1>Camera On: Interviewing Online</h1>
+  <p>60 minutes. Learners use their own phones (or a tablet). You run it from a laptop on the projector or TV. You don't need to be a teacher: every step tells you what to say, and the phones do the marking.</p>
+
+  <div class="two">
+    <div class="box">
+      <h2 style="margin-top:0">Before they arrive</h2>
+      <ul>
+        <li>Laptop on the projector or TV, <b>sound on</b> (there's a 44-second video).</li>
+        <li>Sign in at <b>screend.online</b>, open <b>Camera On</b> and start it as a <b>tablet class</b>.</li>
+        <li>Learners join at <b>screend.online/join</b> with the 6-digit code on screen, or scan the QR code.</li>
+        <li>Print one <b>scorecard</b> and one <b>Ready to go card</b> per learner. Put pens out.</li>
+        <li>No Wi-Fi or data for someone? They can share a phone with a neighbour, or follow on paper.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2 style="margin-top:0">While it runs</h2>
+      <ul>
+        <li><b>Next</b> moves everyone on. Wait until most have answered.</li>
+        <li>Your notes for each step are on the laptop: <b>Say</b> and <b>Watch for</b>.</li>
+        <li><b>Nobody has to speak to the group.</b> "Tell the person next to you, or jot it down" always works.</li>
+        <li><b>No role play</b>, and never ask anyone to describe their home.</li>
+        <li>Names never show on the big screen.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>The hour at a glance</h2>
+  <table>
+    <tr><th>#</th><th>Step</th><th>What happens</th><th>Min</th></tr>
+    <tr><td class="n">1</td><td>Camera On</td><td>What today is. Stress: no role play.</td><td class="t">1</td></tr>
+    <tr><td class="n">2</td><td>9:55, it won't work</td><td>Vote: the link won't open. Don't give the answer yet.</td><td class="t">2</td></tr>
+    <tr><td class="n">3</td><td>The BBC interview</td><td>Read the two questions out first, then play (44 s). Play twice if they like it.</td><td class="t">2</td></tr>
+    <tr><td class="n">4</td><td>What went wrong?</td><td>Word cloud. Then: why did people love him? He stayed calm and said sorry.</td><td class="t">3</td></tr>
+    <tr><td class="n">5</td><td>Spot it</td><td>Tap 5 mistakes on the photo. Press <b>Reveal</b> when most are done.</td><td class="t">4</td></tr>
+    <tr><td class="n">6</td><td>The 5 Ls</td><td>Light, Level, Look behind you, Listen, Link. Which would trip you up?</td><td class="t">4</td></tr>
+    <tr><td class="n">7</td><td>Set up the shot</td><td>Phone activity: 5 choices, score out of 5. The laptop counts who has finished.</td><td class="t">6</td></tr>
+    <tr><td class="n">8</td><td>Camera myths</td><td>5 true or false. Phones mark them.</td><td class="t">4</td></tr>
+    <tr><td class="n">9</td><td>On camera</td><td>Try it: look at the camera dot, not your face.</td><td class="t">3</td></tr>
+    <tr><td class="n">10</td><td>Who gets the job?</td><td><b>Scorecard.</b> Score Leah, Ravi, Amina. Who gets it, and why?</td><td class="t">7</td></tr>
+    <tr><td class="n">11</td><td>Advice for Leah</td><td>Everyone sends Leah one text of advice. Read 2 or 3 out.</td><td class="t">4</td></tr>
+    <tr><td class="n">12</td><td>Tell me about yourself</td><td><b>Card.</b> Write your opener: Now, Before, Next.</td><td class="t">7</td></tr>
+    <tr><td class="n">13</td><td>Curveball</td><td>Spin the wheel. Write a rescue line on the card. Volunteers read out.</td><td class="t">5</td></tr>
+    <tr><td class="n">14</td><td>Ready to go?</td><td><b>Card.</b> Finish it, tick the 5 checks, photograph it.</td><td class="t">6</td></tr>
+    <tr><td class="n">15</td><td>9:55 again</td><td>Same question; the phone shows the answer. Then <b>End</b> (2 quick feedback questions).</td><td class="t">2</td></tr>
+  </table>
+  <div class="box">
+    <h2 style="margin-top:0">If someone says "I've got nothing to say about myself"</h2>
+    <p class="small">Help them find a Now, Before and Next. Caring for a family member, helping at a mosque, church or gurdwara, sport or a team, gaming in a team, a course they started, any part-time or cash-in-hand work, helping a relative's business, fixing phones or bikes. Read it back to them in three parts.</p>
+  </div>
+</div>
+
+<!-- ───────── PAGE 2: ANSWERS ───────── -->
+<div class="page">
+  <span class="kicker">ANSWERS AND WHAT TO SAY</span>
+  <h1>The answers</h1>
+
+  <div class="two">
+    <div class="box">
+      <h2 style="margin-top:0">9:55, the link won't open (steps 2 and 15)</h2>
+      <p><b>Ring or email the contact on your invite now, and keep trying.</b> Telling them early shows you're organised. Most interviewers will wait or rearrange. That's why "save their number" is a night-before check.</p>
+      <h2>The BBC clip (step 3)</h2>
+      <p>Professor Robert Kelly, live on BBC World News in March 2017. Went wrong: the door wasn't locked and nobody in the house knew he was live. Saved it: he stayed calm, said "my apologies" and carried on. The clip made him famous for the right reasons.</p>
+    </div>
+    <div class="box">
+      <h2 style="margin-top:0">Spot it: the 5 mistakes (step 5)</h2>
+      <ol>
+        <li>Window behind her, so her face is dark</li>
+        <li>TV on: noise, and something to look at</li>
+        <li>Pile of clothes in shot</li>
+        <li>Door open, someone walking past</li>
+        <li>Can and takeaway on the bed</li>
+      </ol>
+      <p class="small">Learners may also say "she's on her bed" or "she isn't smiling". Both are fair: say so.</p>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="box">
+      <h2 style="margin-top:0">Camera myths (step 8)</h2>
+      <ol>
+        <li><b>False.</b> Look at the camera dot to look like eye contact.</li>
+        <li><b>True.</b> A few words, never full sentences to read.</li>
+        <li><b>False.</b> Join 5 to 10 minutes early to check sound and camera.</li>
+        <li><b>False.</b> Say so: "Sorry, you froze. Could you repeat that?"</li>
+        <li><b>True.</b> A screen makes you look flatter than you are.</li>
+      </ol>
+    </div>
+    <div class="box">
+      <h2 style="margin-top:0">Who gets the job? (step 10)</h2>
+      <p>No single right answer. Let them argue.</p>
+      <ul>
+        <li><b>Leah:</b> set-up and answer both weak. Everything she needs fixing takes one evening: a table, phone on books, practise the first line.</li>
+        <li><b>Ravi:</b> natural, smiling, headphones, a clear answer. Risk: kitchen door open and a flatmate.</li>
+        <li><b>Amina:</b> best qualifications and a tidy, quiet room, but she reads everything, and her laptop is low and to one side.</li>
+      </ul>
+      <p><b>Land it:</b> set-up takes 5 minutes to fix. A good answer takes practice.</p>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2 style="margin-top:0">Curveball rescue lines (step 13)</h2>
+    <div class="two small">
+      <ul>
+        <li><b>Wi-Fi drops:</b> rejoin fast. "Sorry, my connection dropped. I'm back now."</li>
+        <li><b>Someone walks in:</b> "Excuse me one second." Calmly close the door.</li>
+        <li><b>You go blank:</b> "Can I take a second to think about that?"</li>
+      </ul>
+      <ul>
+        <li><b>They can't hear you:</b> check mute, then "Can you hear me now?"</li>
+        <li><b>Phone rings:</b> silence it. "Sorry about that."</li>
+        <li><b>Camera won't start:</b> "My camera isn't working. Can I rejoin in one minute?"</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- ───────── PAGE 3: SCORECARD ───────── -->
+<div class="page">
+  <span class="kicker">YOUR SCORECARD</span>
+  <h1>Who gets the job?</h1>
+  <p>Three made-up candidates applying for the same job. Score each from <b>1</b> (weak) to <b>3</b> (strong).</p>
+
+  <div class="cand">
+    <img src="px-4011252.jpg" alt="Leah on her bed with a laptop">
+    <div><div class="name">Leah, 19</div>
+      <div class="quote">"Um, hi. I'm Leah. I don't really know what to say… I just need a job, to be honest."</div>
+      <div class="note">Looked down at her screen the whole time.</div></div>
+    <table class="score"><tr><td>Set-up</td><td>1</td><td>2</td><td>3</td></tr><tr><td>On camera</td><td>1</td><td>2</td><td>3</td></tr><tr><td>Answer</td><td>1</td><td>2</td><td>3</td></tr></table>
+  </div>
+
+  <div class="cand">
+    <img src="px-8770667.jpg" alt="Ravi at a kitchen table with headphones">
+    <div><div class="name">Ravi, 22</div>
+      <div class="quote">"Right now I volunteer at a food bank on Saturdays. Before that I did a year of construction at college. Next, I want warehouse work in a team."</div>
+      <div class="note">Kitchen door open. A flatmate came in for the kettle.</div></div>
+    <table class="score"><tr><td>Set-up</td><td>1</td><td>2</td><td>3</td></tr><tr><td>On camera</td><td>1</td><td>2</td><td>3</td></tr><tr><td>Answer</td><td>1</td><td>2</td><td>3</td></tr></table>
+  </div>
+
+  <div class="cand">
+    <img src="px-6281922.jpg" alt="Amina in a tidy room with a laptop">
+    <div><div class="name">Amina, 20</div>
+      <div class="quote">"I finished Level 2 Customer Service in the summer and I help run my family's market stall. I'd love a job in retail."</div>
+      <div class="note">Read every answer from her book. Laptop low, off to one side.</div></div>
+    <table class="score"><tr><td>Set-up</td><td>1</td><td>2</td><td>3</td></tr><tr><td>On camera</td><td>1</td><td>2</td><td>3</td></tr><tr><td>Answer</td><td>1</td><td>2</td><td>3</td></tr></table>
+  </div>
+
+  <div class="box">
+    <b>I'd give the job to:</b> ______________________ <b>because</b>
+    <div class="lines"></div><div class="lines"></div>
+  </div>
+  <div class="box">
+    <b>Stretch:</b> the ONE fix that would help each of them most.
+    <div class="lines" style="height:7mm">Leah:</div><div class="lines" style="height:7mm">Ravi:</div><div class="lines" style="height:7mm">Amina:</div>
+  </div>
+  <p class="small">Photos: Pexels (free licence). The people pictured are models, not the candidates.</p>
+</div>
+
+<!-- ───────── PAGE 4: READY TO GO CARDS (two per page, cut on the dashes) ───────── -->
+<div class="page">
+  <div class="card">
+    <div class="head"><b>READY TO GO</b><span>My online interview card</span></div>
+    <div>
+      <h3>1. My set-up (tick when sorted)</h3>
+      <div class="ls"><span class="tick"></span>Light on my face<br><span class="tick"></span>Level: camera at eye level<br><span class="tick"></span>Look behind me: plain and tidy<br><span class="tick"></span>Listen: quiet, door shut, earphones<br><span class="tick"></span>Link: charged, near the router</div>
+      <div class="w">My one free fix:</div>
+    </div>
+    <div>
+      <h3>2. "Tell me about yourself"</h3>
+      <div class="w">Now: At the moment I</div><div class="w"></div>
+      <div class="w">Before: Before that I</div>
+      <div class="w">Next: I'm looking for</div><div class="w"></div>
+    </div>
+    <div>
+      <h3>3. If it goes wrong, I'll say</h3>
+      <div class="w">"</div><div class="w"></div>
+    </div>
+    <div>
+      <h3>4. The night before, I'll check</h3>
+      <div class="w">1.</div><div class="w">2.</div><div class="w">3.</div>
+    </div>
+    <div class="check">
+      <div><span class="tick"></span>My opener has Now, Before and Next</div>
+      <div><span class="tick"></span>It takes about 20 seconds to say</div>
+      <div><span class="tick"></span>My rescue line is calm and polite</div>
+      <div><span class="tick"></span>My set-up fix costs nothing</div>
+      <div><span class="tick"></span>My 3 night-before checks are written</div>
+      <div><b>Take a photo of this card.</b></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="head"><b>READY TO GO</b><span>My online interview card</span></div>
+    <div>
+      <h3>1. My set-up (tick when sorted)</h3>
+      <div class="ls"><span class="tick"></span>Light on my face<br><span class="tick"></span>Level: camera at eye level<br><span class="tick"></span>Look behind me: plain and tidy<br><span class="tick"></span>Listen: quiet, door shut, earphones<br><span class="tick"></span>Link: charged, near the router</div>
+      <div class="w">My one free fix:</div>
+    </div>
+    <div>
+      <h3>2. "Tell me about yourself"</h3>
+      <div class="w">Now: At the moment I</div><div class="w"></div>
+      <div class="w">Before: Before that I</div>
+      <div class="w">Next: I'm looking for</div><div class="w"></div>
+    </div>
+    <div>
+      <h3>3. If it goes wrong, I'll say</h3>
+      <div class="w">"</div><div class="w"></div>
+    </div>
+    <div>
+      <h3>4. The night before, I'll check</h3>
+      <div class="w">1.</div><div class="w">2.</div><div class="w">3.</div>
+    </div>
+    <div class="check">
+      <div><span class="tick"></span>My opener has Now, Before and Next</div>
+      <div><span class="tick"></span>It takes about 20 seconds to say</div>
+      <div><span class="tick"></span>My rescue line is calm and polite</div>
+      <div><span class="tick"></span>My set-up fix costs nothing</div>
+      <div><span class="tick"></span>My 3 night-before checks are written</div>
+      <div><b>Take a photo of this card.</b></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
