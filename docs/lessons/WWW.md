@@ -12,6 +12,47 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 
 ---
 
+## Our Flat: Clean and Safe
+
+- **Built:** 8 December 2026
+- **For:** Kim, Preparing for Adulthood, Entry 1 (picture-led, everything read aloud), the same group as Our First Flat. Immersive room: two side screens, whiteboard tables, nothing printed.
+- **Length:** 61 minutes, 17 steps, two whole-class moves (to the screens at step 6, back at step 10).
+- **Source:** `Kim/Skills Flat Preparing for Adulthood - Book 3.pdf` (Staying Safe in the home: cleaning products, candles, Safe and Unsafe electrics, Who's at the door?) and Book 4 ("I know how to store chemicals"). Hayley's fire extinguisher slides were read and left out: too hard for Entry 1, and at home the rule is get out, not fight it.
+- **Lesson file:** [kim-flat-clean-safe.sql](kim-flat-clean-safe.sql)
+- **Pictures:** ten, in `public/lessons/kim-flat-clean-safe/` and the media storage.
+- **Table packs:** none.
+
+### WWW in the build
+
+- **Same shape as the first flat lesson, on purpose:** a picture hook answered at the end, guess before being told, tables as rooms with a rotation, one trip to the screens for four steps, a wheel, a table product, checking another table, the shared board, faces.
+- **Clark asked whether the level matched Kim's material.** Three things were simplified before building: plain names for the danger signs (burns skin, can make you ill, catches fire) instead of corrosive, harmful, flammable; the emergency card cut to draw it, first thing, who you call (Never moved to the stretch); gas folded into Leak so there are three emergencies, not four.
+- **Kim's own drawn-on activities became whiteboards.** Her tick/cross "Safe and Unsafe" electrics page is a tall whiteboard with her photos (plus her candles); her "I know how to store chemicals" is a draw-a-line "Which cupboard?" board using her basket and food pictures.
+- **One Canva AI picture carries the lesson:** an ordinary kitchen (not a show home, which was an Even Better If last time) with five clear dangers. It is the hook, the hotspot hunt and the "Fix it" ending.
+- **The emergency game teaches through the reveal.** Screen 1 v Screen 2, two choices per question, read aloud, then acted out. The last question is Kim's "Who's at the door?" tips.
+- **Learners test their own cards live:** the tutor shouts an emergency and that table acts it out.
+- **Checked before handover.** All 17 steps passed the app's content rules, every JSON block in the SQL parses, and all ten pictures were opened from the media storage.
+
+### Even better if (build)
+
+- The danger signs are drawn simply here (no outside downloads). Bring a real bottle so learners see the real sign.
+- Canva's credit cooldown blocked a second AI picture, so the cleaning words board uses Kim's basket photo and her Book 1 equipment pictures instead. It is arguably better: her pictures, words they met last time.
+- The fonts on the made pictures are Segoe UI, not the brand's Lexend (not installed on this machine).
+- The SQL could not be run through a test database here, and lessons are admin-only, so no preview play-through was possible. Click through the preview after running it.
+- "Who do I call?" says landlord for a water leak and a broken lock. Some learners have a support worker or key worker first: check with Kim.
+- Kim's "Light with wires showing" photo is a ceiling of open wiring rather than one broken light fitting. Say what it shows.
+
+### WWW in the room
+
+_To fill in after the lesson has been taught._
+
+-
+
+### Even better if (room)
+
+-
+
+---
+
 ## The Jigsaw: Keeping Children Safe (PWS1 Session 5)
 
 - **Built:** 7 December 2026
