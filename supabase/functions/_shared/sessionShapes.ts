@@ -91,7 +91,7 @@ const COMMON: Record<string, StepForm> = {
   },
   D3: {
     kind: "check",
-    what: `multiple_choice on all three screens (identical): the SAME question and options as L3, now with "correct" set, so learners see how far they have come.`,
+    what: `question_round with exactly ONE multiple_choice question on all three screens (identical): the SAME question and options as L3, now with "correct" set, so learners see how far they have come. This one is a single closing question, not a quiz.`,
   },
   D4: {
     kind: "talk",
@@ -499,6 +499,17 @@ export function flagsForPrompt(flags: TopicFlags, shapeId: ShapeId): string {
   return lines.join("\n");
 }
 
+/** The SWAP lines for some steps only, for asking again for swaps the model left out. */
+export function swapsForPrompt(steps: PlannedStep[], ids: string[]): string {
+  return steps
+    .filter((s) => s.alt && ids.includes(s.id))
+    .map(
+      (s) =>
+        `${s.id} · ${s.phase} · ${s.label}\n  DEFAULT was (kind ${s.default.kind}): ${s.default.what}\n  SWAP (kind ${s.alt!.kind}): ${s.alt!.what}`,
+    )
+    .join("\n");
+}
+
 /** The whole shape section of the create prompt. */
 export function shapePromptBlock(
   shapeId: ShapeId,
@@ -514,6 +525,8 @@ Look: "${shape.look}" on every designed_slide.
 Write exactly these steps, in this order, one slot each, with these minutes. "step" in each slot is
 the step id below. A step with a SWAP line also has "alternative": the other activity, complete and
 ready, so the tutor can swap with no waiting. The two must be genuinely different activities.
+These steps MUST each have "alternative": ${steps.filter((x) => x.swap).map((x) => x.id).join(", ")}. A session
+missing any of them is incomplete.
 
 ${planForPrompt(steps)}
 

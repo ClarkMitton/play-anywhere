@@ -355,6 +355,15 @@ async function run(): Promise<Saved[]> {
         { mode: "outline", input: c.input },
         "outline",
       );
+      if (!o.ok && /Unknown mode/i.test(o.error)) {
+        console.log(
+          "\nThe lesson-agent function on the server is an older version without the Create modes." +
+            "\nLovable has not deployed the latest push yet. Open the project in Lovable, check it shows the" +
+            "\nlatest commit, and if this still happens ask Lovable to redeploy the lesson-agent edge function." +
+            "\nNothing was spent.",
+        );
+        process.exit(1);
+      }
       outlines.set(
         key,
         o.ok

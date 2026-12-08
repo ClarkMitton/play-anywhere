@@ -46,7 +46,7 @@ import {
   type CreateInput,
   type Resource,
 } from "./prompt.ts";
-import { LENGTHS, planSession, SHAPES, type SessionLength, type ShapeId, type TopicFlags } from "../_shared/sessionShapes.ts";
+import { LENGTHS, planSession, SHAPES, swapsForPrompt, type SessionLength, type ShapeId, type TopicFlags } from "../_shared/sessionShapes.ts";
 
 const EVENT = "lesson_agent";
 const DAILY_CALLS = 400;
@@ -537,7 +537,8 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
       let videoNote = "Video search was not used for this session.";
       if (body?.videos !== false && query) {
         emit?.({ type: "activity", text: `Looking for a clip: "${query}"` });
-        const searched = await findVideos(query).catch((e) => ({ videos: [] as FoundVideo[], note: `The search failed: ${e instanceof Error ? e.message : "unknown error"}` }));
+        // Two paid transcript reads at most per session (Clark, 8 Dec 2026).
+        const searched = await findVideos(query, { want: 2, maxReads: 2 }).catch((e) => ({ videos: [] as FoundVideo[], note: `The search failed: ${e instanceof Error ? e.message : "unknown error"}` }));
         found = searched.videos;
         videoNote = searched.note;
         emit?.({ type: "activity", text: searched.note });
@@ -585,6 +586,47 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
       if (!data || issues.length) {
         await recordUsage(supabase, ip, { mode, model, outcome: "failed", ...usage, ms: Date.now() - started }, EVENT);
         return json({ ok: false, error: "The session was not usable. Try again.", issues }, 422);
+      }
+      // The model now and then leaves out a swap (10 of the first 13 test
+      // sessions missed at least one). Ask once more, for those swaps only.
+      // deno-lint-ignore no-explicit-any
+      const created = data as any;
+      // deno-lint-ignore no-explicit-any
+      const missing = steps.filter((p) => p.swap && !created.slots?.find((s: any) => s?.step === p.id)?.alternative?.host).map((p) => p.id);
+      if (missing.length) {
+        emit?.({ type: "activity", text: `Writing ${missing.length} missing swap${missing.length === 1 ? "" : "s"} (${missing.join(", ")})` });
+        const more = await callModel(apiKey, {
+          model,
+          temperature: 0.3,
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: system },
+            {
+              role: "user",
+              content: `${user}
+
+You wrote this session:
+${JSON.stringify(created).slice(0, 60_000)}
+
+These steps are missing their "alternative" (the swap):
+${swapsForPrompt(steps, missing)}
+
+Write only those swaps, each complete (name, kind, host, screen1, screen2 identical to screen1, teacher_says, watch_for), different from what the step already has and not repeating an app activity used elsewhere. Return ONLY JSON: {"alternatives": {"${missing[0]}": {...}}}`,
+            },
+          ],
+        }).catch(() => null);
+        if (more) {
+          usage.prompt_tokens += more.usage.prompt_tokens;
+          usage.completion_tokens += more.usage.completion_tokens;
+          // deno-lint-ignore no-explicit-any
+          const alts = (parseLoosely(more.text) as any)?.alternatives ?? {};
+          for (const id of missing) {
+            const alt = alts?.[id];
+            // deno-lint-ignore no-explicit-any
+            const slot = created.slots?.find((s: any) => s?.step === id);
+            if (slot && alt?.host && alt?.screen1) slot.alternative = alt;
+          }
+        }
       }
       // The plan and the clips go back with the session, so the page (and the
       // shapes test) can check the result against exactly what was asked.

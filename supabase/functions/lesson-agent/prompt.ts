@@ -716,7 +716,10 @@ FLAGS (true or false):
 - safety_critical: health and safety, food hygiene, medication, electrical work, working at height,
   machinery, or any regulated practice.
 - opinion: the session's main question has no right answer (values, politics, ethics, taste).
-- nothing_to_argue: pure facts or a method (a maths rule, a spelling pattern, a procedure).
+- nothing_to_argue: true ONLY for a pure method or a set of facts with no judgement in it at all (a maths
+  procedure, a spelling or grammar pattern, a formula). Anything about people, care, safety, work
+  practice, choices or behaviour always has something to weigh up ("what would you do first, and
+  why?"), so it is false. When unsure, false.
 
 For each shape write one line (at most 20 words) saying what THIS topic would look like in it, a
 fit of "good", "ok" or "not_recommended", and why in a few words. A sensitive topic is

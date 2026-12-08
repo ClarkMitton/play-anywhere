@@ -269,7 +269,7 @@ test("the opening question must come back with its answer", () => {
       { type: "multiple_choice", text: "Which is safest?", options: ["A", "B", "C"] };
   assert.ok(
     checkShapedSession(s, plan, { videos: [CLIP] }).problems.includes(
-      "D3 should be a multiple choice with its answer set",
+      "D3 should be one multiple choice question with its answer set",
     ),
   );
 });
@@ -304,4 +304,31 @@ test("a quiz with fewer than 5 questions is caught", () => {
   const problems = checkShapedSession(s, plan, { videos: [CLIP] }).problems;
   assert.ok(problems.includes("E4: a quiz needs at least 5 questions (has 1)"), problems.join("\n"));
   assert.equal(problems.filter((p) => p.includes("at least 5 questions")).length, 1);
+});
+
+test("the closing question may be a one-question round, and is not held to the quiz rules", () => {
+  const plan = planSession("make", 60);
+  const s = goodSession(plan);
+  const d3 = s.slots.find((x) => x.step === "D3")!;
+  d3.screen1 = d3.screen2 = d3.host = {
+    type: "question_round",
+    questions: [{ type: "multiple_choice", text: "Which is safest?", options: ["A", "B", "C"], correct: 1 }],
+  };
+  const r = checkShapedSession(s, plan, { videos: [CLIP] });
+  assert.deepEqual(r.problems, []);
+});
+
+test("small slips are tidied, not failed: a question under the wrong name, screen 2 out of step", () => {
+  const plan = planSession("race", 60);
+  const s = goodSession(plan);
+  const d3 = s.slots.find((x) => x.step === "D3")!;
+  const q = { type: "multiple_choice", question: "Which is safest?", options: ["A", "B", "C"], correct: 1 };
+  d3.screen1 = d3.screen2 = d3.host = q;
+  const e2 = s.slots.find((x) => x.step === "E2")!;
+  e2.screen2 = slide("Something else");
+  const r = checkShapedSession(s, plan, { videos: [CLIP] });
+  assert.deepEqual(r.problems, []);
+  assert.ok(r.notes.some((n) => n.includes('moved to "text"')));
+  assert.ok(r.notes.some((n) => n.includes("E2: screen2 made the same")));
+  assert.ok(r.draft);
 });

@@ -153,6 +153,47 @@ const youTubeId = (url: unknown) =>
   )?.[1] ?? null;
 
 /**
+ * Small slips the model makes now and then, put right before anything is
+ * checked (from the shapes test, 8 Dec 2026): a question written under
+ * "question" instead of "text", and a learner screen 2 that differs from
+ * screen 1. Returns a tidied copy and a note for each fix.
+ */
+export function tidyCreated(raw: unknown): { data: Raw; fixes: string[] } {
+  const data = JSON.parse(JSON.stringify(raw ?? {})) as Raw;
+  const fixes: string[] = [];
+  const fixQuestion = (q: Screen | undefined, where: string) => {
+    if (!q || (q.type !== "multiple_choice" && q.type !== "true_or_false")) return;
+    if (!q.text && typeof q.question === "string") {
+      q.text = q.question;
+      delete q.question;
+      fixes.push(`${where}: question written as "question", moved to "text"`);
+    }
+  };
+  for (const s of Array.isArray(data.slots) ? data.slots : []) {
+    for (const holder of [s, s.alternative]) {
+      if (!holder) continue;
+      for (const k of SCREENS) {
+        const c = holder[k];
+        fixQuestion(c, `${s.step} ${k}`);
+        for (const q of Array.isArray(c?.questions) ? (c!.questions as Screen[]) : []) fixQuestion(q, `${s.step} ${k}`);
+      }
+      if (holder.screen1 && !same(holder.screen1, holder.screen2)) {
+        holder.screen2 = JSON.parse(JSON.stringify(holder.screen1));
+        fixes.push(`${s.step}${holder === s ? "" : " swap"}: screen2 made the same as screen1`);
+      }
+    }
+  }
+  return { data, fixes };
+}
+
+/** The closing question: one multiple choice with its answer, on its own or as a one-question round. */
+function closingQuestion(c: Screen): Screen | null {
+  if (c.type === "multiple_choice") return c;
+  const qs = Array.isArray(c.questions) ? (c.questions as Screen[]) : [];
+  return c.type === "question_round" && qs.length === 1 && qs[0]?.type === "multiple_choice" ? qs[0] : null;
+}
+
+/**
  * The create reply in the lesson agent's build shape, so it goes through the
  * same repair and checks as every other AI-written lesson. Minutes come from
  * the plan, never the model, so the session always adds up.
@@ -161,7 +202,7 @@ export function toBuild(
   raw: unknown,
   plan: PlannedStep[],
 ): { build: Record<string, unknown>; meta: StepMeta[] } {
-  const d = (raw ?? {}) as Raw;
+  const d = tidyCreated(raw).data;
   const slots = Array.isArray(d.slots) ? d.slots : [];
   const byStep = new Map(plan.map((p) => [p.id, p]));
   const meta: StepMeta[] = [];
@@ -235,8 +276,9 @@ export function checkShapedSession(
   opts: { videos?: string[]; flags?: TopicFlags } = {},
 ): ShapeCheck {
   const problems: string[] = [];
-  const notes: string[] = [];
-  const d = (raw ?? {}) as Raw;
+  const tidied = tidyCreated(raw);
+  const notes: string[] = tidied.fixes.map((f) => `tidied: ${f}`);
+  const d = tidied.data;
   const slots: RawStep[] = Array.isArray(d.slots) ? d.slots : [];
   const flags = opts.flags ?? {};
   const allowed = new Set((opts.videos ?? []).map(youTubeId).filter(Boolean));
@@ -280,13 +322,13 @@ export function checkShapedSession(
   if (flags.opinion) {
     if (close.type !== "voting")
       problems.push(`D3 should repeat the opening vote (opinion topic), not ${close.type}`);
-  } else if (close.type !== "multiple_choice" || typeof close.correct !== "number") {
-    problems.push("D3 should be a multiple choice with its answer set");
+  } else if (typeof closingQuestion(close)?.correct !== "number") {
+    problems.push("D3 should be one multiple choice question with its answer set");
   }
   if (
     open.type &&
     close.type &&
-    norm(open.question) !== norm(close.type === "voting" ? close.question : close.text)
+    norm(open.question) !== norm(close.type === "voting" ? close.question : closingQuestion(close)?.text)
   )
     notes.push("D3 does not use exactly the same words as L3");
 
@@ -324,7 +366,8 @@ export function checkShapedSession(
   const quizChecked = new Set<string>();
   for (const [where, c] of everyScreen) {
     const step = where.split(" ").slice(0, -1).join(" ");
-    if (quizChecked.has(step)) continue;
+    // The closing question (D3) is one question on purpose, not a quiz.
+    if (quizChecked.has(step) || step.startsWith("D3")) continue;
     const qs = c.type === "question_round" || c.type === "questions_answers" || c.type === "quiz_buzzer"
       ? (Array.isArray(c.questions) ? c.questions.length : 0) : null;
     if (qs === null) continue;
@@ -336,7 +379,6 @@ export function checkShapedSession(
 
   // Same on both learner screens (tablets show screen1; the room shows both).
   slots.forEach((s) => {
-    if (!same(s.screen1, s.screen2)) problems.push(`${s.step}: screen2 is not the same as screen1`);
     if (s.screen1?.type === "waiting")
       problems.push(`${s.step}: the learner screen has nothing to do`);
     // Ask, then reveal: a question on the learner screens is the same question on the big screen.
@@ -350,6 +392,7 @@ export function checkShapedSession(
   const counts = new Map<string, string[]>();
   for (const s of slots) {
     const t = String(s.screen1?.type);
+    if (s.step === "D3" && closingQuestion(s.screen1 ?? {})) continue;
     if (INTERACTIVE.includes(t)) counts.set(t, [...(counts.get(t) ?? []), String(s.step)]);
   }
   for (const [t, where] of counts) {
@@ -370,8 +413,6 @@ export function checkShapedSession(
     }
     const bad = SCREENS.filter((k) => a[k] && !contentSchema.safeParse(a[k]).success);
     if (bad.length) problems.push(`${p.id}: the swap's ${bad.join(" and ")} would not show`);
-    if (a.screen2 && !same(a.screen1, a.screen2))
-      problems.push(`${p.id}: the swap's screen2 is not the same as screen1`);
     // Two talk tasks may both be slides (take a side, role play); they must still differ.
     if (
       same(a.screen1, s?.screen1) ||
