@@ -1,14 +1,13 @@
 // Printed resources: the pages a session needs printed (card sorts, diamond
 // nines, take-away cards). Stored on the lesson as lessons.printed_resources
 // (docs/sql/phase2/14-library.sql), one list shown in the library's details
-// sheet. Each file lives in lesson-media; an address inside the app
-// (/lessons/...) is an old one copied from ai_notes.printables, which admins
-// move into storage from the Manage tab.
+// sheet. Each file lives in lesson-media. Old in-app addresses (/lessons/...)
+// are left out: Clark chose to keep only packs uploaded here (8 Dec 2026).
 
 export type PrintedResource = {
   /** What the page is, e.g. "Ranking cards (cut out)". */
   title: string;
-  /** Full lesson-media address (or, until moved, an old /lessons/... path). */
+  /** Full lesson-media address. */
   url: string;
   /** Page count, when known. */
   pages: number | null;
@@ -22,7 +21,7 @@ export function readPrintedResources(value: unknown): PrintedResource[] {
     if (!raw || typeof raw !== "object") continue;
     const r = raw as Record<string, unknown>;
     const url = typeof r.url === "string" ? r.url.trim() : "";
-    if (!url) continue;
+    if (!url || isInsideApp(url)) continue;
     const title = typeof r.title === "string" && r.title.trim() ? r.title.trim() : nameFromUrl(url);
     const n = Number(r.pages);
     out.push({ title, url, pages: Number.isFinite(n) && n > 0 ? Math.round(n) : null });

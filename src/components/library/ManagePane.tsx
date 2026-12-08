@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, LEVELS, hasLevels } from "@/lib/categories";
 import { deleteLessonCompletely } from "@/lib/lessonCleanup";
 import { LESSON_MEDIA_CACHE } from "@/lib/pictures";
-import { isInsideApp, nameFromUrl, printedKind, printedPath, type PrintedResource } from "@/lib/printedResources";
+import { printedKind, printedPath, type PrintedResource } from "@/lib/printedResources";
 import { countPages } from "./pdfPages";
 import type { SheetLesson } from "./DetailsSheet";
 
@@ -83,26 +83,6 @@ export function ManagePane({
       await savePrinted([...printed, ...added], added.length === 1 ? "Printed resource added." : `${added.length} printed resources added.`);
     } catch (e) {
       toast.error(`Could not upload: ${(e as Error).message}`);
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  /** Copies an old /lessons/... file into lesson-media and points the list at it. */
-  const moveIntoStorage = async (i: number) => {
-    const r = printed[i];
-    setBusy("printed");
-    try {
-      const res = await fetch(r.url);
-      if (!res.ok || /text\/html/.test(res.headers.get("content-type") ?? "") && printedKind(r.url) !== "other") {
-        throw new Error("the file is not in the published app yet");
-      }
-      const blob = await res.blob();
-      const url = await upload(blob, nameFromUrl(r.url), blob.type);
-      const pages = r.pages ?? (await countPages(url));
-      await savePrinted(printed.map((x, j) => (j === i ? { ...x, url, pages } : x)), "Moved into storage.");
-    } catch (e) {
-      toast.error(`Could not move it: ${(e as Error).message}`);
     } finally {
       setBusy(null);
     }
@@ -252,12 +232,6 @@ export function ManagePane({
                 className={`${field} flex-1 basis-48 py-1.5`}
               />
               <span className="text-xs text-[#9fb0d6]">{r.pages ? `${r.pages} page${r.pages === 1 ? "" : "s"}` : printedKind(r.url) === "pdf" ? "PDF" : ""}</span>
-              {isInsideApp(r.url) && (
-                <button type="button" className={`${ghost} py-1.5`} disabled={busy !== null} onClick={() => void moveIntoStorage(i)}
-                  title="This file is inside the app, which only works after a publish. Copy it into lesson-media so it always loads.">
-                  Move it into storage
-                </button>
-              )}
               <button type="button" className={`${ghost} py-1.5`} disabled={busy !== null} onClick={() => remove(i)}>
                 Take off
               </button>

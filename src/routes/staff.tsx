@@ -4,9 +4,8 @@
 // that open a details sheet. Flat midnight ground (never the full room art,
 // which turned see-through cards muddy brown), one tool row (search, Subject,
 // Length, Create a session), then shelves: Featured, Most run this term, and
-// All sessions A to Z. Every staff member sees the same library; who may run
-// a session is still decided by the access rules (can_run_lesson), so a
-// session not sent to a tutor shows "Not sent to you yet" instead of Run.
+// All sessions A to Z. Every staff member sees the same library and may run
+// any session in it (docs/sql/phase2/15-everyone-runs.sql).
 // Admins get a Manage tab on each sheet (the old admin Lessons tab), a Blank
 // session button and an Archived shelf. Plan in docs/create-handover.md §11.
 //
@@ -70,7 +69,6 @@ function StaffHome() {
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [covers, setCovers] = useState<Record<string, ContentDef>>({});
   const [runs, setRuns] = useState<Record<string, number> | null>(null);
-  const [sentToMe, setSentToMe] = useState<Set<string>>(new Set());
   const [rooms, setRooms] = useState<Room[]>([]);
   const [roomId, setRoomId] = useState("");
   const [recent, setRecent] = useState<RecentSession[]>([]);
@@ -110,9 +108,8 @@ function StaffHome() {
   useEffect(() => {
     setRoomId(readStaffRoom() ?? "");
     (async () => {
-      const [, { data: asg }, { data: rs }, { data: mine }, counts] = await Promise.all([
+      const [, { data: rs }, { data: mine }, counts] = await Promise.all([
         loadLessons(),
-        isAdmin ? Promise.resolve({ data: [] }) : db().from("lesson_assignments").select("lesson_id").eq("user_id", account.id),
         db().from("rooms").select("id, name, kind, active").eq("active", true).order("name"),
         db()
           .from("sessions")
@@ -123,7 +120,6 @@ function StaffHome() {
           .limit(10),
         db().rpc("library_run_counts", { p_since: termStart().toISOString() }),
       ]);
-      setSentToMe(new Set(((asg ?? []) as { lesson_id: string }[]).map((a) => a.lesson_id)));
       setRooms((rs ?? []) as Room[]);
       // No counts before script 14: the shelf simply does not show.
       if (!counts.error) {
@@ -368,7 +364,6 @@ Run with tablets anyway?`)
           lessonId={open}
           cover={covers[open]}
           isAdmin={isAdmin}
-          canRun={isAdmin || sentToMe.has(open)}
           launching={launching !== null}
           featuredCount={featured.length}
           onRun={(mode) => void run(open, mode)}

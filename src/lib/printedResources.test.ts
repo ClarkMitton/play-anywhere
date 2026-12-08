@@ -2,10 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isInsideApp, nameFromUrl, printedKind, printedPath, readPrintedResources, totalPages } from "./printedResources";
 
-test("reads a stored list and drops anything without an address", () => {
+test("reads a stored list, dropping anything without an address and old in-app packs", () => {
   const list = readPrintedResources([
     { title: "Ranking cards", url: "https://x.supabase.co/storage/v1/object/public/lesson-media/lessons/a/cards.pdf", pages: 3 },
     { url: "/lessons/pws1-safeguarding/printables.pdf", pages: null },
+    { url: "https://x.supabase.co/storage/v1/object/public/lesson-media/lessons/a/printables.pdf", pages: null },
     { title: "No address" },
     null,
     "nonsense",

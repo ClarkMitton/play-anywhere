@@ -46,7 +46,6 @@ export function DetailsSheet({
   lessonId,
   cover,
   isAdmin,
-  canRun,
   launching,
   featuredCount,
   onRun,
@@ -56,8 +55,6 @@ export function DetailsSheet({
   lessonId: string;
   cover?: ContentDef;
   isAdmin: boolean;
-  /** False when the lesson has not been sent to this tutor. */
-  canRun: boolean;
   launching: boolean;
   featuredCount: number;
   onRun: (mode: "room" | "tablet") => void;
@@ -185,24 +182,16 @@ export function DetailsSheet({
             </h2>
             {lesson && (
               <div className="flex flex-wrap items-center gap-2.5">
-                {canRun ? (
-                  <>
-                    {delivery !== "tablet" && (
-                      <button type="button" className={btnGo} disabled={launching} onClick={() => onRun("room")}>
-                        ▶ {launching ? "Starting…" : delivery === "both" ? "Run it in the room" : "Run it"}
-                      </button>
-                    )}
-                    {delivery !== "room" && (
-                      <button type="button" className={delivery === "both" ? btnGhost : btnGo} disabled={launching} onClick={() => onRun("tablet")}>
-                        {delivery === "both" ? "" : "▶ "}
-                        {launching ? "Starting…" : delivery === "both" ? "Run it with tablets" : "Run it with tablets"}
-                      </button>
-                    )}
-                  </>
-                ) : (
-                  <span className="rounded-xl bg-[#021841] px-4 py-2.5 text-sm text-[#9fb0d6]">
-                    Not sent to you yet. Ask the admin team to send it to you to run it.
-                  </span>
+                {delivery !== "tablet" && (
+                  <button type="button" className={btnGo} disabled={launching} onClick={() => onRun("room")}>
+                    ▶ {launching ? "Starting…" : delivery === "both" ? "Run it in the room" : "Run it"}
+                  </button>
+                )}
+                {delivery !== "room" && (
+                  <button type="button" className={delivery === "both" ? btnGhost : btnGo} disabled={launching} onClick={() => onRun("tablet")}>
+                    {delivery === "both" ? "" : "▶ "}
+                    {launching ? "Starting…" : "Run it with tablets"}
+                  </button>
                 )}
                 <a href={`/preview/${lesson.id}`} target="_blank" rel="noopener" className={btnGhost}>
                   Try it first
