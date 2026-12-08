@@ -180,8 +180,8 @@ export function StepPanel({ step, count, onPrev, onNext }: { step: ClockStep; co
   const [, letter, colour] = phaseOf(step.phase) ?? ["", "·", "#27407c"];
   return (
     <article
-      className="cr-squeeze flex min-h-0 flex-col gap-3 overflow-hidden rounded-[26px] border-t-[6px] bg-[#021841] p-4"
-      style={{ borderColor: KIND_COLOUR[step.kind], transformOrigin: "left center" }}
+      className="animate-in fade-in zoom-in-95 duration-300 motion-reduce:animate-none flex min-h-0 flex-col gap-3 overflow-hidden rounded-[26px] border-t-[6px] bg-[#021841] p-4"
+      style={{ borderColor: KIND_COLOUR[step.kind] }}
       aria-live="polite"
     >
       <div className="flex items-center gap-2">
