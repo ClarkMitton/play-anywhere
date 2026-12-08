@@ -5,6 +5,11 @@
 // not linked from here either (learners tapped them by mistake): each touch
 // screen PC keeps /screen/1 or /screen/2 as a bookmark or start page.
 //
+// Featured lessons (Clark, 8 Dec 2026, "I might remove this later"): a fourth
+// sticker opens a box listing the lessons starred in Admin (up to 5). Each
+// opens its preview, which still asks staff to sign in, so nothing is started
+// from this page.
+//
 // The look (7 Dec 2026, the SCREEN'D rename): the full background, the logo
 // slapped on like a sticker, one line on what the app is, three chunky
 // sticker buttons in the brand colours (Join is the biggest: most visitors are
@@ -13,8 +18,9 @@
 // who has asked their device to reduce motion.
 
 import { createFileRoute } from "@tanstack/react-router";
-import { FileUp, Grid3x3, LogIn } from "lucide-react";
-import type { ReactNode } from "react";
+import { FileUp, Grid3x3, LogIn, Star, X } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { ScreendLogo } from "@/components/ScreendLogo";
 import { BLOB_RADIUS, BRAND, KIND_TONES, type ActivityKind } from "@/components/BrandKit";
 
@@ -82,6 +88,8 @@ function FrontDoor() {
           icon={<FileUp size="52%" strokeWidth={2.6} />} title="Load your session" line="Open a lesson file from the team." />
       </div>
 
+      <FeaturedSticker />
+
       {/* The app's activities in their own colours, drifting past. */}
       <div className="fd-strip w-full overflow-hidden" aria-label="Votes, quizzes, Blue v Red, word clouds, ideas walls, spot it, timers, the wheel and more">
         <div className="fd-track flex gap-3 w-max" aria-hidden="true">
@@ -98,12 +106,92 @@ function FrontDoor() {
   );
 }
 
+type Featured = { id: string; title: string; description: string | null; estimated_duration_mins: number };
+
+/** The fourth sticker, and the box of featured lessons it opens. */
+function FeaturedSticker() {
+  const [open, setOpen] = useState(false);
+  const [lessons, setLessons] = useState<Featured[] | null>(null);
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    if (lessons === null) {
+      void supabase.from("lessons").select("id,title,description,estimated_duration_mins")
+        .eq("featured", true).eq("archived", false).order("updated_at", { ascending: false }).limit(5)
+        .then(({ data }) => setLessons((data ?? []) as Featured[]));
+    }
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, lessons]);
+
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="fd-door fd-featured group"
+        style={{ ["--tilt" as string]: "1deg", animationDelay: "780ms" }} aria-haspopup="dialog">
+        <span className="fd-sticker flex items-center gap-3"
+          style={{ background: BRAND.magenta, color: "#ffffff", padding: "clamp(10px,1.8vmin,16px) clamp(16px,2.6vmin,26px)" }}>
+          <span className="grid place-items-center shrink-0" aria-hidden="true"
+            style={{ width: "clamp(36px,5vmin,48px)", aspectRatio: "1", borderRadius: BLOB_RADIUS, background: "rgba(255,255,255,.92)", color: BRAND.navy }}>
+            <Star size="55%" strokeWidth={2.6} />
+          </span>
+          <span className="font-extrabold leading-none" style={{ fontFamily: '"Titan One", "Lexend", sans-serif', fontWeight: 400, fontSize: "clamp(1.1rem,2.6vmin,1.5rem)" }}>
+            Featured lessons
+          </span>
+        </span>
+      </button>
+
+      {open && (
+        <div className="fixed inset-0 z-50 grid place-items-center p-4" style={{ background: "rgba(2,24,65,.72)" }}
+          onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
+          <div role="dialog" aria-modal="true" aria-labelledby="fd-featured-title" className="fd-box w-full max-h-[86vh] overflow-y-auto"
+            style={{ maxWidth: 640, background: BRAND.cream, color: BRAND.navy, padding: "clamp(18px,3.4vmin,30px)" }}>
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <h2 id="fd-featured-title" style={{ fontFamily: '"Titan One", "Lexend", sans-serif', fontWeight: 400, fontSize: "clamp(1.5rem,4vmin,2.2rem)", lineHeight: 1 }}>
+                Featured lessons
+              </h2>
+              <button ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="Close"
+                className="grid place-items-center shrink-0 rounded-full"
+                style={{ width: 44, height: 44, background: BRAND.navy, color: BRAND.cream }}>
+                <X size={22} strokeWidth={3} />
+              </button>
+            </div>
+            {lessons === null && <p className="font-semibold">Loading…</p>}
+            {lessons !== null && lessons.length === 0 && (
+              <p className="font-semibold">No lessons are featured yet. Star up to 5 in Admin and they appear here.</p>
+            )}
+            <div className="grid gap-3">
+              {(lessons ?? []).map((l, i) => (
+                <a key={l.id} href={`/preview/${l.id}`} className="fd-door block" style={{ ["--tilt" as string]: `${i % 2 ? 0.8 : -0.8}deg` }}>
+                  <span className="fd-sticker block" style={{ background: [BRAND.blue, BRAND.orange, BRAND.magenta, BRAND.amber, BRAND.navy3][i % 5],
+                    color: i % 5 === 3 ? BRAND.navy : "#ffffff", padding: "14px 18px" }}>
+                    <span className="block font-extrabold leading-tight" style={{ fontSize: "clamp(1.05rem,2.4vmin,1.3rem)" }}>{l.title}</span>
+                    {l.description && <span className="mt-1 font-semibold opacity-90 line-clamp-2" style={{ fontSize: "0.92rem" }}>{l.description}</span>}
+                    <span className="block mt-2 font-bold uppercase" style={{ fontSize: "0.75rem", letterSpacing: ".08em", opacity: .85 }}>
+                      {l.estimated_duration_mins} min · Open the preview
+                    </span>
+                  </span>
+                </a>
+              ))}
+            </div>
+            <p className="mt-4 text-sm font-semibold opacity-75">Previews ask staff to sign in first.</p>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 const CSS = `
 .fd-sticker { border: 4px solid ${BRAND.cream}; border-radius: 24px; box-shadow: 0 0 0 1.5px ${BRAND.navy}, 7px 8px 0 1.5px ${BRAND.navy};
   transform: rotate(var(--tilt)); transition: transform .18s cubic-bezier(.3,1.6,.5,1), box-shadow .18s; }
 .fd-door:hover .fd-sticker, .fd-door:focus-visible .fd-sticker { transform: rotate(0deg) translateY(-4px) scale(1.03); box-shadow: 0 0 0 1.5px ${BRAND.navy}, 10px 12px 0 1.5px ${BRAND.navy}; }
 .fd-door:active .fd-sticker { transform: rotate(0deg) translateY(2px) scale(.98); box-shadow: 0 0 0 1.5px ${BRAND.navy}, 3px 4px 0 1.5px ${BRAND.navy}; }
 .fd-door:focus-visible { outline: none; }
+.fd-featured { background: none; border: 0; padding: 0; cursor: pointer; margin-top: calc(-1 * clamp(4px, 1.4vh, 16px)); }
+.fd-box { border: 4px solid ${BRAND.navy}; border-radius: 28px; box-shadow: 8px 10px 0 ${BRAND.navy}; }
 .fd-door:focus-visible .fd-sticker { outline: 4px solid ${BRAND.bulb}; outline-offset: 4px; }
 .fd-doors { grid-template-columns: 1fr; max-width: 520px !important; }
 .fd-doors .fd-sticker { height: 100%; }
@@ -113,6 +201,7 @@ const CSS = `
   .fd-logo { animation: fd-slap .7s cubic-bezier(.35,.5,.4,1) both; }
   .fd-line { animation: fd-rise .5s .25s cubic-bezier(.2,.8,.2,1) both; }
   .fd-door { animation: fd-pop .55s cubic-bezier(.3,1.5,.5,1) both; }
+  .fd-box { animation: fd-pop .35s cubic-bezier(.3,1.5,.5,1) both; }
   .fd-strip { animation: fd-rise .5s .8s ease-out both; }
   .fd-track { animation: fd-drift 38s linear infinite; }
   .fd-strip:hover .fd-track { animation-play-state: paused; }
