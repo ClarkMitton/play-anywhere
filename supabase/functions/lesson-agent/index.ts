@@ -7,6 +7,12 @@
 //   chat      the planning conversation. Plain text back, with a screen map.
 //   build     the agreed plan in, lesson JSON out. Validated in full on the
 //             client by sessionSchema.ts, like generate-session.
+//   outline   Create, call 1: a topic in; a title, three aims, flags and one
+//             line per session shape out. Fast model.
+//   create    Create, call 2: topic, aims and a chosen shape in; the whole
+//             session in that shape's fixed order out, each swap step with its
+//             alternative ready (_shared/sessionShapes.ts). Checked on the
+//             client by src/lib/shapedSession.ts.
 //
 // Every call records its token usage in usage_events (event_type
 // "lesson_agent"), and the reply carries today's running totals so the page
@@ -30,11 +36,17 @@ import {
 import {
   buildSystemPrompt,
   chatSystemPrompt,
+  createSystemPrompt,
+  createUserMessage,
   DESCRIBE_PROMPT,
+  outlineSystemPrompt,
+  outlineUserMessage,
   reviewSystemPrompt,
   type ChatMessage,
+  type CreateInput,
   type Resource,
 } from "./prompt.ts";
+import { LENGTHS, planSession, SHAPES, type SessionLength, type ShapeId, type TopicFlags } from "../_shared/sessionShapes.ts";
 
 const EVENT = "lesson_agent";
 const DAILY_CALLS = 400;
@@ -191,6 +203,40 @@ function shapeIssues(data: unknown): string[] {
   return issues;
 }
 
+const clip = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+/** What staff typed on the Create page, checked. Null when it cannot be used. */
+// deno-lint-ignore no-explicit-any
+function cleanCreateInput(raw: any): CreateInput | null {
+  const topic = clip(raw?.topic, 300);
+  const length = Number(raw?.length);
+  if (topic.length < 3 || !LENGTHS.includes(length as SessionLength)) return null;
+  return { topic, level: clip(raw?.level, 40), length, printed: raw?.printed === true, notes: clip(raw?.notes, 600) || undefined };
+}
+
+const LOW_READING = /pre-?entry|entry/i;
+
+/** The outline reply, whatever the fast model sent, in one known shape. */
+// deno-lint-ignore no-explicit-any
+function cleanOutline(d: any) {
+  const aims = (Array.isArray(d?.aims) ? d.aims : []).map((a: unknown) => clip(a, 200)).filter(Boolean).slice(0, 3);
+  const fits = ["good", "ok", "not_recommended"];
+  const shapes = Object.fromEntries(
+    (Object.keys(SHAPES) as ShapeId[]).map((id) => {
+      const s = d?.shapes?.[id];
+      return [id, { line: clip(s?.line, 200) || SHAPES[id].line, fit: fits.includes(s?.fit) ? s.fit : "ok", why: clip(s?.why, 160) }];
+    }),
+  );
+  const f = d?.flags ?? {};
+  return {
+    title: clip(d?.title, 120),
+    aims,
+    video_search: clip(d?.video_search, 120),
+    flags: { sensitive: f.sensitive === true, safety_critical: f.safety_critical === true, opinion: f.opinion === true, nothing_to_argue: f.nothing_to_argue === true },
+    shapes,
+  };
+}
+
 // deno-lint-ignore no-explicit-any
 function cleanResources(raw: any): Resource[] {
   if (!Array.isArray(raw)) return [];
@@ -282,7 +328,7 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
     let result: Record<string, any>;
     let usage: Usage;
     const chosen = typeof body?.model === "string" && MODEL_ID.test(body.model) ? body.model : null;
-    let model = chosen ?? (mode === "build" ? BUILD_MODEL : MODEL);
+    let model = chosen ?? (mode === "build" || mode === "create" ? BUILD_MODEL : MODEL);
 
     if (mode === "describe") {
       model = DESCRIBE_MODEL;
@@ -450,6 +496,104 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
         return json({ ok: false, error: "The build was not usable. Try Build again.", issues }, 422);
       }
       result = { data };
+    } else if (mode === "outline") {
+      model = DESCRIBE_MODEL;
+      const input = cleanCreateInput(body?.input);
+      if (!input) return json({ ok: false, error: "Say what the session is about, and pick a length." }, 400);
+      usage = { prompt_tokens: 0, completion_tokens: 0 };
+      let outline: ReturnType<typeof cleanOutline> | null = null;
+      for (let attempt = 0; attempt < 2 && !outline; attempt++) {
+        const reply = await callModel(apiKey, {
+          model,
+          temperature: attempt ? 0 : 0.3,
+          response_format: { type: "json_object" },
+          messages: [{ role: "system", content: outlineSystemPrompt() }, { role: "user", content: outlineUserMessage(input) }],
+        });
+        usage.prompt_tokens += reply.usage.prompt_tokens;
+        usage.completion_tokens += reply.usage.completion_tokens;
+        const cleaned = cleanOutline(parseLoosely(reply.text));
+        if (cleaned.title && cleaned.aims.length === 3) outline = cleaned;
+      }
+      if (!outline) throw new Error("The outline did not come back in a usable form. Try again.");
+      result = { outline };
+    } else if (mode === "create") {
+      const input = cleanCreateInput(body?.input);
+      const shape = String(body?.shape ?? "") as ShapeId;
+      const aims = (Array.isArray(body?.aims) ? body.aims : []).map((a: unknown) => clip(a, 200)).filter(Boolean).slice(0, 3);
+      if (!input || !SHAPES[shape] || aims.length !== 3) return json({ ok: false, error: "The topic, length, shape or aims are missing." }, 400);
+      const given = body?.flags ?? {};
+      const flags: TopicFlags = {
+        sensitive: given.sensitive === true,
+        safetyCritical: given.safety_critical === true,
+        opinion: given.opinion === true,
+        nothingToArgue: given.nothing_to_argue === true,
+        printed: input.printed,
+        lowReading: LOW_READING.test(input.level),
+      };
+      // One clip search before writing, so the model only ever picks from real
+      // clips with transcripts. Nothing found (or search off) changes E1's form.
+      const query = clip(body?.video_search, 120);
+      let found: FoundVideo[] = [];
+      let videoNote = "Video search was not used for this session.";
+      if (body?.videos !== false && query) {
+        emit?.({ type: "activity", text: `Looking for a clip: "${query}"` });
+        const searched = await findVideos(query).catch((e) => ({ videos: [] as FoundVideo[], note: `The search failed: ${e instanceof Error ? e.message : "unknown error"}` }));
+        found = searched.videos;
+        videoNote = searched.note;
+        emit?.({ type: "activity", text: searched.note });
+      }
+      if (!found.length) flags.noVideo = true;
+      const steps = planSession(shape, input.length as SessionLength, flags);
+      const system = createSystemPrompt(shape, steps, flags);
+      const user = createUserMessage(input, aims, found.length ? videosForModel({ videos: found, note: videoNote }) : "None. Use the NO VIDEO form for E1 and write no youtube anywhere.");
+      let written = "";
+      let made = 0;
+      const onDelta = emit
+        ? (piece: string) => {
+          written += piece;
+          const now = (written.match(/"step"\s*:/g) ?? []).length;
+          if (now > made) {
+            made = now;
+            emit({ type: "progress", steps: made });
+          }
+        }
+        : undefined;
+      let reply = await callModel(apiKey, {
+        model,
+        temperature: 0.4,
+        response_format: { type: "json_object" },
+        messages: [{ role: "system", content: system }, { role: "user", content: user }],
+      }, onDelta);
+      usage = { ...reply.usage };
+      let data = parseLoosely(reply.text);
+      let issues = data ? shapeIssues(data) : ["the reply could not be read as JSON"];
+      if (issues.length && !emit) {
+        reply = await callModel(apiKey, {
+          model,
+          temperature: 0.2,
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: system },
+            { role: "user", content: `${user}\n\nYour previous answer was rejected:\n${issues.map((i) => `- ${i}`).join("\n")}\nReturn the complete JSON again.` },
+          ],
+        });
+        usage.prompt_tokens += reply.usage.prompt_tokens;
+        usage.completion_tokens += reply.usage.completion_tokens;
+        data = parseLoosely(reply.text);
+        issues = data ? shapeIssues(data) : ["the reply could not be read as JSON"];
+      }
+      if (!data || issues.length) {
+        await recordUsage(supabase, ip, { mode, model, outcome: "failed", ...usage, ms: Date.now() - started }, EVENT);
+        return json({ ok: false, error: "The session was not usable. Try again.", issues }, 422);
+      }
+      // The plan and the clips go back with the session, so the page (and the
+      // shapes test) can check the result against exactly what was asked.
+      result = {
+        data,
+        plan: steps,
+        flags,
+        videos: found.map(({ url, title, channel, seconds }) => ({ url, title, channel, seconds })),
+      };
     } else if (mode === "check_photo") {
       // The cheapest picture model looks at a stock photo before it goes in a lesson.
       model = DESCRIBE_MODEL;

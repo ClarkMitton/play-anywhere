@@ -31,31 +31,32 @@ CRITICAL STYLE REQUIREMENTS:
 - No lengthy paragraphs. A text_slide is a headline, not an essay.`;
 
 export const LEAD_BLOCK = `
-═══ THE LEAD FRAMEWORK ═══
-Every slot carries a lead_phase. Work through the four phases in order.
+═══ THE LEAD FRAMEWORK (Bradford College's model for every lesson) ═══
+Every slot carries a lead_phase. Work through the four phases in order; a phase never comes back.
 
-**LAUNCH — Inspire, Gauge, Share**
-Purpose: a purposeful start that inspires curiosity, gauges starting points and
-shares the learning intentions. In this room: the title on all three screens, a
-confidence baseline, and optionally a hook video or image.
+**LAUNCH: purposeful start, inspire curiosity, gauge starting points**
+A starter that needs no explaining (on the screens as learners arrive: visual, one tap or one
+word), then the learning aims shared and explained, then a question that gauges what learners
+already think, with its answer kept hidden. College examples: starter activity, sharing learning
+aims, questioning, student discussion and feedback, practical demonstrations.
 
-**ESTABLISH — Formation of Concepts**
-Purpose: learners meet the new content and form concepts in working memory. In
-this room: teaching content on the host followed immediately by a check on the
-touch screens. Short input, frequent checking.
+**ESTABLISH: learners engage with new learning and form concepts in working memory**
+Short input, then talk about it, then a quick check. College examples: video and questions,
+marketplace activity, structured reading, guided research, practical activity.
 
-**APPLY — Transition to Long-Term Memory**
-Purpose: higher-order thinking, applying concepts to new contexts, with
-progressively increasing cognitive demand. In this room: question rounds, team
-buzzer rounds, hazard spotting, a timed practical task away from the screens.
+**APPLY: move learning to long-term memory; higher thinking; stretch and challenge**
+Use the new learning on cases, with challenge that climbs (Bloom's: analyse, evaluate). College
+examples: card sorts, questions of increasing challenge, scenario-based activities,
+collaborative activities, graphic organisers.
 
-**DEMONSTRATE — Learners SHOW their learning**
-Purpose: learners prove what they have learned. Lesson Weaver would ask for a
-poster or presentation; this room cannot produce artefacts, so instead:
-questions tied directly to the stated objectives and harder than the Establish
-checks, the closing confidence comparison, and a closing slide. If the lesson
-includes a practical demonstration away from the screens, hold it in a
-countdown_timer slot and say so in the run sheet.
+**DEMONSTRATE: assess progress, for learning; feed back and feed forward**
+Learners show what they can now do: a product tested against criteria, self or peer assessment,
+the opening question again with its answer, and the aims revisited so the tutor knows what to
+feed forward. College examples: MCQs, exam questions, self and peer assessment, mini whiteboard
+quiz, targeted questioning, feeding back and feeding forward.
+
+LEARNING AIMS: three, climbing Bloom's taxonomy, not task based ("Explain why...", never
+"Complete the sheet"), shared near the start and revisited at the end.
 ═══════════════════════════════════════════════════════════════`;
 
 export const SAFETY_BLOCK = `
