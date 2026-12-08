@@ -7,12 +7,15 @@
 //
 // Public on purpose (no PIN), so the link on a lesson card just works. It runs
 // a private throwaway session, exactly as Admin Test Mode does, so nothing here
-// can touch a real class.
+// can touch a real class. Someone who is not signed in (a tutor sent the card)
+// is signed in anonymously and made a card viewer of this lesson first
+// (CardDoor, docs/sql/phase2/13-card-preview.sql): that lets them start and
+// drive a PREVIEW of this lesson only, never a live class.
 
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { startSession } from "@/lib/account";
+import { db, startSession } from "@/lib/account";
 import { RequireAccess } from "@/components/RequireAccess";
 import { Button } from "@/components/ui/button";
 import type { PlanLesson, PlanSlot } from "@/lib/planExport";
@@ -33,11 +36,43 @@ export const Route = createFileRoute("/preview/$lessonId")({
     { name: "twitter:card", content: "summary" },
   ] }),
   component: () => (
-    <RequireAccess role="staff" allowFileRunner>
-      <PreviewPage />
-    </RequireAccess>
+    <CardDoor>
+      <RequireAccess role="staff" allowFileRunner>
+        <PreviewPage />
+      </RequireAccess>
+    </CardDoor>
   ),
 });
+
+/**
+ * Lets anyone with the link preview the lesson. Signs the browser in
+ * anonymously when nobody is signed in, then records it as a card viewer of
+ * this lesson. If anonymous sign-ins are off (or the SQL is not run yet) it
+ * simply carries on, and RequireAccess asks for a sign-in as before.
+ */
+function CardDoor({ children }: { children: React.ReactNode }) {
+  const { lessonId } = Route.useParams();
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (!data.session) await supabase.auth.signInAnonymously();
+        const { data: now } = await supabase.auth.getSession();
+        if (now.session) await db().rpc("card_open", { p_lesson: lessonId });
+      } catch {
+        /* carry on: RequireAccess decides */
+      }
+      if (!cancelled) setReady(true);
+    })();
+    return () => { cancelled = true; };
+  }, [lessonId]);
+  if (!ready) {
+    return <div className="min-h-screen bg-immersive bg-grid grid place-items-center text-2xl font-bold">Opening the preview…</div>;
+  }
+  return <>{children}</>;
+}
 
 type PreviewSession = { id: string; screen1_code: string; screen2_code: string };
 
