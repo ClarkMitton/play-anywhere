@@ -168,11 +168,39 @@ at before you teach it".
 | 4 | **Every wrong answer is a real mistake** learners at this level make | adds the bottom numbers | misreads the scale | "babies sleep best on their front" | No: the outline gives three mistakes and the AI is told to use them |
 | 5 | **The starter uses the topic itself**, in the mode's feel | closest guess | mystery object | a real case | "Name one" (was "One word") is off the method menu and asks for a thing from the topic |
 | 6 | **Learner screens never just repeat the big screen** with nothing to do | "Which aim are you least sure about?" | | | Yes |
-| 7 | **Photos earn their place:** 3 to 6, on the big screen; on learner screens only when the task is on the photo | | | | Yes; photos elsewhere are taken off automatically |
+| 7 | **Photos earn their place**, on the big screen; on learner screens only when the task is on the photo. How many depends on the level (below) | | | | Yes; photos elsewhere are taken off automatically |
 | 8 | **What is said matches what is shown** | "line 3" needs numbered lines | | "score out of 5" needs 5 criteria | Yes, for "line N", "out of N" and D1 against D2 |
 
 The outline (call 1) now also returns the **setting** and three **mistakes**;
 staff can change both on the mode screen before building.
+
+**Photos by level** (8 December 2026, after "Anglo-Saxons at the Museum", an
+Entry 2 session, came out with one photo). `PHOTOS_BY_BAND` in
+`sessionShapes.ts`:
+
+| Level | Photos | Why |
+|---|---|---|
+| Pre-Entry | A photo on nearly every big-screen slide (at least 8 in 10), up to 12 | Nobody has to read to take part; one picture per thing taught |
+| Entry 1 | Most slides (at least 6 in 10), up to 10 | Picture-led, everything read aloud |
+| Entry 2 and 3 | 4 to 8 | Real Entry lessons are about a third picture slides |
+| Level 1 to 3 | 3 to 6 | As before |
+
+Below Level 1 the teaching and task slides use split or question layouts, which
+can show a photo. A short list slide (four points or fewer) that asks for a
+photo is made a split instead of losing it.
+
+**Searching.** The three libraries are asked at once and the results ranked
+together. Stock libraries match every word, so a long description often finds
+nothing ("Anglo-Saxon museum display UK": none; "Anglo-Saxon": twenty). Each
+photo now tries shorter words in turn (`searchLadder` in `photoRank.ts`):
+the words as asked, then the first four, then the first two. "UK" is added
+only for people and places. Up to six photos are judged per step before it
+gives up.
+
+**On the Create page** a step waiting for its photo says "Finding a photo…",
+one that found none says "No photo found" with Try again, and a found one has
+Try another photo, which skips every photo already looked at. What was searched
+for, and what came back, is kept in `ai_notes.create.photos`.
 
 **Photos.** Found as soon as the session is drawn (and again after a swap), so
 they are on the clock before saving. Each one is judged from the library's

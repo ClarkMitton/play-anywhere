@@ -43,3 +43,35 @@ export function rankPhotos(candidates: PhotoCandidate[], wanted: string): PhotoC
     .map((x) => x.c);
 }
 
+
+// Places, people and services look different in the UK, so "UK" helps there.
+// An object, an animal or a museum piece is the same anywhere, and adding
+// "UK" only narrows the search (Anglo-Saxons, 8 Dec 2026: "Anglo-Saxon museum
+// display UK" found nothing in Openverse; "Anglo-Saxon" found twenty).
+const PEOPLE_OR_PLACE =
+  /\b(people|person|man|woman|men|women|child|children|baby|family|worker|staff|team|student|learner|teacher|tutor|nurse|doctor|carer|chef|cook|builder|stylist|client|customer|patient|receptionist|manager|apprentice|street|road|shop|supermarket|high street|house|home|flat|kitchen|office|school|college|classroom|hospital|ward|surgery|gp|clinic|pharmacy|nursery|salon|workshop|site|garage|cafe|café|restaurant|bus|train|station|town|city|village|park|market|bank|post office|council|police|fire)\b/i;
+const FILLER = new Set(["a", "an", "the", "of", "and", "with", "in", "on", "at", "for", "to", "from", "by", "showing", "photo", "image", "picture", "diverse", "uk", "british", "close", "up", "closeup", "realistic"]);
+
+/**
+ * The searches to try for one photo, best first: the words as asked (with
+ * "UK" for people and places), then the same without "UK", then the first
+ * four and the first two words that carry meaning. Stock libraries match every
+ * word, so a long, exact description often finds nothing while a shorter one
+ * finds plenty; the results are still ranked against the full description.
+ */
+export function searchLadder(query: string): string[] {
+  const q = query.replace(/\s+/g, " ").trim();
+  if (!q) return [];
+  const placed = UK.test(q);
+  const key = q
+    .replace(/[^\p{L}\p{N}\s'-]/gu, " ")
+    .split(/\s+/)
+    .filter((w) => w && !FILLER.has(w.toLowerCase()));
+  const tries = [
+    !placed && PEOPLE_OR_PLACE.test(q) ? `${q} UK` : q,
+    q,
+    key.slice(0, 4).join(" "),
+    key.slice(0, 2).join(" "),
+  ];
+  return [...new Set(tries.map((t) => t.trim()).filter(Boolean))];
+}

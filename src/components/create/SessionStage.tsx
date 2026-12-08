@@ -264,6 +264,8 @@ export function SessionView({
   isAdmin,
   onSave,
   onRetry,
+  finding = false,
+  onTryPhoto,
 }: {
   reply: CreateReply;
   shape: ShapeId;
@@ -279,6 +281,10 @@ export function SessionView({
   isAdmin: boolean;
   onSave: () => void;
   onRetry: () => void;
+  /** Photos are being looked for now. */
+  finding?: boolean;
+  /** Look for another photo for this step's big screen (or try again after a miss). */
+  onTryPhoto?: (step: string) => void;
 }) {
   const [view, setView] = useState<View>("clock");
   const [bump, setBump] = useState(0);
@@ -421,6 +427,8 @@ export function SessionView({
               onChoose={(n) => choose(String(slots[i].step), n)}
               onPrev={() => go(String(slots[(i - 1 + slots.length) % slots.length].step))}
               onNext={() => go(String(slots[(i + 1) % slots.length].step))}
+              finding={finding}
+              onTryPhoto={onTryPhoto ? () => onTryPhoto(String(slots[i].step)) : undefined}
             />
           )}
         </div>
@@ -622,6 +630,8 @@ function StepCard({
   onChoose,
   onPrev,
   onNext,
+  finding = false,
+  onTryPhoto,
 }: {
   slot: Slot;
   index: number;
@@ -632,9 +642,22 @@ function StepCard({
   onChoose: (n: number) => void;
   onPrev: () => void;
   onNext: () => void;
+  finding?: boolean;
+  onTryPhoto?: () => void;
 }) {
   const list = choicesOf(slot);
   const c = list[pick] ?? list[0];
+  const big = (c.host ?? {}) as Record<string, unknown>;
+  const wants = !!String(big.image_search ?? "").trim();
+  const photo: "finding" | "missed" | "found" | null = big.image_url
+    ? wants
+      ? "found"
+      : null
+    : big.photo_missed
+      ? "missed"
+      : wants && finding
+        ? "finding"
+        : null;
   const kind = kindOf(c);
   const [, letter, colour] = PHASES.find((x) => x[0] === phase) ?? PHASES[0];
   const activity = c.activity ? activityById(String(c.activity))?.name : null;
@@ -692,11 +715,34 @@ function StepCard({
         </h2>
       </div>
       <div className="mx-auto w-full max-w-[min(100%,calc((100dvh-520px)*16/9))] min-w-[200px]">
-        <LessonThumb
-          content={c.host as ContentDef}
-          title={String(c.name ?? "")}
-          className="rounded-2xl"
-        />
+        <div className="relative">
+          <LessonThumb
+            content={c.host as ContentDef}
+            title={String(c.name ?? "")}
+            className="rounded-2xl"
+          />
+          {photo && (
+            <div className="absolute right-2 bottom-2 flex items-center gap-1.5 rounded-full bg-[#021841]/90 px-2.5 py-1 text-[11.5px] font-semibold">
+              {photo === "finding" && (
+                <span className="flex items-center gap-1.5 text-[#ffd30c]">
+                  <i className="cr-pulse inline-block h-2 w-2 rounded-full bg-[#ffd30c]" />
+                  Finding a photo…
+                </span>
+              )}
+              {photo === "missed" && <span className="text-[#ffb3c7]">No photo found</span>}
+              {photo !== "finding" && onTryPhoto && (
+                <button
+                  type="button"
+                  onClick={onTryPhoto}
+                  disabled={finding}
+                  className="rounded-full bg-[#1b4fb5] px-2 py-0.5 text-white hover:bg-[#2a63d4] disabled:opacity-50"
+                >
+                  {photo === "missed" ? "Try again" : "Try another photo"}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
       <dl className="m-0 grid gap-1.5 text-[13.5px] leading-snug">
         <div>

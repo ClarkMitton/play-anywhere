@@ -26,6 +26,7 @@ import {
   photosWanted,
   saveCreatedSession,
   type LiveEvent,
+  type PhotoLogEntry,
   type PhotoSlide,
 } from "@/lib/lessonAgent";
 import {
@@ -136,6 +137,16 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
   const [saved, setSaved] = useState<string | null>(null);
   const [photos, setPhotos] = useState<{ done: number; total: number } | null>(null);
   const findingPhotos = useRef(false);
+  // Every search made for this session, and the photos already looked at for each.
+  const [photoLog, setPhotoLog] = useState<PhotoLogEntry[]>([]);
+  const seenFor = () => {
+    const seen: Record<string, string[]> = {};
+    for (const e of photoLog) {
+      const k = e.wanted.trim().toLowerCase();
+      seen[k] = [...(seen[k] ?? []), ...(e.seen ?? [])];
+    }
+    return seen;
+  };
   const stop = useRef<AbortController | null>(null);
   useEffect(() => {
     return () => stop.current?.abort();
@@ -185,6 +196,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     if (!outline) return;
     setShape(mode);
     setPicks({});
+    setPhotoLog([]);
     setSaved(null);
     setReply(null);
     setError(null);
@@ -265,10 +277,14 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     const original = reply.data;
     const data = JSON.parse(JSON.stringify(original)) as unknown;
     setPhotos({ done: 0, total: 0 });
-    fillPhotos(chosenScreens(data, picks) as PhotoSlide[], (done, total) => setPhotos({ done, total }))
+    fillPhotos(chosenScreens(data, picks) as PhotoSlide[], (done, total) => setPhotos({ done, total }), {
+      keepMissed: true,
+      avoid: seenFor(),
+    })
       .then(
-        () => {
+        (res) => {
           findingPhotos.current = false;
+          setPhotoLog((l) => [...l, ...res.log]);
           setReply((r) => (r && r.data === original ? { ...r, data } : r));
         },
         () => {
@@ -279,6 +295,27 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     // `photos` is a dependency so that when a run ends (it goes back to null),
     // a session built again in the meantime gets its photos too.
   }, [reply, picks, stage, sample, photos]);
+
+  // "Try another photo" (or "Try again" after a miss) for one step's big
+  // screen: the same search, skipping every photo already looked at. The
+  // effect above then finds it, as for any photo still wanted.
+  const tryPhoto = (step: string) => {
+    if (!reply || photos) return;
+    const data = JSON.parse(JSON.stringify(reply.data)) as { slots?: Record<string, unknown>[] };
+    const slot = (data.slots ?? []).find((s) => s.step === step);
+    if (!slot) return;
+    const choice = choicesOf(slot)[picks[step] ?? 0] ?? choicesOf(slot)[0];
+    const wanted = String((choice?.host as PhotoSlide | undefined)?.image_search ?? "").trim().toLowerCase();
+    if (!wanted) return;
+    for (const k of ["host", "screen1", "screen2"] as const) {
+      const c = choice?.[k] as PhotoSlide | undefined;
+      if (!c || String(c.image_search ?? "").trim().toLowerCase() !== wanted) continue;
+      delete c.image_url;
+      delete c.image_credit;
+      delete c.photo_missed;
+    }
+    setReply({ ...reply, data });
+  };
 
   const check = useMemo(() => (reply ? checkWithPicks(reply, picks) : null), [reply, picks]);
   const chosen = useMemo(() => (reply ? withPicks(reply.data, picks) : null), [reply, picks]);
@@ -302,6 +339,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
         userId: who.id,
         isAdmin: who.isAdmin,
         onPhotos: (done, total) => setSaving(`Finding photos ${done} of ${total}…`),
+        photoLog,
       });
       setSaved(res.id);
       toast.success(
@@ -395,6 +433,8 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
             setSelected={setSelected}
             check={check}
             saving={saving ?? (photos ? `Finding photos${photos.total ? ` ${photos.done} of ${photos.total}` : ""}…` : null)}
+            finding={!!photos}
+            onTryPhoto={sample ? undefined : tryPhoto}
             saved={saved}
             isAdmin={who.isAdmin}
             onSave={save}

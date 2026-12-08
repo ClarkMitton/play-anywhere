@@ -13,6 +13,7 @@ import type { CreateReply, CreateRequest, SessionOutline } from "./shapedSession
 // The checks have no database import, so scripts can use them too.
 export { fixRoomRules, validateAgentBuild, type AgentDraft } from "./agentValidate";
 import { fetchImage, pickPhoto, rankPhotos, searchPhotos } from "./fetchImage";
+import { searchLadder } from "./photoRank";
 
 export type AgentResource = {
   id: string;
@@ -411,13 +412,25 @@ export async function fillStockPhotos(
 }
 
 /** A screen that may ask for a photo. */
-export type PhotoSlide = { type?: string; title?: string; image_url?: string; image_search?: string; image_credit?: string };
+export type PhotoSlide = {
+  type?: string;
+  title?: string;
+  image_url?: string;
+  image_search?: string;
+  image_credit?: string;
+  /** Searched for and not found (Create keeps the request so the step can say so). */
+  photo_missed?: boolean;
+};
 
-/** The screens that still ask for a photo (designed slides and whiteboards with image_search). */
+/** The screens that still ask for a photo (designed slides and whiteboards with image_search, not already missed). */
 export function photosWanted(screens: (PhotoSlide | null | undefined)[]): PhotoSlide[] {
   return screens.filter(
     (c): c is PhotoSlide =>
-      !!c && (c.type === "designed_slide" || c.type === "whiteboard") && !c.image_url && !!c.image_search?.trim(),
+      !!c &&
+      (c.type === "designed_slide" || c.type === "whiteboard") &&
+      !c.image_url &&
+      !c.photo_missed &&
+      !!c.image_search?.trim(),
   );
 }
 
@@ -430,8 +443,18 @@ export function photosWanted(screens: (PhotoSlide | null | undefined)[]): PhotoS
 export async function fillPhotos(
   screens: (PhotoSlide | null | undefined)[],
   onProgress?: (done: number, total: number) => void,
-): Promise<{ found: number; missed: string[]; rejected: number; drawn: number }> {
+  opts: {
+    /**
+     * Create: leave a photo that was not found asking (marked photo_missed)
+     * instead of dropping it, and keep image_search beside a found one.
+     */
+    keepMissed?: boolean;
+    /** Per search (lower case): photos already looked at, as "source:id", to skip. */
+    avoid?: Record<string, string[]>;
+  } = {},
+): Promise<{ found: number; missed: string[]; rejected: number; drawn: number; log: PhotoLogEntry[] }> {
   type Slide = PhotoSlide;
+  const log: PhotoLogEntry[] = [];
   const wanted = new Map<string, Slide[]>();
   for (const c of photosWanted(screens)) {
     const key = c.image_search!.trim().toLowerCase();
@@ -452,53 +475,88 @@ export async function fillPhotos(
       }
       if (drawing.ok) drawn++;
       else missed.push(query);
+      log.push({ wanted: query, searches: [], status: drawing.ok ? "drawn" : "missed" });
       onProgress?.(++done, wanted.size);
       continue;
     }
-    // We are in the UK: ask for UK pictures unless the search already says where.
-    const where = /\b(uk|british|britain|england|english|bradford|yorkshire|london)\b/i.test(query) ? query : `${query} UK`;
-    // One search across the three libraries, ordered by each photo's own
-    // description. Whiteboards cannot show a credit line, so they skip the
-    // Openverse pictures that need one.
+    // Search the three libraries at once (fetch-image), trying shorter words
+    // when the exact description finds nothing suitable (photoRank.ts
+    // searchLadder). Results are always ranked against the full description.
+    // Whiteboards cannot show a credit line, so they skip Openverse pictures.
     const busy = (e: string) => /too many|wait a minute|429/i.test(e);
-    let hits = await searchPhotos(where);
-    if (!hits.ok && busy(hits.error)) {
-      await new Promise((r) => setTimeout(r, 15_000));
-      hits = await searchPhotos(where);
-    }
-    const ranked = hits.ok ? rankPhotos(hits.candidates.filter((c) => !board || !c.credit), query) : [];
-    // The best four, each looked at from the library's small copy first; only
-    // one that suits is stored. One the library serves too big is skipped.
+    const original = slides[0].image_search?.trim() ?? query;
+    const entry: PhotoLogEntry = { wanted: original, searches: [], status: "missed" };
+    const avoid = new Set(opts.avoid?.[query] ?? []);
     let res: { ok: true; url: string; credit?: string } | { ok: false; error: string } = { ok: false, error: "nothing found" };
-    for (const c of ranked.slice(0, 4)) {
-      const verdict = c.thumb ? await checkPhoto(c.thumb, query) : { suitable: true };
-      if (!verdict.suitable) {
-        rejected++;
-        continue;
-      }
-      let next = await pickPhoto(c);
-      if (!next.ok && busy(next.error)) {
+    let checks = 0;
+    for (const words of searchLadder(original)) {
+      if (res.ok || checks >= 6) break;
+      let hits = await searchPhotos(words);
+      if (!hits.ok && busy(hits.error)) {
         await new Promise((r) => setTimeout(r, 15_000));
-        next = await pickPhoto(c);
+        hits = await searchPhotos(words);
       }
-      if (!next.ok) continue;
-      res = next;
-      break;
+      const ranked = hits.ok
+        ? rankPhotos(hits.candidates.filter((c) => (!board || !c.credit) && !avoid.has(`${c.source}:${c.id}`)), original)
+        : [];
+      entry.searches.push({ words, results: ranked.length });
+      // The best few, each judged from the library's small copy before
+      // anything is stored. One the library serves too big is skipped.
+      for (const c of ranked.slice(0, 3)) {
+        if (checks >= 6) break;
+        checks++;
+        avoid.add(`${c.source}:${c.id}`);
+        const verdict = c.thumb ? await checkPhoto(c.thumb, original) : { suitable: true };
+        if (!verdict.suitable) {
+          rejected++;
+          continue;
+        }
+        let next = await pickPhoto(c);
+        if (!next.ok && busy(next.error)) {
+          await new Promise((r) => setTimeout(r, 15_000));
+          next = await pickPhoto(c);
+        }
+        if (!next.ok) continue;
+        res = next;
+        entry.status = "found";
+        entry.from = `${c.source}:${c.id}`;
+        break;
+      }
     }
+    entry.seen = [...avoid];
+    log.push(entry);
     for (const s of slides) {
       if (res.ok) {
         s.image_url = res.url;
         if (res.credit) s.image_credit = res.credit;
         else delete s.image_credit;
+        // Create keeps what was asked for, so "Try another photo" can search again.
+        if (!opts.keepMissed) delete s.image_search;
+        delete s.photo_missed;
+      } else if (opts.keepMissed) {
+        // Kept, so the step can say so and offer to try again.
+        s.photo_missed = true;
+      } else {
+        delete s.image_search;
       }
-      delete s.image_search;
     }
     if (res.ok) found++;
     else missed.push(query);
     onProgress?.(++done, wanted.size);
   }
-  return { found, missed, rejected, drawn };
+  return { found, missed, rejected, drawn, log };
 }
+
+/** What happened to one photo: kept with the session so a miss can be understood. */
+export type PhotoLogEntry = {
+  wanted: string;
+  searches: { words: string; results: number }[];
+  status: "found" | "missed" | "drawn";
+  /** The library and id of the photo used. */
+  from?: string;
+  /** Every photo looked at, so "Try another photo" does not show the same one. */
+  seen?: string[];
+};
 
 export async function saveAgentLesson(draft: AgentDraft, delivery: "room" | "tablet" | "both" = "room"): Promise<string> {
   const { session } = draft;
@@ -564,13 +622,28 @@ export async function saveCreatedSession(opts: {
   userId: string;
   isAdmin: boolean;
   onPhotos?: (done: number, total: number) => void;
+  /** What the Create page already searched for (kept in ai_notes.create.photos). */
+  photoLog?: PhotoLogEntry[];
 }): Promise<{ id: string; photos: { found: number; missed: string[] } }> {
   const { draft } = opts;
   const session = draft.session;
   let photos = { found: 0, missed: [] as string[] };
+  // A photo the page already looked for and did not find is not searched for
+  // again here (the tutor has seen "No photo found"); the slide goes without.
+  const missedAlready = new Set((opts.photoLog ?? []).filter((e) => e.status === "missed").map((e) => e.wanted.trim().toLowerCase()));
+  for (const slot of session.slots)
+    for (const k of ["host", "screen1", "screen2"] as const) {
+      const c = slot[k] as unknown as PhotoSlide;
+      if (c?.image_search && !c.image_url && missedAlready.has(c.image_search.trim().toLowerCase())) delete c.image_search;
+    }
+  let log: PhotoLogEntry[] = [...(opts.photoLog ?? [])];
   try {
-    const res = await fillStockPhotos(session, opts.onPhotos);
+    const res = await fillPhotos(
+      session.slots.flatMap((slot) => (["host", "screen1", "screen2"] as const).map((k) => slot[k] as unknown as PhotoSlide)),
+      opts.onPhotos,
+    );
     photos = { found: res.found, missed: res.missed };
+    log = [...log, ...res.log];
   } catch {
     // No photos is not a reason to lose the session.
   }
@@ -598,6 +671,8 @@ export async function saveCreatedSession(opts: {
         steps: (opts.chosen.slots ?? []).map((s) => ({ step: s.step, activity: s.activity ?? null, kind: s.kind ?? null })),
         alternatives,
         printables_wanted: opts.printables,
+        // What was searched for and what was found, so a missing photo can be understood.
+        photos: log.map(({ wanted, searches, status, from }) => ({ wanted, searches, status, from })),
       },
     },
   };

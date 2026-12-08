@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rankPhotos, type PhotoCandidate } from "./photoRank";
+import { rankPhotos, searchLadder, type PhotoCandidate } from "./photoRank";
 
 const c = (source: PhotoCandidate["source"], id: string, alt: string, credit?: string): PhotoCandidate =>
   ({ source, id, alt, thumb: "x", width: 1, height: 1, ...(credit ? { credit } : {}) });
@@ -28,4 +28,20 @@ test("on a tie, photos that need no credit come before Openverse", () => {
 test("a photo with no description goes after one that matches", () => {
   const r = rankPhotos([c("pexels", "1", ""), c("pexels", "2", "kitchen chef")], "chef in a kitchen");
   assert.equal(r[0].id, "2");
+});
+
+test("photo searches get shorter when the exact words find nothing, and UK is added only for people and places", () => {
+  assert.deepEqual(searchLadder("Anglo-Saxon museum display case close up"), [
+    "Anglo-Saxon museum display case close up",
+    "Anglo-Saxon museum display case",
+    "Anglo-Saxon museum",
+  ]);
+  assert.deepEqual(searchLadder("chef washing hands in a cafe kitchen"), [
+    "chef washing hands in a cafe kitchen UK",
+    "chef washing hands in a cafe kitchen",
+    "chef washing hands cafe",
+    "chef washing",
+  ]);
+  assert.equal(searchLadder("NHS ward nurse")[0], "NHS ward nurse");
+  assert.deepEqual(searchLadder("soap"), ["soap"]);
 });

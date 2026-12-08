@@ -11,7 +11,8 @@ import { contentSchema } from "./sessionSchema";
 import {
   kindOf,
   LOOK_CLOSELY,
-  PHOTOS,
+  bandFor,
+  photoRange,
   PICTURE_LAYOUTS,
   planSession,
   PRACTICE_CAP,
@@ -246,7 +247,12 @@ export function tidyCreated(raw: unknown): { data: Raw; fixes: string[] } {
       for (const k of SCREENS) {
         const c = holder[k];
         if (!c || !hasPhoto(c)) continue;
-        if (c.type === "designed_slide" && !PICTURE_LAYOUTS.includes(String(c.layout ?? ""))) {
+        const fewPoints = !Array.isArray(c.points) || c.points.length <= 4;
+        if (c.type === "designed_slide" && ["steps", "statement"].includes(String(c.layout)) && fewPoints && (k === "host" || onLearners)) {
+          // A split shows the same points beside the photo, so keep the photo.
+          if (k !== "screen2") fixes.push(`${where} ${k}: ${c.layout} slide made a split, so its photo shows`);
+          c.layout = "split";
+        } else if (c.type === "designed_slide" && !PICTURE_LAYOUTS.includes(String(c.layout ?? ""))) {
           dropPhoto(c);
           if (k !== "screen2") fixes.push(`${where} ${k}: photo dropped from a ${c.layout ?? "plain"} slide, which cannot show one`);
         } else if (k !== "host" && !onLearners) {
@@ -551,10 +557,13 @@ export function checkShapedSession(
   // Rule 1 and 7: the aims slide carries the setting's photo.
   if (at("L2") && !hasPhoto(at("L2")?.host)) problems.push("L2: no photo of the real setting on the aims slide (rules 1 and 7)");
   // Rule 7: three to six photos on the big screen.
+  // How many depends on the learners: Pre-Entry wants a photo on nearly every slide.
   const photos = new Set(slots.map((s) => s.host).filter(hasPhoto).map((h) => norm(h!.image_url ?? h!.image_search)));
-  if (photos.size < PHOTOS.min)
-    problems.push(`only ${photos.size} photo${photos.size === 1 ? "" : "s"} on the big screen; a session has ${PHOTOS.min} to ${PHOTOS.max} (rule 7)`);
-  if (photos.size > PHOTOS.max) problems.push(`${photos.size} photos; at most ${PHOTOS.max}, each one what its slide is about (rule 7)`);
+  const designed = slots.filter((s) => s.host?.type === "designed_slide" && s.step !== "BREAK").length;
+  const range = photoRange(flags.level || flags.lowReading ? bandFor(flags) : "l1", designed);
+  if (photos.size < range.min)
+    problems.push(`only ${photos.size} photo${photos.size === 1 ? "" : "s"} on the big screen; for these learners, at least ${range.min} (rule 7)`);
+  if (photos.size > range.max) problems.push(`${photos.size} photos; at most ${range.max}, each one what its slide is about (rule 7)`);
   // Rule 2: something real is shown before the key ideas are explained.
   const beforeWords = ["L1", "L3", "E1", "E2", "E3"];
   const shown = slots.some(

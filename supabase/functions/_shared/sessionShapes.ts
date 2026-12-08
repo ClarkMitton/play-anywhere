@@ -110,8 +110,30 @@ const FIXED: Record<string, StepForm> = {
 // src/lib/shapedSession.ts use the same numbers; docs/lessons/SHAPES.md
 // explains them.
 
-/** Photos in a session (rule 7): the cover's and the others, on the big screen. */
+/** Photos in a session (rule 7) at Level 1 and above: the aims slide's and the others, on the big screen. */
 export const PHOTOS = { min: 3, max: 6 } as const;
+
+/**
+ * Photos by level (rule 7; Clark, 8 Dec 2026, after "Anglo-Saxons at the
+ * Museum" came out with one photo). Pre-Entry: every screen is a picture with
+ * one to three words, and real Pre-Entry and Entry lessons are a third
+ * picture slides (docs/lessons/ACTIVITY-MAP.md). "share" is the part of the
+ * big screen's designed slides that carry a photo; the least is the larger of
+ * that and "min".
+ */
+export const PHOTOS_BY_BAND: Record<Band, { share: number; min: number; max: number; say: string }> = {
+  pre: { share: 0.8, min: 5, max: 12, say: "a photo on nearly every big-screen slide (all but one or two), one for each thing taught" },
+  e1: { share: 0.6, min: 5, max: 10, say: "a photo on most big-screen slides, one for each thing taught where you can" },
+  e23: { share: 0.35, min: 4, max: 8, say: "4 to 8 photos" },
+  l1: { share: 0, min: PHOTOS.min, max: PHOTOS.max, say: `${PHOTOS.min} to ${PHOTOS.max} photos` },
+  l23: { share: 0, min: PHOTOS.min, max: PHOTOS.max, say: `${PHOTOS.min} to ${PHOTOS.max} photos` },
+};
+
+/** The fewest and most photos for this band, given how many designed slides the big screen has. */
+export function photoRange(band: Band, designedSlides: number): { min: number; max: number } {
+  const p = PHOTOS_BY_BAND[band];
+  return { min: Math.min(p.max, Math.max(p.min, Math.round(p.share * designedSlides))), max: p.max };
+}
 /** Layouts that show a photo (components/DesignedSlide.tsx); any other drops it. */
 export const PICTURE_LAYOUTS = ["cover", "split", "question"];
 /** Activities whose task is on the photo, so it goes on the learner screens too (rule 7). */
@@ -123,7 +145,7 @@ export const SHOWS_IT = ["watch_with_task", "tutor_demo", "demo_hook", "have_a_g
 /** Practice items asked for at most, however long the step (rule 3). */
 export const PRACTICE_CAP = 12;
 
-export const SESSION_RULES = `
+export const SESSION_RULES = (band: Band = "l1") => `
 ═══ EIGHT RULES FOR EVERY SESSION, WHATEVER THE SUBJECT ═══
 1. ONE REAL SETTING. The session happens in the SETTING given with the topic: where these learners
    will really use this. The L2 photo, the example or case at E1, the main task at A1 and the thing
@@ -150,10 +172,13 @@ export const SESSION_RULES = `
    a case from the topic. Never a mood or feelings question unless feelings are the topic.
 6. LEARNER SCREENS NEVER COPY THE BIG SCREEN. A learner designed_slide has its own job in "text"
    (what to say, decide, find or write); never the big screen's slide repeated unchanged.
-7. PHOTOS EARN THEIR PLACE. ${PHOTOS.min} to ${PHOTOS.max} image_search photos in the session, counting L2's, on the big screen
-   (host), and only on ${PICTURE_LAYOUTS.join(", ")} layouts (or a whiteboard). Each photo is what the slide is about:
+7. PHOTOS EARN THEIR PLACE. ${PHOTOS_BY_BAND[band].say} (image_search), counting L2's, on the big screen
+   (host), and only on ${PICTURE_LAYOUTS.join(", ")} layouts (or a whiteboard)${["pre", "e1", "e23"].includes(band) ? `, so at this
+   level E1, E3 and the task slides use split or question layouts` : ""}. Each photo is what the slide is about:
    the setting, the real object, the case. If nobody would miss it, leave it out. A photo goes on the
    learner screens too ONLY in an activity whose task is on the photo: ${LOOK_CLOSELY.join(", ")}.
+   Search words: two to five plain words naming the thing itself ("Anglo-Saxon helmet", "chef washing
+   hands", "micrometer"), never a long description: the libraries match every word.
 8. WHAT IS SAID MATCHES WHAT IS SHOWN. Anything a slide, a learner screen or the tutor note refers to
    is there: "line 3" needs the working as numbered points; "score out of 5" needs exactly 5
    criteria; peer scoring at D2 uses the same criteria as the task at D1.
@@ -397,5 +422,5 @@ ${planForPrompt(steps)}
 
 ${flagsForPrompt(flags, shapeId)}
 ═══════════════════════════════════════════════════════════════
-${SESSION_RULES}`;
+${SESSION_RULES(flags.level || flags.lowReading ? bandFor(flags) : "l1")}`;
 }

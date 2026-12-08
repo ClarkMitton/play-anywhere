@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { photoRange } from "../../supabase/functions/_shared/sessionShapes";
 import {
   BANK,
   checkShapedSession,
@@ -75,7 +76,8 @@ function goodSession(plan: PlannedStep[], flags: TopicFlags = {}) {
   const slots: Slot[] = plan.map((p) => {
     const note = { teacher_says: "Say this.", watch_for: "At their seats. Technique: think, pair, share." };
     if (p.fixed) {
-      const screen = FIXED[p.id] ?? slide(p.label, { timer_secs: 120 });
+      // A copy: tests change these, and FIXED is shared by every test.
+      const screen = structuredClone(FIXED[p.id] ?? slide(p.label, { timer_secs: 120 }));
       const learnerSide = p.id === "BREAK" ? screen : ownJob(screen);
       return { step: p.id, name: p.label, lead_phase: p.phase, kind: p.fixed.kind, host: screen, screen1: learnerSide, screen2: learnerSide, ...note };
     }
@@ -363,7 +365,7 @@ test("the eight rules: photos, showing it first, enough practice, own jobs and m
   (at(t, "E2").host as Record<string, unknown>).layout = "steps";
   const tidied = checkShapedSession(t, plan, { videos: [], flags });
   assert.ok(tidied.notes.some((n) => n.includes("E1: photo kept to the big screen")), tidied.notes.join("\n"));
-  assert.ok(tidied.notes.some((n) => n.includes("E2 host: photo dropped from a steps slide")), tidied.notes.join("\n"));
+  assert.ok(tidied.notes.some((n) => n.includes("E2 host: steps slide made a split, so its photo shows")), tidied.notes.join("\n"));
 
   // Rule 2: nothing real before the key ideas.
   const u = good();
@@ -434,4 +436,19 @@ test("the menus follow the learners' level: nothing they cannot read, and ways o
       for (const topicType of TOPIC_TYPES)
         for (const step of ["L1", "A1", "D1"])
           assert.ok(menu(level, shape, topicType, step).length >= 3, `${level} ${shape} ${topicType} ${step}: fewer than three`);
+});
+
+test("photos by level: Pre-Entry wants a photo on nearly every slide, Level 3 three to six", () => {
+  const check = (level: string) => {
+    const flags = { topicType: "method" as const, printed: true, noVideo: true, level };
+    const plan = planSession("make", 60, flags);
+    return checkShapedSession(goodSession(plan, flags), plan, { videos: [], flags }).problems;
+  };
+  // The sample session has three photos: enough for Level 3, not for Pre-Entry or Entry 1.
+  assert.ok(!check("Level 3").some((p) => p.includes("rule 7")), check("Level 3").join("\n"));
+  assert.ok(check("Pre-Entry").some((p) => /^only 3 photos on the big screen; for these learners, at least \d+/.test(p)), check("Pre-Entry").join("\n"));
+  assert.ok(check("Entry 1").some((p) => p.startsWith("only 3 photos")));
+  assert.deepEqual(photoRange("pre", 10), { min: 8, max: 12 });
+  assert.deepEqual(photoRange("e23", 10), { min: 4, max: 8 });
+  assert.deepEqual(photoRange("l23", 10), { min: 3, max: 6 });
 });
