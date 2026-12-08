@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rankPhotos, searchLadder, type PhotoCandidate } from "./photoRank";
+import { rankPhotos, searchLadder, wantsMuseum, type PhotoCandidate } from "./photoRank";
 
 const c = (source: PhotoCandidate["source"], id: string, alt: string, credit?: string): PhotoCandidate =>
   ({ source, id, alt, thumb: "x", width: 1, height: 1, ...(credit ? { credit } : {}) });
@@ -44,4 +44,11 @@ test("photo searches get shorter when the exact words find nothing, and UK is ad
   ]);
   assert.equal(searchLadder("NHS ward nurse")[0], "NHS ward nurse");
   assert.deepEqual(searchLadder("soap"), ["soap"]);
+});
+
+test("museums are asked for objects and history, never for people or places", () => {
+  assert.equal(wantsMuseum("Anglo-Saxon brooch"), true);
+  assert.equal(wantsMuseum("Roman coin"), true);
+  assert.equal(wantsMuseum("nurse at a GP surgery"), false);
+  assert.equal(wantsMuseum("chef washing hands in a kitchen"), false);
 });

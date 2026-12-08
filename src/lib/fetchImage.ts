@@ -91,8 +91,20 @@ async function invoke<T>(body: Record<string, unknown>, fallback: string): Promi
 }
 
 /** Searches every photo library that is set up. Nothing is downloaded or stored. */
-export function searchPhotos(query: string, orientation: "landscape" | "portrait" = "landscape"): Promise<PhotoSearch> {
-  return invoke<PhotoSearch>({ mode: "search", query: toSearchQuery(query), orientation }, "Could not search for photos.") as Promise<PhotoSearch>;
+export function searchPhotos(
+  query: string,
+  orientation: "landscape" | "portrait" = "landscape",
+  opts: { museums?: boolean } = {},
+): Promise<PhotoSearch> {
+  return invoke<PhotoSearch>(
+    { mode: "search", query: toSearchQuery(query), orientation, museums: opts.museums === true },
+    "Could not search for photos.",
+  ) as Promise<PhotoSearch>;
+}
+
+/** A small copy of a museum picture, for the photo check (their picture servers refuse the browser). */
+export function peekPhoto(c: Pick<PhotoCandidate, "source" | "id">): Promise<{ ok: true; dataUrl: string } | { ok: false; error: string }> {
+  return invoke({ mode: "peek", source: c.source, id: c.id }, "Could not look at that photo.");
 }
 
 /** Keeps one photo: stored in lesson media; returns its address and, for Openverse, the credit to show. */

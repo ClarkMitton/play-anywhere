@@ -1,7 +1,9 @@
 // Orders stock photos by their own descriptions before any is downloaded
 // (used by lib/fetchImage.ts, the lesson agent and the slide designer).
 
-export type PhotoSource = "pexels" | "pixabay" | "openverse";
+export type PhotoSource = "pexels" | "pixabay" | "openverse" | "met" | "cleveland";
+/** The museums' open-access collections: objects only, public domain. */
+export const MUSEUMS: PhotoSource[] = ["met", "cleveland"];
 export type PhotoCandidate = {
   source: PhotoSource;
   id: string;
@@ -28,7 +30,7 @@ const ABROAD = /\b(usa|american|america|india|indian|china|chinese|africa|africa
  */
 export function rankPhotos(candidates: PhotoCandidate[], wanted: string): PhotoCandidate[] {
   const want = [...new Set(words(wanted).map(stem))];
-  const order: Record<PhotoSource, number> = { pexels: 0, pixabay: 1, openverse: 2 };
+  const order: Record<PhotoSource, number> = { pexels: 0, pixabay: 1, openverse: 2, met: 3, cleveland: 4 };
   const score = (c: PhotoCandidate) => {
     const have = new Set(words(c.alt).map(stem));
     let s = want.filter((w) => have.has(w)).length / Math.max(1, want.length);
@@ -51,6 +53,14 @@ export function rankPhotos(candidates: PhotoCandidate[], wanted: string): PhotoC
 const PEOPLE_OR_PLACE =
   /\b(people|person|man|woman|men|women|child|children|baby|family|worker|staff|team|student|learner|teacher|tutor|nurse|doctor|carer|chef|cook|builder|stylist|client|customer|patient|receptionist|manager|apprentice|street|road|shop|supermarket|high street|house|home|flat|kitchen|office|school|college|classroom|hospital|ward|surgery|gp|clinic|pharmacy|nursery|salon|workshop|site|garage|cafe|café|restaurant|bus|train|station|town|city|village|park|market|bank|post office|council|police|fire)\b/i;
 const FILLER = new Set(["a", "an", "the", "of", "and", "with", "in", "on", "at", "for", "to", "from", "by", "showing", "photo", "image", "picture", "diverse", "uk", "british", "close", "up", "closeup", "realistic"]);
+
+/**
+ * Whether to ask the museums too: for an object or a piece of history, never
+ * for people or places (a museum's "nurse" is a painting, not a GP surgery).
+ */
+export function wantsMuseum(query: string): boolean {
+  return !PEOPLE_OR_PLACE.test(query);
+}
 
 /**
  * The searches to try for one photo, best first: the words as asked (with

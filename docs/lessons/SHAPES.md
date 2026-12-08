@@ -197,6 +197,17 @@ the words as asked, then the first four, then the first two. "UK" is added
 only for people and places. Up to six photos are judged per step before it
 gives up.
 
+**Museums.** For an object or a piece of history (anything that is not a
+person or a place), the search also asks two museums' open-access
+collections, public domain and with no key: the Metropolitan Museum of Art and
+the Cleveland Museum of Art. For "Anglo-Saxon" the stock libraries had nothing
+useful; the Met had 21 objects (coins, brooches) and Cleveland 7. Only objects
+come back: paintings, prints, drawings, photographs and sculpture are left out,
+which keeps the picture on the thing itself and nudes off college screens.
+Their picture servers refuse the browser, so `fetch-image` mode "peek" passes
+a copy through for the usual photo check; a museum picture that cannot be
+checked is not used.
+
 **On the Create page** a step waiting for its photo says "Finding a photo…",
 one that found none says "No photo found" with Try again, and a found one has
 Try another photo, which skips every photo already looked at. What was searched

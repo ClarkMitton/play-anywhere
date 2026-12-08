@@ -32,7 +32,7 @@ export const NEW_DESIGNED_SLIDE: DesignedSlideContent = {
 const field = "bg-background/60 border-border focus-visible:border-[color:var(--cyan)]";
 const label = "text-[10px] uppercase tracking-widest text-muted-foreground";
 const PICTURE_LAYOUTS: Layout[] = ["cover", "split", "question"];
-const SOURCE_NAME: Record<PhotoSource, string> = { pexels: "Pexels", pixabay: "Pixabay", openverse: "Openverse" };
+const SOURCE_NAME: Record<PhotoSource, string> = { pexels: "Pexels", pixabay: "Pixabay", openverse: "Openverse", met: "The Met", cleveland: "Cleveland Museum of Art" };
 const POINT_LAYOUTS: Layout[] = ["split", "steps", "question"];
 
 export function DesignedSlideEditor({

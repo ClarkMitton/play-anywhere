@@ -181,7 +181,7 @@ async function fromModel(prompt: string): Promise<{ bytes: Uint8Array; contentTy
 
 type Orientation = "landscape" | "portrait";
 type Candidate = {
-  source: "pexels" | "pixabay" | "openverse";
+  source: "pexels" | "pixabay" | "openverse" | "met" | "cleveland";
   id: string;
   thumb: string;
   /** What the photo shows, in words: the library's description, tags or title. */
@@ -305,15 +305,87 @@ async function openverseFile(id: string): Promise<{ url: string; credit?: string
   return { url: r.url, credit: openverseCredit(r) };
 }
 
+// ── Two museums' open-access collections (public domain, no key) ──
+// For objects and history (Anglo-Saxons, 8 Dec 2026: the stock libraries had
+// nothing; the Met had 21 Anglo-Saxon objects and Cleveland 7). Only objects:
+// paintings, prints, drawings, photographs and sculpture are left out, which
+// keeps the results on the thing itself and keeps nudes off college screens.
+// Their picture servers refuse the browser, so "peek" below passes a small
+// copy through for the photo check.
+const ART_FORMS = /\b(paint|print|drawing|photograph|sculpt|statue|nude|figure|etching|engraving|lithograph|woodcut|watercolou?r|portrait)/i;
+
+async function metSearch(query: string): Promise<Candidate[]> {
+  const res = await fetch(`https://collectionapi.metmuseum.org/public/collection/v1.1/search?hasImages=true&q=${encodeURIComponent(query)}&limit=15&offset=0`);
+  if (!res.ok) throw new Error(`The Met search failed (${res.status}).`);
+  const ids: number[] = ((await res.json())?.objectIDs ?? []).slice(0, 12);
+  const objects = await Promise.allSettled(ids.map((id) => metObject(String(id))));
+  return objects
+    .flatMap((o) => (o.status === "fulfilled" && o.value ? [o.value] : []))
+    .filter((o) => o.isPublicDomain && o.primaryImageSmall && !ART_FORMS.test(`${o.objectName} ${o.classification}`))
+    .map((o) => ({
+      source: "met" as const, id: String(o.objectID), thumb: o.primaryImageSmall,
+      alt: [o.title, o.objectName, o.culture, o.period].filter(Boolean).join(". "), width: 0, height: 0,
+    }));
+}
+
+// deno-lint-ignore no-explicit-any
+async function metObject(id: string): Promise<any> {
+  if (!/^\d{1,9}$/.test(id)) throw new Error("Not a Met object.");
+  const res = await fetch(`https://collectionapi.metmuseum.org/public/collection/v1/objects/${id}`);
+  if (!res.ok) throw new Error(`That Met object could not be found (${res.status}).`);
+  return await res.json();
+}
+
+async function metFile(id: string): Promise<{ url: string; credit?: string }> {
+  const o = await metObject(id);
+  if (!o?.isPublicDomain || !o?.primaryImageSmall) throw new Error("That Met picture is not free to use.");
+  return { url: o.primaryImageSmall };
+}
+
+async function clevelandSearch(query: string): Promise<Candidate[]> {
+  const res = await fetch(`https://openaccess-api.clevelandart.org/api/artworks/?q=${encodeURIComponent(query)}&cc0=1&has_image=1&limit=15`);
+  if (!res.ok) throw new Error(`The Cleveland Museum search failed (${res.status}).`);
+  // deno-lint-ignore no-explicit-any
+  return ((await res.json())?.data ?? []).filter((a: any) => a?.images?.web?.url && !ART_FORMS.test(String(a.type ?? ""))).map((a: any) => ({
+    source: "cleveland" as const, id: String(a.id), thumb: a.images.web.url,
+    alt: [a.title, a.type, ...(Array.isArray(a.culture) ? a.culture.slice(0, 1) : [])].filter(Boolean).join(". "),
+    width: Number(a.images.web.width) || 0, height: Number(a.images.web.height) || 0,
+  }));
+}
+
+async function clevelandFile(id: string): Promise<{ url: string; credit?: string }> {
+  if (!/^\d{1,9}$/.test(id)) throw new Error("Not a Cleveland object.");
+  const res = await fetch(`https://openaccess-api.clevelandart.org/api/artworks/${id}`);
+  if (!res.ok) throw new Error(`That Cleveland object could not be found (${res.status}).`);
+  const a = (await res.json())?.data;
+  if (a?.share_license_status !== "CC0" || !a?.images?.web?.url) throw new Error("That Cleveland picture is not free to use.");
+  return { url: a.images.web.url };
+}
+
+/** The file for a photo, looked up again by its library and id (never an address from the browser). */
+function fileFor(src: string, id: string) {
+  return src === "pexels" ? pexelsFile(id)
+    : src === "pixabay" ? pixabayFile(id)
+    : src === "openverse" ? openverseFile(id)
+    : src === "met" ? metFile(id)
+    : src === "cleveland" ? clevelandFile(id)
+    : null;
+}
+
 /** Every library that is set up, side by side. One failing does not stop the others. */
-async function searchAll(query: string, orientation: Orientation) {
-  const runs = await Promise.allSettled([pexelsSearch(query, orientation), pixabaySearch(query, orientation), openverseSearch(query, orientation)]);
+async function searchAll(query: string, orientation: Orientation, museums = false) {
+  const runs = await Promise.allSettled([
+    pexelsSearch(query, orientation),
+    pixabaySearch(query, orientation),
+    openverseSearch(query, orientation),
+    ...(museums ? [metSearch(query), clevelandSearch(query)] : []),
+  ]);
   const candidates = runs.flatMap((r) => (r.status === "fulfilled" ? r.value : [])).filter((c) => c.thumb);
   const errors = runs.flatMap((r) => (r.status === "rejected" ? [String((r.reason as Error)?.message ?? r.reason)] : []));
   return {
     candidates,
     errors,
-    libraries: { pexels: !!Deno.env.get("PEXELS_API_KEY"), pixabay: !!Deno.env.get("PIXABAY_API_KEY"), openverse: true },
+    libraries: { pexels: !!Deno.env.get("PEXELS_API_KEY"), pixabay: !!Deno.env.get("PIXABAY_API_KEY"), openverse: true, met: museums, cleveland: museums },
   };
 }
 
@@ -352,12 +424,13 @@ serve(async (req) => {
     const body = await req.json().catch(() => null);
     // Stock photo search and pick are free and are how Create fills its
     // slides, so staff may use them; AI pictures cost credits: admins only.
-    const stock = body?.mode === "search" || body?.mode === "pick";
+    const stock = body?.mode === "search" || body?.mode === "pick" || body?.mode === "peek";
     const who = stock ? await requireStaff(req) : await requireAdmin(req);
     if ("error" in who) return who.error;
 
     // A lesson can ask for several photos in a row (the lesson agent fills up to six).
-    if (isRateLimited(ip, 60)) {
+    // Create looks for up to a dozen photos, each with a few searches and checks.
+    if (isRateLimited(ip, stock ? 180 : 60)) {
       return json({ ok: false, error: "Too many image requests. Wait a moment." }, 429);
     }
 
@@ -366,17 +439,29 @@ serve(async (req) => {
       const q = String(body?.query ?? "").trim().slice(0, 120);
       if (!q) return badRequest("A description is required.");
       const orientation: Orientation = body?.orientation === "portrait" ? "portrait" : "landscape";
-      return json({ ok: true, ...(await searchAll(q, orientation)) });
+      return json({ ok: true, ...(await searchAll(q, orientation, body?.museums === true)) });
+    }
+
+    // A small copy of a museum picture for the photo check: the museums'
+    // picture servers refuse the browser. Looked up by library and id, never a
+    // url from the browser; nothing is stored.
+    if (body?.mode === "peek") {
+      const src = String(body?.source ?? ""), id = String(body?.id ?? "").slice(0, 64);
+      if (src !== "met" && src !== "cleveland") return badRequest("Only museum pictures need a peek.");
+      const found = await fileFor(src, id);
+      if (!found?.url) return badRequest("Unknown photo.");
+      const { bytes, contentType } = await download(found.url);
+      if (bytes.byteLength > STOCK_MAX_BYTES) return json({ ok: false, error: "That photo is too big to use." }, 422);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return json({ ok: true, dataUrl: `data:${contentType};base64,${btoa(bin)}` });
     }
 
     // Keep one chosen photo: looked up again by its id, then stored in lesson media.
     if (body?.mode === "pick") {
       const src = String(body?.source ?? ""), id = String(body?.id ?? "").slice(0, 64);
       if (!id) return badRequest("Which photo?");
-      const found = src === "pexels" ? await pexelsFile(id)
-        : src === "pixabay" ? await pixabayFile(id)
-        : src === "openverse" ? await openverseFile(id)
-        : null;
+      const found = await fileFor(src, id);
       if (!found?.url) return badRequest("Unknown photo library.");
       const { bytes, contentType } = await download(found.url);
       if (bytes.byteLength > STOCK_MAX_BYTES) return json({ ok: false, error: "That photo is too big to use. Pick another." }, 422);

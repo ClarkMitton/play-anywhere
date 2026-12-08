@@ -12,8 +12,8 @@ import type { AgentDraft } from "./agentValidate";
 import type { CreateReply, CreateRequest, SessionOutline } from "./shapedSession";
 // The checks have no database import, so scripts can use them too.
 export { fixRoomRules, validateAgentBuild, type AgentDraft } from "./agentValidate";
-import { fetchImage, pickPhoto, rankPhotos, searchPhotos } from "./fetchImage";
-import { searchLadder } from "./photoRank";
+import { fetchImage, peekPhoto, pickPhoto, rankPhotos, searchPhotos } from "./fetchImage";
+import { MUSEUMS, searchLadder, wantsMuseum } from "./photoRank";
 
 export type AgentResource = {
   id: string;
@@ -489,12 +489,14 @@ export async function fillPhotos(
     const avoid = new Set(opts.avoid?.[query] ?? []);
     let res: { ok: true; url: string; credit?: string } | { ok: false; error: string } = { ok: false, error: "nothing found" };
     let checks = 0;
+    // Museums' open-access objects too, for an object or a piece of history.
+    const museums = !board && wantsMuseum(original);
     for (const words of searchLadder(original)) {
       if (res.ok || checks >= 6) break;
-      let hits = await searchPhotos(words);
+      let hits = await searchPhotos(words, "landscape", { museums });
       if (!hits.ok && busy(hits.error)) {
         await new Promise((r) => setTimeout(r, 15_000));
-        hits = await searchPhotos(words);
+        hits = await searchPhotos(words, "landscape", { museums });
       }
       const ranked = hits.ok
         ? rankPhotos(hits.candidates.filter((c) => (!board || !c.credit) && !avoid.has(`${c.source}:${c.id}`)), original)
@@ -506,7 +508,15 @@ export async function fillPhotos(
         if (checks >= 6) break;
         checks++;
         avoid.add(`${c.source}:${c.id}`);
-        const verdict = c.thumb ? await checkPhoto(c.thumb, original) : { suitable: true };
+        // A museum's picture server refuses the browser, so fetch-image passes
+        // a copy through; one that cannot be looked at is not used unchecked.
+        let look = c.thumb;
+        if (MUSEUMS.includes(c.source)) {
+          const peek = await peekPhoto(c);
+          if (!peek.ok) continue;
+          look = peek.dataUrl;
+        }
+        const verdict = look ? await checkPhoto(look, original) : { suitable: true };
         if (!verdict.suitable) {
           rejected++;
           continue;
