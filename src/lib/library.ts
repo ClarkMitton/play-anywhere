@@ -118,3 +118,57 @@ export const PHASE_TONES: Record<string, { bg: string; fg: string; letter: strin
   Demonstrate: { bg: "#f07ab6", fg: "#021841", letter: "D" },
   Other: { bg: "#27407c", fg: "#f4f1ff", letter: "·" },
 };
+
+// ── The session clock (mirrors the Create page) ────────────────────────────
+
+/** A step's kind, as the Create page colours it: slide, talk, paper, video, on screens, check. */
+export type ClockKind = "slide" | "talk" | "paper" | "video" | "activity" | "check";
+
+const CHECKS = new Set(["multiple_choice", "true_or_false", "question_round", "confidence_checker"]);
+const ON_SCREENS = new Set([
+  "quiz", "quiz_buzzer", "voting", "word_cloud", "padlet", "whiteboard", "wheel_spinner", "hazard_hotspots",
+  "spot_difference", "questions_answers", "embed", "rotation_timer",
+]);
+const KINDS: ClockKind[] = ["slide", "talk", "paper", "video", "activity", "check"];
+
+/**
+ * The kind of a saved step. A session made on Create stored it
+ * (ai_notes.create.steps); any other is worked out from what the screens show.
+ */
+export function stepKind(
+  host: { type?: string } | null | undefined,
+  learner: { type?: string } | null | undefined,
+  stored?: string | null,
+): ClockKind {
+  if (stored && (KINDS as string[]).includes(stored)) return stored as ClockKind;
+  const h = host?.type ?? "";
+  const l = learner?.type ?? "";
+  if (h === "youtube" || h === "video") return "video";
+  if (CHECKS.has(h) || CHECKS.has(l)) return "check";
+  if (ON_SCREENS.has(h) || ON_SCREENS.has(l)) return "activity";
+  if (h === "host_timer" || h === "countdown_timer") return "talk";
+  return "slide";
+}
+
+const LEARNER_DOES: Record<string, string> = {
+  voting: "Vote",
+  word_cloud: "Send a word",
+  padlet: "Post on the message wall",
+  whiteboard: "Draw and send",
+  wheel_spinner: "The wheel",
+  quiz_buzzer: "Buzzer",
+  question_round: "Answer the questions",
+  multiple_choice: "Answer",
+  true_or_false: "True or false",
+  confidence_checker: "Say how confident they are",
+  designed_slide: "Read and talk",
+  waiting: "Look up at the big screen",
+};
+
+/** What a learner screen asks them to do, in a line (as on the Create page). */
+export function learnersDo(c: unknown): string {
+  const s = (c ?? {}) as Record<string, unknown>;
+  const what = String(s.question ?? s.prompt ?? s.title ?? s.text ?? "").trim();
+  const qs = Array.isArray(s.questions) ? ` (${s.questions.length} questions)` : "";
+  return `${LEARNER_DOES[String(s.type)] ?? "On screen"}${qs}${what ? `: ${what}` : ""}`;
+}

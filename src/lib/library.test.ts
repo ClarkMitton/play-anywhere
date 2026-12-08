@@ -5,6 +5,8 @@ import {
   fitsLength,
   groupByPhase,
   isFiltering,
+  learnersDo,
+  stepKind,
   matchesFilters,
   mostRun,
   phaseMinutes,
@@ -103,4 +105,20 @@ test("phase minutes", () => {
     { lead_phase: null, duration_mins: 9 },
   ]);
   assert.deepEqual(m.map((x) => x.mins), [5, 0, 0, 4]);
+});
+
+test("a step's kind: stored by Create first, else from the screens", () => {
+  assert.equal(stepKind({ type: "designed_slide" }, null, "paper"), "paper");
+  assert.equal(stepKind({ type: "designed_slide" }, null, "nonsense"), "slide");
+  assert.equal(stepKind({ type: "youtube" }, { type: "waiting" }), "video");
+  assert.equal(stepKind({ type: "designed_slide" }, { type: "multiple_choice" }), "check");
+  assert.equal(stepKind({ type: "designed_slide" }, { type: "word_cloud" }), "activity");
+  assert.equal(stepKind({ type: "host_timer" }, null), "talk");
+  assert.equal(stepKind(null, null), "slide");
+});
+
+test("what learners do, in a line", () => {
+  assert.equal(learnersDo({ type: "voting", question: "Which is safest?" }), "Vote: Which is safest?");
+  assert.equal(learnersDo({ type: "question_round", questions: [1, 2, 3, 4, 5] }), "Answer the questions (5 questions)");
+  assert.equal(learnersDo(null), "On screen");
 });

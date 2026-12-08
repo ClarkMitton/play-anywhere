@@ -1,18 +1,21 @@
 // The library's details sheet: opens over the page when a card is pressed,
-// Escape or ✕ closes it. Header: the first slide, the title and the actions
-// (Run it, Try it first, Printed resources). Tabs: Overview, Running order,
-// Printed resources, and Manage for admins. It replaces the old teacher plan
-// and lesson card buttons; /admin/plan and /card still open on their own.
+// Escape or ✕ closes it. It mirrors the Create page (Clark, 8 Dec 2026: "clock
+// as USP"): the mode chip, the title in Titan One, pill tabs (Clock, List,
+// Printed resources, About, and Manage for admins) and the actions (Run it or
+// Begin, Try it first). The clock is the first view: every slice a step,
+// coloured by kind, LEAD round the outside; choosing one pops out its card.
+// /admin/plan and /card still open on their own.
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { ContentDef } from "@/types/slot";
 import { supabase } from "@/integrations/supabase/client";
 import type { PlanAiNotes, PlanSlot } from "@/lib/planExport";
 import { activityFor, beforeYouStart } from "@/lib/teacherPlan";
-import { PHASE_TONES, groupByPhase, phaseMinutes, quietLine } from "@/lib/library";
+import { PHASE_TONES, groupByPhase, quietLine, stepKind } from "@/lib/library";
+import { activityById, type ShapeId } from "@/lib/shapedSession";
+import { CreateStyles, DISPLAY, MODES } from "@/components/create/CreateParts";
+import { LibraryClock, StepList, StepPanel, type ClockStep } from "./SessionClock";
 import { readPrintedResources, totalPages, type PrintedResource } from "@/lib/printedResources";
-import { LessonThumb } from "./LibraryCard";
-import { SlotThumbnail } from "@/components/SlotThumbnail";
 import { PrintedPane } from "./PrintedPane";
 import { MadePages } from "@/components/create/MadePages";
 import type { MadePrintable } from "@/lib/printKit";
@@ -37,18 +40,18 @@ export type SheetLesson = {
   published?: boolean | null;
 };
 
-type Tab = "overview" | "order" | "printed" | "manage";
+type Tab = "clock" | "list" | "printed" | "about" | "manage";
 
 
+// The Create page's buttons: a flame push button and a ghost.
 const btnGo =
-  "inline-flex items-center gap-2 rounded-xl bg-[#f44614] px-5 py-3 font-bold text-white hover:brightness-110 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#ffd30c] disabled:opacity-50";
+  "cr-push inline-flex items-center gap-2 rounded-[14px] bg-[#f44614] px-5 py-2.5 font-bold text-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#ffd30c] disabled:opacity-60";
 const btnGhost =
-  "inline-flex items-center rounded-xl border border-[#27407c] px-4 py-2.5 font-semibold text-[#f4f1ff] hover:border-[#f4f1ff] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#ffd30c] disabled:opacity-50";
+  "inline-flex items-center rounded-[14px] border-2 border-[#13306b] px-4 py-2 font-semibold text-[#f4f1ff] no-underline hover:border-[#f4f1ff] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#ffd30c] disabled:opacity-50";
 const h4 = "m-0 mb-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#9fb0d6]";
 
 export function DetailsSheet({
   lessonId,
-  cover,
   isAdmin,
   launching,
   featuredCount,
@@ -59,6 +62,7 @@ export function DetailsSheet({
   problem = null,
 }: {
   lessonId: string;
+  /** Not drawn any more (the clock shows every step); kept so callers need not change. */
   cover?: ContentDef;
   isAdmin: boolean;
   launching: boolean;
@@ -75,7 +79,8 @@ export function DetailsSheet({
   const [lesson, setLesson] = useState<SheetLesson | null>(null);
   const [slots, setSlots] = useState<PlanSlot[]>([]);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>("clock");
+  const [step, setStep] = useState(0);
   const [version, setVersion] = useState(0);
   const sheetRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -140,11 +145,34 @@ export function DetailsSheet({
   }, [lesson]);
   const printCount = printed.length + made.length;
   const tabs: [Tab, string][] = [
-    ["overview", "Overview"],
-    ["order", "Running order"],
+    ["clock", "Clock"],
+    ["list", "List"],
     ["printed", `Printed resources${printCount ? ` (${printCount})` : ""}`],
+    ["about", "About"],
     ...(isAdmin ? ([["manage", "Manage"]] as [Tab, string][]) : []),
   ];
+  const create = (lesson?.ai_notes as { create?: { shape?: string; steps?: { activity?: string | null; kind?: string | null }[] } } | null)?.create;
+  const mode = create?.shape && create.shape in MODES ? MODES[create.shape as ShapeId] : null;
+  const steps: ClockStep[] = useMemo(() => {
+    const notes = new Map((lesson?.ai_notes?.run_sheet ?? []).map((r) => [r.slot_index, r.teacher_says ?? ""]));
+    return slots.map((slot, index) => {
+      const made = create?.steps?.[index];
+      return {
+        id: slot.id,
+        index,
+        phase: slot.lead_phase ?? "",
+        mins: Number(slot.duration_mins) || 1,
+        kind: stepKind(slot.host_content, slot.screen1_content, made?.kind),
+        name: stepTitle(slot),
+        activity: made?.activity ? (activityById(made.activity)?.name ?? null) : null,
+        host: slot.host_content,
+        learner: slot.screen1_content,
+        teacherSays: notes.get(index) ?? "",
+      };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slots, lesson]);
+  const at = Math.min(step, Math.max(0, steps.length - 1));
   const tabKeys = (e: KeyboardEvent, i: number) => {
     const n = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!n && e.key !== "Home" && e.key !== "End") return;
@@ -159,18 +187,19 @@ export function DetailsSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(1,10,30,0.8)] px-4 pt-4 pb-6 sm:pt-10"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(1,10,30,0.8)] px-3 pt-3 pb-6 sm:px-4 sm:pt-6"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
+      <CreateStyles />
       <div
         ref={sheetRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="lib-sheet-title"
         onKeyDown={trapTab}
-        className="relative w-full max-w-[940px] overflow-hidden rounded-[20px] bg-[#0a2456] text-[#f4f1ff] animate-in fade-in slide-in-from-bottom-4 duration-300 motion-reduce:animate-none"
+        className="cr-in relative w-full max-w-[1180px] overflow-hidden rounded-[26px] bg-[#0a2456] text-[#f4f1ff]"
       >
         <button
           ref={closeRef}
@@ -182,76 +211,106 @@ export function DetailsSheet({
           ✕
         </button>
 
-        <div className="grid items-center gap-5 p-5 sm:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
-          <LessonThumb content={cover} title={title} />
-          <div className="min-w-0">
-            <span className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-[#9fb0d6]">
-              {lesson ? [lesson.category, lesson.level, lesson.estimated_duration_mins ? `${lesson.estimated_duration_mins} min` : ""].filter(Boolean).join(" · ") : " "}
-              {lesson?.archived && " · Archived"}
-            </span>
-            <h2
-              id="lib-sheet-title"
-              className="mb-3 mr-11 mt-1.5 text-[clamp(22px,3.2vw,31px)] leading-[1.1] [text-wrap:balance]"
-              style={{ fontFamily: '"Titan One", "Lexend", system-ui, sans-serif', fontWeight: 400 }}
-            >
+        <header className="flex flex-wrap items-end gap-x-5 gap-y-3 px-5 pt-5 pb-4 pr-16">
+          <div className="min-w-0 flex-[1_1_320px]">
+            {lesson && (
+              <span
+                className="mb-1.5 inline-block rounded-full px-3 py-0.5 text-xs font-bold"
+                style={mode ? { background: mode.bg, color: mode.ink } : { background: "#13306b", color: "#f4f1ff" }}
+              >
+                {[mode?.name ?? lesson.category, lesson.level, lesson.estimated_duration_mins ? `${lesson.estimated_duration_mins} min` : ""]
+                  .filter(Boolean)
+                  .join(" · ")}
+                {lesson.archived && " · Archived"}
+              </span>
+            )}
+            <h2 id="lib-sheet-title" style={DISPLAY} className="m-0 text-[clamp(24px,3vw,38px)] leading-[1.1] [text-wrap:balance]">
               {loading ? "Loading…" : title || "That session could not be found"}
             </h2>
-            {lesson && (
-              <div className="flex flex-wrap items-center gap-2.5">
-                {delivery !== "tablet" && (
-                  <button type="button" className={btnGo} disabled={launching} onClick={() => onRun("room")}>
-                    ▶ {launching ? "Starting…" : delivery === "both" ? `${runWord} in the room` : runWord}
-                  </button>
-                )}
-                {delivery !== "room" && (
-                  <button type="button" className={delivery === "both" ? btnGhost : btnGo} disabled={launching} onClick={() => onRun("tablet")}>
-                    {delivery === "both" ? "" : "▶ "}
-                    {launching ? "Starting…" : `${runWord} with tablets`}
-                  </button>
-                )}
-                <a href={`/preview/${lesson.id}`} target="_blank" rel="noopener" className={btnGhost}>
-                  Try it first
-                </a>
-                {printCount > 0 && (
-                  <button type="button" className={btnGhost} onClick={() => setTab("printed")}>
-                    Printed resources
-                  </button>
-                )}
-              </div>
-            )}
-            {problem && (
-              <p role="alert" className="m-0 mt-3 font-semibold text-[#ff9a7a]">
-                {problem}
-              </p>
-            )}
           </div>
-        </div>
+          {lesson && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              {delivery !== "tablet" && (
+                <button type="button" className={btnGo} disabled={launching} onClick={() => onRun("room")}>
+                  ▶ {launching ? "Starting…" : delivery === "both" ? `${runWord} in the room` : runWord}
+                </button>
+              )}
+              {delivery !== "room" && (
+                <button type="button" className={delivery === "both" ? btnGhost : btnGo} disabled={launching} onClick={() => onRun("tablet")}>
+                  {delivery === "both" ? "" : "▶ "}
+                  {launching ? "Starting…" : `${runWord} with tablets`}
+                </button>
+              )}
+              <a href={`/preview/${lesson.id}`} target="_blank" rel="noopener" className={btnGhost}>
+                Try it first
+              </a>
+            </div>
+          )}
+          {problem && (
+            <p role="alert" className="m-0 basis-full font-semibold text-[#ff9a7a]">
+              {problem}
+            </p>
+          )}
+        </header>
 
         {lesson && (
           <>
-            <div role="tablist" aria-label="Session details" className="flex flex-wrap gap-x-[18px] border-b border-[#27407c] px-5">
-              {tabs.map(([key, label], i) => (
-                <button
-                  key={key}
-                  id={`lib-tab-${key}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === key}
-                  aria-controls="lib-tabpanel"
-                  tabIndex={tab === key ? 0 : -1}
-                  onClick={() => setTab(key)}
-                  onKeyDown={(e) => tabKeys(e, i)}
-                  className={`-mb-px border-b-[3px] py-2.5 font-semibold focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#ffd30c] ${
-                    tab === key ? "border-[#ffd30c] text-[#f4f1ff]" : "border-transparent text-[#9fb0d6] hover:text-[#f4f1ff]"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
+            <div className="px-5">
+              <div role="tablist" aria-label="Show" className="inline-flex max-w-full flex-wrap rounded-[22px] bg-[#021841] p-1">
+                {tabs.map(([key, label], i) => (
+                  <button
+                    key={key}
+                    id={`lib-tab-${key}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === key}
+                    aria-controls="lib-tabpanel"
+                    tabIndex={tab === key ? 0 : -1}
+                    onClick={() => setTab(key)}
+                    onKeyDown={(e) => tabKeys(e, i)}
+                    className={`rounded-full px-3.5 py-1.5 text-[13px] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#ffd30c] ${
+                      tab === key ? "bg-[#f4f1ff] font-bold text-[#021841]" : "text-[#9fb0d6] hover:text-[#f4f1ff]"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div id="lib-tabpanel" role="tabpanel" aria-labelledby={`lib-tab-${tab}`} tabIndex={0} className="grid gap-[18px] px-5 pt-5 pb-6 outline-none">
-              {tab === "overview" && <Overview lesson={lesson} slots={slots} printed={printed} made={made.length} />}
-              {tab === "order" && <RunningOrder lesson={lesson} slots={slots} />}
+            <div id="lib-tabpanel" role="tabpanel" aria-labelledby={`lib-tab-${tab}`} tabIndex={-1} className="grid gap-[18px] px-5 pt-4 pb-6 outline-none">
+              {tab === "clock" &&
+                (steps.length ? (
+                  <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,420px)]">
+                    <LibraryClock steps={steps} selected={at} onSelect={setStep} />
+                    <StepPanel
+                      key={at}
+                      step={steps[at]}
+                      count={steps.length}
+                      onPrev={() => setStep((at - 1 + steps.length) % steps.length)}
+                      onNext={() => setStep((at + 1) % steps.length)}
+                    />
+                  </div>
+                ) : (
+                  <p className="m-0 text-[#9fb0d6]">This session has no slides yet.</p>
+                ))}
+              {tab === "list" && (
+                <>
+                  <StepList
+                    steps={steps}
+                    onOpen={(i) => {
+                      setStep(i);
+                      setTab("clock");
+                    }}
+                  />
+                  {steps.length > 0 && (
+                    <div>
+                      <button type="button" className={btnGhost} onClick={() => printRunningOrder(lesson, slots)}>
+                        Print the running order
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
               {tab === "printed" && (
                 <>
                   {made.length > 0 && (
@@ -262,6 +321,7 @@ export function DetailsSheet({
                   {(printed.length > 0 || made.length === 0) && <PrintedPane list={printed} />}
                 </>
               )}
+              {tab === "about" && <Overview lesson={lesson} slots={slots} printed={printed} made={made.length} />}
               {tab === "manage" && isAdmin && (
                 <ManagePane
                   key={version}
@@ -306,10 +366,8 @@ function Overview({ lesson, slots, printed, made = 0 }: { lesson: SheetLesson; s
     `${screens} ${printNote}`,
     ...beforeYouStart(slots).slice(0, 4),
   ];
-  const minutes = phaseMinutes(slots);
-  const hasLead = minutes.some((m) => m.mins > 0);
   return (
-    <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_210px]">
+    <div className="grid max-w-[78ch] items-start gap-6">
       <div className="grid gap-4">
         {what && (
           <div>
@@ -338,133 +396,30 @@ function Overview({ lesson, slots, printed, made = 0 }: { lesson: SheetLesson; s
           </div>
         )}
       </div>
-      <div>
-        {hasLead ? (
-          <LeadRing minutes={minutes} total={lesson.estimated_duration_mins || minutes.reduce((n, m) => n + m.mins, 0)} />
-        ) : (
-          <p className="m-0 text-center text-[#9fb0d6]">
-            <span className="block text-3xl font-bold text-[#f4f1ff]">{lesson.estimated_duration_mins}</span>minutes, {slots.length} steps
-          </p>
-        )}
-      </div>
     </div>
-  );
-}
-
-/** Time in each part of LEAD, as a ring with the minutes in the middle. */
-function LeadRing({ minutes, total }: { minutes: { phase: string; mins: number }[]; total: number }) {
-  const R = 70;
-  const C = 2 * Math.PI * R;
-  const sum = minutes.reduce((n, m) => n + m.mins, 0) || 1;
-  let at = 0;
-  const label = minutes.filter((m) => m.mins).map((m) => `${m.phase} ${m.mins} minutes`).join(", ");
-  return (
-    <figure className="m-0">
-      <svg viewBox="0 0 200 200" className="mx-auto block w-full max-w-[210px]" role="img" aria-label={`Time in each part of LEAD: ${label}`}>
-        {minutes.map((m) => {
-          if (!m.mins) return null;
-          const len = Math.max((m.mins / sum) * C - 5, 1);
-          const ang = (at / sum) * 360 - 90;
-          const mid = ((at + m.mins / 2) / sum) * 2 * Math.PI - Math.PI / 2;
-          at += m.mins;
-          const t = PHASE_TONES[m.phase];
-          return (
-            <g key={m.phase}>
-              <circle cx="100" cy="100" r={R} fill="none" stroke={t.bg} strokeWidth="26" strokeDasharray={`${len.toFixed(1)} 999`} transform={`rotate(${ang.toFixed(1)} 100 100)`} />
-              {m.mins / sum > 0.07 && (
-                <text x={(100 + R * Math.cos(mid)).toFixed(1)} y={(105 + R * Math.sin(mid)).toFixed(1)} textAnchor="middle" fontWeight="800" fontSize="14" fill={t.fg}>
-                  {t.letter}
-                </text>
-              )}
-            </g>
-          );
-        })}
-        <text x="100" y="98" textAnchor="middle" fontFamily='"Titan One", Lexend, sans-serif' fontSize="30" fill="#f4f1ff">{total}</text>
-        <text x="100" y="116" textAnchor="middle" fontSize="11" fill="#9fb0d6">minutes</text>
-      </svg>
-      <figcaption className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-0.5 text-[12.5px] text-[#9fb0d6]">
-        {minutes.map((m) => (
-          <span key={m.phase} className="flex items-center gap-1.5">
-            <i className="inline-block h-2 w-2 rounded-full" style={{ background: PHASE_TONES[m.phase].bg }} />
-            {m.phase} {m.mins}
-          </span>
-        ))}
-      </figcaption>
-    </figure>
   );
 }
 
 const stepTitle = (slot: PlanSlot) => slot.name?.trim() || activityFor(slot).title;
 
-function RunningOrder({ lesson, slots }: { lesson: SheetLesson; slots: PlanSlot[] }) {
+/** The running order on paper: every step under its LEAD phase, with minutes and what you say. */
+function printRunningOrder(lesson: SheetLesson, slots: PlanSlot[]) {
   const notes = new Map((lesson.ai_notes?.run_sheet ?? []).map((r) => [r.slot_index, r.teacher_says ?? ""]));
   const groups = groupByPhase(slots);
-  if (!slots.length) return <p className="m-0 text-[#9fb0d6]">This session has no slides yet.</p>;
-
-  const print = () => {
-    const body = groups
-      .map(
-        (g) => `<h2><b style="background:${PHASE_TONES[g.phase].bg}">${PHASE_TONES[g.phase].letter}</b>${escapeHtml(g.phase)}</h2>` +
-          g.slots
-            .map(({ slot, index }) => {
-              const note = notes.get(index);
-              return `<div class="row"><span class="n">${index + 1}</span><div><strong>${escapeHtml(stepTitle(slot))}</strong>${note ? `<p>${escapeHtml(note)}</p>` : ""}</div><span class="m">${slot.duration_mins} min</span></div>`;
-            })
-            .join(""),
-      )
-      .join("");
-    printHtml(
-      `${lesson.title}: running order`,
-      `<h1>${escapeHtml(lesson.title)}</h1><p class="sub">${escapeHtml(quietLine(lesson))} · running order</p>${body}`,
-      "body{padding:14mm}h1{font-size:22px;margin:0}.sub{color:#555;margin:4px 0 14px}h2{font-size:15px;margin:16px 0 6px;display:flex;align-items:center;gap:8px}h2 b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;font-size:12px}.row{display:grid;grid-template-columns:28px 1fr auto;gap:10px;padding:7px 0;border-bottom:1px solid #ddd;break-inside:avoid;font-size:13px}.row p{margin:3px 0 0;color:#333}.n{color:#777}.m{color:#555;white-space:nowrap}",
-    );
-  };
-
-  return (
-    <>
-      <div className="grid gap-4">
-        {groups.map((g) => {
-          const t = PHASE_TONES[g.phase];
-          return (
-            <section key={g.phase} className="grid gap-1.5" aria-label={g.phase}>
-              <h5 className="m-0 mb-0.5 flex items-center gap-2 text-sm font-semibold">
-                <b className="inline-grid h-6 w-6 place-items-center rounded-[7px] text-[13px] font-extrabold" style={{ background: t.bg, color: t.fg }}>
-                  {t.letter}
-                </b>
-                {g.phase}
-              </h5>
-              {g.slots.map(({ slot, index }) => {
-                const note = notes.get(index);
-                return (
-                  <div key={slot.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[10px] bg-[#021841] px-3 py-2 text-[13.5px]">
-                    <div className="flex gap-1.5" aria-hidden="true">
-                      <div className="w-[88px] aspect-video [&>div]:rounded-[5px] [&>div]:border-0">
-                        <SlotThumbnail content={slot.host_content} tag="H" role="host" showTag={false} />
-                      </div>
-                      <div className="hidden w-[52px] aspect-video sm:block [&>div]:rounded-[5px] [&>div]:border-0" title="Learner screen">
-                        <SlotThumbnail content={slot.screen1_content} tag="1" role="screen" showTag={false} />
-                      </div>
-                    </div>
-                    <div className="min-w-0">
-                      <div className="font-semibold">
-                        <span className="mr-1.5 text-[#9fb0d6] tabular-nums">{index + 1}.</span>
-                        {stepTitle(slot)}
-                      </div>
-                      {note && <p className="m-0 mt-0.5 line-clamp-2 text-[12.5px] text-[#9fb0d6]">{note}</p>}
-                    </div>
-                    <span className="whitespace-nowrap text-[#9fb0d6] tabular-nums">{slot.duration_mins} min</span>
-                  </div>
-                );
-              })}
-            </section>
-          );
-        })}
-      </div>
-      <div className="flex flex-wrap gap-2.5">
-        <button type="button" className={btnGhost} onClick={print}>
-          Print the running order
-        </button>
-      </div>
-    </>
+  const body = groups
+    .map(
+      (g) => `<h2><b style="background:${PHASE_TONES[g.phase].bg}">${PHASE_TONES[g.phase].letter}</b>${escapeHtml(g.phase)}</h2>` +
+        g.slots
+          .map(({ slot, index }) => {
+            const note = notes.get(index);
+            return `<div class="row"><span class="n">${index + 1}</span><div><strong>${escapeHtml(stepTitle(slot))}</strong>${note ? `<p>${escapeHtml(note)}</p>` : ""}</div><span class="m">${slot.duration_mins} min</span></div>`;
+          })
+          .join(""),
+    )
+    .join("");
+  printHtml(
+    `${lesson.title}: running order`,
+    `<h1>${escapeHtml(lesson.title)}</h1><p class="sub">${escapeHtml(quietLine(lesson))} · running order</p>${body}`,
+    "body{padding:14mm}h1{font-size:22px;margin:0}.sub{color:#555;margin:4px 0 14px}h2{font-size:15px;margin:16px 0 6px;display:flex;align-items:center;gap:8px}h2 b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;font-size:12px}.row{display:grid;grid-template-columns:28px 1fr auto;gap:10px;padding:7px 0;border-bottom:1px solid #ddd;break-inside:avoid;font-size:13px}.row p{margin:3px 0 0;color:#333}.n{color:#777}.m{color:#555;white-space:nowrap}",
   );
 }
