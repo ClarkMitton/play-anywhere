@@ -1,21 +1,46 @@
-// Staff home — /staff
-// A tutor's lessons (the ones sent to them; admins see every lesson), the room
-// they are in, and their recent sessions. Starting a lesson goes through
-// create_session, which records who ran it and where.
+// Staff home — /staff: the session library.
+//
+// Clark (8 Dec 2026): a calm, Kahoot-like library of first-slide thumbnails
+// that open a details sheet. Flat midnight ground (never the full room art,
+// which turned see-through cards muddy brown), one tool row (search, Subject,
+// Length, Create a session), then shelves: Featured, Most run this term, and
+// All sessions A to Z. Every staff member sees the same library; who may run
+// a session is still decided by the access rules (can_run_lesson), so a
+// session not sent to a tutor shows "Not sent to you yet" instead of Run.
+// Admins get a Manage tab on each sheet (the old admin Lessons tab), a Blank
+// session button and an Archived shelf. Plan in docs/create-handover.md §11.
+//
+// Starting a lesson goes through create_session, which records who ran it and
+// where. Run counts come from library_run_counts (docs/sql/phase2/14-library.sql).
 
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { RequireAccess, useSignedIn } from "@/components/RequireAccess";
 import { db, personName, readStaffRoom, signOut, STAFF_ROOM_KEY, startSession } from "@/lib/account";
-import { CATEGORIES, LEVELS, hasLevels, filterLessons } from "@/lib/categories";
+import { CATEGORIES } from "@/lib/categories";
 import type { Room } from "@/components/admin/RoomsTab";
 import { describeIssues, tabletIssues, type CheckSlot } from "@/lib/tabletCheck";
 import { fmtTime, type DayPlan } from "@/components/SessionHandover";
+import { ScreendLogo } from "@/components/ScreendLogo";
+import type { ContentDef } from "@/types/slot";
+import {
+  ALL_SUBJECTS,
+  LENGTHS,
+  byTitle,
+  isFiltering,
+  matchesFilters,
+  mostRun,
+  pickCovers,
+  termStart,
+  type LibraryLesson,
+} from "@/lib/library";
+import { Shelf } from "@/components/library/LibraryCard";
+import { DetailsSheet } from "@/components/library/DetailsSheet";
+import { BlankSessionDialog } from "@/components/library/BlankSessionDialog";
 
 export const Route = createFileRoute("/staff")({
-  head: () => ({ meta: [{ title: "My lessons · SCREEN'D" }] }),
+  head: () => ({ meta: [{ title: "Library · SCREEN'D" }] }),
   component: () => (
     <RequireAccess role="staff">
       <StaffHome />
@@ -23,15 +48,7 @@ export const Route = createFileRoute("/staff")({
   ),
 });
 
-type Lesson = {
-  id: string;
-  title: string;
-  description: string | null;
-  estimated_duration_mins: number;
-  category: string | null;
-  level: string | null;
-  delivery?: "room" | "tablet" | "both";
-};
+type Lesson = LibraryLesson & { delivery?: "room" | "tablet" | "both" | null };
 
 type RecentSession = {
   id: string;
@@ -42,10 +59,18 @@ type RecentSession = {
   ended_at: string | null;
 };
 
+const field =
+  "min-w-0 max-w-full rounded-xl border border-[#27407c] bg-[#0a2456] px-3 py-2.5 text-[#f4f1ff] placeholder:text-[#9fb0d6] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#ffd30c]";
+const quietLink =
+  "rounded text-[13px] text-[#9fb0d6] hover:text-[#f4f1ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ffd30c]";
+
 function StaffHome() {
   const { account, isAdmin } = useSignedIn();
   const navigate = useNavigate();
   const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [covers, setCovers] = useState<Record<string, ContentDef>>({});
+  const [runs, setRuns] = useState<Record<string, number> | null>(null);
+  const [sentToMe, setSentToMe] = useState<Set<string>>(new Set());
   const [rooms, setRooms] = useState<Room[]>([]);
   const [roomId, setRoomId] = useState("");
   const [recent, setRecent] = useState<RecentSession[]>([]);
@@ -53,26 +78,41 @@ function StaffHome() {
   const [plans, setPlans] = useState<Record<string, DayPlan>>({});
   const [loading, setLoading] = useState(true);
   const [launching, setLaunching] = useState<string | null>(null);
-  const [category, setCategory] = useState("All");
-  const [level, setLevel] = useState("All");
+  const [q, setQ] = useState("");
+  const [subject, setSubject] = useState(ALL_SUBJECTS);
+  const [length, setLength] = useState<string>(LENGTHS[0]);
+  const [open, setOpen] = useState<string | null>(null);
+  const [blankOpen, setBlankOpen] = useState(false);
+  const opener = useRef<HTMLElement | null>(null);
+
+  const loadLessons = useCallback(async () => {
+    const cols = "id, title, description, estimated_duration_mins, category, level, delivery, featured, archived";
+    // Everyone sees the same library; admins also see archived sessions (on their own shelf).
+    let query = db().from("lessons").select(cols).order("title");
+    if (!isAdmin) query = query.eq("archived", false);
+    const { data, error } = await query;
+    if (error) toast.error(`The library could not load: ${error.message}`);
+    const list = ((data ?? []) as Lesson[]).map((l) => ({ ...l, featured: !!l.featured, archived: !!l.archived }));
+    setLessons(list);
+    const ids = list.map((l) => l.id);
+    if (ids.length) {
+      // The first few design slides of each lesson: enough to find its cover.
+      const { data: sl } = await db()
+        .from("slots")
+        .select("lesson_id, order_index, host_content")
+        .in("lesson_id", ids)
+        .is("session_id", null)
+        .lte("order_index", 2);
+      setCovers(pickCovers((sl ?? []) as { lesson_id: string; order_index: number; host_content: ContentDef | null }[]));
+    }
+  }, [isAdmin]);
 
   useEffect(() => {
     setRoomId(readStaffRoom() ?? "");
     (async () => {
-      const cols = "id, title, description, estimated_duration_mins, category, level, delivery";
-      let list: Lesson[] = [];
-      if (isAdmin) {
-        const { data } = await db().from("lessons").select(cols).eq("archived", false).order("title");
-        list = (data ?? []) as Lesson[];
-      } else {
-        const { data: asg } = await db().from("lesson_assignments").select("lesson_id").eq("user_id", account.id);
-        const ids = ((asg ?? []) as { lesson_id: string }[]).map((a) => a.lesson_id);
-        if (ids.length) {
-          const { data } = await db().from("lessons").select(cols).in("id", ids).eq("archived", false).order("title");
-          list = (data ?? []) as Lesson[];
-        }
-      }
-      const [{ data: rs }, { data: mine }] = await Promise.all([
+      const [, { data: asg }, { data: rs }, { data: mine }, counts] = await Promise.all([
+        loadLessons(),
+        isAdmin ? Promise.resolve({ data: [] }) : db().from("lesson_assignments").select("lesson_id").eq("user_id", account.id),
         db().from("rooms").select("id, name, kind, active").eq("active", true).order("name"),
         db()
           .from("sessions")
@@ -81,9 +121,14 @@ function StaffHome() {
           .eq("kind", "live")
           .order("created_at", { ascending: false })
           .limit(10),
+        db().rpc("library_run_counts", { p_since: termStart().toISOString() }),
       ]);
-      setLessons(list);
+      setSentToMe(new Set(((asg ?? []) as { lesson_id: string }[]).map((a) => a.lesson_id)));
       setRooms((rs ?? []) as Room[]);
+      // No counts before script 14: the shelf simply does not show.
+      if (!counts.error) {
+        setRuns(Object.fromEntries(((counts.data ?? []) as { lesson_id: string; runs: number }[]).map((r) => [r.lesson_id, r.runs])));
+      }
       const recentRows = (mine ?? []) as RecentSession[];
       setRecent(recentRows);
       setLoading(false);
@@ -95,7 +140,7 @@ function StaffHome() {
           setPlans(Object.fromEntries(((sp ?? []) as { session_id: string; plan: DayPlan }[]).map((r) => [r.session_id, r.plan])));
       }
     })();
-  }, [account.id, isAdmin]);
+  }, [account.id, isAdmin, loadLessons]);
 
   const chooseRoom = (id: string) => {
     setRoomId(id);
@@ -136,30 +181,41 @@ Run with tablets anyway?`)
     }
   };
 
-  const titleOf = (id: string | null) => lessons.find((l) => l.id === id)?.title ?? "A lesson";
+  const closeSheet = useCallback(() => {
+    setOpen(null);
+    // Back to the card that opened it.
+    requestAnimationFrame(() => opener.current?.focus());
+  }, []);
+
+  const titleOf = (id: string | null) => lessons.find((l) => l.id === id)?.title ?? "A session";
   // Sessions still running from today show under "Your day"; older ones under recent.
   const isToday = (r: RecentSession) => r.status !== "ended" && Date.now() - Date.parse(r.created_at) < 18 * 3600_000;
   const today = recent.filter(isToday);
   const past = recent.filter((r) => !isToday(r));
-  const filtered = filterLessons(lessons, category, level);
-  const pill = (active: boolean) =>
-    `h-10 px-5 rounded-full text-sm font-semibold border-2 transition-colors ${
-      active ? "bg-primary text-primary-foreground border-primary" : "bg-card/60 border-border hover:border-primary"
-    }`;
+
+  const live = useMemo(() => lessons.filter((l) => !l.archived), [lessons]);
+  const archived = useMemo(() => lessons.filter((l) => l.archived).sort(byTitle), [lessons]);
+  const filtering = isFiltering(q, subject, length);
+  const results = useMemo(() => live.filter((l) => matchesFilters(l, q, subject, length)).sort(byTitle), [live, q, subject, length]);
+  const featured = useMemo(() => live.filter((l) => l.featured).sort(byTitle), [live]);
+  const popular = useMemo(() => (runs ? mostRun(live, runs) : []), [live, runs]);
+  const az = useMemo(() => [...live].sort(byTitle), [live]);
+  const openLesson = (l: Lesson, el: HTMLElement) => {
+    opener.current = el;
+    setOpen(l.id);
+  };
 
   return (
-    <div className="min-h-screen bg-immersive bg-grid">
-      <header className="flex flex-wrap items-center justify-between gap-4 p-8">
-        <div>
-          <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">My lessons</div>
-          <h1 className="text-3xl font-extrabold mt-1 text-glow">Hello, {personName(account).split(" ")[0]}</h1>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
+    <div className="min-h-screen bg-[#021841] text-[#f4f1ff] [color-scheme:dark]">
+      <div className="mx-auto flex max-w-[1160px] flex-col gap-7 px-4 pb-14 pt-5 sm:px-6">
+        {/* Account line: quiet, above the tools. */}
+        <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 text-[13px] text-[#9fb0d6]">
+          <span className="mr-auto">Hello, {personName(account).split(" ")[0]}</span>
           {rooms.length > 0 && (
-            <label className="flex items-center gap-2 text-sm">
-              <span className="text-muted-foreground uppercase tracking-widest text-xs">Room</span>
+            <label className="flex items-center gap-2">
+              Room
               <select
-                className="h-11 rounded-md border border-border bg-card/60 px-3"
+                className={`${field} py-1.5 text-[13px]`}
                 value={rooms.some((r) => r.id === roomId) ? roomId : ""}
                 onChange={(e) => chooseRoom(e.target.value)}
               >
@@ -172,143 +228,132 @@ Run with tablets anyway?`)
               </select>
             </label>
           )}
-          <Link to="/day">
-            <Button variant="outline" className="h-11 uppercase tracking-widest">
-              Plan the day
-            </Button>
+          <Link to="/day" className={quietLink}>
+            Plan the day
           </Link>
           {isAdmin && (
-            <Link to="/admin">
-              <Button variant="outline" className="h-11 uppercase tracking-widest">
-                Admin
-              </Button>
+            <Link to="/admin" className={quietLink}>
+              Admin
             </Link>
           )}
-          <a href="/change-password?next=/staff" className="text-xs uppercase tracking-widest text-muted-foreground hover:text-[color:var(--cyan)]">
+          <a href="/change-password?next=/staff" className={quietLink}>
             Change password
           </a>
-          <button
-            type="button"
-            onClick={() => void signOut()}
-            className="text-xs uppercase tracking-widest text-muted-foreground hover:text-[color:var(--orange)]"
-          >
+          <button type="button" onClick={() => void signOut()} className={quietLink}>
             Sign out
           </button>
         </div>
-      </header>
 
-      <main className="px-8 pb-16 max-w-5xl mx-auto space-y-12">
-        {!loading && <HowItWorks firstTime={recent.length === 0} />}
-        {!loading && (
-          <YourDay
-            sessions={today}
-            plans={plans}
-            titleOf={(id) => titleOf(id)}
+        {/* The one tool row. */}
+        <div className="flex flex-wrap items-center gap-3" role="search">
+          <h1 className="m-0 mr-2 text-[22px]">
+            <ScreendLogo layout="inline" size="1.1rem" />
+            <span className="sr-only"> session library</span>
+          </h1>
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search sessions"
+            aria-label="Search sessions"
+            className={`${field} flex-[1_1_220px]`}
           />
-        )}
-        {loading ? (
-          <div className="text-muted-foreground text-center py-24 text-xl">Loading…</div>
-        ) : lessons.length === 0 ? (
-          <div className="text-center py-24">
-            <div className="text-3xl font-bold mb-3">No lessons yet</div>
-            <div className="text-muted-foreground">When the admin team send you a lesson it will appear here.</div>
-          </div>
-        ) : (
-          <section className="space-y-6">
-            {lessons.length > 6 && (
-              <div className="space-y-3">
-                <div className="flex flex-wrap gap-2" role="group" aria-label="Category">
-                  {["All", ...CATEGORIES].map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      aria-pressed={category === c}
-                      className={pill(category === c)}
-                      onClick={() => {
-                        setCategory(c);
-                        setLevel("All");
-                      }}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-                {hasLevels(category) && (
-                  <div className="flex flex-wrap gap-2" role="group" aria-label="Level">
-                    {["All", ...LEVELS].map((lv) => (
-                      <button key={lv} type="button" aria-pressed={level === lv} className={pill(level === lv)} onClick={() => setLevel(lv)}>
-                        {lv === "All" ? "All levels" : lv}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-            {filtered.length === 0 && <div className="text-muted-foreground text-center py-12">No lessons in this category.</div>}
-            {filtered.map((l) => (
-              <div
-                key={l.id}
-                className="bg-card/60 backdrop-blur border border-border hover:border-[color:var(--cyan)]/60 transition-colors rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6"
-              >
-                <div className="flex-1">
-                  <h2 className="text-2xl font-extrabold">{l.title}</h2>
-                  {l.description && <p className="text-muted-foreground mt-1 max-w-2xl line-clamp-2">{l.description}</p>}
-                  <div className="mt-3 flex gap-4 text-xs uppercase tracking-widest">
-                    <span className="text-[color:var(--cyan)]">{l.estimated_duration_mins} minutes</span>
-                    <Link to="/admin/plan/$lessonId" params={{ lessonId: l.id }} className="text-muted-foreground hover:text-[color:var(--cyan)]">
-                      Teacher plan
-                    </Link>
-                    <a href={`/preview/${l.id}`} target="_blank" rel="noopener" className="text-muted-foreground hover:text-[color:var(--cyan)]">
-                      Try it first
-                    </a>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-2 shrink-0">
-                  {(l.delivery ?? "room") !== "tablet" && (
-                    <Button
-                      onClick={() => void run(l.id, "room")}
-                      disabled={launching !== null}
-                      className="h-14 px-8 text-lg uppercase tracking-widest font-extrabold disabled:opacity-50"
-                    >
-                      {launching === l.id ? "Starting…" : l.delivery === "both" ? "Run in the room" : "Run"}
-                    </Button>
-                  )}
-                  {(l.delivery === "tablet" || l.delivery === "both") && (
-                    <Button
-                      onClick={() => void run(l.id, "tablet")}
-                      disabled={launching !== null}
-                      variant={l.delivery === "both" ? "outline" : "default"}
-                      className="h-14 px-8 text-lg uppercase tracking-widest font-extrabold disabled:opacity-50"
-                    >
-                      {launching === l.id ? "Starting…" : "Run with tablets"}
-                    </Button>
-                  )}
-                </div>
-              </div>
+          <select aria-label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} className={field}>
+            {[ALL_SUBJECTS, ...CATEGORIES].map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
             ))}
-          </section>
+          </select>
+          <select aria-label="Length" value={length} onChange={(e) => setLength(e.target.value)} className={field}>
+            {LENGTHS.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => setBlankOpen(true)}
+              className="rounded-xl border border-[#27407c] px-4 py-2.5 font-semibold hover:border-[#f4f1ff] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#ffd30c]"
+            >
+              Blank session
+            </button>
+          )}
+          <a
+            href="/create"
+            className="rounded-xl bg-[#f44614] px-[18px] py-[11px] font-bold text-white hover:brightness-110 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#ffd30c]"
+          >
+            Create a session
+          </a>
+        </div>
+
+        {!loading && <HowItWorks firstTime={recent.length === 0} />}
+        {!loading && <YourDay sessions={today} plans={plans} titleOf={titleOf} />}
+
+        {loading ? (
+          <div className="py-24 text-center text-xl text-[#9fb0d6]">Loading the library…</div>
+        ) : lessons.length === 0 ? (
+          <div className="py-24 text-center">
+            <div className="mb-3 text-3xl font-bold">No sessions yet</div>
+            <div className="text-[#9fb0d6]">Sessions the admin team make will appear here.</div>
+          </div>
+        ) : filtering ? (
+          <Shelf
+            title={`${results.length} session${results.length === 1 ? "" : "s"}`}
+            lessons={results}
+            covers={covers}
+            onOpen={openLesson}
+            grid
+            empty="Nothing matches. Try fewer words, or another subject or length."
+            extra={
+              <button
+                type="button"
+                className={`${quietLink} underline underline-offset-[3px]`}
+                onClick={() => {
+                  setQ("");
+                  setSubject(ALL_SUBJECTS);
+                  setLength(LENGTHS[0]);
+                }}
+              >
+                Clear
+              </button>
+            }
+          />
+        ) : (
+          <>
+            {featured.length > 0 && <Shelf title="Featured" lessons={featured} covers={covers} onOpen={openLesson} />}
+            {popular.length > 0 && <Shelf title="Most run this term" lessons={popular} covers={covers} onOpen={openLesson} />}
+            <Shelf title="All sessions A to Z" lessons={az} covers={covers} onOpen={openLesson} grid />
+            {isAdmin && archived.length > 0 && (
+              <Shelf title="Archived (admins only)" lessons={archived} covers={covers} onOpen={openLesson} />
+            )}
+          </>
         )}
 
         {past.length > 0 && (
-          <section>
-            <h2 className="text-sm font-extrabold uppercase tracking-widest mb-4 text-[color:var(--cyan)]">Your recent sessions</h2>
-            <div className="rounded-xl border border-border divide-y divide-border/40 bg-card/40">
+          <section className="grid gap-3">
+            <h2 className="m-0 text-lg font-semibold">Your recent sessions</h2>
+            <div className="divide-y divide-[#27407c] rounded-xl bg-[#0a2456]">
               {past.map((s) => (
                 <div key={s.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
                   <span>
                     <span className="font-semibold">{titleOf(s.lesson_id)}</span>
-                    <span className="block text-xs text-muted-foreground">
+                    <span className="block text-xs text-[#9fb0d6]">
                       {new Date(s.created_at).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                       {` · reached slide ${s.current_slot_index + 1}`}
                     </span>
                   </span>
                   {s.status === "ended" ? (
-                    <span className="text-xs text-muted-foreground uppercase tracking-widest">Ended</span>
+                    <span className="text-xs text-[#9fb0d6]">Ended</span>
                   ) : (
-                    <Link to="/host" search={{ session: s.id } as never}>
-                      <Button size="sm" variant="outline">
-                        Back to it
-                      </Button>
+                    <Link
+                      to="/host"
+                      search={{ session: s.id } as never}
+                      className="rounded-xl border border-[#27407c] px-3 py-1.5 font-semibold hover:border-[#f4f1ff]"
+                    >
+                      Back to it
                     </Link>
                   )}
                 </div>
@@ -316,7 +361,35 @@ Run with tablets anyway?`)
             </div>
           </section>
         )}
-      </main>
+      </div>
+
+      {open && (
+        <DetailsSheet
+          lessonId={open}
+          cover={covers[open]}
+          isAdmin={isAdmin}
+          canRun={isAdmin || sentToMe.has(open)}
+          launching={launching !== null}
+          featuredCount={featured.length}
+          onRun={(mode) => void run(open, mode)}
+          onClose={closeSheet}
+          onChanged={(deleted) => {
+            if (deleted) setOpen(null);
+            void loadLessons();
+          }}
+        />
+      )}
+
+      {isAdmin && (
+        <BlankSessionDialog
+          open={blankOpen}
+          onClose={() => setBlankOpen(false)}
+          onCreate={(lesson) => {
+            setBlankOpen(false);
+            window.location.href = `/admin/designer/${lesson.id}`;
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -333,38 +406,42 @@ function YourDay({ sessions, plans, titleOf }: {
   const now = new Date();
   const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
   return (
-    <section className="space-y-3">
-      <h2 className="text-sm font-extrabold uppercase tracking-widest text-[color:var(--cyan)]">Your day</h2>
+    <section className="grid gap-3">
+      <h2 className="m-0 text-lg font-semibold">Your day</h2>
       {sessions.map((s) => {
         const plan = plans[s.id];
         const steps = (plan?.steps ?? []).filter((x) => x.at >= hhmm);
         const waiting = s.status === "waiting";
         return (
-          <div key={s.id} className="rounded-2xl border-2 border-[color:var(--cyan)]/50 bg-card/60 p-5 flex flex-col md:flex-row md:items-center gap-4">
-            <div className="flex-1 min-w-0">
-              <div className="text-xs uppercase tracking-widest text-muted-foreground">
+          <div key={s.id} className="flex flex-col gap-4 rounded-2xl bg-[#0a2456] p-5 md:flex-row md:items-center">
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#9fb0d6]">
                 {waiting ? (plan?.startAt ? `Starts at ${fmtTime(plan.startAt)}` : "Ready to start") : "On now"}
               </div>
-              <div className="text-xl font-extrabold">{waiting && plan?.firstTitle ? plan.firstTitle : titleOf(s.lesson_id)}</div>
+              <div className="text-xl font-bold">{waiting && plan?.firstTitle ? plan.firstTitle : titleOf(s.lesson_id)}</div>
               {steps.length > 0 ? (
                 <ol className="mt-2 space-y-0.5 text-sm">
                   {steps.map((x, i) => (
                     <li key={i}>
-                      <span className="font-mono tabular-nums text-[color:var(--cyan)]">{fmtTime(x.at)}</span>
+                      <span className="font-mono tabular-nums text-[#ffd30c]">{fmtTime(x.at)}</span>
                       {" · "}
                       {x.end ? "End of the day: the screens go home" : x.lessonTitle}
                     </li>
                   ))}
                 </ol>
               ) : (
-                <div className="mt-1 text-sm text-muted-foreground">No more changes planned today.</div>
+                <div className="mt-1 text-sm text-[#9fb0d6]">No more changes planned today.</div>
               )}
-              <div className="mt-2 text-xs text-muted-foreground">
+              <div className="mt-2 text-xs text-[#9fb0d6]">
                 The Host page runs these times, so keep it open. To change them, use the ⏭ button on the Host page.
               </div>
             </div>
-            <Link to="/host" search={{ session: s.id } as never}>
-              <Button className="h-12 px-6 uppercase tracking-widest font-extrabold">Open the Host page</Button>
+            <Link
+              to="/host"
+              search={{ session: s.id } as never}
+              className="rounded-xl bg-[#f44614] px-5 py-3 font-bold text-white hover:brightness-110 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#ffd30c]"
+            >
+              Open the Host page
             </Link>
           </div>
         );
@@ -374,36 +451,36 @@ function YourDay({ sessions, plans, titleOf }: {
 }
 
 const STEPS = [
-  { n: 1, title: "Pick a lesson", body: "Find your lesson below and press Run (or Run with tablets). A page opens: put it on the big screen." },
+  { n: 1, title: "Pick a session", body: "Press a session below, then Run it. A page opens: put it on the big screen." },
   { n: 2, title: "Learners join", body: "With tablets or phones they type the code on the big screen, or scan it. In the room they use the two touch screens." },
   { n: 3, title: "Press Start", body: "Then press Next slide, or the right arrow key. Your phone can be the remote: scan the small code on the big screen." },
   { n: 4, title: "Press End", body: "With tablets, the class answers two quick questions first. Those answers show the impact of your session." },
 ];
 
-/** Four plain steps. Open for a tutor's first lesson, tucked away after that. */
+/** Four plain steps. Open for a tutor's first session, tucked away after that. */
 function HowItWorks({ firstTime }: { firstTime: boolean }) {
   const list = (
-    <ol className="grid gap-3 md:grid-cols-4">
+    <ol className="m-0 grid list-none gap-3 p-0 md:grid-cols-4">
       {STEPS.map((s) => (
-        <li key={s.n} className="rounded-xl bg-card/60 border border-border p-4">
-          <div className="flex items-center gap-2 font-bold">
-            <span className="grid place-items-center w-7 h-7 rounded-full bg-[color:var(--cyan)] text-black text-sm">{s.n}</span>
+        <li key={s.n} className="rounded-xl bg-[#021841] p-4">
+          <div className="flex items-center gap-2 font-semibold">
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-[#ffd30c] text-sm font-bold text-[#021841]">{s.n}</span>
             {s.title}
           </div>
-          <p className="text-sm text-muted-foreground mt-2">{s.body}</p>
+          <p className="m-0 mt-2 text-sm text-[#9fb0d6]">{s.body}</p>
         </li>
       ))}
     </ol>
   );
   return firstTime ? (
-    <section className="rounded-2xl border-2 border-[color:var(--cyan)]/40 bg-card/30 p-5 space-y-3">
-      <h2 className="text-lg font-extrabold">Your first lesson: 4 steps</h2>
+    <section className="grid gap-3 rounded-2xl bg-[#0a2456] p-5">
+      <h2 className="m-0 text-lg font-semibold">Your first session: 4 steps</h2>
       {list}
     </section>
   ) : (
-    <details className="rounded-2xl border border-border bg-card/30 p-4">
-      <summary className="cursor-pointer font-bold">How it works (4 steps)</summary>
-      <div className="mt-3">{list}</div>
+    <details className="rounded-2xl bg-[#0a2456] px-5 py-3">
+      <summary className="cursor-pointer font-semibold">How it works (4 steps)</summary>
+      <div className="mt-3 pb-2">{list}</div>
     </details>
   );
 }

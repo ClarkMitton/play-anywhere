@@ -10,6 +10,7 @@
 
 import type { ContentDef } from "@/types/slot";
 import { DesignedSlideCard, type DesignedSlideContent } from "@/components/DesignedSlide";
+import { extractYouTubeId } from "@/lib/sessionSchema";
 
 type Role = "host" | "screen";
 type Size = "lg" | "sm";
@@ -111,11 +112,28 @@ function ThumbContent({
       );
     }
 
-    case "youtube":
-      return <Label icon="▶" label="YouTube" tint="oklch(0.4 0.2 25)" />;
+    case "youtube": {
+      // The video's own still, so a video first slide reads as that video.
+      const id = extractYouTubeId(String(c.url ?? ""));
+      if (!id) return <Label icon="▶" label="YouTube" tint="oklch(0.4 0.2 25)" />;
+      return (
+        <div className="absolute inset-0 bg-black">
+          <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" className="w-full h-full object-cover" loading="lazy" />
+          <span className={`absolute inset-0 m-auto grid place-items-center rounded-full bg-black/60 text-white ${lg ? "w-10 h-10 text-base" : "w-5 h-5 text-[8px]"}`}>▶</span>
+        </div>
+      );
+    }
 
-    case "video":
-      return <Label icon="⟳" label="Video" tint="oklch(0.4 0.18 300)" />;
+    case "video": {
+      // An early frame of the uploaded video as its still.
+      const url = String(c.url ?? "");
+      if (!url) return <Label icon="⟳" label="Video" tint="oklch(0.4 0.18 300)" />;
+      return (
+        <div className="absolute inset-0 bg-black">
+          <video src={`${url}#t=0.5`} muted playsInline preload="metadata" className="w-full h-full object-cover" />
+        </div>
+      );
+    }
 
     case "audio_image": {
       const url = String(c.image_url ?? "");
