@@ -464,13 +464,18 @@ _To fill in after the lesson has been taught._
 
 ### WWW in the room
 
-_To fill in after the lesson has been taught._
+From Phoebe, after teaching it (received 8 December 2026):
 
--
+- **Engagement and knowledge retention both improved**, and she wants to use the room with this group again.
+- **The competition worked best.** The class "really enjoyed the competition of working against each other": the two-team label race and the team activities.
+- **The idea of a quiz to finish** as the final assessment point.
 
 ### Even better if (room)
 
--
+- **They switched off whenever she delivered anything.** As soon as it was her talking, attention dropped. Next time: no tutor-led input; anything to be taught (videos included) goes on the teams' own screens and is worked through as a group, against the other team.
+- **Family Fortunes did not work as well as she hoped.** She wants instead a team quiz: a question with a few multiple-choice answers, timed, team to finish first, and a team cannot move on without the correct answer.
+- **More competition all the way through,** tied to a reward system she is starting with the group, and a leader board on the big screen so teams can see their progress as they go.
+- **Recap hair and skin structure** in the next lesson.
 
 ---
 
