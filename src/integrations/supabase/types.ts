@@ -17,6 +17,7 @@ export type Database = {
       app_settings: {
         Row: {
           ai_enabled: boolean
+          creates_per_day: number
           id: boolean
           keep_days: number
           last_housekeeping: Json | null
@@ -30,6 +31,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           ai_enabled?: boolean
+          creates_per_day?: number
           id?: boolean
           keep_days?: number
           last_housekeeping?: Json | null
@@ -42,6 +44,7 @@ export type Database = {
         }
         Update: {
           ai_enabled?: boolean
+          creates_per_day?: number
           id?: boolean
           keep_days?: number
           last_housekeeping?: Json | null
@@ -238,6 +241,7 @@ export type Database = {
           archived: boolean
           category: string | null
           created_at: string
+          created_by: string | null
           delivery: string
           description: string | null
           estimated_duration_mins: number
@@ -248,6 +252,7 @@ export type Database = {
           ms_form_title: string | null
           ms_form_url: string | null
           printed_resources: NonNullable<Json>
+          published: boolean
           resource_bucket: NonNullable<Json>
           slots: NonNullable<Json>
           title: string
@@ -260,6 +265,7 @@ export type Database = {
           archived?: boolean
           category?: string | null
           created_at?: string
+          created_by?: string | null
           delivery?: string
           description?: string | null
           estimated_duration_mins?: number
@@ -270,6 +276,7 @@ export type Database = {
           ms_form_title?: string | null
           ms_form_url?: string | null
           printed_resources?: NonNullable<Json>
+          published?: boolean
           resource_bucket?: NonNullable<Json>
           slots?: NonNullable<Json>
           title: string
@@ -281,6 +288,7 @@ export type Database = {
           archived?: boolean
           category?: string | null
           created_at?: string
+          created_by?: string | null
           delivery?: string
           description?: string | null
           estimated_duration_mins?: number
@@ -291,6 +299,7 @@ export type Database = {
           ms_form_title?: string | null
           ms_form_url?: string | null
           printed_resources?: NonNullable<Json>
+          published?: boolean
           resource_bucket?: NonNullable<Json>
           slots?: NonNullable<Json>
           title?: string
@@ -886,6 +895,7 @@ export type Database = {
       new_join_code: { Args: Record<PropertyKey, never>; Returns: string }
       new_screen_code: { Args: Record<PropertyKey, never>; Returns: string }
       note_wrong_guess: { Args: Record<PropertyKey, never>; Returns: undefined }
+      owns_draft_lesson: { Args: { p_lesson_id: string }; Returns: boolean }
       password_changed: { Args: Record<PropertyKey, never>; Returns: undefined }
       pick_name: {
         Args: { p_session: string }
