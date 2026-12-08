@@ -13,6 +13,9 @@ export type LibraryLesson = {
   level: string | null;
   featured: boolean;
   archived: boolean;
+  /** False for a session a staff member made on Create that an admin has not published (16-create.sql). */
+  published?: boolean | null;
+  created_by?: string | null;
 };
 
 export const ALL_SUBJECTS = "All subjects";

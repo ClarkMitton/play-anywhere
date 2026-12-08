@@ -156,6 +156,8 @@ export type TopicFlags = {
   printed?: boolean;
   /** Pre-Entry or Entry: low reading. */
   lowReading?: boolean;
+  /** ESOL: adults learning English (Pre-Entry to Entry 3). */
+  esol?: boolean;
 };
 
 const OPINION: Record<string, StepForm> = {
@@ -187,6 +189,9 @@ export function planSession(shapeId: ShapeId, length: SessionLength, flags: Topi
     if (s.shortest) return length >= 45;
     return true;
   });
+  // A later step leaves the earlier one's three choices to the back of its menu.
+  const AVOID: Record<string, string[]> = { A2: ["A1"], A4: ["A2", "A3"] };
+  const offered: Record<string, string[]> = {};
   const steps: PlannedStep[] = kept.map((s) => {
     const base = { id: s.id, phase: s.phase, label: s.label, mins: s.mins, swap: !!s.swap, optional: length === 60 && !!s.short };
     const fixed = (flags.opinion && OPINION[s.id]) || FIXED[s.id];
@@ -194,10 +199,12 @@ export function planSession(shapeId: ShapeId, length: SessionLength, flags: Topi
     // Nothing to argue about: the hard case is a mistake to spot, not a debate,
     // so it chooses from what a method topic would.
     const hardAsMethod = flags.nothingToArgue && s.id === "A3";
-    let menu = menuFor(s.id, shapeId, hardAsMethod ? "method" : topic, { printed: flags.printed !== false, video: !flags.noVideo, min: s.swap ? 3 : 1 });
+    const avoid = (AVOID[s.id] ?? []).flatMap((id) => offered[id] ?? []);
+    let menu = menuFor(s.id, shapeId, hardAsMethod ? "method" : topic, { printed: flags.printed !== false, video: !flags.noVideo, min: s.swap ? 3 : 1, avoid });
     if (hardAsMethod)
       menu = [...menu.filter((m) => m.id === "spot_the_mistake"), ...menu.filter((m) => m.id !== "spot_the_mistake" && m.id !== "take_a_side")];
     if (!menu.length) throw new Error(`No activity in the bank for step ${s.id}`);
+    offered[s.id] = menu.slice(0, 1 + SWAPS_PER_STEP).map((m) => m.id);
     return { ...base, swap: !!s.swap && menu.length >= 1 + SWAPS_PER_STEP, menu };
   });
   // Stretch or squeeze to the length: fixed steps keep their minutes, the
@@ -271,6 +278,10 @@ export function flagsForPrompt(flags: TopicFlags, shapeId: ShapeId): string {
   if (flags.opinion)
     lines.push("OPINION TOPIC: there is no right answer to the opening question; checks with right answers test facts that were taught, never opinions.");
   if (flags.nothingToArgue) lines.push("FACTS OR A METHOD: the hard case is a mistake to spot, not a debate.");
+  if (flags.esol)
+    lines.push(
+      "ESOL: the learners are adults learning English. Everything is about using the language: model it, then they say it, many times, in pairs. Every new word has a picture. Plain words, no idioms or slang, short sentences in the present tense unless the topic is a tense. Situations from adult life in Bradford (shops, the GP, the bus, work, school gates), never childish.",
+    );
   if (flags.lowReading)
     lines.push('LOW READING LEVEL: every screen and card is short: titles of six words or fewer, three options at most on any question, aims as "I can ..." in six words or fewer, a picture on every card, the tutor reads everything aloud.');
   lines.push(

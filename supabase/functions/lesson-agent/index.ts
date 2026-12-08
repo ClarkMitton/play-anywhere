@@ -22,7 +22,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { preflight, json, corsHeaders } from "../_shared/cors.ts";
-import { requireAdmin } from "../_shared/requireAdmin.ts";
+import { requireAdmin, requireStaff } from "../_shared/requireAdmin.ts";
 import { findVideos, type FoundVideo, readGivenVideo, videosForModel, youTubeId } from "./videos.ts";
 import { readAnthropicStream, readChatCompletion, streamEventsResponse, type ToolCall, streamJsonResponse, type AgentEvent } from "./streaming.ts";
 import {
@@ -263,6 +263,31 @@ function cleanMessages(raw: any): ChatMessage[] {
     .map((m) => ({ role: m.role, content: String(m.content).slice(0, 20_000) }));
 }
 
+const CREATES_PER_DAY = 5;
+
+/** The admin's daily limit on sessions made per person; 5 until script 16 adds the setting. */
+// deno-lint-ignore no-explicit-any
+async function createsPerDay(supabase: any): Promise<number> {
+  const { data, error } = await supabase.from("app_settings").select("*").maybeSingle();
+  const n = Number(data?.creates_per_day);
+  return !error && Number.isFinite(n) && n > 0 ? n : CREATES_PER_DAY;
+}
+
+/** Sessions this person has made today (successful "create" calls). */
+// deno-lint-ignore no-explicit-any
+async function createsToday(supabase: any, userId: string): Promise<number> {
+  const today = new Date().toISOString().split("T")[0];
+  const { count } = await supabase
+    .from("usage_events")
+    .select("id", { count: "exact", head: true })
+    .eq("event_type", EVENT)
+    .eq("meta->>user_id", userId)
+    .eq("meta->>mode", "create")
+    .eq("meta->>outcome", "ok")
+    .gte("created_at", `${today}T00:00:00.000Z`);
+  return count ?? 0;
+}
+
 // deno-lint-ignore no-explicit-any
 async function todayTotals(supabase: any) {
   const today = new Date().toISOString().split("T")[0];
@@ -306,9 +331,15 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
     if (isRateLimited(ip, BURST_PER_MINUTE)) return json({ ok: false, error: "Too many requests in a row. Wait a minute." }, 429);
     // A Wordwall share link's embed address, for the screens. No AI involved.
     if (body?.mode === "embed") return json(await wordwallEmbed(String(body?.url ?? "")));
-    // Everything else spends AI credits: signed-in admins only.
-    const who = await requireAdmin(req);
+    // Everything else spends AI credits. Create (outline, create, and the
+    // photo check it uses) is open to staff within a daily limit each; the
+    // agent's own modes stay admin only.
+    const mode = String(body?.mode ?? "");
+    const staffMode = mode === "outline" || mode === "create" || mode === "check_photo";
+    const who = staffMode ? await requireStaff(req) : await requireAdmin(req);
     if ("error" in who) return who.error;
+    const callerId = who.caller.id;
+    const callerIsAdmin = "isAdmin" in who ? who.isAdmin : true;
 
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
     if (!apiKey) return json({ ok: false, error: "LOVABLE_API_KEY is not set on this project." }, 500);
@@ -324,7 +355,15 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
       return json({ ok: false, error: "The daily limit for the lesson agent has been reached." }, 429);
     }
 
-    const mode = String(body?.mode ?? "");
+    // Staff (not admins) make a limited number of sessions a day each
+    // (app_settings.creates_per_day, default 5). Only "create" counts.
+    if (mode === "create" && !callerIsAdmin) {
+      const limit = await createsPerDay(supabase);
+      const used = await createsToday(supabase, callerId);
+      if (used >= limit) {
+        return json({ ok: false, error: `You have made ${used} sessions today, the most for one day. Try again tomorrow, or ask an admin.` }, 429);
+      }
+    }
     const started = Date.now();
     // deno-lint-ignore no-explicit-any
     let result: Record<string, any>;
@@ -531,6 +570,7 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
         nothingToArgue: given.nothing_to_argue === true,
         printed: input.printed,
         lowReading: LOW_READING.test(input.level),
+        esol: /esol/i.test(input.level),
         topicType: TOPIC_TYPES.includes(body?.topic_type) ? body.topic_type : undefined,
       };
       // One clip search before writing, so the model only ever picks from real
@@ -696,7 +736,7 @@ Otherwise accept it. Return ONLY JSON: {"ok": true or false, "reason": "a few wo
       return json({ ok: false, error: `Unknown mode "${mode}".` }, 400);
     }
 
-    await recordUsage(supabase, ip, { mode, model, outcome: "ok", ...usage, ms: Date.now() - started }, EVENT);
+    await recordUsage(supabase, ip, { mode, model, outcome: "ok", ...usage, ms: Date.now() - started, user_id: callerId }, EVENT);
     const today = await todayTotals(supabase);
     return json({ ok: true, ...result, usage: { ...usage, model }, today });
   } catch (err) {

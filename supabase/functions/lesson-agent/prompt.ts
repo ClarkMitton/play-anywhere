@@ -688,7 +688,7 @@ export type CreateInput = {
 
 function inputBlock(i: CreateInput): string {
   return `TOPIC: ${i.topic}
-LEVEL: ${i.level || "not given (assume Level 1 adult learners)"}
+LEVEL: ${i.level || "not given (assume Level 1 adult learners)"}${/esol/i.test(i.level) ? " (adults learning English)" : ""}
 LENGTH: ${i.length} minutes
 PRINTED RESOURCES: ${i.printed ? "yes" : "no"}${i.notes ? `\nANYTHING ELSE THE TUTOR SAID: ${i.notes}` : ""}`;
 }
@@ -709,6 +709,8 @@ ${SHAPE_LIST}
 AIMS: three, climbing Bloom's taxonomy (for example identify, then explain, then judge or create),
 each starting with the verb, never task based ("Explain why...", not "Complete the sheet"),
 worded for the level. Pre-Entry and Entry: "I can ..." lines of six words or fewer.
+An ESOL level (for example "ESOL Entry 2") means adults learning English: the aims are about using
+the language ("I can ask for ...", "I can say ..."), and the topic type is language.
 
 FLAGS (true or false):
 - sensitive: safeguarding, abuse, self-harm, bereavement, domestic violence, mental health crises,

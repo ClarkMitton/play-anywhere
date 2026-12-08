@@ -88,7 +88,7 @@ function SignIn() {
               <p className="text-center text-muted-foreground">We'll email you a link to choose a new password.</p>
               <div className="space-y-2">
                 <Label htmlFor="reset-email">College email</Label>
-                <Input id="reset-email" type="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 text-lg" />
+                <Input id="reset-email" type="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 text-lg border-2 border-[#9fb0d6] bg-[#0a2456] text-[#f4f1ff] focus-visible:border-[#ffd30c] focus-visible:ring-[#ffd30c]" />
               </div>
               {error && <p className="text-destructive text-sm">{error}</p>}
               <Button type="submit" disabled={busy} className="w-full h-14 text-lg uppercase tracking-widest font-bold">
@@ -120,7 +120,7 @@ function SignIn() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="h-12 text-lg"
+            className="h-12 text-lg border-2 border-[#9fb0d6] bg-[#0a2456] text-[#f4f1ff] focus-visible:border-[#ffd30c] focus-visible:ring-[#ffd30c]"
           />
         </div>
         <div className="space-y-2">
@@ -132,7 +132,7 @@ function SignIn() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="h-12 text-lg"
+            className="h-12 text-lg border-2 border-[#9fb0d6] bg-[#0a2456] text-[#f4f1ff] focus-visible:border-[#ffd30c] focus-visible:ring-[#ffd30c]"
           />
         </div>
         {error && <p className="text-destructive text-sm">{error}</p>}

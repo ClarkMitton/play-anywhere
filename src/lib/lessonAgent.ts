@@ -520,6 +520,93 @@ export async function saveAgentLesson(draft: AgentDraft, delivery: "room" | "tab
   return lesson.id;
 }
 
+/**
+ * Save a session made on the Create page. Photos are found first (best
+ * effort: a slide without one still shows). A staff member's session is
+ * theirs and unpublished until an admin publishes it (16-create.sql); an
+ * admin's is published at once. The two swaps on each step are kept in
+ * ai_notes.create so they can still be swapped in later.
+ */
+export async function saveCreatedSession(opts: {
+  draft: AgentDraft;
+  /** The session with the tutor's choices in place (createSession.ts withPicks). */
+  chosen: { slots?: Record<string, unknown>[] };
+  shape: string;
+  topicType: string;
+  level: string;
+  esol: boolean;
+  printables: unknown[];
+  userId: string;
+  isAdmin: boolean;
+  onPhotos?: (done: number, total: number) => void;
+}): Promise<{ id: string; photos: { found: number; missed: string[] } }> {
+  const { draft } = opts;
+  const session = draft.session;
+  let photos = { found: 0, missed: [] as string[] };
+  try {
+    const res = await fillStockPhotos(session, opts.onPhotos);
+    photos = { found: res.found, missed: res.missed };
+  } catch {
+    // No photos is not a reason to lose the session.
+  }
+  const alternatives = Object.fromEntries(
+    (opts.chosen.slots ?? []).filter((s) => Array.isArray(s.alternatives)).map((s) => [String(s.step), s.alternatives]),
+  );
+  const row: Record<string, unknown> = {
+    title: session.lesson.title,
+    description: session.lesson.description,
+    estimated_duration_mins: session.lesson.estimated_duration_mins,
+    featured: false,
+    slots: [],
+    resource_bucket: [],
+    ai_generated: true,
+    generated_at: new Date().toISOString(),
+    level: opts.level,
+    ...(opts.esol ? { category: "ESOL" } : {}),
+    delivery: "both",
+    ai_notes: {
+      ...session.teaching_notes,
+      built_by: "create",
+      create: {
+        shape: opts.shape,
+        topic_type: opts.topicType,
+        steps: (opts.chosen.slots ?? []).map((s) => ({ step: s.step, activity: s.activity ?? null, kind: s.kind ?? null })),
+        alternatives,
+        printables_wanted: opts.printables,
+      },
+    },
+  };
+  const owned = { ...row, created_by: opts.userId, published: opts.isAdmin };
+  let { data: lesson, error } = await supabase.from("lessons").insert(owned as never).select("id").single();
+  if (error && /created_by|published|schema cache|column/i.test(error.message)) {
+    // Before 16-create.sql there are no owner columns. Admins can still save;
+    // staff cannot write lessons at all until the script runs.
+    if (!opts.isAdmin) throw new Error("Saving your own sessions needs one more database step (16-create.sql). Ask an admin to run it.");
+    ({ data: lesson, error } = await supabase.from("lessons").insert(row as never).select("id").single());
+  }
+  if (error || !lesson) {
+    if (/row-level security|permission/i.test(error?.message ?? ""))
+      throw new Error("You can't save sessions yet. Ask an admin to run 16-create.sql.");
+    throw new Error(error?.message ?? "Could not save the session.");
+  }
+  const rows = session.slots.map((slot, index) => ({
+    ...makeSlot(lesson.id, index),
+    name: slot.name,
+    lead_phase: slot.lead_phase,
+    duration_mins: slot.duration_mins,
+    end_behaviour: deriveEndBehaviour(slot),
+    host_content: slot.host,
+    screen1_content: slot.screen1,
+    screen2_content: slot.screen2,
+  }));
+  const { error: slotsError } = await supabase.from("slots").insert(rows as never);
+  if (slotsError) {
+    await supabase.from("lessons").delete().eq("id", lesson.id);
+    throw new Error(`Could not save the steps: ${slotsError.message}`);
+  }
+  return { id: lesson.id, photos };
+}
+
 /** An existing lesson, in the shape the agent reads, for "change this lesson". */
 export async function loadLessonForAgent(lessonId: string) {
   const [{ data: lesson }, { data: slots }] = await Promise.all([

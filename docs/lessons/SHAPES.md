@@ -5,6 +5,17 @@ What Create makes. The code is in `supabase/functions/_shared/sessionShapes.ts`
 Create page and the shapes test all read. **Change this page and the code
 together.** Printed pieces follow [PRINT-STYLE.md](PRINT-STYLE.md).
 
+## The mode screen on the Create page
+
+Heading (Clark, 8 December 2026): **"What kind of session do you want to run?"**
+Each card has the name, one sentence on what makes it different, and "Good for".
+
+| Mode | What makes it different | Good for |
+|---|---|---|
+| Head to head | Two teams, one scoreboard and a winner by the end. | Recaps before an assessment, flat afternoons, and topics with clear right answers. |
+| Talk it through | Learners argue it out, change their minds and explain why. | Care, ethics and customer situations, and building the confidence to speak up. |
+| Make and prove it | One real case runs the whole session, and everyone leaves having made something. | Vocational skills, procedures and safety, and work you can keep as evidence. |
+
 ## Fixed, and chosen
 
 The first test (8 December 2026) kept the order perfectly but gave every

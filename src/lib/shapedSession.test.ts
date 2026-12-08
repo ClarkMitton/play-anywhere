@@ -310,3 +310,19 @@ test("the bank: every activity is complete and every job has enough to choose fr
   for (const job of ["starter", "main", "second", "hard", "make"])
     assert.ok(BANK.filter((a) => a.jobs.includes(job as never)).length >= 5, `${job}: fewer than five activities`);
 });
+
+test("the second task offers different choices from the main task, and Head to head keeps its games on judgement topics", () => {
+  for (const shape of SHAPE_IDS)
+    for (const topicType of TOPIC_TYPES) {
+      const plan = planSession(shape, 60, { topicType });
+      const three = (id: string) => plan.find((s) => s.id === id)!.menu!.slice(0, 3).map((m) => m.id);
+      const shared = three("A1").filter((id) => three("A2").includes(id));
+      assert.equal(shared.length, 0, `${shape} ${topicType}: A1 and A2 both offer ${shared.join(", ")}`);
+    }
+  const race = planSession("race", 60, { topicType: "judgement" });
+  const games = ["buzzer_round", "card_match_race", "spot_the_fakes", "team_whiteboard"];
+  const offered = race.filter((s) => s.id === "A1" || s.id === "A2").flatMap((s) => s.menu!.slice(0, 3).map((m) => m.id));
+  assert.ok(offered.filter((id) => games.includes(id)).length >= 3, offered.join(", "));
+  for (const topicType of TOPIC_TYPES)
+    assert.ok(planSession("make", 60, { topicType, noVideo: true }).find((s) => s.id === "E1")!.menu!.length >= 2, topicType);
+});

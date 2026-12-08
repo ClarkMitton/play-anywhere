@@ -86,11 +86,19 @@ function StaffHome() {
   const loadLessons = useCallback(async () => {
     const cols = "id, title, description, estimated_duration_mins, category, level, delivery, featured, archived";
     // Everyone sees the same library; admins also see archived sessions (on their own shelf).
-    let query = db().from("lessons").select(cols).order("title");
-    if (!isAdmin) query = query.eq("archived", false);
-    const { data, error } = await query;
+    // A session made on Create is seen by its maker and admins until an admin
+    // publishes it (16-create.sql; before that script the columns are missing).
+    const fetchLessons = (withOwner: boolean) => {
+      let query = db().from("lessons").select(withOwner ? `${cols}, published, created_by` : cols).order("title");
+      if (!isAdmin) query = query.eq("archived", false);
+      return query;
+    };
+    let { data, error } = await fetchLessons(true);
+    if (error && /published|created_by|column/i.test(error.message)) ({ data, error } = await fetchLessons(false));
     if (error) toast.error(`The library could not load: ${error.message}`);
-    const list = ((data ?? []) as Lesson[]).map((l) => ({ ...l, featured: !!l.featured, archived: !!l.archived }));
+    const list = ((data ?? []) as unknown as Lesson[])
+      .filter((l) => isAdmin || l.published !== false || l.created_by === account.id)
+      .map((l) => ({ ...l, featured: !!l.featured, archived: !!l.archived }));
     setLessons(list);
     const ids = list.map((l) => l.id);
     if (ids.length) {
@@ -103,7 +111,7 @@ function StaffHome() {
         .lte("order_index", 2);
       setCovers(pickCovers((sl ?? []) as { lesson_id: string; order_index: number; host_content: ContentDef | null }[]));
     }
-  }, [isAdmin]);
+  }, [isAdmin, account.id]);
 
   useEffect(() => {
     setRoomId(readStaffRoom() ?? "");

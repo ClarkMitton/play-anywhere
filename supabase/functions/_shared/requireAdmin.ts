@@ -24,3 +24,22 @@ export async function requireAdmin(
     return { error: json({ ok: false, error: "Admins only." }, 403) };
   return { admin, caller };
 }
+
+/**
+ * Staff or admin: any signed-in person with either role. Used where staff may
+ * spend AI credits themselves (Create), each within their own daily limit.
+ */
+export async function requireStaff(
+  req: Request,
+): Promise<{ admin: SupabaseClient; caller: User; isAdmin: boolean } | { error: Response }> {
+  const admin = serviceClient();
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const { data } = token ? await admin.auth.getUser(token) : { data: { user: null } };
+  const caller = data?.user;
+  if (!caller) return { error: json({ ok: false, error: "Sign in first." }, 401) };
+  const { data: roles } = await admin.from("user_roles").select("role").eq("user_id", caller.id);
+  const list = (roles ?? []).map((r: { role: string }) => r.role);
+  if (!list.includes("admin") && !list.includes("staff"))
+    return { error: json({ ok: false, error: "Staff only." }, 403) };
+  return { admin, caller, isAdmin: list.includes("admin") };
+}

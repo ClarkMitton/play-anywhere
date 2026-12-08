@@ -118,6 +118,16 @@ export const BANK: Activity[] = [
     what: `designed_slide layout "steps" on all three screens: a short model dialogue (four lines as points, each starting with who speaks). The tutor reads it with a learner; then pairs read it.`,
   },
   {
+    id: "tutor_demo", name: "Watch me do it", kind: "slide", jobs: ["input"], type: "designed_slide",
+    topics: ["method", "judgement", "knowledge"], lean: L(1, 1, 2),
+    what: `designed_slide layout "steps" on all three screens: the tutor shows it live (a technique, a check, a conversation) while learners tick off each step as they see it (points). Learner screens add "Spot each step" in "text"; the tutor note says exactly what to show.`,
+  },
+  {
+    id: "picture_story", name: "Picture story", kind: "slide", jobs: ["input"], type: "designed_slide",
+    topics: ["judgement", "language", "knowledge"], lean: L(1, 2, 1),
+    what: `designed_slide layout "split" with image_search on all three screens: one picture and three short beats of a story (points); the tutor tells it, stopping before the last beat: "What happens next?"`,
+  },
+  {
     id: "marketplace", name: "Marketplace", kind: "paper", jobs: ["input"], type: "designed_slide",
     topics: ["knowledge", "judgement"], lean: L(1, 1, 2), print: "cards (12)",
     what: `Marketplace: fact cards are spread round the tables; pairs walk, read and collect the answer to three questions. designed_slide layout "steps" on all three screens with the three questions, timer_secs on the host. List the cards in printables.`,
@@ -138,8 +148,8 @@ export const BANK: Activity[] = [
   },
   {
     id: "card_match_race", name: "Card match race", kind: "paper", jobs: ["main", "second"], type: "designed_slide",
-    topics: ["knowledge", "language", "method"], lean: L(2, 0, 1), print: "cards (12)",
-    what: `Card match race: six pairs of cards (a word and its meaning, a problem and its answer, a picture and its name); first pair or team to match all six correctly wins. designed_slide layout "statement" on all three screens with the rules, timer_secs on the host. List the pairs in printables.`,
+    topics: ["knowledge", "language", "method", "judgement"], lean: L(2, 0, 1), print: "cards (12)",
+    what: `Card match race: six pairs of cards (a word and its meaning, a problem and its answer, a situation and the right action); first pair or team to match all six correctly wins. designed_slide layout "statement" on all three screens with the rules, timer_secs on the host. List the pairs in printables.`,
   },
   {
     id: "sequence_strips", name: "Put it in order", kind: "paper", jobs: ["main", "second"], type: "designed_slide",
@@ -167,8 +177,8 @@ export const BANK: Activity[] = [
   },
   {
     id: "buzzer_round", name: "Buzzer round", kind: "activity", jobs: ["main", "second"], type: "quiz_buzzer",
-    topics: ["knowledge", "method", "language"], lean: L(2, 0, 0),
-    what: `quiz_buzzer on all three screens, 5 or 6 questions that APPLY the ideas to cases (not recall), short answers. Leave team1_name and team2_name empty.`,
+    topics: ["knowledge", "method", "language", "judgement"], lean: L(2, 0, 0),
+    what: `quiz_buzzer on all three screens, 5 or 6 questions that APPLY the ideas to cases (not recall; for a judgement topic, "What do you do first when ...?"), short answers. Leave team1_name and team2_name empty.`,
   },
   {
     id: "team_whiteboard", name: "Team whiteboard", kind: "activity", jobs: ["main", "second", "make"], type: "whiteboard",
@@ -192,9 +202,9 @@ export const BANK: Activity[] = [
   },
   {
     id: "spot_the_fakes", name: "Spot the fakes", kind: "paper", jobs: ["main", "second"], type: "designed_slide",
-    topics: ["knowledge"], lean: L(2, 1, 1), print: "cards (12)",
+    topics: ["knowledge", "judgement"], lean: L(2, 1, 1), print: "cards (12)",
     paperless: `Nine statements on the big screen, three of them false; pairs write the three fakes and why.`,
-    what: `Spot the fakes: twelve statement cards, three are false; pairs find the fakes and correct them. designed_slide layout "statement" on all three screens with the task, timer_secs on the host. List the twelve statements (mark the fakes) in printables.`,
+    what: `Spot the fakes: twelve statement cards (facts, or pieces of advice for a judgement topic), three are false or bad advice; pairs find them and correct them. designed_slide layout "statement" on all three screens with the task, timer_secs on the host. List the twelve statements (mark the fakes) in printables.`,
   },
   {
     id: "organiser", name: "Graphic organiser", kind: "paper", jobs: ["main", "second"], type: "designed_slide",
@@ -313,7 +323,7 @@ export function menuFor(
   stepId: string,
   shape: ShapeId,
   topic: TopicType,
-  opts: { printed: boolean; video: boolean; min?: number; max?: number },
+  opts: { printed: boolean; video: boolean; min?: number; max?: number; avoid?: string[] },
 ): MenuItem[] {
   const jobs = STEP_JOBS[stepId];
   if (!jobs) return [];
@@ -328,8 +338,11 @@ export function menuFor(
     a.lean[shape] * 2 + (a.topics.includes(topic) ? 3 + (4 - a.topics.length) : 0) + (a.needsVideo ? 3 : 0);
   const fits = usable.filter((a) => a.topics.includes(topic));
   const pool = fits.length >= min ? fits : usable;
+  // What an earlier step already offers goes to the back, so A2's three
+  // choices are not A1's three again.
+  const avoid = new Set(opts.avoid ?? []);
   return [...pool]
-    .sort((a, b) => score(b) - score(a))
+    .sort((a, b) => Number(avoid.has(a.id)) - Number(avoid.has(b.id)) || score(b) - score(a))
     .slice(0, max)
     .map((a) => ({
       id: a.id,

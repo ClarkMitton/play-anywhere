@@ -31,6 +31,8 @@ export type SheetLesson = {
   ms_form_title: string | null;
   ai_notes: PlanAiNotes | null;
   printed_resources?: unknown;
+  /** False until an admin publishes a session made on Create (16-create.sql). */
+  published?: boolean | null;
 };
 
 type Tab = "overview" | "order" | "printed" | "manage";

@@ -51,6 +51,9 @@ export function LessonCard({ lesson, cover, onOpen }: { lesson: LibraryLesson; c
       </div>
       <h3 className="m-0 text-[14.5px] font-semibold leading-snug text-[#f4f1ff] line-clamp-2">{lesson.title}</h3>
       <small className="text-[12.5px] text-[#9fb0d6]">{quietLine(lesson)}</small>
+      {lesson.published === false && (
+        <small className="w-fit rounded-full bg-[#2a1c05] px-2 py-0.5 text-[11px] font-semibold text-[#ffcf86]">Not published yet</small>
+      )}
     </button>
   );
 }

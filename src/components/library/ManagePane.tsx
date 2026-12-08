@@ -125,6 +125,16 @@ export function ManagePane({
         <Link to="/admin/designer/$lessonId" params={{ lessonId: lesson.id }} className={ghost}>
           Edit in the designer
         </Link>
+        {lesson.published === false && (
+          <button
+            type="button"
+            className={ghost}
+            disabled={busy !== null}
+            onClick={() => void save("publish", { published: true }, "Published: everyone can see it now.")}
+          >
+            Publish to everyone
+          </button>
+        )}
         <button type="button" className={ghost} onClick={toggleFeatured} disabled={busy !== null} aria-pressed={lesson.featured}>
           {lesson.featured ? "★ Featured (press to unfeature)" : "☆ Feature"}
         </button>

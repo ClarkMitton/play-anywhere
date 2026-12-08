@@ -1,0 +1,99 @@
+// The Create page's own logic, with no database import (tested in
+// createSession.test.ts): which of the three activities each step uses, the
+// session with those choices in place, and what to print for them.
+
+import {
+  checkShapedSession,
+  type CreateReply,
+  type Printable,
+  type ShapeCheck,
+} from "./shapedSession";
+
+/** Per step id, which of its choices is in the session: 0 the one the AI put there, 1 and 2 the swaps. */
+export type Picks = Record<string, number>;
+
+type Raw = { slots?: Record<string, unknown>[]; printables?: Printable[] } & Record<
+  string,
+  unknown
+>;
+type Choice = Record<string, unknown> & { activity?: string };
+
+const SWAPPED = [
+  "activity",
+  "name",
+  "kind",
+  "host",
+  "screen1",
+  "screen2",
+  "teacher_says",
+  "watch_for",
+] as const;
+
+/** A step's choices in order: what is in the slot, then its alternatives. */
+export function choicesOf(slot: Record<string, unknown>): Choice[] {
+  const alts = Array.isArray(slot.alternatives) ? (slot.alternatives as Choice[]) : [];
+  const own: Record<string, unknown> = {};
+  for (const k of SWAPPED) if (slot[k] !== undefined) own[k] = slot[k];
+  return [own as Choice, ...alts.filter((a) => a && typeof a === "object" && a.host && a.screen1)];
+}
+
+/**
+ * The session as the tutor has it: each step's chosen activity in the slot,
+ * and the other two kept as its alternatives (so a later swap still works).
+ */
+export function withPicks(raw: unknown, picks: Picks): Raw {
+  const d = JSON.parse(JSON.stringify(raw ?? {})) as Raw;
+  d.slots = (d.slots ?? []).map((slot) => {
+    const n = picks[String(slot.step)] ?? 0;
+    const list = choicesOf(slot);
+    if (!n || !list[n]) return slot;
+    const chosen = list[n];
+    const next: Record<string, unknown> = { ...slot };
+    for (const k of SWAPPED) delete next[k];
+    for (const k of SWAPPED) if (chosen[k] !== undefined) next[k] = chosen[k];
+    next.alternatives = list.filter((_, i) => i !== n);
+    return next;
+  });
+  return d;
+}
+
+/** The printed resources for the activities in the session now (not the ones swapped out). */
+export function printablesFor(raw: unknown, picks: Picks): Printable[] {
+  const d = withPicks(raw, picks);
+  const all = Array.isArray(d.printables) ? d.printables : [];
+  return (d.slots ?? []).flatMap((slot) => {
+    const p = all.find((x) => x.step === slot.step && x.activity === slot.activity);
+    return p ? [p] : [];
+  });
+}
+
+/** Check the session with the tutor's choices in place. */
+export function checkWithPicks(reply: CreateReply, picks: Picks): ShapeCheck {
+  return checkShapedSession(withPicks(reply.data, picks), reply.plan, {
+    videos: reply.videos.map((v) => v.url),
+    flags: reply.flags,
+  });
+}
+
+/** The levels on the Create page. ESOL applies at Pre-Entry and Entry. */
+export const CREATE_LEVELS = [
+  "Pre-Entry",
+  "Entry 1",
+  "Entry 2",
+  "Entry 3",
+  "Level 1",
+  "Level 2",
+  "Level 3",
+] as const;
+export type CreateLevel = (typeof CREATE_LEVELS)[number];
+export const ESOL_LEVELS: CreateLevel[] = ["Pre-Entry", "Entry 1", "Entry 2", "Entry 3"];
+
+/** What the AI is told the level is: "ESOL Entry 2", or "Level 1". */
+export function levelText(level: CreateLevel, esol: boolean): string {
+  return esol && ESOL_LEVELS.includes(level) ? `ESOL ${level}` : level;
+}
+
+/** The lessons table's level for a Create level. */
+export function lessonLevel(level: CreateLevel): string {
+  return level;
+}

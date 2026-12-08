@@ -74,7 +74,7 @@ function ChangePassword() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="h-12 text-lg"
+            className="h-12 text-lg border-2 border-[#9fb0d6] bg-[#0a2456] text-[#f4f1ff] focus-visible:border-[#ffd30c] focus-visible:ring-[#ffd30c]"
           />
         </div>
         <div className="space-y-2">
@@ -86,7 +86,7 @@ function ChangePassword() {
             required
             value={again}
             onChange={(e) => setAgain(e.target.value)}
-            className="h-12 text-lg"
+            className="h-12 text-lg border-2 border-[#9fb0d6] bg-[#0a2456] text-[#f4f1ff] focus-visible:border-[#ffd30c] focus-visible:ring-[#ffd30c]"
           />
         </div>
         {error && <p className="text-destructive text-sm">{error}</p>}

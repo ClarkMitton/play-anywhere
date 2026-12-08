@@ -35,7 +35,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { preflight, json } from "../_shared/cors.ts";
-import { requireAdmin } from "../_shared/requireAdmin.ts";
+import { requireAdmin, requireStaff } from "../_shared/requireAdmin.ts";
 import { aiSwitchedOff, getClientIp, isAllowedOrigin, isRateLimited } from "../_shared/rateLimit.ts";
 
 // Model id for image generation on the Lovable gateway. Overridable by env so a
@@ -340,17 +340,18 @@ serve(async (req) => {
 
   try {
     if (!isAllowedOrigin(req)) return json({ ok: false, error: "Origin not allowed." }, 403);
-    // Pictures are stored in lesson media and AI pictures cost credits: admins only.
-    const who = await requireAdmin(req);
+    const ip = getClientIp(req);
+    const body = await req.json().catch(() => null);
+    // Stock photo search and pick are free and are how Create fills its
+    // slides, so staff may use them; AI pictures cost credits: admins only.
+    const stock = body?.mode === "search" || body?.mode === "pick";
+    const who = stock ? await requireStaff(req) : await requireAdmin(req);
     if ("error" in who) return who.error;
 
-    const ip = getClientIp(req);
     // A lesson can ask for several photos in a row (the lesson agent fills up to six).
     if (isRateLimited(ip, 60)) {
       return json({ ok: false, error: "Too many image requests. Wait a moment." }, 429);
     }
-
-    const body = await req.json().catch(() => null);
 
     // Search the three libraries: words and thumbnails only, nothing stored.
     if (body?.mode === "search") {
