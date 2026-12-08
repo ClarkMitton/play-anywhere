@@ -73,6 +73,52 @@ export type Database = {
         }
         Relationships: []
       }
+      card_viewers: {
+        Row: {
+          created_at: string
+          lesson_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          lesson_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          lesson_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_viewers_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      code_guesses: {
+        Row: {
+          at: string
+          id: number
+          who: string
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          id?: number
+          who: string
+        }
+        Update: {
+          at?: string
+          id?: number
+          who?: string
+        }
+        Relationships: []
+      }
       file_runners: {
         Row: {
           created_at: string
@@ -147,6 +193,7 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string | null
+          for_featured: boolean
           last_opened_at: string | null
           lesson_id: string
           opened_count: number
@@ -157,6 +204,7 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by?: string | null
+          for_featured?: boolean
           last_opened_at?: string | null
           lesson_id: string
           opened_count?: number
@@ -166,6 +214,7 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string | null
+          for_featured?: boolean
           last_opened_at?: string | null
           lesson_id?: string
           opened_count?: number
@@ -581,8 +630,10 @@ export type Database = {
           rev: number
           room_id: string | null
           screen1_code: string
+          screen1_code_was: string | null
           screen1_connected: boolean
           screen2_code: string
+          screen2_code_was: string | null
           screen2_connected: boolean
           state: NonNullable<Json>
           status: string
@@ -606,8 +657,10 @@ export type Database = {
           rev?: number
           room_id?: string | null
           screen1_code: string
+          screen1_code_was?: string | null
           screen1_connected?: boolean
           screen2_code: string
+          screen2_code_was?: string | null
           screen2_connected?: boolean
           state?: NonNullable<Json>
           status?: string
@@ -630,8 +683,10 @@ export type Database = {
           rev?: number
           room_id?: string | null
           screen1_code?: string
+          screen1_code_was?: string | null
           screen1_connected?: boolean
           screen2_code?: string
+          screen2_code_was?: string | null
           screen2_connected?: boolean
           state?: NonNullable<Json>
           status?: string
@@ -762,7 +817,9 @@ export type Database = {
       admin_usage: { Args: Record<PropertyKey, never>; Returns: Json }
       can_drive_session: { Args: { p_session_id: string }; Returns: boolean }
       can_run_lesson: { Args: { p_lesson_id: string }; Returns: boolean }
+      card_open: { Args: { p_lesson: string }; Returns: Json }
       clean_typed_name: { Args: { p_name: string }; Returns: string }
+      code_taken: { Args: { p_code: string }; Returns: boolean }
       confidence_scale_max: { Args: { c: Json }; Returns: number }
       control_end_session: { Args: { p_session: string }; Returns: undefined }
       control_room: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -781,6 +838,11 @@ export type Database = {
         }[]
       }
       end_if_host_gone: { Args: { p_session_id: string }; Returns: number }
+      featured_open: {
+        Args: { p_lesson: string; p_name?: string }
+        Returns: Json
+      }
+      guess_source: { Args: Record<PropertyKey, never>; Returns: string }
       has_role: { Args: { _role: string; _user_id: string }; Returns: boolean }
       hide_response: {
         Args: { p_hidden?: boolean; p_id: string }
@@ -793,6 +855,7 @@ export type Database = {
       }
       housekeeping_prepare: { Args: { p_limit?: number }; Returns: Json }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_card_viewer: { Args: { p_lesson_id: string }; Returns: boolean }
       is_file_runner: { Args: { p_lesson_id: string }; Returns: boolean }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       join_session: {
@@ -810,7 +873,9 @@ export type Database = {
         Returns: undefined
       }
       my_account: { Args: Record<PropertyKey, never>; Returns: Json }
+      new_join_code: { Args: Record<PropertyKey, never>; Returns: string }
       new_screen_code: { Args: Record<PropertyKey, never>; Returns: string }
+      note_wrong_guess: { Args: Record<PropertyKey, never>; Returns: undefined }
       password_changed: { Args: Record<PropertyKey, never>; Returns: undefined }
       pick_name: {
         Args: { p_session: string }
@@ -834,6 +899,7 @@ export type Database = {
       }
       reset_lobby_scores: { Args: { p_session: string }; Returns: undefined }
       reset_participant_name: { Args: { p_id: string }; Returns: string }
+      resolve_code: { Args: { p_code: string }; Returns: Json }
       runner_name_for: { Args: { p_user: string }; Returns: string }
       save_session_plan: {
         Args: { p_plan: Json; p_session: string }
@@ -873,6 +939,7 @@ export type Database = {
         Returns: string
       }
       text_is_blocked: { Args: { p_text: string }; Returns: boolean }
+      too_many_guesses: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
