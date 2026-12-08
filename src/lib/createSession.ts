@@ -72,6 +72,57 @@ export function chosenScreens(data: unknown, picks: Picks): Record<string, unkno
   });
 }
 
+/**
+ * The session with the swaps written after it (lesson-agent "swaps") put in:
+ * each step's alternatives, and the printed pieces for printed swaps that are
+ * not listed yet. Photos already found on the session stay as they are.
+ */
+export function withSwaps(data: unknown, alternatives: Record<string, unknown[]>, printables: unknown[] = []): Raw {
+  const d = JSON.parse(JSON.stringify(data ?? {})) as Raw;
+  d.slots = (d.slots ?? []).map((slot) => {
+    const fresh = alternatives[String(slot.step)];
+    return Array.isArray(fresh) && fresh.length ? { ...slot, alternatives: fresh } : slot;
+  });
+  const listed = new Set((d.printables ?? []).map((p) => `${p.step}|${p.activity}`));
+  const more = (printables as Printable[]).filter(
+    (p) => p && typeof p === "object" && p.title && !listed.has(`${p.step}|${p.activity}`),
+  );
+  d.printables = [...(d.printables ?? []), ...more];
+  return d;
+}
+
+type PhotoFields = { image_url?: string; image_credit?: string; photo_missed?: boolean };
+const PHOTO_FIELDS = ["image_url", "image_credit", "photo_missed"] as const;
+const searchKey = (c: Record<string, unknown>) => String(c.image_search ?? "").trim().toLowerCase();
+
+/** What a photo run found, by search: the photo (or that none was found). */
+export function photoResults(screens: Record<string, unknown>[]): Map<string, PhotoFields> {
+  const out = new Map<string, PhotoFields>();
+  for (const c of screens) {
+    const k = searchKey(c);
+    if (!k || (!c.image_url && !c.photo_missed)) continue;
+    out.set(k, Object.fromEntries(PHOTO_FIELDS.filter((f) => c[f] !== undefined).map((f) => [f, c[f]])) as PhotoFields);
+  }
+  return out;
+}
+
+/**
+ * The session with a photo run's results put on every screen that asked for
+ * the same photo (in the slots and the swaps) and has none yet.
+ */
+export function withPhotos(data: unknown, found: Map<string, PhotoFields>): Raw {
+  const d = JSON.parse(JSON.stringify(data ?? {})) as Raw;
+  for (const slot of d.slots ?? [])
+    for (const holder of [slot, ...(Array.isArray(slot.alternatives) ? (slot.alternatives as Record<string, unknown>[]) : [])])
+      for (const k of ["host", "screen1", "screen2"]) {
+        const c = holder[k] as Record<string, unknown> | undefined;
+        if (!c || c.image_url) continue;
+        const got = found.get(searchKey(c));
+        if (got) Object.assign(c, got);
+      }
+  return d;
+}
+
 /** The printed resources for the activities in the session now (not the ones swapped out). */
 export function printablesFor(raw: unknown, picks: Picks): Printable[] {
   const d = withPicks(raw, picks);

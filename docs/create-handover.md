@@ -140,6 +140,8 @@ Each session is checked two ways:
 
 **Eight rules (8 Dec 2026).** Call 1 also returns a real `setting` and three common `mistakes`, shown and editable on the mode screen and sent to call 2. Every session follows the eight rules in `docs/lessons/SHAPES.md` (one setting, show it first, enough practice, real mistakes, a topic starter, learner screens with a job, 3 to 6 photos, what is said matches what is shown); `checkShapedSession` checks them. Photos are found straight after the build (`fillPhotos` on the chosen steps), each judged from its thumbnail before it is stored.
 
+**Speed (8 Dec 2026).** The clip search starts as soon as the outline arrives (mode "clips"), while staff choose the kind of session. The build is then asked for the session without its swaps, which are about a third of what the model writes, so the clock appears sooner; a second call (mode "swaps") writes both swaps for every swap step, and their printed pieces, while the tutor looks at the clock. The swap buttons say "Getting the two swaps ready…" until then, and Save waits. Photos are found three at a time.
+
 Two calls per session, plus one small picture check per photo. Going longer after the build (45 to 60) is the only change that needs another call.
 
 Both modes go in `supabase/functions/lesson-agent` beside the existing ones, keep the NDJSON reply shape (one `result` line; no `result` means failure), and are allowed for staff as well as admins with the per-person daily limit.

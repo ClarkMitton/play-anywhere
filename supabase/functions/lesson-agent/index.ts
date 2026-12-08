@@ -47,7 +47,7 @@ import {
   type Resource,
 } from "./prompt.ts";
 import { TOPIC_TYPES, type TopicType } from "../_shared/activityBank.ts";
-import { LENGTHS, planSession, SHAPES, SWAPS_PER_STEP, swapsForPrompt, type SessionLength, type ShapeId, type TopicFlags } from "../_shared/sessionShapes.ts";
+import { LENGTHS, planSession, SHAPES, SWAPS_PER_STEP, swapsForPrompt, type PlannedStep, type SessionLength, type ShapeId, type TopicFlags } from "../_shared/sessionShapes.ts";
 
 const EVENT = "lesson_agent";
 const DAILY_CALLS = 400;
@@ -337,7 +337,7 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
     // photo check it uses) is open to staff within a daily limit each; the
     // agent's own modes stay admin only.
     const mode = String(body?.mode ?? "");
-    const staffMode = mode === "outline" || mode === "create" || mode === "check_photo";
+    const staffMode = ["outline", "clips", "create", "swaps", "check_photo"].includes(mode);
     const who = staffMode ? await requireStaff(req) : await requireAdmin(req);
     if ("error" in who) return who.error;
     const callerId = who.caller.id;
@@ -559,49 +559,54 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
       }
       if (!outline) throw new Error("The outline did not come back in a usable form. Try again.");
       result = { outline };
-    } else if (mode === "create") {
-      const input = cleanCreateInput(body?.input);
-      const shape = String(body?.shape ?? "") as ShapeId;
-      const aims = (Array.isArray(body?.aims) ? body.aims : []).map((a: unknown) => clip(a, 200)).filter(Boolean).slice(0, 3);
-      if (!input || !SHAPES[shape] || aims.length !== 3) return json({ ok: false, error: "The topic, length, shape or aims are missing." }, 400);
-      const given = body?.flags ?? {};
-      const flags: TopicFlags = {
-        sensitive: given.sensitive === true,
-        safetyCritical: given.safety_critical === true,
-        opinion: given.opinion === true,
-        nothingToArgue: given.nothing_to_argue === true,
-        printed: input.printed,
-        lowReading: LOW_READING.test(input.level),
-        esol: /esol/i.test(input.level),
-        level: input.level,
-        topicType: TOPIC_TYPES.includes(body?.topic_type) ? body.topic_type : undefined,
-      };
-      // One clip search before writing, so the model only ever picks from real
-      // clips with transcripts. Nothing found (or search off) changes E1's form.
+    } else if (mode === "clips") {
+      // Create, started while staff choose the kind of session: the clip
+      // search (two paid transcript reads at most) is done before the build
+      // starts, and its clips are sent back with "create" and "swaps".
+      model = "none";
+      usage = { prompt_tokens: 0, completion_tokens: 0 };
       const query = clip(body?.video_search, 120);
-      let found: FoundVideo[] = [];
-      let videoNote = "Video search was not used for this session.";
-      if (body?.videos !== false && query) {
-        emit?.({ type: "activity", text: `Looking for a clip: "${query}"` });
-        // Two paid transcript reads at most per session (Clark, 8 Dec 2026).
-        const searched = await findVideos(query, { want: 2, maxReads: 2 }).catch((e) => ({ videos: [] as FoundVideo[], note: `The search failed: ${e instanceof Error ? e.message : "unknown error"}` }));
-        found = searched.videos;
-        videoNote = searched.note;
-        emit?.({ type: "activity", text: searched.note });
-      }
-      if (!found.length) flags.noVideo = true;
-      const steps = planSession(shape, input.length as SessionLength, flags);
-      const system = createSystemPrompt(shape, steps, flags);
-      // The real setting and the common mistakes from the outline (rules 1 and 4).
-      const setting = clip(body?.setting, 160);
-      const mistakes = (Array.isArray(body?.mistakes) ? body.mistakes : []).map((m: unknown) => clip(m, 160)).filter(Boolean).slice(0, 3);
-      const user = createUserMessage(
-        input,
-        aims,
-        found.length ? videosForModel({ videos: found, note: videoNote }) : "None: no clip was found. E1 uses an activity that needs no clip, and there is no youtube anywhere.",
-        setting,
-        mistakes,
-      );
+      const searched = query
+        ? await findVideos(query, { want: 2, maxReads: 2 }).catch((e) => ({ videos: [] as FoundVideo[], note: `The search failed: ${e instanceof Error ? e.message : "unknown error"}` }))
+        : { videos: [] as FoundVideo[], note: "No clip search for this topic" };
+      result = { clips: searched.videos, note: searched.note };
+    } else if (mode === "create" || mode === "swaps") {
+      const setup = await createSetup(body, emit);
+      if ("error" in setup) return json({ ok: false, error: setup.error }, 400);
+      const { flags, steps, system, found } = setup;
+      // "later": the page shows the session first and asks for the swaps in a
+      // second call ("swaps") while the tutor looks at it (about a third of
+      // what the model writes, so the session appears that much sooner).
+      const swapsLater = mode === "create" && body?.swaps === "later";
+      const user = swapsLater
+        ? `${setup.user}\n\nLEAVE OUT "alternatives" on every step: the swaps are written in a second call. Every other rule stands, and "printables" lists only the activities in the slots.`
+        : setup.user;
+      if (mode === "swaps") {
+        // deno-lint-ignore no-explicit-any
+        const session = body?.session as any;
+        const ids = steps.filter((p) => p.swap).map((p) => p.id);
+        if (!Array.isArray(session?.slots) || !ids.length) return json({ ok: false, error: "There is no session to write swaps for." }, 400);
+        const reply = await callModel(apiKey, {
+          model,
+          temperature: 0.3,
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: system },
+            { role: "user", content: swapsRequest(setup.user, session, steps, ids) },
+          ],
+        });
+        usage = reply.usage;
+        // deno-lint-ignore no-explicit-any
+        const parsed = (parseLoosely(reply.text) as any) ?? {};
+        const alternatives: Record<string, unknown[]> = {};
+        for (const id of ids) {
+          // deno-lint-ignore no-explicit-any
+          const fresh = (Array.isArray(parsed?.alternatives?.[id]) ? parsed.alternatives[id] : []).filter((a: any) => a?.host && a?.screen1);
+          if (fresh.length) alternatives[id] = fresh.slice(0, SWAPS_PER_STEP);
+        }
+        const printables = (Array.isArray(parsed?.printables) ? parsed.printables : []).slice(0, 30);
+        result = { alternatives, printables };
+      } else {
       let written = "";
       let made = 0;
       const onDelta = emit
@@ -655,7 +660,7 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
         // deno-lint-ignore no-explicit-any
         return (Array.isArray(slot?.alternatives) ? slot.alternatives : []).filter((a: any) => a?.host && a?.screen1);
       };
-      const missing = steps.filter((p) => p.swap && altsOf(p.id).length < SWAPS_PER_STEP).map((p) => p.id);
+      const missing = swapsLater ? [] : steps.filter((p) => p.swap && altsOf(p.id).length < SWAPS_PER_STEP).map((p) => p.id);
       if (missing.length) {
         emit?.({ type: "activity", text: `swaps:${missing.length}` });
         const more = await callModel(apiKey, {
@@ -664,18 +669,7 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
           response_format: { type: "json_object" },
           messages: [
             { role: "system", content: system },
-            {
-              role: "user",
-              content: `${user}
-
-You wrote this session:
-${JSON.stringify(created).slice(0, 60_000)}
-
-These steps need exactly ${SWAPS_PER_STEP} "alternatives" each, chosen from their menus, different from the activity in the slot and from each other:
-${swapsForPrompt(steps, missing)}
-
-Write the complete alternatives for only those steps (activity, name, kind, host, screen1, screen2 identical to screen1, teacher_says, watch_for). Return ONLY JSON: {"alternatives": {"${missing[0]}": [{...}, {...}]}}`,
-            },
+            { role: "user", content: swapsRequest(user, created, steps, missing) },
           ],
         }).catch(() => null);
         if (more) {
@@ -700,6 +694,7 @@ Write the complete alternatives for only those steps (activity, name, kind, host
         flags,
         videos: found.map(({ url, title, channel, seconds }) => ({ url, title, channel, seconds })),
       };
+      }
     } else if (mode === "check_photo") {
       // The cheapest picture model looks at a stock photo before it goes in a lesson.
       model = DESCRIBE_MODEL;
@@ -758,4 +753,88 @@ Otherwise accept it. Return ONLY JSON: {"ok": true or false, "reason": "a few wo
     console.error("lesson-agent failed:", message);
     return json({ ok: false, error: message }, 500);
   }
+}
+
+/**
+ * What "create" and "swaps" share: the request checked, the flags, the plan,
+ * the clips (given by the page from "clips", or searched now) and the prompts.
+ * Both build the plan the same way, so the swaps fit the session's steps.
+ */
+// deno-lint-ignore no-explicit-any
+async function createSetup(body: any, emit?: (event: AgentEvent) => void) {
+  const input = cleanCreateInput(body?.input);
+  const shape = String(body?.shape ?? "") as ShapeId;
+  const aims = (Array.isArray(body?.aims) ? body.aims : []).map((a: unknown) => clip(a, 200)).filter(Boolean).slice(0, 3);
+  if (!input || !SHAPES[shape] || aims.length !== 3) return { error: "The topic, length, shape or aims are missing." };
+  const given = body?.flags ?? {};
+  const flags: TopicFlags = {
+    sensitive: given.sensitive === true,
+    safetyCritical: given.safety_critical === true,
+    opinion: given.opinion === true,
+    nothingToArgue: given.nothing_to_argue === true,
+    printed: input.printed,
+    lowReading: LOW_READING.test(input.level),
+    esol: /esol/i.test(input.level),
+    level: input.level,
+    topicType: TOPIC_TYPES.includes(body?.topic_type) ? body.topic_type : undefined,
+  };
+  // The model only ever picks from real clips with transcripts: the ones the
+  // page found early ("clips"), or one search now. None changes E1's menu.
+  let found: FoundVideo[] = cleanClips(body?.clips);
+  let videoNote = found.length ? "Clips found for this topic" : "Video search was not used for this session.";
+  const query = clip(body?.video_search, 120);
+  if (!Array.isArray(body?.clips) && body?.videos !== false && query) {
+    emit?.({ type: "activity", text: `Looking for a clip: "${query}"` });
+    // Two paid transcript reads at most per session (Clark, 8 Dec 2026).
+    const searched = await findVideos(query, { want: 2, maxReads: 2 }).catch((e) => ({ videos: [] as FoundVideo[], note: `The search failed: ${e instanceof Error ? e.message : "unknown error"}` }));
+    found = searched.videos;
+    videoNote = searched.note;
+    emit?.({ type: "activity", text: searched.note });
+  }
+  if (!found.length) flags.noVideo = true;
+  const steps = planSession(shape, input.length as SessionLength, flags);
+  const system = createSystemPrompt(shape, steps, flags);
+  // The real setting and the common mistakes from the outline (rules 1 and 4).
+  const setting = clip(body?.setting, 160);
+  const mistakes = (Array.isArray(body?.mistakes) ? body.mistakes : []).map((m: unknown) => clip(m, 160)).filter(Boolean).slice(0, 3);
+  const user = createUserMessage(
+    input,
+    aims,
+    found.length ? videosForModel({ videos: found, note: videoNote }) : "None: no clip was found. E1 uses an activity that needs no clip, and there is no youtube anywhere.",
+    setting,
+    mistakes,
+  );
+  return { input, shape, flags, steps, system, user, found };
+}
+
+/** Clips the page sends back from "clips": YouTube addresses only, trimmed. */
+// deno-lint-ignore no-explicit-any
+function cleanClips(raw: any): FoundVideo[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .slice(0, 2)
+    // deno-lint-ignore no-explicit-any
+    .filter((v: any) => typeof v?.url === "string" && youTubeId(v.url))
+    // deno-lint-ignore no-explicit-any
+    .map((v: any) => ({
+      url: String(v.url).slice(0, 300),
+      title: clip(v.title, 200),
+      channel: clip(v.channel, 120),
+      seconds: Math.max(0, Math.min(25 * 60, Number(v.seconds) || 0)),
+      transcript: clip(v.transcript, 9_000),
+    }));
+}
+
+/** Ask for the swaps of some steps, given the session already written. */
+// deno-lint-ignore no-explicit-any
+function swapsRequest(user: string, session: any, steps: PlannedStep[], ids: string[]): string {
+  return `${user}
+
+You wrote this session:
+${JSON.stringify(session).slice(0, 60_000)}
+
+These steps need exactly ${SWAPS_PER_STEP} "alternatives" each, chosen from their menus, different from the activity in the slot and from each other, and not an activity used in another slot:
+${swapsForPrompt(steps, ids)}
+
+Write the complete alternatives for only those steps (activity, name, kind, host, screen1, screen2 identical to screen1, teacher_says, watch_for, and bring where the tutor shows something). They follow every rule above, in the same setting and with the same people. For every printed activity among them, add its entry to "printables" (step, activity, piece, title, per, items) with the right number of items. Return ONLY JSON: {"alternatives": {"${ids[0]}": [{...}, {...}]}, "printables": [...]}`;
 }

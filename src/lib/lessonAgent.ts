@@ -9,7 +9,7 @@ import { makeSlot } from "./slotDefaults";
 import { deriveEndBehaviour } from "./sessionRepair";
 import type { GeneratedSession } from "./sessionSchema";
 import type { AgentDraft } from "./agentValidate";
-import type { CreateReply, CreateRequest, SessionOutline } from "./shapedSession";
+import type { CreateReply, CreateRequest, FoundClip, SessionOutline } from "./shapedSession";
 // The checks have no database import, so scripts can use them too.
 export { fixRoomRules, validateAgentBuild, type AgentDraft } from "./agentValidate";
 import { fetchImage, peekPhoto, pickPhoto, rankPhotos, searchPhotos } from "./fetchImage";
@@ -302,6 +302,20 @@ export function outlineSession(input: CreateRequest["input"], onEvent?: (event: 
   return streamAgent<{ outline: SessionOutline }>({ mode: "outline", input }, onEvent, signal);
 }
 
+/** Started on the mode screen: up to two clips with transcripts, so the build does not wait for them. */
+export function findClips(videoSearch: string, signal?: AbortSignal) {
+  return streamAgent<{ clips: FoundClip[]; note: string }>({ mode: "clips", video_search: videoSearch }, undefined, signal);
+}
+
+/** After the session shows: two swaps for each swap step (and their printed pieces), in the background. */
+export function writeSwaps(request: CreateRequest, session: unknown, signal?: AbortSignal) {
+  return streamAgent<{ alternatives: Record<string, unknown[]>; printables: unknown[] }>(
+    { mode: "swaps", ...request, session },
+    undefined,
+    signal,
+  );
+}
+
 /** Call 2: the whole session in the chosen shape, each swap ready. Check it with checkShapedSession. */
 export function createShapedSession(request: CreateRequest, onEvent?: (event: LiveEvent) => void, signal?: AbortSignal) {
   return streamAgent<CreateReply>({ mode: "create", ...request }, onEvent, signal);
@@ -465,7 +479,9 @@ export async function fillPhotos(
   let drawn = 0;
   const missed: string[] = [];
   let done = 0;
-  for (const [query, slides] of wanted) {
+  // One photo's whole search, judged and stored. Three run at once: each is
+  // mostly waiting on the libraries and the photo check.
+  const one = async (query: string, slides: Slide[]) => {
     const board = slides.some((s) => s.type === "whiteboard");
     if (board && DRAWING.test(query)) {
       const drawing = await fetchImage("ai", query, slides[0].title ?? "", "image", { style: "drawing" });
@@ -477,7 +493,7 @@ export async function fillPhotos(
       else missed.push(query);
       log.push({ wanted: query, searches: [], status: drawing.ok ? "drawn" : "missed" });
       onProgress?.(++done, wanted.size);
-      continue;
+      return;
     }
     // Search the three libraries at once (fetch-image), trying shorter words
     // when the exact description finds nothing suitable (photoRank.ts
@@ -553,7 +569,13 @@ export async function fillPhotos(
     if (res.ok) found++;
     else missed.push(query);
     onProgress?.(++done, wanted.size);
-  }
+  };
+  const queue = [...wanted];
+  await Promise.all(
+    Array.from({ length: Math.min(3, queue.length) }, async () => {
+      for (let next = queue.shift(); next; next = queue.shift()) await one(next[0], next[1]);
+    }),
+  );
   return { found, missed, rejected, drawn, log };
 }
 

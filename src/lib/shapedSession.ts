@@ -79,9 +79,16 @@ export type CreateRequest = {
   setting?: string;
   mistakes?: string[];
   video_search: string;
+  /** Clips already found ("clips", started on the mode screen); absent means search now. */
+  clips?: FoundClip[];
+  /** "later": write no swaps now; the page asks for them with "swaps" once the session shows. */
+  swaps?: "later";
   /** False switches the clip search off (the shapes test uses it). */
   videos?: boolean;
 };
+
+/** A clip found for the topic, with its transcript for the model. */
+export type FoundClip = { url: string; title: string; channel: string; seconds: number; transcript: string };
 
 /** Call 2's answer, as the function returns it. */
 export type CreateReply = {

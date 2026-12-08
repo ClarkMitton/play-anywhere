@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { choicesOf, chosenScreens, levelText, printablesFor, withPicks } from "./createSession";
+import { choicesOf, chosenScreens, levelText, photoResults, printablesFor, withPhotos, withPicks, withSwaps } from "./createSession";
 
 const slot = (step: string, activity: string, alts: string[]) => ({
   step,
@@ -88,4 +88,33 @@ test("the screens to find photos for are the chosen activities' own, so filling 
     swapped.filter((c) => c.image_search).map((c) => c.image_search),
     ["a case file"],
   );
+});
+
+test("swaps written after the session go into their steps, with their printed pieces, keeping photos already found", () => {
+  const data = JSON.parse(JSON.stringify(raw));
+  data.slots[1].alternatives = [];
+  data.slots[1].host.image_url = "https://example.test/found.jpg";
+  const merged = withSwaps(
+    data,
+    { A1: [{ activity: "sort_piles", name: "Sort", host: { type: "designed_slide", title: "s" }, screen1: { type: "designed_slide", title: "s" } }] },
+    [
+      { step: "A1", activity: "sort_piles", title: "Sort cards", items: ["a"] },
+      { step: "A1", activity: "diamond_nine", title: "Listed already", items: ["b"] },
+    ],
+  );
+  assert.equal((merged.slots![1].alternatives as unknown[]).length, 1);
+  assert.equal((merged.slots![1].host as { image_url?: string }).image_url, "https://example.test/found.jpg");
+  assert.deepEqual(merged.printables!.map((p) => p.title), ["Nine cards", "Exhibits", "Sort cards"]);
+});
+
+test("a photo found while the swaps arrived lands on every screen that asked for it", () => {
+  const data = JSON.parse(JSON.stringify(raw));
+  data.slots[1].host.image_search = "Anglo-Saxon brooch";
+  data.slots[1].alternatives[0].host.image_search = "anglo-saxon brooch";
+  const searched = JSON.parse(JSON.stringify(data));
+  searched.slots[1].host.image_url = "https://example.test/brooch.jpg";
+  const found = photoResults(chosenScreens(searched, {}));
+  const merged = withPhotos(withSwaps(data, {}), found);
+  assert.equal((merged.slots![1].host as { image_url?: string }).image_url, "https://example.test/brooch.jpg");
+  assert.equal((merged.slots![1].alternatives as { host: { image_url?: string } }[])[0].host.image_url, "https://example.test/brooch.jpg");
 });

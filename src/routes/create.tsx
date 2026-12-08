@@ -22,6 +22,8 @@ import { Building, readActivity, SessionView, SoundToggle, playPop, type BuildPr
 import {
   createShapedSession,
   fillPhotos,
+  findClips,
+  writeSwaps,
   outlineSession,
   photosWanted,
   saveCreatedSession,
@@ -34,6 +36,8 @@ import {
   planSession,
   type CreateReply,
   type SessionLength,
+  type CreateRequest,
+  type FoundClip,
   type SessionOutline,
   type ShapeId,
   type StepKind,
@@ -47,7 +51,10 @@ import {
   ESOL_LEVELS,
   levelText,
   printablesFor,
+  photoResults,
+  withPhotos,
   withPicks,
+  withSwaps,
   type CreateLevel,
   type Picks,
 } from "@/lib/createSession";
@@ -148,8 +155,17 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     return seen;
   };
   const stop = useRef<AbortController | null>(null);
+  // The clip search starts on the mode screen (null: it failed, so the build searches).
+  const clips = useRef<Promise<FoundClip[] | null> | null>(null);
+  const clipsStop = useRef<AbortController | null>(null);
+  // The swaps are written after the session shows; "pending" until they arrive.
+  const [swaps, setSwaps] = useState<"pending" | "ready" | "failed" | null>(null);
+  const buildNo = useRef(0);
   useEffect(() => {
-    return () => stop.current?.abort();
+    return () => {
+      stop.current?.abort();
+      clipsStop.current?.abort();
+    };
   }, []);
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -189,6 +205,15 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     setAims(res.outline.aims);
     setSetting(res.outline.setting ?? "");
     setMistakes(res.outline.mistakes ?? []);
+    // Look for a clip while staff choose the kind of session, so the build
+    // does not wait for it.
+    clipsStop.current?.abort();
+    clipsStop.current = new AbortController();
+    clips.current = res.outline.video_search
+      ? findClips(res.outline.video_search, clipsStop.current.signal)
+          .then((r) => (r.ok ? r.clips : null))
+          .catch(() => null)
+      : Promise.resolve([]);
     setStage("pick");
   };
 
@@ -197,6 +222,8 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     setShape(mode);
     setPicks({});
     setPhotoLog([]);
+    setSwaps(null);
+    const thisBuild = ++buildNo.current;
     setSaved(null);
     setReply(null);
     setError(null);
@@ -237,20 +264,25 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       if (e.type === "activity") setProgress((p) => readActivity(e.text, p));
       if (e.type === "retry") setProgress({ ...START, note: "That took too long, so it is starting again." });
     };
+    // The clip search started on the mode screen; usually it is done by now.
+    setProgress((p) => ({ ...p, phase: "clip", note: "Looking for a short video…" }));
+    const found = clips.current ? await clips.current : null;
+    const request: CreateRequest = {
+      input: { topic: input.topic.trim(), level, length: input.length, printed: input.printed },
+      shape: mode,
+      aims: aims
+        .map((a) => a.trim())
+        .filter(Boolean)
+        .slice(0, 3),
+      flags: outline.flags,
+      topic_type: outline.topic_type,
+      setting: setting.trim(),
+      mistakes: mistakes.map((m) => m.trim()).filter(Boolean),
+      video_search: outline.video_search,
+      ...(found ? { clips: found } : {}),
+    };
     const res = await createShapedSession(
-      {
-        input: { topic: input.topic.trim(), level, length: input.length, printed: input.printed },
-        shape: mode,
-        aims: aims
-          .map((a) => a.trim())
-          .filter(Boolean)
-          .slice(0, 3),
-        flags: outline.flags,
-        topic_type: outline.topic_type,
-        setting: setting.trim(),
-        mistakes: mistakes.map((m) => m.trim()).filter(Boolean),
-        video_search: outline.video_search,
-      },
+      { ...request, swaps: "later" },
       onEvent,
       stop.current.signal,
     );
@@ -265,6 +297,17 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     setSelected("A1");
     playPop(12);
     setStage("session");
+    // The swaps, written while the tutor looks at the clock. Tried twice.
+    if (!res.plan.some((p) => p.swap)) return;
+    setSwaps("pending");
+    const session = res.data;
+    let got = await writeSwaps(request, session).catch(() => null);
+    if (!got?.ok) got = await writeSwaps(request, session).catch(() => null);
+    if (buildNo.current !== thisBuild) return;
+    if (!got?.ok) return setSwaps("failed");
+    const { alternatives, printables } = got;
+    setReply((r) => (r ? { ...r, data: tidyCreated(withSwaps(r.data, alternatives, printables)).data } : r));
+    setSwaps("ready");
   };
 
   // Photos are found as soon as the session is drawn (and again after a swap
@@ -274,8 +317,8 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     if (!reply || sample || stage !== "session" || findingPhotos.current) return;
     if (!photosWanted(chosenScreens(reply.data, picks) as PhotoSlide[]).length) return;
     findingPhotos.current = true;
-    const original = reply.data;
-    const data = JSON.parse(JSON.stringify(original)) as unknown;
+    const data = JSON.parse(JSON.stringify(reply.data)) as unknown;
+    const build = buildNo.current;
     setPhotos({ done: 0, total: 0 });
     fillPhotos(chosenScreens(data, picks) as PhotoSlide[], (done, total) => setPhotos({ done, total }), {
       keepMissed: true,
@@ -285,7 +328,11 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
         (res) => {
           findingPhotos.current = false;
           setPhotoLog((l) => [...l, ...res.log]);
-          setReply((r) => (r && r.data === original ? { ...r, data } : r));
+          // Put what was found into the session as it is now: the swaps may
+          // have arrived in the meantime, and must not be lost.
+          if (buildNo.current !== build) return;
+          const found = photoResults(chosenScreens(data, picks));
+          setReply((r) => (r ? { ...r, data: withPhotos(r.data, found) } : r));
         },
         () => {
           findingPhotos.current = false;
@@ -317,7 +364,12 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     setReply({ ...reply, data });
   };
 
-  const check = useMemo(() => (reply ? checkWithPicks(reply, picks) : null), [reply, picks]);
+  const check = useMemo(() => {
+    if (!reply) return null;
+    const c = checkWithPicks(reply, picks);
+    // While the swaps are on their way, their absence is not a problem yet.
+    return swaps === "pending" ? { ...c, problems: c.problems.filter((p) => !/swaps? (ready|repeat)/.test(p)) } : c;
+  }, [reply, picks, swaps]);
   const chosen = useMemo(() => (reply ? withPicks(reply.data, picks) : null), [reply, picks]);
 
   const save = async () => {
@@ -432,7 +484,16 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
             selected={selected}
             setSelected={setSelected}
             check={check}
-            saving={saving ?? (photos ? `Finding photos${photos.total ? ` ${photos.done} of ${photos.total}` : ""}…` : null)}
+            saving={
+              saving ??
+              (photos
+                ? `Finding photos${photos.total ? ` ${photos.done} of ${photos.total}` : ""}…`
+                : swaps === "pending"
+                  ? "Getting the swaps ready…"
+                  : null)
+            }
+            swapsPending={swaps === "pending"}
+            swapsFailed={swaps === "failed"}
             finding={!!photos}
             onTryPhoto={sample ? undefined : tryPhoto}
             saved={saved}

@@ -266,6 +266,8 @@ export function SessionView({
   onRetry,
   finding = false,
   onTryPhoto,
+  swapsPending = false,
+  swapsFailed = false,
 }: {
   reply: CreateReply;
   shape: ShapeId;
@@ -285,6 +287,9 @@ export function SessionView({
   finding?: boolean;
   /** Look for another photo for this step's big screen (or try again after a miss). */
   onTryPhoto?: (step: string) => void;
+  /** The swaps are written after the session shows (lesson-agent "swaps"). */
+  swapsPending?: boolean;
+  swapsFailed?: boolean;
 }) {
   const [view, setView] = useState<View>("clock");
   const [bump, setBump] = useState(0);
@@ -429,6 +434,15 @@ export function SessionView({
               onNext={() => go(String(slots[(i + 1) % slots.length].step))}
               finding={finding}
               onTryPhoto={onTryPhoto ? () => onTryPhoto(String(slots[i].step)) : undefined}
+              swapsNote={
+                planOf(String(slots[i].step))?.swap
+                  ? swapsPending
+                    ? "Getting the two swaps ready…"
+                    : swapsFailed
+                      ? "The swaps could not be written this time. Build it again for them."
+                      : null
+                  : null
+              }
             />
           )}
         </div>
@@ -632,6 +646,7 @@ function StepCard({
   onNext,
   finding = false,
   onTryPhoto,
+  swapsNote = null,
 }: {
   slot: Slot;
   index: number;
@@ -644,6 +659,8 @@ function StepCard({
   onNext: () => void;
   finding?: boolean;
   onTryPhoto?: () => void;
+  /** Shown where the three choices go while the swaps are not there. */
+  swapsNote?: string | null;
 }) {
   const list = choicesOf(slot);
   const c = list[pick] ?? list[0];
@@ -760,6 +777,12 @@ function StepCard({
           </div>
         )}
       </dl>
+      {list.length <= 1 && swapsNote && (
+        <p className="mt-auto flex items-center gap-2 rounded-xl border-2 border-dashed border-[#27407c] px-3 py-2 text-[12.5px] text-[#9fb0d6]">
+          {swapsNote.startsWith("Getting") && <i className="cr-pulse inline-block h-2 w-2 rounded-full bg-[#ffd30c]" />}
+          {swapsNote}
+        </p>
+      )}
       {list.length > 1 && (
         <div
           role="group"
