@@ -26,7 +26,7 @@ import { FileUp, Grid3x3, LogIn, Star, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { db, readStaffRoom, startSession } from "@/lib/account";
-import { ScreendLogo } from "@/components/ScreendLogo";
+import { ScreendIcon, ScreendLogo } from "@/components/ScreendLogo";
 import { BLOB_RADIUS, BRAND, KIND_TONES, type ActivityKind } from "@/components/BrandKit";
 import { DetailsSheet } from "@/components/library/DetailsSheet";
 import { LessonThumb } from "@/components/library/LibraryCard";
@@ -212,48 +212,43 @@ function FeaturedSticker() {
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 grid place-items-center p-4" style={{ background: "rgba(2,24,65,.72)" }}
+        // One long banner in the look of the SCREEN'D long-line logo (royal
+        // sticker, cream edge, flame shadow, slight tilt), the featured lessons
+        // side by side as slide tiles. Tiles wrap on narrow screens; nothing
+        // shows a scrollbar (Clark, 8 Dec 2026: "really breaking the fun").
+        <div className="fd-noscroll fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4" style={{ background: "rgba(2,24,65,.72)" }}
           onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
-          <div role="dialog" aria-modal="true" aria-labelledby="fd-featured-title" className="fd-box w-full max-h-[86vh] overflow-y-auto"
-            style={{ maxWidth: 640, background: BRAND.cream, color: BRAND.navy, padding: "clamp(18px,3.4vmin,30px)" }}>
-            <div className="flex items-center justify-between gap-3 mb-4">
-              <h2 id="fd-featured-title" style={{ fontFamily: '"Titan One", "Lexend", sans-serif', fontWeight: 400, fontSize: "clamp(1.5rem,4vmin,2.2rem)", lineHeight: 1 }}>
+          <div role="dialog" aria-modal="true" aria-labelledby="fd-featured-title" className="fd-banner m-auto min-w-0"
+            style={{ width: "min(1180px, 100%)", background: BRAND.blue, color: BRAND.cream, padding: "clamp(14px,2.6vmin,26px) clamp(14px,3vmin,32px) clamp(18px,3vmin,30px)" }}>
+            <div className="flex items-center gap-3" style={{ marginBottom: "clamp(12px,2.2vmin,22px)" }}>
+              <ScreendIcon ground="dark" style={{ width: "clamp(40px,6vmin,64px)", height: "clamp(40px,6vmin,64px)", flexShrink: 0 }} />
+              <h2 id="fd-featured-title" className="m-0" style={{ fontFamily: '"Titan One", "Lexend", sans-serif', fontWeight: 400, fontSize: "clamp(1.4rem,4.2vmin,2.4rem)", lineHeight: 1, letterSpacing: "0.02em" }}>
                 Featured lessons
               </h2>
               <button ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="Close"
-                className="grid place-items-center shrink-0 rounded-full"
+                className="fd-close ml-auto grid shrink-0 place-items-center rounded-full"
                 style={{ width: 44, height: 44, background: BRAND.navy, color: BRAND.cream }}>
                 <X size={22} strokeWidth={3} />
               </button>
             </div>
-            {lessons === null && <p className="font-semibold">Loading…</p>}
+            {lessons === null && <p className="m-0 font-semibold">Loading…</p>}
             {lessons !== null && lessons.length === 0 && (
-              <p className="font-semibold">No lessons are featured yet. Star up to 5 in Admin and they appear here.</p>
+              <p className="m-0 font-semibold">No lessons are featured yet. Star up to 5 in the library and they appear here.</p>
             )}
-            <div className="grid gap-3">
+            <div className="flex flex-wrap justify-center" style={{ gap: "clamp(12px,2.4vmin,26px)" }}>
               {(lessons ?? []).map((l, i) => (
                 <button key={l.id} type="button" disabled={!!starting} aria-haspopup="dialog"
+                  aria-label={`${l.title}, ${l.estimated_duration_mins} minutes. Open details`}
                   onClick={() => { setProblem(null); setOpen(false); setSheet(l); }}
-                  className="fd-door block w-full text-left disabled:cursor-wait" style={{ ["--tilt" as string]: `${i % 2 ? 0.8 : -0.8}deg`, background: "none", border: 0, padding: 0 }}>
-                  <span className="fd-sticker flex items-center gap-4" style={{ background: [BRAND.blue, BRAND.orange, BRAND.magenta, BRAND.amber, BRAND.navy3][i % 5],
-                    color: i % 5 === 3 ? BRAND.navy : "#ffffff", padding: "14px 18px", opacity: starting && starting !== l.id ? 0.55 : 1 }}>
-                    {/* The lesson's first slide, as on the library's cards. */}
-                    <span className="block shrink-0 overflow-hidden rounded-xl" aria-hidden="true"
-                      style={{ width: "clamp(84px,24vw,150px)", boxShadow: `0 0 0 2px ${BRAND.cream}` }}>
-                      <LessonThumb content={covers[l.id]} title={l.title} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-extrabold leading-tight" style={{ fontSize: "clamp(1.05rem,2.4vmin,1.3rem)" }}>{l.title}</span>
-                      {l.description && <span className="mt-1 font-semibold opacity-90 line-clamp-2" style={{ fontSize: "0.92rem" }}>{l.description}</span>}
-                      <span className="block mt-2 font-bold uppercase" style={{ fontSize: "0.75rem", letterSpacing: ".08em", opacity: .85 }}>
-                        {l.estimated_duration_mins} min
-                      </span>
-                    </span>
-                    {/* The whole row opens the sheet; the pill only shows where there is room. */}
-                    <span className="hidden sm:inline-block shrink-0 rounded-full font-extrabold uppercase"
-                      style={{ background: "rgba(255,255,255,.94)", color: BRAND.navy, padding: "10px 16px", fontSize: "0.9rem", letterSpacing: ".06em" }}>
-                      Open ▸
-                    </span>
+                  className="fd-tile text-left disabled:cursor-wait"
+                  style={{ ["--tilt" as string]: `${[-2, 1.5, -1, 2, -1.5][i % 5]}deg`, animationDelay: `${120 + i * 70}ms` }}>
+                  {/* The lesson's first slide, as on the library's cards. */}
+                  <span className="fd-tile-thumb block overflow-hidden" aria-hidden="true">
+                    <LessonThumb content={covers[l.id]} title={l.title} />
+                  </span>
+                  <span className="mt-2 block font-extrabold leading-tight line-clamp-2" style={{ fontSize: "clamp(0.9rem,1.9vmin,1.05rem)" }}>{l.title}</span>
+                  <span className="mt-1 block font-bold uppercase" style={{ fontSize: "0.72rem", letterSpacing: ".08em", color: BRAND.bulb }}>
+                    {l.estimated_duration_mins} min
                   </span>
                 </button>
               ))}
@@ -285,7 +280,17 @@ const CSS = `
 .fd-door:active .fd-sticker { transform: rotate(0deg) translateY(2px) scale(.98); box-shadow: 0 0 0 1.5px ${BRAND.navy}, 3px 4px 0 1.5px ${BRAND.navy}; }
 .fd-door:focus-visible { outline: none; }
 .fd-featured { background: none; border: 0; padding: 0; cursor: pointer; margin-top: calc(-1 * clamp(4px, 1.4vh, 16px)); }
-.fd-box { border: 4px solid ${BRAND.navy}; border-radius: 28px; box-shadow: 8px 10px 0 ${BRAND.navy}; }
+.fd-banner { border: 5px solid ${BRAND.cream}; border-radius: 28px; box-shadow: 0 0 0 2px ${BRAND.navy}, 10px 12px 0 2px ${BRAND.orange}; transform: rotate(-1.2deg); }
+.fd-noscroll { scrollbar-width: none; }
+.fd-noscroll::-webkit-scrollbar { display: none; }
+.fd-tile { width: clamp(128px, calc((100vw - 132px) / 2), 200px); background: none; border: 0; padding: 0; color: inherit; cursor: pointer;
+  transform: rotate(var(--tilt)); transition: transform .18s cubic-bezier(.3,1.6,.5,1); }
+.fd-tile-thumb { border: 3px solid ${BRAND.cream}; border-radius: 14px; box-shadow: 5px 6px 0 ${BRAND.navy}; transition: box-shadow .18s; }
+.fd-tile:hover, .fd-tile:focus-visible { transform: rotate(0deg) translateY(-5px) scale(1.04); }
+.fd-tile:hover .fd-tile-thumb, .fd-tile:focus-visible .fd-tile-thumb { box-shadow: 8px 10px 0 ${BRAND.navy}; }
+.fd-tile:focus-visible { outline: none; }
+.fd-tile:focus-visible .fd-tile-thumb { outline: 4px solid ${BRAND.bulb}; outline-offset: 3px; }
+.fd-close:focus-visible { outline: 4px solid ${BRAND.bulb}; outline-offset: 3px; }
 .fd-door:focus-visible .fd-sticker { outline: 4px solid ${BRAND.bulb}; outline-offset: 4px; }
 .fd-doors { grid-template-columns: 1fr; max-width: 520px !important; }
 .fd-doors .fd-sticker { height: 100%; }
@@ -295,7 +300,8 @@ const CSS = `
   .fd-logo { animation: fd-slap .7s cubic-bezier(.35,.5,.4,1) both; }
   .fd-line { animation: fd-rise .5s .25s cubic-bezier(.2,.8,.2,1) both; }
   .fd-door { animation: fd-pop .55s cubic-bezier(.3,1.5,.5,1) both; }
-  .fd-box { animation: fd-pop .35s cubic-bezier(.3,1.5,.5,1) both; }
+  .fd-banner { animation: fd-banner .45s cubic-bezier(.3,1.5,.5,1) backwards; }
+  .fd-tile { animation: fd-tile .45s cubic-bezier(.3,1.5,.5,1) backwards; }
   .fd-strip { animation: fd-rise .5s .8s ease-out both; }
   .fd-track { animation: fd-drift 38s linear infinite; }
   .fd-strip:hover .fd-track { animation-play-state: paused; }
@@ -313,5 +319,7 @@ const CSS = `
 @keyframes fd-slap { 0% { opacity: 0; transform: rotate(-10deg) scale(1.9); } 55% { opacity: 1; transform: rotate(2deg) scale(.94); } 78% { transform: rotate(-1deg) scale(1.03); } 100% { transform: none; } }
 @keyframes fd-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes fd-pop { from { opacity: 0; transform: translateY(26px) scale(.86); } to { opacity: 1; transform: none; } }
+@keyframes fd-banner { from { opacity: 0; transform: rotate(-6deg) scale(.8); } to { opacity: 1; transform: rotate(-1.2deg); } }
+@keyframes fd-tile { from { opacity: 0; transform: translateY(22px) rotate(var(--tilt)) scale(.8); } to { opacity: 1; transform: rotate(var(--tilt)); } }
 @keyframes fd-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 `;
