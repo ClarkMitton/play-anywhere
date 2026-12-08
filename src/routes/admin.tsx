@@ -21,7 +21,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ScreendLogo } from "@/components/ScreendLogo";
+import { ScreendHome, ScreendLogo } from "@/components/ScreendLogo";
 
 
 // ─────────────────────────────────────────────
@@ -94,7 +94,7 @@ function AdminPanel() {
           <div className="text-xs uppercase tracking-[0.4em] text-[color:var(--cyan)]">
             Admin
           </div>
-          <h1 className="mt-2"><ScreendLogo layout="inline" size="1.5rem" /></h1>
+          <h1 className="mt-2"><ScreendHome><ScreendLogo layout="inline" size="1.5rem" /></ScreendHome></h1>
         </div>
         <div className="flex items-center gap-3">
           <a

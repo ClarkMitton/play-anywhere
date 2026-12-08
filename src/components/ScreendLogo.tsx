@@ -9,7 +9,27 @@
 // for dark and light grounds). Size the logo with the font size of its parent
 // or the `size` prop; everything is in em.
 
-import type { CSSProperties } from "react";
+import { Link } from "@tanstack/react-router";
+import type { CSSProperties, ReactNode } from "react";
+
+/**
+ * The logo as a way home (Clark, 8 Dec 2026: "clicking SCREEN'D anywhere takes
+ * you back to the home page"). Used on staff, admin and sign-in pages only:
+ * never on the Host, a touch screen or a slide, where one stray tap would take
+ * a room out of its lesson.
+ */
+export function ScreendHome({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <Link
+      to="/"
+      aria-label="SCREEN'D: home page"
+      title="Home page"
+      className={`inline-block no-underline transition-transform hover:-rotate-2 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffd30c] ${className}`}
+    >
+      {children}
+    </Link>
+  );
+}
 
 const N = "#021841", B = "#1b4fb5", F = "#f44614", Y = "#ffd30c", C = "#fff4e3";
 

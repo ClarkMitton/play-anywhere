@@ -16,7 +16,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { RequireAccess, useSignedIn } from "@/components/RequireAccess";
-import { ScreendLogo } from "@/components/ScreendLogo";
+import { ScreendHome, ScreendLogo } from "@/components/ScreendLogo";
 import { CreateStyles, DISPLAY, MODES, ModeArt, Seg } from "@/components/create/CreateParts";
 import { Building, readActivity, SessionView, SoundToggle, playPop, type BuildProgress } from "@/components/create/SessionStage";
 import {
@@ -364,9 +364,9 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
         className={`mx-auto flex max-w-[1320px] flex-col px-4 pt-3 sm:px-6 ${stage === "session" ? "pb-4 lg:h-full" : "pb-16"}`}
       >
         <nav className="flex flex-wrap items-center gap-3">
-          <Link to="/staff" aria-label="Back to the library" className="no-underline">
+          <ScreendHome>
             <ScreendLogo layout="inline" size="1rem" />
-          </Link>
+          </ScreendHome>
           <Steps
             stage={stage}
             onGo={(s) => setStage(s)}

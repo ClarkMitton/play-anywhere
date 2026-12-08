@@ -21,7 +21,7 @@ import { CATEGORIES } from "@/lib/categories";
 import type { Room } from "@/components/admin/RoomsTab";
 import { describeIssues, tabletIssues, type CheckSlot } from "@/lib/tabletCheck";
 import { fmtTime, type DayPlan } from "@/components/SessionHandover";
-import { ScreendLogo } from "@/components/ScreendLogo";
+import { ScreendHome, ScreendLogo } from "@/components/ScreendLogo";
 import type { ContentDef } from "@/types/slot";
 import {
   ALL_SUBJECTS,
@@ -253,7 +253,9 @@ Run with tablets anyway?`)
         {/* The one tool row. */}
         <div className="flex flex-wrap items-center gap-3" role="search">
           <h1 className="m-0 mr-2 text-[22px]">
-            <ScreendLogo layout="inline" size="1.1rem" />
+            <ScreendHome>
+              <ScreendLogo layout="inline" size="1.1rem" />
+            </ScreendHome>
             <span className="sr-only"> session library</span>
           </h1>
           <input
