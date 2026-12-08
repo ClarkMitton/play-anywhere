@@ -29,6 +29,7 @@ import { db, readStaffRoom, startSession } from "@/lib/account";
 import { ScreendLogo } from "@/components/ScreendLogo";
 import { BLOB_RADIUS, BRAND, KIND_TONES, type ActivityKind } from "@/components/BrandKit";
 import { DetailsSheet } from "@/components/library/DetailsSheet";
+import { LessonThumb } from "@/components/library/LibraryCard";
 import { pickCovers } from "@/lib/library";
 import type { ContentDef } from "@/types/slot";
 
@@ -236,6 +237,11 @@ function FeaturedSticker() {
                   className="fd-door block w-full text-left disabled:cursor-wait" style={{ ["--tilt" as string]: `${i % 2 ? 0.8 : -0.8}deg`, background: "none", border: 0, padding: 0 }}>
                   <span className="fd-sticker flex items-center gap-4" style={{ background: [BRAND.blue, BRAND.orange, BRAND.magenta, BRAND.amber, BRAND.navy3][i % 5],
                     color: i % 5 === 3 ? BRAND.navy : "#ffffff", padding: "14px 18px", opacity: starting && starting !== l.id ? 0.55 : 1 }}>
+                    {/* The lesson's first slide, as on the library's cards. */}
+                    <span className="block shrink-0 overflow-hidden rounded-xl" aria-hidden="true"
+                      style={{ width: "clamp(84px,24vw,150px)", boxShadow: `0 0 0 2px ${BRAND.cream}` }}>
+                      <LessonThumb content={covers[l.id]} title={l.title} />
+                    </span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-extrabold leading-tight" style={{ fontSize: "clamp(1.05rem,2.4vmin,1.3rem)" }}>{l.title}</span>
                       {l.description && <span className="mt-1 font-semibold opacity-90 line-clamp-2" style={{ fontSize: "0.92rem" }}>{l.description}</span>}
@@ -243,7 +249,8 @@ function FeaturedSticker() {
                         {l.estimated_duration_mins} min
                       </span>
                     </span>
-                    <span className="shrink-0 rounded-full font-extrabold uppercase"
+                    {/* The whole row opens the sheet; the pill only shows where there is room. */}
+                    <span className="hidden sm:inline-block shrink-0 rounded-full font-extrabold uppercase"
                       style={{ background: "rgba(255,255,255,.94)", color: BRAND.navy, padding: "10px 16px", fontSize: "0.9rem", letterSpacing: ".06em" }}>
                       Open ▸
                     </span>
