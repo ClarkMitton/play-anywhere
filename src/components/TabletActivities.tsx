@@ -66,7 +66,7 @@ export function useClassResults<T extends { key?: string }>(sessionId: string | 
       (r.response_data as T)?.key === key && !r.hidden
         ? { id: r.id, participant_id: r.participant_id ?? null, team: r.team ?? null, data: r.response_data as T }
         : null;
-    (async () => {
+    const load = async () => {
       const { data } = await supabase
         .from("responses")
         .select("id,participant_id,team,response_data,hidden" as "id,response_data")
@@ -74,7 +74,10 @@ export function useClassResults<T extends { key?: string }>(sessionId: string | 
         .eq("response_type", type)
         .order("created_at");
       if (!cancelled && data) add((data as never[]).map(toRow).filter((x): x is ResultRow<T> => !!x));
-    })();
+    };
+    void load();
+    // Realtime can miss answers (it checks access for every row); catch up on a timer.
+    const poll = window.setInterval(() => void load(), 4000);
     const ch = supabase.channel(`tablet-results:${type}:${sessionId}:${key.slice(0, 40)}`);
     ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "responses", filter: `session_id=eq.${sessionId}` }, (payload) => {
       const r = payload.new as { id: string; response_type: string; participant_id?: string | null; team?: string | null; response_data: unknown };
@@ -84,6 +87,7 @@ export function useClassResults<T extends { key?: string }>(sessionId: string | 
     }).subscribe();
     return () => {
       cancelled = true;
+      window.clearInterval(poll);
       void supabase.removeChannel(ch);
     };
   }, [sessionId, type, key]);

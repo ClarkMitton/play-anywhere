@@ -364,6 +364,9 @@ export function SlotRenderer({
 
 import { extractEmbedUrl, extractYouTubeId, youTubeClipParams } from "@/lib/sessionSchema";
 
+/** How often a big-screen results view reloads its answers in case realtime missed one. */
+const ANSWER_POLL_MS = 4000;
+
 /** An embedded page. A Wordwall share link is swapped for its embed address first. */
 function EmbedFrame({ url, sessionId, screen }: { url: string; sessionId?: string; screen: "host" | "screen1" | "screen2" }) {
   const { src, error } = useEmbedSrc(url);
@@ -842,7 +845,7 @@ function ConfidenceCheckerHost({ content, sessionId, slotId }: {
 
   useEffect(() => {
     if (!sessionId) return;
-    (async () => {
+    const load = async () => {
       let q = supabase.from("responses").select("response_data,participant_id,created_at" as "response_data")
         .eq("session_id", sessionId).eq("response_type", "confidence_checker").order("created_at");
       if (slotId) q = q.eq("slot_id", slotId);
@@ -850,7 +853,10 @@ function ConfidenceCheckerHost({ content, sessionId, slotId }: {
       if (data) setScores((data as { response_data: unknown; participant_id?: string | null }[])
         .map(r => ({ score: ((r.response_data as { score?: number }) ?? {}).score, participant_id: r.participant_id }))
         .filter((r): r is { score: number; participant_id: string | null | undefined } => typeof r.score === "number"));
-    })();
+    };
+    void load();
+    // Realtime can miss answers (it checks access for every row); catch up on a timer.
+    const poll = window.setInterval(() => void load(), ANSWER_POLL_MS);
     const ch = supabase.channel(`cc:${sessionId}`);
     ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "responses", filter: `session_id=eq.${sessionId}` },
       (payload) => {
@@ -858,7 +864,7 @@ function ConfidenceCheckerHost({ content, sessionId, slotId }: {
         if (row.response_type === "confidence_checker" && row.response_data?.score)
           setScores(p => [...p, { score: row.response_data.score, participant_id: row.participant_id }]);
       }).subscribe();
-    return () => { supabase.removeChannel(ch); };
+    return () => { window.clearInterval(poll); supabase.removeChannel(ch); };
   }, [sessionId, slotId]);
 
   const counts = options.map(n => scores.filter(s => s === n).length);
@@ -947,7 +953,7 @@ function ConfidenceCompareHost({ content, sessionId }: {
 
   useEffect(() => {
     if (!sessionId) return;
-    (async () => {
+    const load = async () => {
       const { data } = await supabase.from("responses").select("response_data")
         .eq("session_id", sessionId).eq("response_type", "confidence_checker");
       const starts: number[] = [], finals: number[] = [];
@@ -958,7 +964,10 @@ function ConfidenceCompareHost({ content, sessionId }: {
       }
       setStartScores(starts);
       setFinalScores(finals);
-    })();
+    };
+    void load();
+    // Realtime can miss answers (it checks access for every row); catch up on a timer.
+    const poll = window.setInterval(() => void load(), ANSWER_POLL_MS);
     const ch = supabase.channel(`cccmp:${sessionId}`);
     ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "responses", filter: `session_id=eq.${sessionId}` },
       (payload) => {
@@ -969,7 +978,7 @@ function ConfidenceCompareHost({ content, sessionId }: {
         if (d.checkpoint === "final") setFinalScores(p => [...p, d.score as number]);
         else setStartScores(p => [...p, d.score as number]);
       }).subscribe();
-    return () => { supabase.removeChannel(ch); };
+    return () => { window.clearInterval(poll); supabase.removeChannel(ch); };
   }, [sessionId]);
 
   const mean = (arr: number[]) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
@@ -1325,13 +1334,14 @@ function QuestionRendererHost({ content, sessionId }: { content: QuestionContent
     if (!sessionId) return;
     setRevealedKey(null);
     void load();
+    const poll = window.setInterval(() => void load(), ANSWER_POLL_MS);
     const respCh = supabase.channel(`qh-resp:${sessionId}:${key}`);
     respCh.on("postgres_changes", { event: "INSERT", schema: "public", table: "responses", filter: `session_id=eq.${sessionId}` },
       (payload) => {
         const row = payload.new as ResponseRow & { response_type: string };
         if (row.response_type === "question") add([row]);
       }).subscribe();
-    return () => { supabase.removeChannel(respCh); };
+    return () => { window.clearInterval(poll); supabase.removeChannel(respCh); };
   }, [sessionId, key, load, add]);
 
   // Reveal is controlled here on the Host screen, or from the phone remote.
@@ -1650,18 +1660,21 @@ function QuestionRoundHost({ question, qIndex, total, revealed, isLast, sessionI
         const seen = new Set(prev.map(r => r.id));
         return [...prev, ...rows.filter(r => !r.id || !seen.has(r.id))];
       });
-    (async () => {
+    const load = async () => {
       const { data } = await supabase.from("responses").select("id,response_data,screen_role,participant_id,created_at").order("created_at")
         .eq("session_id", sessionId).eq("response_type", "question").order("created_at");
       add(((data ?? []) as unknown as ResponseRow[]).filter(r => forThis(r.response_data)));
-    })();
+    };
+    void load();
+    // Realtime can miss answers (it checks access for every row); catch up on a timer.
+    const poll = window.setInterval(() => void load(), ANSWER_POLL_MS);
     const ch = supabase.channel(`qround-resp:${sessionId}:${roundKey}:${qIndex}`);
     ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "responses", filter: `session_id=eq.${sessionId}` },
       (payload) => {
         const row = payload.new as ResponseRow & { response_type: string };
         if (row.response_type === "question" && forThis(row.response_data)) add([row]);
       }).subscribe();
-    return () => { supabase.removeChannel(ch); };
+    return () => { window.clearInterval(poll); supabase.removeChannel(ch); };
   }, [sessionId, qIndex, roundKey]);
 
   // Chime on reveal wherever it was triggered from.
@@ -2222,7 +2235,7 @@ function VotingHost({ question, options, sessionId, slotId }: {
     setVotes([]);
     const mine = (d: { option?: number; key?: string } | null | undefined, slot: string | null) =>
       slotId ? slot === slotId : d?.key === key;
-    (async () => {
+    const load = async () => {
       const { data } = await supabase.from("responses").select("response_data,slot_id,participant_id,created_at" as "response_data,slot_id")
         .eq("session_id", sessionId).eq("response_type", "voting").order("created_at");
       if (cancelled || !data) return;
@@ -2230,7 +2243,10 @@ function VotingHost({ question, options, sessionId, slotId }: {
         .filter(r => mine(r.response_data as { option?: number; key?: string }, r.slot_id))
         .map(r => ({ option: (r.response_data as { option?: number })?.option, participant_id: r.participant_id }))
         .filter((v): v is { option: number; participant_id: string | null | undefined } => typeof v.option === "number"));
-    })();
+    };
+    void load();
+    // Realtime can miss answers (it checks access for every row); catch up on a timer.
+    const poll = window.setInterval(() => void load(), ANSWER_POLL_MS);
     const ch = supabase.channel(`vote:${sessionId}:${key}`);
     ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "responses", filter: `session_id=eq.${sessionId}` },
       (payload) => {
@@ -2238,7 +2254,7 @@ function VotingHost({ question, options, sessionId, slotId }: {
         if (r.response_type !== "voting" || !mine(r.response_data, r.slot_id)) return;
         if (typeof r.response_data?.option === "number") setVotes(p => [...p, { option: r.response_data.option!, participant_id: r.participant_id }]);
       }).subscribe();
-    return () => { cancelled = true; supabase.removeChannel(ch); };
+    return () => { window.clearInterval(poll); cancelled = true; supabase.removeChannel(ch); };
   }, [sessionId, slotId, key]);
 
   const counts = options.map((_, i) => votes.filter(v => v === i).length);
@@ -2856,7 +2872,7 @@ function WordCloudHost({ content, sessionId, slotId }: {
     // Without a slot id, the key keeps two word clouds in one lesson apart.
     const mine = (d: { word?: string; key?: string } | null | undefined, slot: string | null) =>
       slotId ? slot === slotId : d?.key === key;
-    (async () => {
+    const load = async () => {
       const { data } = await supabase.from("responses").select("id,response_data,slot_id,hidden" as "id,response_data,slot_id")
         .eq("session_id", sessionId).eq("response_type", "word_cloud").order("created_at");
       if (cancelled || !data) return;
@@ -2864,7 +2880,10 @@ function WordCloudHost({ content, sessionId, slotId }: {
         .filter(r => !r.hidden && mine(r.response_data as { word?: string; key?: string }, r.slot_id))
         .map(r => ({ id: r.id, word: String((r.response_data as { word?: string })?.word ?? "").trim() }))
         .filter(r => r.word));
-    })();
+    };
+    void load();
+    // Realtime can miss answers (it checks access for every row); catch up on a timer.
+    const poll = window.setInterval(() => void load(), ANSWER_POLL_MS);
     const ch = supabase.channel(`cloud:${sessionId}:${key}`);
     ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "responses", filter: `session_id=eq.${sessionId}` },
       (payload) => {
@@ -2873,7 +2892,7 @@ function WordCloudHost({ content, sessionId, slotId }: {
         const w = String(r.response_data?.word ?? "").trim();
         if (w) setWords(p => (p.some(x => x.id === r.id) ? p : [...p, { id: r.id, word: w }]));
       }).subscribe();
-    return () => { cancelled = true; supabase.removeChannel(ch); };
+    return () => { window.clearInterval(poll); cancelled = true; supabase.removeChannel(ch); };
   }, [sessionId, slotId, key]);
 
   // Count each word, ignoring capitals. Biggest first; ties keep arrival order.
@@ -3045,7 +3064,7 @@ function PadletHost({ content, sessionId, slotId }: {
     setNotes([]);
     const mine = (d: { text?: string; key?: string } | null | undefined, slot: string | null) =>
       slotId ? slot === slotId : d?.key === key;
-    (async () => {
+    const load = async () => {
       const { data } = await supabase.from("responses").select("id,response_data,slot_id,hidden" as "id,response_data,slot_id")
         .eq("session_id", sessionId).eq("response_type", "padlet").order("created_at");
       if (cancelled || !data) return;
@@ -3053,7 +3072,10 @@ function PadletHost({ content, sessionId, slotId }: {
         .filter(r => !r.hidden && mine(r.response_data as { text?: string; key?: string }, r.slot_id))
         .map(r => ({ id: r.id as string, text: String((r.response_data as { text?: string })?.text ?? "") }))
         .filter(n => n.text));
-    })();
+    };
+    void load();
+    // Realtime can miss answers (it checks access for every row); catch up on a timer.
+    const poll = window.setInterval(() => void load(), ANSWER_POLL_MS);
     const ch = supabase.channel(`padlet:${sessionId}:${key}`);
     ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "responses", filter: `session_id=eq.${sessionId}` },
       (payload) => {
@@ -3062,7 +3084,7 @@ function PadletHost({ content, sessionId, slotId }: {
         const t = String(r.response_data?.text ?? "").trim();
         if (t) setNotes(p => (p.some(n => n.id === r.id) ? p : [...p, { id: r.id, text: t }]));
       }).subscribe();
-    return () => { cancelled = true; supabase.removeChannel(ch); };
+    return () => { window.clearInterval(poll); cancelled = true; supabase.removeChannel(ch); };
   }, [sessionId, slotId, key]);
 
   const mode: ShowMode = chosen ?? (notes.length > 12 ? "reveal" : "all");
@@ -3156,13 +3178,16 @@ function WhiteboardHost({ content, sessionId }: { content: WhiteboardContent; se
         const seen = new Set(prev.map(x => x.id));
         return [...prev, ...rows.filter(x => !seen.has(x.id))];
       });
-    (async () => {
+    const load = async () => {
       const { data } = await supabase.from("responses").select("id,screen_role,response_data,participant_id,hidden" as "id,screen_role,response_data")
         .eq("session_id", sessionId).eq("response_type", "whiteboard").order("created_at");
       const { data: people } = await supabase.from("participants" as never).select("id,name").eq("session_id" as never, sessionId as never);
       if (!cancelled && people) setNames(Object.fromEntries((people as { id: string; name: string }[]).map(p => [p.id, p.name])));
       if (!cancelled && data) add(data.map(toShot).filter((x): x is BoardShot => x !== null));
-    })();
+    };
+    void load();
+    // Realtime can miss answers (it checks access for every row); catch up on a timer.
+    const poll = window.setInterval(() => void load(), ANSWER_POLL_MS);
     const ch = supabase.channel(`board:${sessionId}:${key}`);
     ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "responses", filter: `session_id=eq.${sessionId}` },
       (payload) => {
@@ -3188,7 +3213,7 @@ function WhiteboardHost({ content, sessionId }: { content: WhiteboardContent; se
       if (id) setShots(prev => prev.filter(x => x.id !== id));
     });
     ctl.subscribe();
-    return () => { cancelled = true; supabase.removeChannel(ch); supabase.removeChannel(ctl); };
+    return () => { window.clearInterval(poll); cancelled = true; supabase.removeChannel(ch); supabase.removeChannel(ctl); };
   }, [sessionId, key]);
 
   const hide = async (id: string) => { if (await hideResponses([id])) setShots(p => p.filter(x => x.id !== id)); };
