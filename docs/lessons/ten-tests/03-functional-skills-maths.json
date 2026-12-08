@@ -1,0 +1,943 @@
+{
+ "lesson": {
+  "title": "Giving the right change from £5 and £10",
+  "description": "Learners count up to give the right change from £5 and £10 notes, check it by adding back, and decide whether change is right at a café till.",
+  "level": "Entry 2"
+ },
+ "aims": [
+  "I can count change up",
+  "I can explain how I checked change",
+  "I can decide if change is right"
+ ],
+ "teaching_notes": {
+  "rationale": "A method is best learned by seeing it done with real coins, trying it, and climbing in difficulty, so practice and checking come before any debate. Counting up with an adding-back check tackles the three common mistakes directly. Everything is set at a busy café till.",
+  "verify_before_teaching": [
+   "The class has play money with £5 and £10 notes and £2, £1, 50p, 20p and 10p coins",
+   "The made-up café prices on screen and on paper suit your learners",
+   "The closest guess answer: £3.60 from £5 is £1.40, which is three coins (£1, 20p, 20p)"
+  ],
+  "safety_note": null
+ },
+ "printables": [
+  {
+   "step": "A1",
+   "activity": "practice_sheet",
+   "piece": "worksheet",
+   "title": "Change ladder",
+   "per": "learner",
+   "items": [
+    "Example: Price £3.60. Pay £5. Count up: 40p, £1. Change £1.40.",
+    "Bronze: Price £4.50. Pay £5. Change?",
+    "Bronze: Price £3.80. Pay £5. Change?",
+    "Bronze: Aisha buys tea, £2.40. She pays £5. Change?",
+    "Silver: Price £6.30. Pay £10. Change?",
+    "Silver: Tomasz buys soup, £4.75. He pays £10. Change?",
+    "Silver: Price £3.65. Pay £5. Change?",
+    "Gold: Price £7.85. Pay £10. Change?",
+    "Gold: Priya sells tea £1.85 and roll £2.95. Pay £10. Change?",
+    "Boss: Price £6.40. Pay £10. Marcus says you gave £3.40. Is he right?"
+   ]
+  },
+  {
+   "step": "A1",
+   "activity": "card_match_race",
+   "piece": "cards (12)",
+   "title": "Change match",
+   "per": "pair",
+   "items": [
+    "☕ Pay £5, price £4.50",
+    "🪙 Change 50p",
+    "🥪 Pay £5, price £3.80",
+    "🪙 Change £1.20",
+    "🍰 Pay £10, price £7.50",
+    "🪙 Change £2.50",
+    "🧃 Pay £10, price £9.20",
+    "🪙 Change 80p",
+    "🥣 Pay £5, price £2.70",
+    "🪙 Change £2.30",
+    "🍵 Pay £10, price £6.40",
+    "🪙 Change £3.60"
+   ]
+  },
+  {
+   "step": "A1",
+   "activity": "sequence_strips",
+   "piece": "strips with a trap",
+   "title": "Giving change in order",
+   "per": "pair",
+   "items": [
+    "🗣️ Say the change aloud",
+    "🧾 Read the price on the till",
+    "🪙 Count up to the next pound",
+    "↩️ Take the note from the price (bin)",
+    "💷 Take the customer's note",
+    "🔢 Count up to the note"
+   ]
+  },
+  {
+   "step": "D1",
+   "activity": "take_away_card",
+   "piece": "take-away card",
+   "title": "My change card",
+   "per": "learner",
+   "items": [
+    "1. 🧾 The price and my note: ...",
+    "2. 🪙 I count up: ...",
+    "3. 💷 My change is: ...",
+    "☐ I counted up, not down",
+    "☐ Price + change = note",
+    "☐ I used the right coins",
+    "☐ I told my partner how I checked"
+   ]
+  }
+ ],
+ "slots": [
+  {
+   "step": "L1",
+   "activity": "closest_guess",
+   "name": "Closest guess",
+   "lead_phase": "Launch",
+   "kind": "activity",
+   "host": {
+    "type": "word_cloud",
+    "prompt": "£3.60 coffee, £5 note. Coins back?",
+    "title": "Closest guess",
+    "max_words": 1
+   },
+   "screen1": {
+    "type": "word_cloud",
+    "prompt": "£3.60 coffee, £5 note. Coins back?",
+    "title": "Closest guess",
+    "max_words": 1
+   },
+   "screen2": {
+    "type": "word_cloud",
+    "prompt": "£3.60 coffee, £5 note. Coins back?",
+    "title": "Closest guess",
+    "max_words": 1
+   },
+   "teacher_says": "Read the question aloud twice: a coffee costs £3.60 and the customer pays with a £5 note, so how many coins come back? Everyone sends one number from their tablet. After one minute, show the real answer: three coins, a £1 coin and two 20p coins.",
+   "watch_for": "Numbers from 1 to 6. A guess of 2 or 5 is fine; the point is to start thinking about coins. Technique: predict before reveal.",
+   "alternatives": [
+    {
+     "activity": "odd_one_out",
+     "name": "Odd one out",
+     "kind": "talk",
+     "host": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Odd one out",
+      "title": "Which is the odd one out?",
+      "text": "Say why with your partner",
+      "points": [
+       "50p",
+       "20p",
+       "£1",
+       "£5 note"
+      ],
+      "timer_secs": 90
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Odd one out",
+      "title": "Which is the odd one out?",
+      "text": "Say: '... is different because ...'",
+      "points": [
+       "50p",
+       "20p",
+       "£1",
+       "£5 note"
+      ]
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Odd one out",
+      "title": "Which is the odd one out?",
+      "text": "Say: '... is different because ...'",
+      "points": [
+       "50p",
+       "20p",
+       "£1",
+       "£5 note"
+      ]
+     },
+     "teacher_says": "Read the four items aloud. Pairs choose one that is different and use the frame on screen: '... is different because ...'. Take two or three answers after one minute; accept any answer with a reason, for example the £5 note is a note, not a coin.",
+     "watch_for": "Any answer with a reason is right: the note, the silver coins, the only coin with a pound sign. Technique: odd one out with a sentence frame."
+    },
+    {
+     "activity": "picture_puzzle",
+     "name": "What is going on?",
+     "kind": "talk",
+     "host": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "bold",
+      "kicker": "Look closely",
+      "title": "What is going on here?",
+      "text": "Tell your partner",
+      "chip": "1 minute",
+      "image_search": "till drawer with coins and notes, UK cafe",
+      "timer_secs": 60
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "bold",
+      "kicker": "Look closely",
+      "title": "What can you see?",
+      "text": "Say: I can see ...",
+      "image_search": "till drawer with coins and notes, UK cafe"
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "bold",
+      "kicker": "Look closely",
+      "title": "What can you see?",
+      "text": "Say: I can see ...",
+      "image_search": "till drawer with coins and notes, UK cafe"
+     },
+     "teacher_says": "Show the photo. Pairs say what they can see and what the person at the till is about to do. After one minute take two answers and say: today you will give the right change at a till like this.",
+     "watch_for": "Learners name coins, notes and the till. Technique: think, pair, share."
+    }
+   ]
+  },
+  {
+   "step": "L2",
+   "name": "Learning aims",
+   "lead_phase": "Launch",
+   "kind": "slide",
+   "host": {
+    "type": "designed_slide",
+    "layout": "split",
+    "look": "bold",
+    "kicker": "Today",
+    "title": "By the end you can",
+    "points": [
+     "I can count change up",
+     "I can explain how I checked change",
+     "I can decide if change is right"
+    ],
+    "image_search": "busy UK cafe counter, staff taking cash, diverse"
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "bold",
+    "kicker": "Today",
+    "title": "Which aim are you least sure about?",
+    "text": "Tell your partner which one, and why.",
+    "points": [
+     "I can count change up",
+     "I can explain how I checked change",
+     "I can decide if change is right"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "bold",
+    "kicker": "Today",
+    "title": "Which aim are you least sure about?",
+    "text": "Tell your partner which one, and why.",
+    "points": [
+     "I can count change up",
+     "I can explain how I checked change",
+     "I can decide if change is right"
+    ]
+   },
+   "teacher_says": "Read the three aims aloud, one at a time, and say that you will be giving change at a busy café till today. Then ask each learner to tell their partner which aim they are least sure about and why. Take one or two answers after a minute.",
+   "watch_for": "Learners who are unsure of all three are a good sign they are being honest. Note who says 'check' is hardest. Technique: self-assessment before teaching."
+  },
+  {
+   "step": "L3",
+   "name": "Opening question",
+   "lead_phase": "Launch",
+   "kind": "activity",
+   "host": {
+    "type": "voting",
+    "question": "Price £3.60. You pay £5. Change?",
+    "options": [
+     "£2.60",
+     "£1.40",
+     "£1.20"
+    ]
+   },
+   "screen1": {
+    "type": "voting",
+    "question": "Price £3.60. You pay £5. Change?",
+    "options": [
+     "£2.60",
+     "£1.40",
+     "£1.20"
+    ]
+   },
+   "screen2": {
+    "type": "voting",
+    "question": "Price £3.60. You pay £5. Change?",
+    "options": [
+     "£2.60",
+     "£1.40",
+     "£1.20"
+    ]
+   },
+   "teacher_says": "Read the question aloud twice and the three options. Everyone votes on their own tablet; do not say which is right. We will ask the same question at the end.",
+   "watch_for": "£2.60 is the learner who adds the pence instead of taking them away. £1.20 is a coin short. Technique: predict before reveal."
+  },
+  {
+   "step": "E1",
+   "activity": "worked_example",
+   "name": "Worked example",
+   "lead_phase": "Establish",
+   "kind": "slide",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Worked example",
+    "title": "£3.60 coffee, £5 note",
+    "text": "Say: Count up to £4. That is 40p.",
+    "points": [
+     "Price £3.60. Note £5.",
+     "Count up to £4: 40p",
+     "Count up to £5: £1",
+     "Add: 40p + £1 = ?"
+    ]
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Worked example",
+    "title": "£3.60 coffee, £5 note",
+    "text": "Predict the next step",
+    "points": [
+     "Price £3.60. Note £5.",
+     "Count up to £4: 40p",
+     "Count up to £5: £1",
+     "Add: 40p + £1 = ?"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Worked example",
+    "title": "£3.60 coffee, £5 note",
+    "text": "Predict the next step",
+    "points": [
+     "Price £3.60. Note £5.",
+     "Count up to £4: 40p",
+     "Count up to £5: £1",
+     "Add: 40p + £1 = ?"
+    ]
+   },
+   "teacher_says": "Do it live at the till with real coins: lay down the 40p, say 'Count up to £4. That is 40p', then the £1 coin, 'Count up to £5. That is £1'. Everyone repeats those two sentences. Stop before the last step and ask: what comes next? Pairs say it, then you show: 40p and £1 is £1.40.",
+   "watch_for": "Learners who say 'take away' or 'subtract' are on mistake 1 or 2. Look for 'add the two coins'. Technique: predict before reveal.",
+   "bring": "play money: coins and £5 and £10 notes"
+  },
+  {
+   "step": "E2",
+   "name": "Talk about it",
+   "lead_phase": "Establish",
+   "kind": "talk",
+   "host": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "bold",
+    "kicker": "Talk about it",
+    "title": "What comes next? Why?",
+    "text": "Tell your partner",
+    "chip": "1 minute",
+    "image_search": "cashier handing change to customer, UK cafe",
+    "timer_secs": 60
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "bold",
+    "kicker": "Talk about it",
+    "title": "What comes next? Why?",
+    "text": "Say: Next we add 40p and £1 because ..."
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "bold",
+    "kicker": "Talk about it",
+    "title": "What comes next? Why?",
+    "text": "Say: Next we add 40p and £1 because ..."
+   },
+   "teacher_says": "Pairs have one minute to say what comes next in the example and why. Tell them: say it out loud, not in your head. After the minute, take two answers and ask the room if they agree.",
+   "watch_for": "Good answer: add the two steps, because the change is both amounts together. Technique: think, pair, share."
+  },
+  {
+   "step": "E3",
+   "name": "Key ideas",
+   "lead_phase": "Establish",
+   "kind": "slide",
+   "host": {
+    "type": "designed_slide",
+    "layout": "split",
+    "look": "bold",
+    "kicker": "Key ideas",
+    "title": "Count up, never take away",
+    "points": [
+     "Count up from the price",
+     "Add the steps together",
+     "Check: price + change = note"
+    ],
+    "image_search": "pound coins and five pound note on a counter"
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Key ideas",
+    "title": "Count up, never take away",
+    "text": "Tell your partner how you check.",
+    "points": [
+     "Count up from the price",
+     "Add the steps together",
+     "Check: price + change = note"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Key ideas",
+    "title": "Count up, never take away",
+    "text": "Tell your partner how you check.",
+    "points": [
+     "Count up from the price",
+     "Add the steps together",
+     "Check: price + change = note"
+    ]
+   },
+   "teacher_says": "Show the three ideas with real coins. Do one more example with a £10 note and a £7.50 price: count up 50p to £8, then £2 to £10, add them to get £2.50, and check that £7.50 plus £2.50 makes £10. Pairs then tell each other how they would check a sum.",
+   "watch_for": "Learners checking by adding back are on aim 2. Anyone still taking the note away needs the coins in their hands. Technique: show it before explaining it.",
+   "bring": "play money: coins and £5 and £10 notes"
+  },
+  {
+   "step": "A1",
+   "activity": "practice_sheet",
+   "name": "Climb the ladder",
+   "lead_phase": "Apply",
+   "kind": "paper",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Main task",
+    "title": "Change ladder",
+    "text": "Start at Bronze. Check. Climb.",
+    "points": [
+     "Start at Bronze",
+     "Check with your partner",
+     "Climb to Silver, then Gold"
+    ],
+    "chip": "8 minutes",
+    "timer_secs": 480
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Main task",
+    "title": "Change ladder",
+    "text": "Count up. Check with price + change.",
+    "points": [
+     "Start at Bronze",
+     "Check with your partner",
+     "Climb to Silver, then Gold"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Main task",
+    "title": "Change ladder",
+    "text": "Count up. Check with price + change.",
+    "points": [
+     "Start at Bronze",
+     "Check with your partner",
+     "Climb to Silver, then Gold"
+    ]
+   },
+   "teacher_says": "Give each pair a change worksheet. Start at Bronze, check each answer with your partner using price plus change, then climb to Silver and Gold. Pairs who finish try the Boss question. Stop after eight minutes; the team with the most correct answers wins a point.",
+   "watch_for": "Mistake 1 and 2: taking the note away from the price or adding the pence. Mistake 3: a coin short, so check by adding back. Technique: practice that climbs, with peer checking.",
+   "bring": "a printed worksheet per learner, play money",
+   "alternatives": [
+    {
+     "activity": "card_match_race",
+     "name": "Card match race",
+     "kind": "paper",
+     "host": {
+      "type": "designed_slide",
+      "layout": "statement",
+      "look": "bold",
+      "kicker": "Main task",
+      "title": "Match six pairs",
+      "text": "First pair to match all six wins",
+      "chip": "8 minutes",
+      "timer_secs": 480
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "statement",
+      "look": "bold",
+      "kicker": "Main task",
+      "title": "Match each pair",
+      "text": "Price and note to change. Check each."
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "statement",
+      "look": "bold",
+      "kicker": "Main task",
+      "title": "Match each pair",
+      "text": "Price and note to change. Check each."
+     },
+     "teacher_says": "Give each pair twelve cards. Match each question to its change; check by adding back. First pair to match all six correctly wins a point, and you stop at eight minutes.",
+     "watch_for": "Wrong matches usually come from the pence being taken away wrongly. Technique: peer check."
+    },
+    {
+     "activity": "sequence_strips",
+     "name": "Order the strips",
+     "kind": "paper",
+     "host": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Main task",
+      "title": "Put it in order",
+      "text": "Bin the strip that is wrong",
+      "points": [
+       "Find the five steps",
+       "Bin one wrong strip",
+       "Check with your partner"
+      ],
+      "chip": "8 minutes",
+      "timer_secs": 480
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Main task",
+      "title": "Put it in order",
+      "text": "Read them aloud. Which one goes in the bin?",
+      "points": [
+       "Find the five steps",
+       "Bin one wrong strip",
+       "Check with your partner"
+      ]
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Main task",
+      "title": "Put it in order",
+      "text": "Read them aloud. Which one goes in the bin?",
+      "points": [
+       "Find the five steps",
+       "Bin one wrong strip",
+       "Check with your partner"
+      ]
+     },
+     "teacher_says": "Give each pair six strips. Put the five steps of giving change in order and bin the one that is wrong. Stop at eight minutes; first correct pair wins a point.",
+     "watch_for": "The decoy is taking the note from the price, which is mistake 1. Technique: sequencing with a decoy."
+    }
+   ]
+  },
+  {
+   "step": "A3",
+   "activity": "spot_the_mistake",
+   "name": "Spot the mistake",
+   "lead_phase": "Apply",
+   "kind": "talk",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Hard case",
+    "title": "Which line is wrong?",
+    "text": "Explain it and put it right",
+    "points": [
+     "1. £5 - £3 = £2",
+     "2. Now the pence: add 60p",
+     "3. Change is £2.60"
+    ],
+    "timer_secs": 120
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Hard case",
+    "title": "Which line is wrong?",
+    "text": "Check: price + change = note",
+    "points": [
+     "1. £5 - £3 = £2",
+     "2. Now the pence: add 60p",
+     "3. Change is £2.60"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Hard case",
+    "title": "Which line is wrong?",
+    "text": "Check: price + change = note",
+    "points": [
+     "1. £5 - £3 = £2",
+     "2. Now the pence: add 60p",
+     "3. Change is £2.60"
+    ]
+   },
+   "teacher_says": "A new colleague wrote these three lines for a £3.60 coffee paid with £5. Pairs find the wrong line, use the check to prove it, and say the right change. Two minutes, then take answers: line 2 should take away 60p, so the change is £1.40.",
+   "watch_for": "Mistake 2: adds the pence instead of taking them off. Proof: £3.60 plus £2.60 is £6.20, not £5. Technique: best-answer question with a check.",
+   "alternatives": [
+    {
+     "activity": "team_huddle",
+     "name": "Team huddle",
+     "kind": "talk",
+     "host": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "bold",
+      "kicker": "Hard case",
+      "title": "Is the till right?",
+      "text": "£7.80. Pay £10. Till says £3.20.",
+      "chip": "2 minutes",
+      "timer_secs": 120
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "bold",
+      "kicker": "Hard case",
+      "title": "Is the till right?",
+      "text": "Agree one answer. Say why."
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "bold",
+      "kicker": "Hard case",
+      "title": "Is the till right?",
+      "text": "Agree one answer. Say why."
+     },
+     "teacher_says": "Read the case aloud twice: the price is £7.80, the customer pays £10 and the till says £3.20. Each team agrees one answer and says why in two minutes. The better reason wins the point: the change should be £2.20.",
+     "watch_for": "Teams that add back (£7.80 + £3.20 = £11) have proved it wrong. Mistake 3. Technique: team huddle."
+    },
+    {
+     "activity": "stop_me",
+     "name": "Stop me",
+     "kind": "talk",
+     "host": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "bold",
+      "kicker": "Hard case",
+      "title": "Stop me when it goes wrong",
+      "text": "Say Stop! Then show it right.",
+      "chip": "3 rounds"
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "bold",
+      "kicker": "Hard case",
+      "title": "Stop me when it goes wrong",
+      "text": "Say Stop! Say the right change."
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "bold",
+      "kicker": "Hard case",
+      "title": "Stop me when it goes wrong",
+      "text": "Say Stop! Say the right change."
+     },
+     "teacher_says": "Give change out loud and make one mistake each round. Round 1: price £4.20, pay £5, you say '£4.20 take away £5'. Round 2: price £3.60, pay £5, you say '£2.60'. Round 3: price £8.50, pay £10, you give only a £1 coin. Learners call Stop and say the right way.",
+     "watch_for": "The three rounds match the three mistakes. Technique: stop me."
+    }
+   ]
+  },
+  {
+   "step": "D1",
+   "activity": "take_away_card",
+   "name": "Make your change card",
+   "lead_phase": "Demonstrate",
+   "kind": "paper",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Make it",
+    "title": "Make your change card",
+    "points": [
+     "1. Write the price and note",
+     "2. Count up your change",
+     "3. Tick all four checks"
+    ],
+    "chip": "6 minutes",
+    "timer_secs": 360
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Make it",
+    "title": "Make your change card",
+    "text": "Pick a new price. Use £5 or £10.",
+    "points": [
+     "1. Write the price and note",
+     "2. Count up your change",
+     "3. Tick all four checks"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Make it",
+    "title": "Make your change card",
+    "text": "Pick a new price. Use £5 or £10.",
+    "points": [
+     "1. Write the price and note",
+     "2. Count up your change",
+     "3. Tick all four checks"
+    ]
+   },
+   "teacher_says": "Each learner gets a change card and fills in boxes 1, 2 and 3 for a price of their own with a £5 or £10 note. The four checks at the bottom are: counted up, price plus change equals the note, right coins, and told my partner how. Stop after six minutes.",
+   "watch_for": "Cards should show counting up and an adding-back check. Technique: success criteria on the product.",
+   "bring": "a printed card per learner, play money",
+   "alternatives": [
+    {
+     "activity": "mini_boards",
+     "name": "Mini whiteboards",
+     "kind": "check",
+     "host": {
+      "type": "whiteboard",
+      "title": "Question 1 of 5: Pay £5. Price £4.20. Change?"
+     },
+     "screen1": {
+      "type": "whiteboard",
+      "title": "Question 1 of 5: Pay £5. Price £4.20. Change?"
+     },
+     "screen2": {
+      "type": "whiteboard",
+      "title": "Question 1 of 5: Pay £5. Price £4.20. Change?"
+     },
+     "teacher_says": "Read each question aloud twice, then everyone writes the change and sends it. Question 1: £5, £4.20, 80p. Question 2: £10, £6.50, £3.50. Question 3: £5, £2.75, £2.25. Question 4: £10, £7.80, £2.20. Question 5: £10, £3.40, £6.60. Change the title for each question.",
+     "watch_for": "Wrong answers: taking away the pence wrongly, or a coin short. Technique: mini whiteboard quiz."
+    },
+    {
+     "activity": "team_product",
+     "name": "Change poster",
+     "kind": "paper",
+     "host": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Make it",
+      "title": "Make a change poster",
+      "text": "Label each picture",
+      "points": [
+       "Picture 1: price and note",
+       "Picture 2: coins you give back",
+       "Picture 3: the check"
+      ],
+      "chip": "6 minutes",
+      "timer_secs": 360
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Make it",
+      "title": "Make a change poster",
+      "text": "Draw it. Tick the three checks.",
+      "points": [
+       "Picture 1: price and note",
+       "Picture 2: coins you give back",
+       "Picture 3: the check"
+      ]
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Make it",
+      "title": "Make a change poster",
+      "text": "Draw it. Tick the three checks.",
+      "points": [
+       "Picture 1: price and note",
+       "Picture 2: coins you give back",
+       "Picture 3: the check"
+      ]
+     },
+     "teacher_says": "Each team makes a poster with three pictures and labels for one price and note of their choice. Three checks to tick: counted up, price plus change equals note, right coins. Stop after six minutes.",
+     "watch_for": "Posters should show counting up and an adding-back check. Technique: success criteria."
+    }
+   ]
+  },
+  {
+   "step": "D2",
+   "name": "Check it",
+   "lead_phase": "Demonstrate",
+   "kind": "talk",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Check it",
+    "title": "Check your partner's card",
+    "points": [
+     "Swap cards with a partner",
+     "Tick each check on their card",
+     "Say one thing to improve"
+    ],
+    "timer_secs": 180
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Check it",
+    "title": "Check your partner's card",
+    "text": "Say: I ticked ... because ...",
+    "points": [
+     "Swap cards with a partner",
+     "Tick each check on their card",
+     "Say one thing to improve"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Check it",
+    "title": "Check your partner's card",
+    "text": "Say: I ticked ... because ...",
+    "points": [
+     "Swap cards with a partner",
+     "Tick each check on their card",
+     "Say one thing to improve"
+    ]
+   },
+   "teacher_says": "Swap cards with the person next to you and tick each of the four checks on their card, the same four as in the last task. Then say one thing to improve. Three minutes, then ask the room what mistakes you found.",
+   "watch_for": "Good feedback names the check, for example 'you did not add back'. Technique: peer assessment against the same criteria."
+  },
+  {
+   "step": "D3",
+   "name": "Opening question again",
+   "lead_phase": "Demonstrate",
+   "kind": "check",
+   "host": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "multiple_choice",
+      "text": "Price £3.60. You pay £5. Change?",
+      "options": [
+       "£2.60",
+       "£1.40",
+       "£1.20"
+      ],
+      "correct": 1
+     }
+    ]
+   },
+   "screen1": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "multiple_choice",
+      "text": "Price £3.60. You pay £5. Change?",
+      "options": [
+       "£2.60",
+       "£1.40",
+       "£1.20"
+      ],
+      "correct": 1
+     }
+    ]
+   },
+   "screen2": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "multiple_choice",
+      "text": "Price £3.60. You pay £5. Change?",
+      "options": [
+       "£2.60",
+       "£1.40",
+       "£1.20"
+      ],
+      "correct": 1
+     }
+    ]
+   },
+   "teacher_says": "Ask the same question as at the start and read the options aloud. Everyone answers on their own tablet; then show the class result and the right answer, £1.40. Ask who changed their mind and why.",
+   "watch_for": "Anyone still on £2.60 needs one more go with coins. Technique: same question before and after."
+  },
+  {
+   "step": "D4",
+   "name": "Aims revisited",
+   "lead_phase": "Demonstrate",
+   "kind": "talk",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Look back",
+    "title": "Which can you do now?",
+    "points": [
+     "I can count change up",
+     "I can explain how I checked change",
+     "I can decide if change is right"
+    ]
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Look back",
+    "title": "Which can you do now?",
+    "text": "Tell your partner which you can do now, and one thing to practise.",
+    "points": [
+     "I can count change up",
+     "I can explain how I checked change",
+     "I can decide if change is right"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Look back",
+    "title": "Which can you do now?",
+    "text": "Tell your partner which you can do now, and one thing to practise.",
+    "points": [
+     "I can count change up",
+     "I can explain how I checked change",
+     "I can decide if change is right"
+    ]
+   },
+   "teacher_says": "Read the three aims aloud. Each learner tells their partner which they can do now and one thing to practise. Take two answers and tell them what you will do next lesson.",
+   "watch_for": "Note learners who still say 'check' is hardest and plan more checking next time. Technique: aims revisited."
+  }
+ ]
+}

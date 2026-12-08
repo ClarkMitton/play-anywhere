@@ -28,7 +28,7 @@ export type PlanLesson = {
 export type PlanAiNotes = {
   rationale?: string;
   objectives?: string[];
-  run_sheet?: { slot_index: number; teacher_says?: string; watch_for?: string }[];
+  run_sheet?: { slot_index: number; teacher_says?: string; watch_for?: string; bring?: string }[];
   verify_before_teaching?: string[];
   media_requests?: {
     slot_index: number;
@@ -453,6 +453,7 @@ export function buildPlanMarkdown(lesson: PlanLesson, slots: PlanSlot[]): string
       `Then ${END_BEHAVIOUR_LABELS[slot.end_behaviour] ?? slot.end_behaviour}.${slot.pause_before_advance ? " Pauses before advancing." : ""}${slot.screen_delay_secs > 0 ? ` Touch screens follow ${slot.screen_delay_secs}s later.` : ""}`,
     );
     out.push("");
+    if (run?.bring) out.push(`**Bring:** ${run.bring}`, "");
     if (run?.teacher_says) out.push(`**Say:** ${run.teacher_says}`, "");
     if (run?.watch_for) out.push(`**Watch for:** ${run.watch_for}`, "");
 

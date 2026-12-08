@@ -37,7 +37,7 @@ task. So:
 | Step | LEAD | Job | Minutes | |
 |---|---|---|---|---|
 | L1 | Launch | Starter | 3 | Chosen, 3 choices |
-| L2 | Launch | Learning aims | 2 | Fixed |
+| L2 | Launch | Learning aims, with the setting's photo; learners say which aim they are least sure about | 2 | Fixed |
 | L3 | Launch | Opening question | 3 | Fixed: a vote, answer hidden |
 | E1 | Establish | The way in | 5 | Chosen: a clip, a worked example, a model dialogue, a case read aloud or a marketplace |
 | E2 | Establish | Talk about it | 4 | Fixed: the same questions as E1 |
@@ -91,7 +91,7 @@ the poster has at least one activity in the bank.
 | | Exam questions | Exam-style questions (worksheet), write the exam question |
 | | Self and peer assessment | Mark it against the scheme, partner ticks it, score the other team, gallery walk |
 | | Mini whiteboards quiz | Mini whiteboards quiz |
-| | Targeted questioning | The wheel picks who defends |
+| | Targeted questioning | The wheel picks your case (the table it lands on explains and defends its answer) |
 | | Feeding back and feeding forward | Aims revisited (D4), always |
 
 Worksheets are printed in the print style (a worked example, text or case at
@@ -103,18 +103,43 @@ session is shown.
 
 ## The activity bank
 
-52 activities, 15 of them printed in the print style. Most printed ones also have a version for when nothing is printed.
+57 activities, 15 of them printed in the print style. Most printed ones also have a version for when nothing is printed. The full list, with what each level is offered and how, is the [activity map](ACTIVITY-MAP.md) (written from the bank by `bun run activity-map`).
 
 | Job | Activities |
 |---|---|
-| Starter | Closest guess wins · What's going on here? · Odd one out · One word · A real case · Mystery object · True or myth? |
+| Starter | Closest guess wins · What's going on here? · Odd one out · Name one · A real case · Mystery object · True or myth? |
 | The way in | Watch with a task (only with a clip) · Worked example · Model dialogue · A case read aloud · Marketplace (paper) |
-| Main and second task | **Diamond nine** · **Sort into piles** · **Card match race** · **Put it in order** (with a trap) · **Case file** · **Challenge ladder** (bronze to boss) · **Role play** · **Spot the fakes** · **Graphic organiser** · Buzzer round · Team whiteboard · Circle it on the photo · The wheel picks who defends · Message wall · 30-second explain |
-| The hard case | Take a side · Spot the mistake · Best answer · What would you do next? · Team huddle · Role play · 30-second explain |
+| Main and second task | **Diamond nine** · **Sort into piles** · **Card match race** · **Put it in order** (with a trap) · **Case file** · **Challenge ladder** (bronze to boss) · **Role play** · **Spot the fakes** · **Graphic organiser** · Buzzer round · Team whiteboard · Circle it on the photo · The wheel picks your case · Spin and say · Draw what you hear · Ask three people · Act it, guess it · Message wall · 30-second explain |
+| The hard case | Stop me when it goes wrong · Take a side · Spot the mistake · Best answer · What would you do next? · Team huddle · Role play · 30-second explain |
 | Make it | **Take-away card** · Three rules · 30-second briefing · Write the exam question · Team product · Write and perform · Team whiteboard · Message wall |
 | Check it | Partner ticks it · Score the other team · Gallery walk |
 
 Bold: printed pieces.
+
+## The learners' level changes the menus
+
+Added 8 December 2026. Before this, level changed only the wording: a
+Pre-Entry handwashing session was offered "Write the exam question", and an
+ESOL Entry 1 session a 150-word case study.
+
+- **Five bands:** Pre-Entry, Entry 1, Entry 2 and 3, Level 1, Level 2 and 3
+  (`bandOf` in `activityBank.ts`; "ESOL Entry 2" is Entry 2 and 3).
+- **Each activity says, per band,** whether it is offered and how it is done
+  with those learners (`at`), and whether it is used at a different moment
+  (`jobsAt`). The AI is given the "how" with the activity.
+- **Below Level 1,** an activity with a way of working written for the band
+  comes before one that merely is not ruled out.
+- **Where it comes from:** the reading rules in `WAYS-OF-WORKING.md`, the 30
+  lessons in `WWW.md` and the levelled lessons in the library. Five activities
+  came out of those lessons and were missing: Spin and say, Act it and guess
+  it, Draw what you hear, Ask three people, Stop me when it goes wrong.
+- **Mostly the same moment, done more simply.** The lessons show few
+  activities moving to a different moment by level. The clear ones: drawing
+  (Pre-Entry draws what the tutor says; Level 2 writes instructions for another
+  pair to draw from), circling a photo (also the hard case at Entry), and odd
+  one out (a starter, but "with a reason" it was the harder task at Level 1).
+- **Pre-Entry** has 26 of the 57, Entry 1 37, Entry 2 and 3 53, Level 1 56 and
+  Level 2 and 3 55.
 
 ## What each shape favours
 
@@ -122,6 +147,41 @@ Bold: printed pieces.
 |---|---|---|---|
 | Feel | Blue v Red all session, the tutor keeps score | Pairs and the room talking | One realistic case runs through it; learners make something |
 | Leans to | Closest guess, card match race, buzzer, spot the fakes, team huddle, team product, score the other team | Picture talk, odd one out, diamond nine, role play, the wheel, take a side, three rules, briefing | A real case, case file, challenge ladder, circle it on the photo, what next, take-away card, partner ticks it |
+
+## Eight rules for every session, whatever the subject
+
+Added 8 December 2026 after reviewing a saved "Adding and Subtracting
+Fractions" session: every sum was right and the LEAD order held, but it was
+abstract (no real setting, nothing to see or hold), had four sums for nine
+minutes of practice, a mood word as a starter, the aims copied onto the learner
+screens, a nonsense vote option and no photos at all. None of that is about
+maths, so the rules are for every subject. The AI is given them
+(`SESSION_RULES` in `sessionShapes.ts`) and the app checks what it can
+(`checkShapedSession`); a break shows on the Create page under "things to look
+at before you teach it".
+
+| # | Rule | Maths | Engineering | Childcare | Checked by the app |
+|---|---|---|---|---|---|
+| 1 | **One real setting** runs through the session: the aims photo, the example, the main task and the thing made | a joiner cutting skirting board | one job sheet in a workshop | one morning in a nursery room | The aims slide has the setting's photo |
+| 2 | **Show it before you explain it:** a photo of the real thing, the clip, something the tutor brings (the slot's `bring`), or a printed piece to handle, by E3 | fold paper strips into thirds and quarters | the real component | real nursery items to sort | Yes |
+| 3 | **Enough practice for the time:** about one item a minute in Apply, getting harder | 9 minutes, 9 or 10 sums | 8 readings | 8 scenarios | Yes, for ladders, worksheets and quizzes |
+| 4 | **Every wrong answer is a real mistake** learners at this level make | adds the bottom numbers | misreads the scale | "babies sleep best on their front" | No: the outline gives three mistakes and the AI is told to use them |
+| 5 | **The starter uses the topic itself**, in the mode's feel | closest guess | mystery object | a real case | "Name one" (was "One word") is off the method menu and asks for a thing from the topic |
+| 6 | **Learner screens never just repeat the big screen** with nothing to do | "Which aim are you least sure about?" | | | Yes |
+| 7 | **Photos earn their place:** 3 to 6, on the big screen; on learner screens only when the task is on the photo | | | | Yes; photos elsewhere are taken off automatically |
+| 8 | **What is said matches what is shown** | "line 3" needs numbered lines | | "score out of 5" needs 5 criteria | Yes, for "line N", "out of N" and D1 against D2 |
+
+The outline (call 1) now also returns the **setting** and three **mistakes**;
+staff can change both on the mode screen before building.
+
+**Photos.** Found as soon as the session is drawn (and again after a swap), so
+they are on the clock before saving. Each one is judged from the library's
+small copy before anything is stored, and `fetch-image` refuses a stock file
+over 1.5 MB (Pexels sends about 1880 px, Pixabay 1280 px; a huge Openverse
+original is skipped and the next photo tried). Activities whose task is on the
+photo, so it goes to the learner screens too: What's going on here?, Mystery
+object, Circle it on the photo, A real case, and a Team whiteboard drawn on a
+photo. Picture story now keeps its photo to the big screen.
 
 ## When something is missing
 

@@ -1,0 +1,1321 @@
+{
+ "lesson": {
+  "title": "Safe sleep for babies in a nursery",
+  "description": "Learners weigh up safe sleep cases in a nursery baby room, then make a card showing the rules, why they matter and what to change. Talk it through, with paper tasks.",
+  "level": "Level 2"
+ },
+ "aims": [
+  "Identify the safe sleep rules for babies in a nursery",
+  "Explain why each safe sleep rule lowers the risk to a baby",
+  "Judge whether a nursery sleep space and routine are safe, and say what to change"
+ ],
+ "teaching_notes": {
+  "rationale": "Safe sleep is a judgement topic where learners must weigh cases, not recite rules, so the session runs on pairs, ranking and a hard case. One made-up practitioner, Daniel, keeps the topic sensitive-safe. Every rule is taught with its reason before it is tested.",
+  "verify_before_teaching": [
+   "Safe sleep rules against your setting's own safe sleep policy and current Lullaby Trust and NHS guidance",
+   "What your setting's policy says about checking sleeping babies and recording checks",
+   "What your policy says when a baby rolls onto their front on their own",
+   "Your policy on sleeping bags, room temperature and parents' requests",
+   "Check the stock photos do not show unsafe sleeping before showing them",
+   "Where learners can get support: the college safeguarding and wellbeing team"
+  ],
+  "safety_note": "No figures, timescales or legal duties are stated. Everything numerical (check frequency, temperatures, bedding) belongs to the setting's own policy, which learners are told to follow."
+ },
+ "printables": [
+  {
+   "step": "A1",
+   "activity": "case_file",
+   "piece": "case file",
+   "title": "Cot 3 case file",
+   "per": "table",
+   "items": [
+    "📋 Sleep log: Daniel signed two checks, then a gap.",
+    "💬 Parent message: Please add a blanket, he gets cold.",
+    "🧸 Room record: Cot 3 held a soft toy and a loose blanket.",
+    "🪧 Door note: Please keep shoes off in the baby room."
+   ]
+  },
+  {
+   "step": "A1",
+   "activity": "diamond_nine",
+   "piece": "big cards (9)",
+   "title": "Safe sleep diamond",
+   "per": "pair",
+   "items": [
+    "🛏️ Baby on their back every sleep",
+    "🧸 Nothing soft or loose in the cot",
+    "🌡️ Baby not too hot",
+    "👀 Regular checks, as policy says",
+    "📝 Every check written down",
+    "🧵 Fitted sheet, pulled flat and tight",
+    "🛌 Sleeping bag, not a loose blanket",
+    "⏱️ Same rules for short naps too",
+    "🤝 Everyone in the room follows the same rules"
+   ]
+  },
+  {
+   "step": "A1",
+   "activity": "spot_the_fakes",
+   "piece": "cards (12)",
+   "title": "Spot the fake advice",
+   "per": "pair",
+   "items": [
+    "🛏️ Put babies down on their back.",
+    "🧸 A soft toy or blanket keeps a baby safe. (fake)",
+    "🛌 A light sleeping bag can replace blankets.",
+    "🌡️ Check the baby is not too hot.",
+    "📝 Write down every check you make.",
+    "👀 Check sleeping babies as your policy says.",
+    "🔄 Once a baby rolls, front sleeping is fine. (fake)",
+    "🧵 Use a fitted sheet pulled flat.",
+    "⏱️ Short naps need the same rules.",
+    "🚪 One check is enough if the baby is quiet. (fake)",
+    "🤝 Everyone in the room follows the same rules.",
+    "🧸 Take anything soft out of the cot."
+   ]
+  },
+  {
+   "step": "A2",
+   "activity": "organiser",
+   "piece": "mat",
+   "title": "Before, while, after mat",
+   "per": "pair",
+   "items": [
+    "Before sleep: what do you set up and check? ...",
+    "While they sleep: what do you do, and how often? ...",
+    "When they wake: what do you record or report? ..."
+   ]
+  },
+  {
+   "step": "A2",
+   "activity": "sequence_strips",
+   "piece": "strips with a trap",
+   "title": "Settle a baby in order",
+   "per": "pair",
+   "items": [
+    "🧸 Clear the cot of anything soft",
+    "🌡️ Check the baby is not too hot",
+    "🛌 Put the baby in a sleeping bag",
+    "🛏️ Lay the baby down on their back",
+    "👀 Check them as policy says",
+    "📝 Write each check down",
+    "🧸 Tuck a soft toy in beside them (bin)"
+   ]
+  },
+  {
+   "step": "D1",
+   "activity": "take_away_card",
+   "piece": "take-away card",
+   "title": "My safe sleep card",
+   "per": "learner",
+   "items": [
+    "1. A safe cot has ...",
+    "2. These lower the risk because ...",
+    "3. In an unsafe cot I would change ... and tell ...",
+    "☐ Names three safe sleep rules",
+    "☐ Says why they lower the risk",
+    "☐ Picks what to change in an unsafe cot",
+    "☐ Says who to tell",
+    "☐ Clear enough for a new colleague"
+   ]
+  }
+ ],
+ "slots": [
+  {
+   "step": "L1",
+   "activity": "real_case",
+   "name": "What went wrong?",
+   "lead_phase": "Launch",
+   "kind": "talk",
+   "host": {
+    "type": "designed_slide",
+    "layout": "split",
+    "look": "paper",
+    "kicker": "Daniel's baby room",
+    "title": "What went wrong in Cot 3?",
+    "points": [
+     "Baby asleep on their tummy",
+     "Blanket loose by their face"
+    ],
+    "text": "Daniel has just come back from a break.",
+    "image_search": "nursery practitioner checking cot, UK baby room, diverse"
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "split",
+    "look": "paper",
+    "kicker": "Daniel's baby room",
+    "title": "What went wrong in Cot 3?",
+    "points": [
+     "Baby asleep on their tummy",
+     "Blanket loose by their face"
+    ],
+    "text": "Tell your partner two things that went wrong.",
+    "image_search": "nursery practitioner checking cot, UK baby room, diverse"
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "split",
+    "look": "paper",
+    "kicker": "Daniel's baby room",
+    "title": "What went wrong in Cot 3?",
+    "points": [
+     "Baby asleep on their tummy",
+     "Blanket loose by their face"
+    ],
+    "text": "Tell your partner two things that went wrong.",
+    "image_search": "nursery practitioner checking cot, UK baby room, diverse"
+   },
+   "teacher_says": "Look at the picture and read the case: Daniel has just come back to the baby room and finds Cot 3 like this. With your partner, say what went wrong. You have one minute, then I will take two ideas from the room. This is a made-up case, so nobody needs to share anything of their own.",
+   "watch_for": "Good answers name the front sleeping, the loose blanket and that nobody was watching. Technique: think, pair, share. Do not give the answers yet; E3 teaches them. Mistake caught: thinks a blanket keeps a baby safe and warm.",
+   "alternatives": [
+    {
+     "activity": "true_or_myth",
+     "name": "True or myth?",
+     "kind": "talk",
+     "host": {
+      "type": "designed_slide",
+      "layout": "statement",
+      "look": "paper",
+      "kicker": "True or myth?",
+      "title": "A soft toy in the cot keeps a baby safe.",
+      "text": "Thumbs up or down."
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "statement",
+      "look": "paper",
+      "kicker": "True or myth?",
+      "title": "A soft toy in the cot keeps a baby safe.",
+      "text": "Show your partner thumbs up or down, and say why."
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "statement",
+      "look": "paper",
+      "kicker": "True or myth?",
+      "title": "A soft toy in the cot keeps a baby safe.",
+      "text": "Show your partner thumbs up or down, and say why."
+     },
+     "teacher_says": "Read the claim. With your partner, show a thumb up for true or down for myth, and give one reason. I will not reveal the answer until after the key ideas.",
+     "watch_for": "Most will say true because it feels kind. Technique: predict before reveal. Mistake caught: soft toys or blankets keep a baby warm and safe."
+    },
+    {
+     "activity": "odd_one_out",
+     "name": "Odd one out",
+     "kind": "talk",
+     "host": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Odd one out",
+      "title": "Which is the odd one out, and why?",
+      "points": [
+       "Fitted sheet",
+       "Light sleeping bag",
+       "Baby on their back",
+       "Soft toy"
+      ]
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Odd one out",
+      "title": "Which is the odd one out, and why?",
+      "points": [
+       "Fitted sheet",
+       "Light sleeping bag",
+       "Baby on their back",
+       "Soft toy"
+      ],
+      "text": "Agree one with your partner, and say why."
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Odd one out",
+      "title": "Which is the odd one out, and why?",
+      "points": [
+       "Fitted sheet",
+       "Light sleeping bag",
+       "Baby on their back",
+       "Soft toy"
+      ],
+      "text": "Agree one with your partner, and say why."
+     },
+     "teacher_says": "Here are four things from a baby's sleep space. With your partner, choose the odd one out and say why. Any answer can be right if the reason is good.",
+     "watch_for": "Many pick the soft toy, but accept any reason. Technique: think, pair, share. Mistake caught: soft items are harmless comforts."
+    }
+   ]
+  },
+  {
+   "step": "L2",
+   "name": "Today's aims",
+   "lead_phase": "Launch",
+   "kind": "slide",
+   "host": {
+    "type": "designed_slide",
+    "layout": "split",
+    "look": "paper",
+    "kicker": "Today",
+    "title": "By the end you can",
+    "points": [
+     "Identify the safe sleep rules for babies in a nursery",
+     "Explain why each safe sleep rule lowers the risk to a baby",
+     "Judge whether a nursery sleep space and routine are safe, and say what to change"
+    ],
+    "image_search": "UK nursery baby sleep room, cots, calm, empty of toys"
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "paper",
+    "kicker": "Today",
+    "title": "Which aim are you least sure about?",
+    "points": [
+     "Identify the safe sleep rules for babies in a nursery",
+     "Explain why each safe sleep rule lowers the risk to a baby",
+     "Judge whether a nursery sleep space and routine are safe, and say what to change"
+    ],
+    "text": "Tell your partner which one, and why."
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "paper",
+    "kicker": "Today",
+    "title": "Which aim are you least sure about?",
+    "points": [
+     "Identify the safe sleep rules for babies in a nursery",
+     "Explain why each safe sleep rule lowers the risk to a baby",
+     "Judge whether a nursery sleep space and routine are safe, and say what to change"
+    ],
+    "text": "Tell your partner which one, and why."
+   },
+   "teacher_says": "Read the three aims with the room, then ask pairs which one they are least sure about. This topic is about babies' safety, so keep every example made up: nobody is asked about their own experiences. Step-out rule: anyone can step out quietly at any time without explaining, and can speak to you, their personal tutor or the college safeguarding and wellbeing team afterwards. For information, point learners to the Lullaby Trust and NHS pages.",
+   "watch_for": "Technique: sharing learning aims with learner voice. Look for aim 3 being the least sure; that is the one to build towards. Watch for anyone who looks upset and check in quietly."
+  },
+  {
+   "step": "L3",
+   "name": "Opening question",
+   "lead_phase": "Launch",
+   "kind": "activity",
+   "host": {
+    "type": "voting",
+    "question": "Daniel is settling a baby who can now roll. How should he put the baby down?",
+    "options": [
+     "On their front, they can roll now",
+     "On their back, every sleep",
+     "On their side, so they cannot choke"
+    ]
+   },
+   "screen1": {
+    "type": "voting",
+    "question": "Daniel is settling a baby who can now roll. How should he put the baby down?",
+    "options": [
+     "On their front, they can roll now",
+     "On their back, every sleep",
+     "On their side, so they cannot choke"
+    ]
+   },
+   "screen2": {
+    "type": "voting",
+    "question": "Daniel is settling a baby who can now roll. How should he put the baby down?",
+    "options": [
+     "On their front, they can roll now",
+     "On their back, every sleep",
+     "On their side, so they cannot choke"
+    ]
+   },
+   "teacher_says": "Daniel is settling a baby who can now roll. Vote on your screen: how should he put the baby down? Do not tell anyone the answer yet; we vote again at the end.",
+   "watch_for": "Technique: predict before reveal. Option 1 catches 'front is fine once they can roll'; option 3 is a common worry about choking. Do not reveal; note how the room splits."
+  },
+  {
+   "step": "E1",
+   "activity": "tutor_demo",
+   "name": "Watch Daniel set up",
+   "lead_phase": "Establish",
+   "kind": "slide",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Watch Daniel",
+    "title": "Setting up a safe sleep space",
+    "points": [
+     "Clear the cot of soft items",
+     "Fitted sheet, pulled flat",
+     "Check the baby is not too hot",
+     "Baby into a sleeping bag",
+     "Baby down on their back"
+    ],
+    "text": "Spot each step.",
+    "timer_secs": 300
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Spot each step",
+    "title": "Tick each step as you see it",
+    "points": [
+     "Clear the cot of soft items",
+     "Fitted sheet, pulled flat",
+     "Check the baby is not too hot",
+     "Baby into a sleeping bag",
+     "Baby down on their back"
+    ],
+    "text": "Which did you spot first, and why does it matter?"
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Spot each step",
+    "title": "Tick each step as you see it",
+    "points": [
+     "Clear the cot of soft items",
+     "Fitted sheet, pulled flat",
+     "Check the baby is not too hot",
+     "Baby into a sleeping bag",
+     "Baby down on their back"
+    ],
+    "text": "Which did you spot first, and why does it matter?"
+   },
+   "teacher_says": "I will play Daniel and set up a cot with a doll, without explaining. Tick each step on your screen as you see it. When I finish, think about which step you spotted first and why it matters.",
+   "watch_for": "Do the steps out of order once on purpose only if learners are confident; otherwise keep them in order. Technique: show it before you explain it. Look for learners spotting the soft items and the sleeping bag.",
+   "bring": "a cot or Moses basket, a baby doll, a fitted sheet, a sleeping bag, a soft toy and a blanket"
+  },
+  {
+   "step": "E2",
+   "name": "Talk about it",
+   "lead_phase": "Establish",
+   "kind": "talk",
+   "host": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "paper",
+    "kicker": "Talk about it",
+    "title": "Which step did you spot first, and why does it matter?",
+    "chip": "4 minutes",
+    "timer_secs": 240
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "paper",
+    "kicker": "Talk about it",
+    "title": "Which step did you spot first, and why does it matter?",
+    "chip": "4 minutes",
+    "text": "Tell your partner the step and the risk it removes."
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "paper",
+    "kicker": "Talk about it",
+    "title": "Which step did you spot first, and why does it matter?",
+    "chip": "4 minutes",
+    "text": "Tell your partner the step and the risk it removes."
+   },
+   "teacher_says": "With your partner, answer the same two questions: which step did you spot first, and why does it matter? You have four minutes, then I will take answers from the room.",
+   "watch_for": "Listen for risks named: covered face, overheating, breathing. Technique: think, pair, share. Mistake caught: 'the rules are just tidiness'."
+  },
+  {
+   "step": "E3",
+   "name": "The key ideas",
+   "lead_phase": "Establish",
+   "kind": "slide",
+   "host": {
+    "type": "designed_slide",
+    "layout": "split",
+    "look": "paper",
+    "kicker": "The key ideas",
+    "title": "Four ideas for safe sleep",
+    "points": [
+     "Back to sleep, every sleep",
+     "Clear cot: fitted sheet, nothing soft",
+     "Light layers or a sleeping bag",
+     "Check often, as policy says, then record"
+    ],
+    "image_search": "empty baby cot with fitted sheet, UK nursery"
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "The key ideas",
+    "title": "Four ideas for safe sleep",
+    "points": [
+     "Back to sleep, every sleep",
+     "Clear cot: fitted sheet, nothing soft",
+     "Light layers or a sleeping bag",
+     "Check often, as policy says, then record"
+    ],
+    "text": "Tell your partner why each one lowers the risk."
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "The key ideas",
+    "title": "Four ideas for safe sleep",
+    "points": [
+     "Back to sleep, every sleep",
+     "Clear cot: fitted sheet, nothing soft",
+     "Light layers or a sleeping bag",
+     "Check often, as policy says, then record"
+    ],
+    "text": "Tell your partner why each one lowers the risk."
+   },
+   "teacher_says": "Teach the four ideas and the reason for each. On the back, the airway stays clear. A clear cot means nothing can cover the face. Light layers stop a baby overheating, so check the baby, not just the room. Regular checks, written down, mean problems are noticed. If a baby rolls themselves, follow your setting's policy, and say that the rules are the same for short naps.",
+   "watch_for": "Technique: chunked input with a talk prompt. Check learners can give a reason for each idea, not only the rule. Do not give any figures; send them to their setting's policy."
+  },
+  {
+   "step": "E4",
+   "name": "Quick check",
+   "lead_phase": "Establish",
+   "kind": "check",
+   "host": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "true_or_false",
+      "text": "A baby should be put down on their back.",
+      "correct_tf": true
+     },
+     {
+      "type": "multiple_choice",
+      "text": "What belongs in a baby's sleep space?",
+      "options": [
+       "A fitted sheet and a sleeping bag",
+       "A soft toy for comfort",
+       "A loose blanket for warmth"
+      ],
+      "correct": 0
+     },
+     {
+      "type": "true_or_false",
+      "text": "Once a baby can roll, putting them down on their front is fine.",
+      "correct_tf": false
+     },
+     {
+      "type": "multiple_choice",
+      "text": "Why are loose blankets and soft toys a risk?",
+      "options": [
+       "They can cover the face or overheat the baby",
+       "They wake the baby up too early",
+       "They only matter in cold rooms"
+      ],
+      "correct": 0
+     },
+     {
+      "type": "multiple_choice",
+      "text": "How often should sleeping babies be checked?",
+      "options": [
+       "As your setting's policy says, and written down",
+       "Once an hour is plenty",
+       "Only when they cry"
+      ],
+      "correct": 0
+     }
+    ]
+   },
+   "screen1": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "true_or_false",
+      "text": "A baby should be put down on their back.",
+      "correct_tf": true
+     },
+     {
+      "type": "multiple_choice",
+      "text": "What belongs in a baby's sleep space?",
+      "options": [
+       "A fitted sheet and a sleeping bag",
+       "A soft toy for comfort",
+       "A loose blanket for warmth"
+      ],
+      "correct": 0
+     },
+     {
+      "type": "true_or_false",
+      "text": "Once a baby can roll, putting them down on their front is fine.",
+      "correct_tf": false
+     },
+     {
+      "type": "multiple_choice",
+      "text": "Why are loose blankets and soft toys a risk?",
+      "options": [
+       "They can cover the face or overheat the baby",
+       "They wake the baby up too early",
+       "They only matter in cold rooms"
+      ],
+      "correct": 0
+     },
+     {
+      "type": "multiple_choice",
+      "text": "How often should sleeping babies be checked?",
+      "options": [
+       "As your setting's policy says, and written down",
+       "Once an hour is plenty",
+       "Only when they cry"
+      ],
+      "correct": 0
+     }
+    ]
+   },
+   "screen2": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "true_or_false",
+      "text": "A baby should be put down on their back.",
+      "correct_tf": true
+     },
+     {
+      "type": "multiple_choice",
+      "text": "What belongs in a baby's sleep space?",
+      "options": [
+       "A fitted sheet and a sleeping bag",
+       "A soft toy for comfort",
+       "A loose blanket for warmth"
+      ],
+      "correct": 0
+     },
+     {
+      "type": "true_or_false",
+      "text": "Once a baby can roll, putting them down on their front is fine.",
+      "correct_tf": false
+     },
+     {
+      "type": "multiple_choice",
+      "text": "Why are loose blankets and soft toys a risk?",
+      "options": [
+       "They can cover the face or overheat the baby",
+       "They wake the baby up too early",
+       "They only matter in cold rooms"
+      ],
+      "correct": 0
+     },
+     {
+      "type": "multiple_choice",
+      "text": "How often should sleeping babies be checked?",
+      "options": [
+       "As your setting's policy says, and written down",
+       "Once an hour is plenty",
+       "Only when they cry"
+      ],
+      "correct": 0
+     }
+    ]
+   },
+   "teacher_says": "Answer each question on your screen. Tablets go at their own pace and will show you if you are right. Then we look at the class results together.",
+   "watch_for": "Technique: low-stakes retrieval. Question 3 catches the 'front is fine once they roll' mistake, question 2 the soft toy or blanket mistake and question 5 the 'once an hour' mistake. Note the weakest question and re-teach it."
+  },
+  {
+   "step": "A1",
+   "activity": "case_file",
+   "name": "Case file: Cot 3",
+   "lead_phase": "Apply",
+   "kind": "paper",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Case file",
+    "title": "What went wrong in Cot 3?",
+    "points": [
+     "Read all four exhibits",
+     "Find what went wrong",
+     "Find what should have happened",
+     "Which exhibit is the red herring?"
+    ],
+    "text": "Stretch: which one change matters most, and why?",
+    "timer_secs": 540
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Case file",
+    "title": "What went wrong in Cot 3?",
+    "points": [
+     "Read all four exhibits",
+     "Find what went wrong",
+     "Find what should have happened",
+     "Which exhibit is the red herring?"
+    ],
+    "text": "Agree one thing that went wrong, and say why."
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Case file",
+    "title": "What went wrong in Cot 3?",
+    "points": [
+     "Read all four exhibits",
+     "Find what went wrong",
+     "Find what should have happened",
+     "Which exhibit is the red herring?"
+    ],
+    "text": "Agree one thing that went wrong, and say why."
+   },
+   "teacher_says": "Each table has an envelope with four exhibits about Cot 3. Work out what went wrong and what should have happened, and decide which exhibit is the red herring. You have nine minutes; fast finishers choose the one change that matters most and say why.",
+   "watch_for": "Good work names the loose blanket and soft toy, the gap in checks and the parent's message, and sets aside the door note. Technique: best-answer reasoning from evidence. Mistakes caught: blanket for warmth, and checks only now and then. Support with sentence starters; do not lower the thinking.",
+   "alternatives": [
+    {
+     "activity": "diamond_nine",
+     "name": "Diamond nine",
+     "kind": "paper",
+     "host": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Diamond nine",
+      "title": "Rank the nine cards in a diamond",
+      "points": [
+       "Most important at the top",
+       "Then two, three, two, one",
+       "Agree it with your partner",
+       "Be ready to defend your top card"
+      ],
+      "text": "Stretch: which card would you swap, and why?",
+      "timer_secs": 540
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Diamond nine",
+      "title": "Rank the nine cards in a diamond",
+      "points": [
+       "Most important at the top",
+       "Then two, three, two, one",
+       "Agree it with your partner",
+       "Be ready to defend your top card"
+      ],
+      "text": "Agree your top card and say why."
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Diamond nine",
+      "title": "Rank the nine cards in a diamond",
+      "points": [
+       "Most important at the top",
+       "Then two, three, two, one",
+       "Agree it with your partner",
+       "Be ready to defend your top card"
+      ],
+      "text": "Agree your top card and say why."
+     },
+     "teacher_says": "Pairs rank the nine cards in a diamond, most important at the top. There is no single right answer, so argue it out. You have nine minutes, and be ready to defend your top card.",
+     "watch_for": "Look for reasons that mention the risk a rule removes. Technique: ranking and defending. Stretch for fast finishers: swap a card and justify it."
+    },
+    {
+     "activity": "spot_the_fakes",
+     "name": "Spot the fakes",
+     "kind": "paper",
+     "host": {
+      "type": "designed_slide",
+      "layout": "statement",
+      "look": "paper",
+      "kicker": "Spot the fakes",
+      "title": "Three of these twelve cards are fake",
+      "text": "Find them and correct them.",
+      "timer_secs": 540
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "statement",
+      "look": "paper",
+      "kicker": "Spot the fakes",
+      "title": "Three of these twelve cards are fake",
+      "text": "Find them, then say the right advice and why."
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "statement",
+      "look": "paper",
+      "kicker": "Spot the fakes",
+      "title": "Three of these twelve cards are fake",
+      "text": "Find them, then say the right advice and why."
+     },
+     "teacher_says": "Each pair has twelve cards of advice. Three are false or bad advice: find them and correct them. You have nine minutes.",
+     "watch_for": "The fakes catch all three mistakes: soft toy for safety, front sleeping once they roll and a single check being enough. Technique: error spotting. Stretch: write a better card for each fake."
+    }
+   ]
+  },
+  {
+   "step": "A2",
+   "activity": "wheel_defend",
+   "name": "Spin and defend",
+   "lead_phase": "Apply",
+   "kind": "activity",
+   "host": {
+    "type": "wheel_spinner",
+    "prompt": "Spin to get your table's case. Agree what to do, then say: We would ... because ... (for example: We would write it down because checks must be on record).",
+    "items": [
+     "Baby put down on front",
+     "Parent wants a blanket",
+     "Soft toy in the cot",
+     "Baby feels too hot",
+     "Checks not written down",
+     "Daniel is called away"
+    ]
+   },
+   "screen1": {
+    "type": "wheel_spinner",
+    "prompt": "Spin to get your table's case. Agree what to do, then say: We would ... because ... (for example: We would write it down because checks must be on record).",
+    "items": [
+     "Baby put down on front",
+     "Parent wants a blanket",
+     "Soft toy in the cot",
+     "Baby feels too hot",
+     "Checks not written down",
+     "Daniel is called away"
+    ]
+   },
+   "screen2": {
+    "type": "wheel_spinner",
+    "prompt": "Spin to get your table's case. Agree what to do, then say: We would ... because ... (for example: We would write it down because checks must be on record).",
+    "items": [
+     "Baby put down on front",
+     "Parent wants a blanket",
+     "Soft toy in the cot",
+     "Baby feels too hot",
+     "Checks not written down",
+     "Daniel is called away"
+    ]
+   },
+   "teacher_says": "Each table spins for a case. Agree what Daniel should do and say it to the room as: We would ... because ... For example: We would write it down because checks must be on record. Stretch: say what could go wrong if he does nothing.",
+   "watch_for": "Good answers give an action and a reason that names the risk. Technique: justify your answer. Mistakes caught: parent blanket request and short checks. Listen for answers that only say 'it is the rule'.",
+   "alternatives": [
+    {
+     "activity": "organiser",
+     "name": "Before, while, after",
+     "kind": "paper",
+     "host": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Graphic organiser",
+      "title": "Fill the mat for one baby's sleep",
+      "points": [
+       "Before sleep",
+       "While they sleep",
+       "When they wake"
+      ],
+      "text": "Stretch: add one thing that could go wrong at each stage.",
+      "timer_secs": 360
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Graphic organiser",
+      "title": "Fill the mat for one baby's sleep",
+      "points": [
+       "Before sleep",
+       "While they sleep",
+       "When they wake"
+      ],
+      "text": "Fill each box together, then say why."
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Graphic organiser",
+      "title": "Fill the mat for one baby's sleep",
+      "points": [
+       "Before sleep",
+       "While they sleep",
+       "When they wake"
+      ],
+      "text": "Fill each box together, then say why."
+     },
+     "teacher_says": "Each pair fills a three-part mat: before sleep, while they sleep and when they wake. Use what you learned today. You have six minutes.",
+     "watch_for": "Look for set-up before, checks and records during, and recording after. Technique: graphic organiser. Mistake caught: nothing needs doing once a baby is asleep."
+    },
+    {
+     "activity": "sequence_strips",
+     "name": "Put it in order",
+     "kind": "paper",
+     "host": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Put it in order",
+      "title": "Order the strips for settling a baby",
+      "points": [
+       "Put the strips in order",
+       "Bin the one that does not belong",
+       "Say why it goes in the bin"
+      ],
+      "text": "Stretch: explain why each step is where it is.",
+      "timer_secs": 360
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Put it in order",
+      "title": "Order the strips for settling a baby",
+      "points": [
+       "Put the strips in order",
+       "Bin the one that does not belong",
+       "Say why it goes in the bin"
+      ],
+      "text": "Agree the order and the bin strip."
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Put it in order",
+      "title": "Order the strips for settling a baby",
+      "points": [
+       "Put the strips in order",
+       "Bin the one that does not belong",
+       "Say why it goes in the bin"
+      ],
+      "text": "Agree the order and the bin strip."
+     },
+     "teacher_says": "Each pair has strips showing how to settle a baby to sleep. Put them in order and bin the one that does not belong. You have six minutes.",
+     "watch_for": "Look for clearing the cot before laying the baby down, and the soft toy in the bin. Technique: sequencing with a decoy. Mistake caught: a soft toy for comfort."
+    }
+   ]
+  },
+  {
+   "step": "A3",
+   "activity": "best_answer",
+   "name": "The hard case",
+   "lead_phase": "Apply",
+   "kind": "talk",
+   "host": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "paper",
+    "kicker": "The hard case",
+    "title": "A parent asks Daniel to put their baby down on the front. Which is best, and why?",
+    "points": [
+     "A: Agree, parents know their baby best",
+     "B: Kindly say no, explain, and tell the room leader"
+    ],
+    "text": "Stretch: what exactly would you say to the parent?",
+    "chip": "5 minutes",
+    "timer_secs": 300
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "paper",
+    "kicker": "The hard case",
+    "title": "Which is best, and why?",
+    "points": [
+     "A: Agree, parents know their baby best",
+     "B: Kindly say no, explain, and tell the room leader"
+    ],
+    "text": "Choose one with your partner and give your reason."
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "paper",
+    "kicker": "The hard case",
+    "title": "Which is best, and why?",
+    "points": [
+     "A: Agree, parents know their baby best",
+     "B: Kindly say no, explain, and tell the room leader"
+    ],
+    "text": "Choose one with your partner and give your reason."
+   },
+   "teacher_says": "Read the case: a parent asks Daniel to put their baby down on the front because that is how they sleep at home. Both answers sound kind, so decide which is best and why. Talk for five minutes, then share one reason from each side.",
+   "watch_for": "Both answers have merit, so listen for reasons about risk, the nursery's rules and respect for the parent. Technique: best-answer question. Mistake caught: front sleeping is fine for some babies. Do not ask anyone for their own family's habits.",
+   "alternatives": [
+    {
+     "activity": "stop_me",
+     "name": "Stop me!",
+     "kind": "talk",
+     "host": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "paper",
+      "kicker": "Stop me when it goes wrong",
+      "title": "Call Stop! when you spot the mistake",
+      "text": "Then show or say the right way.",
+      "chip": "5 minutes",
+      "timer_secs": 300
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "paper",
+      "kicker": "Stop me when it goes wrong",
+      "title": "Call Stop! when you spot the mistake",
+      "text": "Say what is wrong and how to put it right."
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "paper",
+      "kicker": "Stop me when it goes wrong",
+      "title": "Call Stop! when you spot the mistake",
+      "text": "Say what is wrong and how to put it right."
+     },
+     "teacher_says": "I will settle a baby doll and make one mistake each time. Call Stop! when you see it, then one of you shows or says the right way. Do two or three rounds.",
+     "watch_for": "Round 1: put the baby down on their front. Round 2: tuck in a soft toy. Round 3: leave without a check. Technique: stop me. Mistakes from the list drive each round."
+    },
+    {
+     "activity": "what_next",
+     "name": "And then ...",
+     "kind": "talk",
+     "host": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "paper",
+      "kicker": "And then ...",
+      "title": "The baby is awake and crying. A colleague says add a blanket. What now?",
+      "text": "Decide what Daniel does next.",
+      "chip": "5 minutes",
+      "timer_secs": 300
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "paper",
+      "kicker": "And then ...",
+      "title": "What does Daniel do next?",
+      "text": "Decide with your partner, then compare with another pair."
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "paper",
+      "kicker": "And then ...",
+      "title": "What does Daniel do next?",
+      "text": "Decide with your partner, then compare with another pair."
+     },
+     "teacher_says": "Here is a twist: the baby will not settle and a colleague says just add a blanket. With your partner, decide what Daniel does next and why, then compare with another pair.",
+     "watch_for": "Listen for a clear cot, a baby who is not too hot, and telling the room leader if unsure. Technique: scenario twist. Mistake caught: a blanket keeps a baby warm and safe."
+    }
+   ]
+  },
+  {
+   "step": "D1",
+   "activity": "take_away_card",
+   "name": "Safe sleep card",
+   "lead_phase": "Demonstrate",
+   "kind": "paper",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Make it",
+    "title": "Fill your safe sleep card",
+    "points": [
+     "Names three safe sleep rules",
+     "Says why they lower the risk",
+     "Picks what to change in an unsafe cot",
+     "Says who to tell",
+     "Clear enough for a new colleague"
+    ],
+    "timer_secs": 420
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Make it",
+    "title": "Fill your safe sleep card",
+    "points": [
+     "A safe cot has ...",
+     "These lower the risk because ...",
+     "In an unsafe cot I would change ..."
+    ],
+    "text": "Fill your card, then tick each check."
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Make it",
+    "title": "Fill your safe sleep card",
+    "points": [
+     "A safe cot has ...",
+     "These lower the risk because ...",
+     "In an unsafe cot I would change ..."
+    ],
+    "text": "Fill your card, then tick each check."
+   },
+   "teacher_says": "Fill in your own take-away card: three sections and five checks at the bottom. Use the checks on the big screen to see what good looks like. You have seven minutes; fast finishers add one more rule and why.",
+   "watch_for": "Good cards name three rules, give a reason for each and say what to change and who to tell. Technique: success criteria in view. Mistakes caught: all three; check the sleeping bag, back sleeping and checks appear.",
+   "alternatives": [
+    {
+     "activity": "write_rules",
+     "name": "Three rules",
+     "kind": "paper",
+     "host": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Make it",
+      "title": "Write three rules for someone new",
+      "points": [
+       "Names three safe sleep rules",
+       "Says why they lower the risk",
+       "Picks what to change in an unsafe cot",
+       "Says who to tell",
+       "Clear enough for a new colleague"
+      ],
+      "timer_secs": 420
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Make it",
+      "title": "Write three rules for someone new",
+      "points": [
+       "Names three safe sleep rules",
+       "Says why they lower the risk",
+       "Picks what to change in an unsafe cot",
+       "Says who to tell",
+       "Clear enough for a new colleague"
+      ],
+      "text": "Write them on plain paper, then tick each check."
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Make it",
+      "title": "Write three rules for someone new",
+      "points": [
+       "Names three safe sleep rules",
+       "Says why they lower the risk",
+       "Picks what to change in an unsafe cot",
+       "Says who to tell",
+       "Clear enough for a new colleague"
+      ],
+      "text": "Write them on plain paper, then tick each check."
+     },
+     "teacher_says": "Write three safe sleep rules for a new colleague on plain paper. Use the checks on the big screen. You have seven minutes.",
+     "watch_for": "Good rules are short, give a reason and name what to change and who to tell. Technique: writing for an audience. Stretch: add a fourth rule."
+    },
+    {
+     "activity": "briefing",
+     "name": "Briefing",
+     "kind": "talk",
+     "host": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Make it",
+      "title": "Give a 30-second briefing to your partner",
+      "points": [
+       "Names three safe sleep rules",
+       "Says why they lower the risk",
+       "Picks what to change in an unsafe cot",
+       "Says who to tell",
+       "Clear enough for a new colleague"
+      ],
+      "timer_secs": 420
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Make it",
+      "title": "Give a 30-second briefing to your partner",
+      "points": [
+       "Names three safe sleep rules",
+       "Says why they lower the risk",
+       "Picks what to change in an unsafe cot",
+       "Says who to tell",
+       "Clear enough for a new colleague"
+      ],
+      "text": "Brief your partner, then swap and listen for each check."
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Make it",
+      "title": "Give a 30-second briefing to your partner",
+      "points": [
+       "Names three safe sleep rules",
+       "Says why they lower the risk",
+       "Picks what to change in an unsafe cot",
+       "Says who to tell",
+       "Clear enough for a new colleague"
+      ],
+      "text": "Brief your partner, then swap and listen for each check."
+     },
+     "teacher_says": "Give your partner a 30-second briefing as if they were a new colleague, then swap. Use the checks on the big screen. You have seven minutes.",
+     "watch_for": "Good briefings have rules, reasons and who to tell. Technique: peer briefing. Stretch: give the briefing again in half the words."
+    }
+   ]
+  },
+  {
+   "step": "D2",
+   "activity": "peer_tick",
+   "name": "Check it",
+   "lead_phase": "Demonstrate",
+   "kind": "talk",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Check it",
+    "title": "Tick each check, add one thing to improve",
+    "points": [
+     "Names three safe sleep rules",
+     "Says why they lower the risk",
+     "Picks what to change in an unsafe cot",
+     "Says who to tell",
+     "Clear enough for a new colleague"
+    ],
+    "timer_secs": 180
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Check it",
+    "title": "Tick each check, add one thing to improve",
+    "points": [
+     "Names three safe sleep rules",
+     "Says why they lower the risk",
+     "Picks what to change in an unsafe cot",
+     "Says who to tell",
+     "Clear enough for a new colleague"
+    ],
+    "text": "Swap cards, tick each check and write one thing to improve."
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Check it",
+    "title": "Tick each check, add one thing to improve",
+    "points": [
+     "Names three safe sleep rules",
+     "Says why they lower the risk",
+     "Picks what to change in an unsafe cot",
+     "Says who to tell",
+     "Clear enough for a new colleague"
+    ],
+    "text": "Swap cards, tick each check and write one thing to improve."
+   },
+   "teacher_says": "Swap with your partner and tick their work against each of the five checks. Then write one thing they could improve. You have three minutes.",
+   "watch_for": "Good feedback is specific, such as naming the missing reason. Technique: peer assessment with one thing to improve. Note who has missed the reasons or who to tell."
+  },
+  {
+   "step": "D3",
+   "name": "Opening question again",
+   "lead_phase": "Demonstrate",
+   "kind": "check",
+   "host": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "multiple_choice",
+      "text": "Daniel is settling a baby who can now roll. How should he put the baby down?",
+      "options": [
+       "On their front, they can roll now",
+       "On their back, every sleep",
+       "On their side, so they cannot choke"
+      ],
+      "correct": 1
+     }
+    ]
+   },
+   "screen1": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "multiple_choice",
+      "text": "Daniel is settling a baby who can now roll. How should he put the baby down?",
+      "options": [
+       "On their front, they can roll now",
+       "On their back, every sleep",
+       "On their side, so they cannot choke"
+      ],
+      "correct": 1
+     }
+    ]
+   },
+   "screen2": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "multiple_choice",
+      "text": "Daniel is settling a baby who can now roll. How should he put the baby down?",
+      "options": [
+       "On their front, they can roll now",
+       "On their back, every sleep",
+       "On their side, so they cannot choke"
+      ],
+      "correct": 1
+     }
+    ]
+   },
+   "teacher_says": "Here is the question from the start. Answer on your screen, and see how far you have come. Compare it with the first vote together.",
+   "watch_for": "Technique: same question, then and now. Look for a move to option 2; if some still choose the front, re-teach back sleeping briefly."
+  },
+  {
+   "step": "D4",
+   "name": "Aims revisited",
+   "lead_phase": "Demonstrate",
+   "kind": "talk",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Look back",
+    "title": "Which can you do now?",
+    "points": [
+     "I can identify the safe sleep rules",
+     "I can explain why each rule lowers risk",
+     "I can judge a sleep space and say what to change"
+    ]
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Look back",
+    "title": "Which can you do now?",
+    "points": [
+     "I can identify the safe sleep rules",
+     "I can explain why each rule lowers risk",
+     "I can judge a sleep space and say what to change"
+    ],
+    "text": "Tell your partner which you can do now, and one thing to practise."
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Look back",
+    "title": "Which can you do now?",
+    "points": [
+     "I can identify the safe sleep rules",
+     "I can explain why each rule lowers risk",
+     "I can judge a sleep space and say what to change"
+    ],
+    "text": "Tell your partner which you can do now, and one thing to practise."
+   },
+   "teacher_says": "Read the three aims as I can lines. Tell your partner which you can do now and one thing to practise. Remind learners where to get help if today raised anything for them.",
+   "watch_for": "Technique: feed forward. Note which aim few say they can do; plan the next session around it."
+  }
+ ]
+}

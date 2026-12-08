@@ -232,6 +232,8 @@ function cleanOutline(d: any) {
   return {
     title: clip(d?.title, 120),
     aims,
+    setting: clip(d?.setting, 160),
+    mistakes: (Array.isArray(d?.mistakes) ? d.mistakes : []).map((m: unknown) => clip(m, 160)).filter(Boolean).slice(0, 3),
     video_search: clip(d?.video_search, 120),
     topic_type: TOPIC_TYPES.includes(d?.topic_type) ? (d.topic_type as TopicType) : "judgement",
     flags: { sensitive: f.sensitive === true, safety_critical: f.safety_critical === true, opinion: f.opinion === true, nothing_to_argue: f.nothing_to_argue === true },
@@ -571,6 +573,7 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
         printed: input.printed,
         lowReading: LOW_READING.test(input.level),
         esol: /esol/i.test(input.level),
+        level: input.level,
         topicType: TOPIC_TYPES.includes(body?.topic_type) ? body.topic_type : undefined,
       };
       // One clip search before writing, so the model only ever picks from real
@@ -589,7 +592,16 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
       if (!found.length) flags.noVideo = true;
       const steps = planSession(shape, input.length as SessionLength, flags);
       const system = createSystemPrompt(shape, steps, flags);
-      const user = createUserMessage(input, aims, found.length ? videosForModel({ videos: found, note: videoNote }) : "None. Use the NO VIDEO form for E1 and write no youtube anywhere.");
+      // The real setting and the common mistakes from the outline (rules 1 and 4).
+      const setting = clip(body?.setting, 160);
+      const mistakes = (Array.isArray(body?.mistakes) ? body.mistakes : []).map((m: unknown) => clip(m, 160)).filter(Boolean).slice(0, 3);
+      const user = createUserMessage(
+        input,
+        aims,
+        found.length ? videosForModel({ videos: found, note: videoNote }) : "None: no clip was found. E1 uses an activity that needs no clip, and there is no youtube anywhere.",
+        setting,
+        mistakes,
+      );
       let written = "";
       let made = 0;
       const onDelta = emit

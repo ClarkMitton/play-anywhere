@@ -21,9 +21,12 @@ import { CreateStyles, DISPLAY, MODES, ModeArt, Seg } from "@/components/create/
 import { Building, readActivity, SessionView, SoundToggle, playPop, type BuildProgress } from "@/components/create/SessionStage";
 import {
   createShapedSession,
+  fillPhotos,
   outlineSession,
+  photosWanted,
   saveCreatedSession,
   type LiveEvent,
+  type PhotoSlide,
 } from "@/lib/lessonAgent";
 import {
   activityById,
@@ -33,9 +36,11 @@ import {
   type SessionOutline,
   type ShapeId,
   type StepKind,
+  tidyCreated,
 } from "@/lib/shapedSession";
 import {
   checkWithPicks,
+  chosenScreens,
   choicesOf,
   CREATE_LEVELS,
   ESOL_LEVELS,
@@ -119,6 +124,8 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
   }));
   const [outline, setOutline] = useState<SessionOutline | null>(null);
   const [aims, setAims] = useState<string[]>([]);
+  const [setting, setSetting] = useState("");
+  const [mistakes, setMistakes] = useState<string[]>([]);
   const [shape, setShape] = useState<ShapeId>("make");
   const [reply, setReply] = useState<CreateReply | null>(null);
   const [picks, setPicks] = useState<Picks>({});
@@ -127,6 +134,8 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<{ done: number; total: number } | null>(null);
+  const findingPhotos = useRef(false);
   const stop = useRef<AbortController | null>(null);
   useEffect(() => {
     return () => stop.current?.abort();
@@ -151,6 +160,8 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       await new Promise((r) => setTimeout(r, 900));
       setOutline(SAMPLE_OUTLINE);
       setAims(SAMPLE_OUTLINE.aims);
+      setSetting(SAMPLE_OUTLINE.setting ?? "");
+      setMistakes(SAMPLE_OUTLINE.mistakes ?? []);
       return setStage("pick");
     }
     stop.current = new AbortController();
@@ -165,6 +176,8 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     }
     setOutline(res.outline);
     setAims(res.outline.aims);
+    setSetting(res.outline.setting ?? "");
+    setMistakes(res.outline.mistakes ?? []);
     setStage("pick");
   };
 
@@ -222,6 +235,8 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
           .slice(0, 3),
         flags: outline.flags,
         topic_type: outline.topic_type,
+        setting: setting.trim(),
+        mistakes: mistakes.map((m) => m.trim()).filter(Boolean),
         video_search: outline.video_search,
       },
       onEvent,
@@ -232,11 +247,38 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       return setStage("pick");
     }
     setProgress((p) => ({ ...p, phase: "finishing" }));
-    setReply({ data: res.data, plan: res.plan, flags: res.flags, videos: res.videos });
+    // Tidied once here (photos kept to the big screen, none on slides that
+    // cannot show one), so only the photos that will be seen are looked for.
+    setReply({ data: tidyCreated(res.data).data, plan: res.plan, flags: res.flags, videos: res.videos });
     setSelected("A1");
     playPop(12);
     setStage("session");
   };
+
+  // Photos are found as soon as the session is drawn (and again after a swap
+  // brings in a step that asks for one), so staff see them on the clock before
+  // saving. Saving finds any that are still missing.
+  useEffect(() => {
+    if (!reply || sample || stage !== "session" || findingPhotos.current) return;
+    if (!photosWanted(chosenScreens(reply.data, picks) as PhotoSlide[]).length) return;
+    findingPhotos.current = true;
+    const original = reply.data;
+    const data = JSON.parse(JSON.stringify(original)) as unknown;
+    setPhotos({ done: 0, total: 0 });
+    fillPhotos(chosenScreens(data, picks) as PhotoSlide[], (done, total) => setPhotos({ done, total }))
+      .then(
+        () => {
+          findingPhotos.current = false;
+          setReply((r) => (r && r.data === original ? { ...r, data } : r));
+        },
+        () => {
+          findingPhotos.current = false;
+        },
+      )
+      .finally(() => setPhotos(null));
+    // `photos` is a dependency so that when a run ends (it goes back to null),
+    // a session built again in the meantime gets its photos too.
+  }, [reply, picks, stage, sample, photos]);
 
   const check = useMemo(() => (reply ? checkWithPicks(reply, picks) : null), [reply, picks]);
   const chosen = useMemo(() => (reply ? withPicks(reply.data, picks) : null), [reply, picks]);
@@ -319,7 +361,17 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
           />
         )}
         {stage === "pick" && outline && (
-          <Pick outline={outline} aims={aims} setAims={setAims} onPick={build} error={error} />
+          <Pick
+            outline={outline}
+            aims={aims}
+            setAims={setAims}
+            setting={setting}
+            setSetting={setSetting}
+            mistakes={mistakes}
+            setMistakes={setMistakes}
+            onPick={build}
+            error={error}
+          />
         )}
         {stage === "building" && (
           <Building
@@ -342,7 +394,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
             selected={selected}
             setSelected={setSelected}
             check={check}
-            saving={saving}
+            saving={saving ?? (photos ? `Finding photos${photos.total ? ` ${photos.done} of ${photos.total}` : ""}…` : null)}
             saved={saved}
             isAdmin={who.isAdmin}
             onSave={save}
@@ -531,12 +583,20 @@ function Pick({
   outline,
   aims,
   setAims,
+  setting,
+  setSetting,
+  mistakes,
+  setMistakes,
   onPick,
   error,
 }: {
   outline: SessionOutline;
   aims: string[];
   setAims: (a: string[]) => void;
+  setting: string;
+  setSetting: (s: string) => void;
+  mistakes: string[];
+  setMistakes: (m: string[]) => void;
   onPick: (s: ShapeId) => void;
   error: string | null;
 }) {
@@ -546,7 +606,15 @@ function Pick({
       <h2 style={DISPLAY} className="m-0 text-center text-[clamp(26px,4vw,44px)] text-balance">
         What kind of session do you want to run?
       </h2>
-      <p className="mt-1 mb-7 text-center text-[#9fb0d6]">{outline.title}</p>
+      <p className="mt-1 mb-7 text-center text-[#9fb0d6]">
+        {outline.title}
+        {setting && (
+          <>
+            {" · "}
+            <span className="text-[#f4f1ff]">Set in {setting}</span>
+          </>
+        )}
+      </p>
       {error && (
         <p
           role="alert"
@@ -597,8 +665,11 @@ function Pick({
       </div>
       <details className="mx-auto mt-8 max-w-[760px] rounded-2xl bg-[#0a2456] p-4">
         <summary className="cursor-pointer font-semibold">
-          Learning aims (change them before you build)
+          Aims, setting and mistakes (change them before you build)
         </summary>
+        <p className="mt-3 mb-1 text-[11px] tracking-[0.14em] text-[#9fb0d6] uppercase">
+          Learning aims
+        </p>
         <ol className="mt-3 grid gap-2 pl-5">
           {aims.map((a, i) => (
             <li key={i}>
@@ -610,6 +681,42 @@ function Pick({
                 value={a}
                 maxLength={200}
                 onChange={(e) => setAims(aims.map((x, j) => (j === i ? e.target.value : x)))}
+                className="w-full rounded-xl border-2 border-[#27407c] bg-[#021841] px-3 py-2 text-[#f4f1ff] focus:border-[#ffd30c] focus:outline-none"
+              />
+            </li>
+          ))}
+        </ol>
+        <label
+          htmlFor="setting"
+          className="mt-4 mb-1 block text-[11px] tracking-[0.14em] text-[#9fb0d6] uppercase"
+        >
+          Set in (a real place where learners will use this)
+        </label>
+        <input
+          id="setting"
+          value={setting}
+          maxLength={160}
+          placeholder="For example: a joiner's workshop, cutting skirting board to length"
+          onChange={(e) => setSetting(e.target.value)}
+          className="w-full rounded-xl border-2 border-[#27407c] bg-[#021841] px-3 py-2 text-[#f4f1ff] focus:border-[#ffd30c] focus:outline-none"
+        />
+        <p className="mt-4 mb-1 text-[11px] tracking-[0.14em] text-[#9fb0d6] uppercase">
+          Mistakes it tackles (the wrong answers and errors come from these)
+        </p>
+        <ol className="grid gap-2 pl-5">
+          {[0, 1, 2].map((i) => (
+            <li key={i}>
+              <label className="sr-only" htmlFor={`mistake-${i}`}>
+                Mistake {i + 1}
+              </label>
+              <input
+                id={`mistake-${i}`}
+                value={mistakes[i] ?? ""}
+                maxLength={160}
+                onChange={(e) => {
+                  const next = [0, 1, 2].map((j) => (j === i ? e.target.value : (mistakes[j] ?? "")));
+                  setMistakes(next);
+                }}
                 className="w-full rounded-xl border-2 border-[#27407c] bg-[#021841] px-3 py-2 text-[#f4f1ff] focus:border-[#ffd30c] focus:outline-none"
               />
             </li>
@@ -628,6 +735,12 @@ const SAMPLE_OUTLINE: SessionOutline = {
     "Identify how germs and allergens move around a kitchen",
     "Explain why each hygiene step matters",
     "Judge what to do when something goes wrong",
+  ],
+  setting: "a busy café kitchen during the lunch rush",
+  mistakes: [
+    "Wipes a raw-meat board and then uses it for salad",
+    "Thinks hot water alone kills every germ",
+    "Tastes food to check if it has gone off",
   ],
   video_search: "",
   topic_type: "judgement",

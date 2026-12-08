@@ -15,7 +15,7 @@
 //   shape favours. A swap step gets three activities from its menu: the one
 //   used and two to swap to, so a tutor can change it with no waiting.
 
-import { menuFor, type MenuItem, type TopicType } from "./activityBank.ts";
+import { bandOf, menuFor, type Band, type MenuItem, type TopicType } from "./activityBank.ts";
 
 export type ShapeId = "race" | "talk" | "make";
 export type Phase = "Launch" | "Establish" | "Apply" | "Demonstrate";
@@ -72,7 +72,7 @@ export const BASE_STEPS: BaseStep[] = [
 const FIXED: Record<string, StepForm> = {
   L2: {
     kind: "slide",
-    what: `designed_slide, layout "steps", kicker "Today", title "By the end you can", points = the three learning aims, the same on all three screens.`,
+    what: `host: designed_slide layout "split", kicker "Today", title "By the end you can", points = the three learning aims, image_search = the SETTING's photo (one clear subject: the place, the person at work, the real thing). screen1 and screen2: designed_slide layout "question", kicker "Today", title "Which is hardest for you?", points = the three aims, text "Tell your partner." (no photo). The aims may run longer than the eight-word limit for points.`,
   },
   L3: {
     kind: "activity",
@@ -80,11 +80,11 @@ const FIXED: Record<string, StepForm> = {
   },
   E2: {
     kind: "talk",
-    what: `designed_slide layout "question" on all three screens with the SAME questions learners had at E1 (never a new question), timer_secs on the host. Pairs talk, then the room.`,
+    what: `designed_slide layout "question" on all three screens about what learners have just seen, heard or tried at E1: the SAME questions when E1 gave them some (never new ones), otherwise one question on what they noticed and why it matters. timer_secs on the host; the learner screens add what to tell their partner in "text". Pairs talk, then the room.`,
   },
   E3: {
     kind: "slide",
-    what: `designed_slide (layout split, compare or steps) teaching the two or three ideas the tasks below need, on all three screens. The learner screens add a talk prompt in "text".`,
+    what: `designed_slide (layout split, compare or steps) teaching the two to four ideas the tasks below need, on all three screens. When a later task needs learners to say or write sentences (always for a language topic and for Entry learners), this slide also shows the sentence frame with an example. The learner screens add a talk prompt in "text".`,
   },
   E4: {
     kind: "check",
@@ -100,9 +100,64 @@ const FIXED: Record<string, StepForm> = {
   },
   D4: {
     kind: "talk",
-    what: `designed_slide layout "steps", kicker "Look back", title "Which can you do now?", points = the three aims as "I can ..." lines. Learner screens: the same, with text "Tell your partner which you can do now, and one thing to practise."`,
+    what: `designed_slide layout "steps", kicker "Look back", title "Which can you do now?", points = the three aims as "I can ..." lines. Learner screens: the same, with text "Tell your partner one you can do now."`,
   },
 };
+
+// ── The eight rules every Create session follows, whatever the subject ──
+// (Clark, 8 Dec 2026, after reviewing a fractions session: right maths, but
+// abstract, too little practice, no photos.) The checks in
+// src/lib/shapedSession.ts use the same numbers; docs/lessons/SHAPES.md
+// explains them.
+
+/** Photos in a session (rule 7): the cover's and the others, on the big screen. */
+export const PHOTOS = { min: 3, max: 6 } as const;
+/** Layouts that show a photo (components/DesignedSlide.tsx); any other drops it. */
+export const PICTURE_LAYOUTS = ["cover", "split", "question"];
+/** Activities whose task is on the photo, so it goes on the learner screens too (rule 7). */
+export const LOOK_CLOSELY = ["picture_puzzle", "mystery_object", "photo_markup", "real_case", "team_whiteboard"];
+/** Printed pieces that are practice, held to about one item per minute (rule 3). */
+export const PRACTICE_PIECES = ["challenge ladder", "worksheet"];
+/** Activities that show the idea before it is explained (rule 2). */
+export const SHOWS_IT = ["watch_with_task", "tutor_demo", "demo_hook", "have_a_go", "picture_story", "mystery_object", "picture_puzzle"];
+/** Practice items asked for at most, however long the step (rule 3). */
+export const PRACTICE_CAP = 12;
+
+export const SESSION_RULES = `
+═══ EIGHT RULES FOR EVERY SESSION, WHATEVER THE SUBJECT ═══
+1. ONE REAL SETTING. The session happens in the SETTING given with the topic: where these learners
+   will really use this. The L2 photo, the example or case at E1, the main task at A1 and the thing
+   made at D1 are all set there, with made-up people. For a method, about half the practice items
+   may be plain (no story) so learners still get the volume.
+2. SHOW IT BEFORE YOU EXPLAIN IT. By E3, learners have seen the idea in something real: a photo of
+   the real thing, the clip, the tutor showing it with a real object, or a printed piece they handle.
+   When the tutor shows something, put what they bring in "bring" on that slot ("six strips of
+   paper", "a food probe"): ordinary things a college has, never something to buy. A method is shown
+   with real objects (fold paper strips into thirds and quarters; measure a real board). The room has
+   screens and a carpet: nothing wet, dusty, hot, sharp or chemical is used in it, and nothing real is
+   put on a person. Show those with a photo, the clip, or clean stand-ins (dry sand in cups, an empty
+   bottle, a head block).
+3. ENOUGH PRACTICE FOR THE TIME. Apply tasks give about one item per minute of the step (a 9 minute
+   ladder or worksheet: at least 9 items; a 6 minute quiz: at least 6 questions; never more than
+   ${PRACTICE_CAP}), getting harder as they go. This is for ladders, worksheets and quizzes. Every other table
+   task (a sort, strips, a match, a case file) has a stretch for pairs who finish, said in
+   teacher_says and shown as "Stretch: ..." on the learner screen; strips or a match alone never fill
+   a step of more than 7 minutes.
+4. EVERY WRONG ANSWER IS A REAL MISTAKE. Wrong options in votes and quizzes, the error to spot, myths
+   and trap strips are the MISTAKES given with the topic, or others learners at this level really
+   make; never a made-up or nonsense option. watch_for names the mistake each one catches.
+5. THE STARTER USES THE TOPIC ITSELF, in the shape's feel: a guess, a puzzle, a picture, an object or
+   a case from the topic. Never a mood or feelings question unless feelings are the topic.
+6. LEARNER SCREENS NEVER COPY THE BIG SCREEN. A learner designed_slide has its own job in "text"
+   (what to say, decide, find or write); never the big screen's slide repeated unchanged.
+7. PHOTOS EARN THEIR PLACE. ${PHOTOS.min} to ${PHOTOS.max} image_search photos in the session, counting L2's, on the big screen
+   (host), and only on ${PICTURE_LAYOUTS.join(", ")} layouts (or a whiteboard). Each photo is what the slide is about:
+   the setting, the real object, the case. If nobody would miss it, leave it out. A photo goes on the
+   learner screens too ONLY in an activity whose task is on the photo: ${LOOK_CLOSELY.join(", ")}.
+8. WHAT IS SAID MATCHES WHAT IS SHOWN. Anything a slide, a learner screen or the tutor note refers to
+   is there: "line 3" needs the working as numbered points; "score out of 5" needs exactly 5
+   criteria; peer scoring at D2 uses the same criteria as the task at D1.
+═══════════════════════════════════════════════════════════════`;
 
 export type Shape = {
   id: ShapeId;
@@ -158,7 +213,14 @@ export type TopicFlags = {
   lowReading?: boolean;
   /** ESOL: adults learning English (Pre-Entry to Entry 3). */
   esol?: boolean;
+  /** The level as chosen on the Create page ("ESOL Entry 2", "Level 1"): it picks the band of activities. */
+  level?: string;
 };
+
+/** The band of activities for these flags: from the level, or low reading when only that is known. */
+export function bandFor(flags: TopicFlags): Band {
+  return flags.level ? bandOf(flags.level) : flags.lowReading ? "e23" : "l1";
+}
 
 const OPINION: Record<string, StepForm> = {
   L3: { kind: "activity", what: `voting on all three screens: a strong statement about the topic, options "Agree", "Not sure", "Disagree".` },
@@ -200,7 +262,17 @@ export function planSession(shapeId: ShapeId, length: SessionLength, flags: Topi
     // so it chooses from what a method topic would.
     const hardAsMethod = flags.nothingToArgue && s.id === "A3";
     const avoid = (AVOID[s.id] ?? []).flatMap((id) => offered[id] ?? []);
-    let menu = menuFor(s.id, shapeId, hardAsMethod ? "method" : topic, { printed: flags.printed !== false, video: !flags.noVideo, min: s.swap ? 3 : 1, avoid });
+    let menu = menuFor(s.id, shapeId, hardAsMethod ? "method" : topic, {
+      printed: flags.printed !== false,
+      video: !flags.noVideo,
+      min: s.swap ? 3 : 1,
+      // The ten test sessions (8 Dec 2026): given six to choose from, nine of
+      // ten ended on the same take-away card. Four keeps the ending to what
+      // suits this mode, topic and level.
+      max: s.id === "D1" ? 4 : undefined,
+      avoid,
+      band: bandFor(flags),
+    });
     if (hardAsMethod)
       menu = [...menu.filter((m) => m.id === "spot_the_mistake"), ...menu.filter((m) => m.id !== "spot_the_mistake" && m.id !== "take_a_side")];
     if (!menu.length) throw new Error(`No activity in the bank for step ${s.id}`);
@@ -243,7 +315,7 @@ export function planForPrompt(steps: PlannedStep[]): string {
       if (s.fixed) return `${head}\n  FIXED (kind ${s.fixed.kind}): ${s.fixed.what}`;
       const how = s.swap
         ? `  CHOOSE 3 different activities from this menu: the best fit for the topic goes in the slot ("activity"), the next two in "alternatives" (complete, ready to swap in). Prefer ones higher in the list.`
-        : `  CHOOSE 1 activity from this menu (the best fit for the topic) and set "activity" to its id.`;
+        : `  CHOOSE 1 activity from this menu and set "activity" to its id: the one a good teacher of THIS subject and level would use here. The order of the list means nothing for this step.`;
       return `${head}\n${how}\n${menuLines(s.menu ?? [])}`;
     })
     .join("\n");
@@ -257,6 +329,17 @@ export function swapsForPrompt(steps: PlannedStep[], ids: string[]): string {
     .join("\n");
 }
 
+// What each band of learners needs, from the rules written after real lessons
+// (docs/lessons/WAYS-OF-WORKING.md and the lesson-agent checklist). Level 2 and
+// 3 have no rule of their own in those notes beyond a stretch on every task.
+const BAND_NOTES: Record<Band, string> = {
+  pre: 'PRE-ENTRY LEARNERS: nobody has to read to take part. Model it, act it out, use gestures; the tutor reads every question and option aloud (say so in teacher_says). Every screen is a picture or one to three words, never a sentence. Questions have two or three options; the opening vote has two, one or two words each with an emoji. Drawing, ticking and pointing count as writing. A clip is a minute at most. Use an object, not a person, for anything personal (washing, dressing). Give learners who are waiting something to say to the person next to them. The aims slides (L2, D4) are the exception to "never a sentence": the tutor reads them aloud.',
+  e1: 'ENTRY 1 LEARNERS: picture-led, and everything is read aloud. Lines of six words at most and three lines at most on any screen; cards of two short sentences at most; three options at most; plain everyday names instead of technical words. The three-line limit is for running text: a list of points may have four short items. Teach the sentence frame, with an example, before any task that needs sentences.',
+  e23: 'ENTRY 2 AND 3 LEARNERS: lines of six words at most and three lines at most on any screen; cards of two short sentences at most; three options at most. The three-line limit is for running text: a list of points may have four or five short items. Teach the sentence frame, with an example, before any speaking or writing task. A clip is three minutes at most.',
+  l1: 'LEVEL 1 LEARNERS: real teaching between the activities, starting from what they have already seen or done (at work, on placement, at home). Short lines, never paragraphs.',
+  l23: 'LEVEL 2 AND 3 LEARNERS: pitch the content at the level, with the subject\'s proper terms and the depth the course\'s assessment expects (at Level 3 the mechanism and its technical vocabulary, never the simplified school version); where you are unsure what the specification asks, say so in verify_before_teaching. "Why?" or "which is best, and why?" at least twice. Demonstrate in the way the course is assessed where it can be: exam-style questions marked against a scheme, a case study, a briefing.',
+};
+
 const TOPIC_NOTES: Record<TopicType, string> = {
   method: "A METHOD (a procedure, a calculation, a technique): learners need to see it done, try it, and get faster and harder; practice that climbs matters more than debate.",
   language: "LANGUAGE: learners need a model, then to say and use the words themselves, out loud, many times; speaking matters more than writing.",
@@ -268,9 +351,10 @@ const TOPIC_NOTES: Record<TopicType, string> = {
 export function flagsForPrompt(flags: TopicFlags, shapeId: ShapeId): string {
   const lines: string[] = [];
   if (flags.topicType) lines.push(`TOPIC TYPE: ${TOPIC_NOTES[flags.topicType]}`);
+  if (flags.level || flags.lowReading) lines.push(`${BAND_NOTES[bandFor(flags)]} Where an activity says "WITH ... LEARNERS", do it that way.`);
   if (flags.sensitive)
     lines.push(
-      "SENSITIVE TOPIC: use one made-up person throughout, never ask about learners' own experiences, and put a step-out rule and where to get help in the tutor note for L2." +
+      "SENSITIVE TOPIC: the case is about one made-up person throughout (other made-up names may appear only in practice items), never ask about learners' own experiences, and put a step-out rule and where to get help in the tutor note for L2." +
         (shapeId === "race" ? " Keep the competition on the tasks, never on what happened to the person in the case." : ""),
     );
   if (flags.safetyCritical)
@@ -280,13 +364,13 @@ export function flagsForPrompt(flags: TopicFlags, shapeId: ShapeId): string {
   if (flags.nothingToArgue) lines.push("FACTS OR A METHOD: the hard case is a mistake to spot, not a debate.");
   if (flags.esol)
     lines.push(
-      "ESOL: the learners are adults learning English. Everything is about using the language: model it, then they say it, many times, in pairs. Every new word has a picture. Plain words, no idioms or slang, short sentences in the present tense unless the topic is a tense. Situations from adult life in Bradford (shops, the GP, the bus, work, school gates), never childish.",
+      "ESOL: the learners are adults learning English. Everything is about using the language: model it, then they say it, many times, in pairs. Every new word has a picture (an emoji beside the word counts; photos are separate, rule 7). Plain words, no idioms or slang, short sentences in the present tense unless the topic is a tense. Situations from adult life in Bradford (shops, the GP, the bus, work, school gates), never childish.",
     );
   if (flags.lowReading)
     lines.push('LOW READING LEVEL: every screen and card is short: titles of six words or fewer, three options at most on any question, aims as "I can ..." in six words or fewer, a picture on every card, the tutor reads everything aloud.');
   lines.push(
     flags.printed !== false
-      ? 'PRINTED RESOURCES: yes. For every activity marked "printed" that you use (in the slot or as an alternative), add one entry to "printables": the step, the piece, a title, who gets one (per pair, per table, per learner), and the exact words of every card, strip, exhibit or role. Follow the print style: one idea and ten words at most per card, a fitting emoji for each card, made-up names that reflect the room, a trap or decoy where the piece has one, no single right answer for ranking. Nothing for the tutor to read: no answer sheets or instructions on paper. HOW MANY ITEMS (fewer is not worth printing): big cards (9) exactly 9; cards (12) exactly 12 (six pairs); small cards with headings 3 or 4 headings written "# HEADING" then 12 to 15 cards; challenge ladder 3 Bronze, 3 Silver, 3 Gold, then 1 to 3 Boss, each written "Bronze: ..." and so on; strips with a trap 5 to 7 strips with 1 or 2 decoys ending "(bin)"; case file 4 exhibits written "Title: what it says"; role cards 2 to 4 written "Who: situation. Secret: ..."; take-away card 3 or 4 numbered sections ending "..." then 4 to 6 checks starting "☐"; worksheet at least 8 items: an optional first "Example: ...", "Text: ..." or "Case: ...", then questions, with "Bronze:", "Silver:", "Gold:" or "Boss:" where they climb and "(N marks)" on exam questions.'
+      ? 'PRINTED RESOURCES: yes. For every activity marked "printed" that you use (in the slot or as an alternative), add one entry to "printables": the step, the piece, a title, who gets one (per pair, per table, per learner), and the exact words of every card, strip, exhibit or role. Follow the print style: one idea and ten words at most per card, a fitting emoji for each card, made-up names that reflect the room, a trap or decoy where the piece has one, no single right answer for ranking. Nothing for the tutor to read: no answer sheets or instructions on paper. HOW MANY ITEMS (fewer is not worth printing; where an activity says "WITH ... LEARNERS", its numbers and its form replace these): big cards (9) exactly 9; cards (12) exactly 12 (six pairs); small cards with headings 3 or 4 headings written "# HEADING" then 12 to 15 cards; challenge ladder 3 Bronze, 3 Silver, 3 Gold, then 1 to 3 Boss, each written "Bronze: ..." and so on; strips with a trap 5 to 7 strips with 1 or 2 decoys ending "(bin)"; case file 4 exhibits written "Title: what it says"; role cards 2 to 4 written "Who: situation. Secret: ..." (or "Who: situation. Say: ..." where the activity says no secret); mat: the name of the organiser, then its 2 to 4 headings or starters; cards with fakes: end each false card with "(fake)", which is not printed; take-away card 3 or 4 numbered sections ending "..." then 4 to 6 checks starting "☐"; worksheet at least 8 items: an optional first "Example: ...", "Text: ..." or "Case: ...", then questions, with "Bronze:", "Silver:", "Gold:" or "Boss:" where they climb and "(N marks)" on exam questions.'
       : 'PRINTED RESOURCES: no. Use each activity\'s "NOTHING IS PRINTED" version; paper steps use plain paper or exercise books; "printables" is an empty list.',
   );
   return lines.join("\n");
@@ -299,17 +383,19 @@ export function shapePromptBlock(shapeId: ShapeId, steps: PlannedStep[], flags: 
   return `
 ═══ THE SESSION SHAPE: ${shape.name.toUpperCase()} (follow it exactly) ═══
 ${shape.feel}
-Look: "${shape.look}" on every designed_slide.
+Look: "${["pre", "e1", "e23"].includes(bandFor(flags)) && (flags.level || flags.lowReading) ? "calm" : shape.look}" on every designed_slide${["pre", "e1", "e23"].includes(bandFor(flags)) && (flags.level || flags.lowReading) ? " (the larger, more readable look for Entry and Pre-Entry learners)" : ""}.
 
 Write exactly these steps, in this order, one slot each, with these minutes. "step" in each slot is
 the step id below. FIXED steps are the same in every session. Other steps choose from a menu of
 activities; set "activity" to the id you chose. Choose for THIS topic: what would a good teacher
-of this subject actually do here? Never use the same activity id in two slots.
+of this subject actually do here? Never use the same activity id in two slots, and set "activity" on every step that has a menu (D2 included). An alternative should not repeat an activity used in another slot either; where its menu leaves nothing else, it may, with different content.
+D2 must fit what was made at D1: scoring the other team for a team product, the mark scheme for exam questions, a partner's tick for a card or other work of their own, a gallery walk for work left on the tables.
 These steps MUST each have "alternatives" with exactly ${SWAPS_PER_STEP} complete activities from their menu,
 different from the one in the slot and from each other: ${swapIds.join(", ")}. A session missing any is incomplete.
 
 ${planForPrompt(steps)}
 
 ${flagsForPrompt(flags, shapeId)}
-═══════════════════════════════════════════════════════════════`;
+═══════════════════════════════════════════════════════════════
+${SESSION_RULES}`;
 }

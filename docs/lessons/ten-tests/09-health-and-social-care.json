@@ -1,0 +1,1382 @@
+{
+ "lesson": {
+  "title": "Professional boundaries: accepting gifts from clients",
+  "description": "Learners weigh up gifts a client offers a care worker, and decide what to say and do. They finish with a card they keep.",
+  "level": "Level 3"
+ },
+ "aims": [
+  "Identify when a gift from a client crosses a professional boundary",
+  "Explain why gifts can put a worker and client at risk",
+  "Judge what to do when a client offers a gift, and justify it"
+ ],
+ "teaching_notes": {
+  "rationale": "This is a judgement topic, so the session uses one care case, pairs talk and hard choices with reasons. Learners rank, sort and defend real gift situations, then make a card of their own and check it against five criteria.",
+  "verify_before_teaching": [
+   "Your employer's own gift policy: what, if anything, a worker may accept and what must be reported",
+   "Whether your placement sector has its own rules on gifts and being named in a will",
+   "Your college and placement reporting route for safeguarding and possible financial abuse",
+   "Which gifts on the cards your policy treats as acceptable, such as a card or a shared cake"
+  ],
+  "safety_note": "This touches safeguarding and possible financial abuse. Teach the general practice (thank kindly, check the policy, tell your manager, record it) and send learners to their own placement's policy, not to figures or legal duties."
+ },
+ "printables": [
+  {
+   "step": "A1",
+   "activity": "diamond_nine",
+   "piece": "big cards (9)",
+   "title": "Gifts to rank",
+   "per": "pair",
+   "items": [
+    "🍪 Mr Hussain offers a home-made biscuit",
+    "💷 Mrs Okafor presses cash into your hand",
+    "💌 A thank-you card from the whole family",
+    "⌚ Mr Kowalski offers his late wife's watch",
+    "🛍️ Mrs Begum says: keep the change, treat yourself",
+    "🎁 Mr Singh gives a gift to you, not your colleague",
+    "🧣 A client knits you a scarf",
+    "📜 Mrs Clarke wants to leave you money",
+    "🤫 Mr Evans says: don't tell your manager"
+   ]
+  },
+  {
+   "step": "A1",
+   "activity": "case_file",
+   "piece": "case file",
+   "title": "Mr Hussain's file",
+   "per": "table",
+   "items": [
+    "📒 Visit log: 'Got a watch from Mr Hussain. Said thanks.'",
+    "💬 Text message: 'Only you get the good biscuits. Keep it quiet.'",
+    "🏦 Care record: Mr Hussain asked Kelly to use his bank card.",
+    "🌧️ Rota note: heavy rain, two visits ran late."
+   ]
+  },
+  {
+   "step": "A1",
+   "activity": "organiser",
+   "piece": "mat",
+   "title": "Before, during, after",
+   "per": "pair",
+   "items": [
+    "Before the offer: the warning signs Kelly could see are ...",
+    "At the offer: the words Kelly could say are ...",
+    "After the offer: Kelly tells ... and writes ..."
+   ]
+  },
+  {
+   "step": "A2",
+   "activity": "sort_piles",
+   "piece": "small cards with headings (18)",
+   "title": "Sort the gifts",
+   "per": "pair",
+   "items": [
+    "# THANK AND RECORD",
+    "# DECLINE AND TELL MANAGER",
+    "# REPORT TODAY",
+    "💌 A thank-you card left on the table",
+    "🌷 Flowers for the whole care team",
+    "🍬 Sweets passed round the room",
+    "🧁 Home-made cake for the whole team",
+    "💷 Cash 'for your kindness'",
+    "⌚ A valuable watch for you",
+    "🎟️ Concert tickets just for you",
+    "🛒 A shop voucher just for you",
+    "🤫 A gift and 'tell no one'",
+    "🏦 Asked to use her bank card",
+    "📝 Offer to leave you money in a will",
+    "📞 Gifts every visit, now asks for favours"
+   ]
+  },
+  {
+   "step": "A2",
+   "activity": "sequence_strips",
+   "piece": "strips with a trap",
+   "title": "A gift is offered",
+   "per": "pair",
+   "items": [
+    "😊 Thank Mr Hussain kindly",
+    "📖 Explain you cannot accept gifts",
+    "📞 Tell your manager the same day",
+    "📝 Record what was offered and said",
+    "🤫 Take it quietly and say nothing (bin)",
+    "😠 Tell him off for offering (bin)"
+   ]
+  },
+  {
+   "step": "D1",
+   "activity": "take_away_card",
+   "piece": "take-away card",
+   "title": "My gift-response card",
+   "per": "learner",
+   "items": [
+    "1. A gift I might be offered is ...",
+    "2. It puts us at risk because ...",
+    "3. The words I would say are ...",
+    "4. Then I would ...",
+    "☐ Names who could be at risk",
+    "☐ Gives words I could really say",
+    "☐ Says to tell my manager",
+    "☐ Says to write it down",
+    "☐ Gives a reason, not just a rule"
+   ]
+  }
+ ],
+ "slots": [
+  {
+   "step": "L1",
+   "activity": "true_or_myth",
+   "name": "True or myth?",
+   "lead_phase": "Launch",
+   "kind": "talk",
+   "host": {
+    "type": "designed_slide",
+    "layout": "statement",
+    "look": "paper",
+    "kicker": "True or myth?",
+    "title": "A small gift from a client is always fine",
+    "text": "Thumbs up or down. Tell your partner why."
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "statement",
+    "look": "paper",
+    "kicker": "Tell your partner",
+    "title": "Why did you choose that?",
+    "text": "Give one reason. Name who could be affected."
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "statement",
+    "look": "paper",
+    "kicker": "Tell your partner",
+    "title": "Why did you choose that?",
+    "text": "Give one reason. Name who could be affected."
+   },
+   "teacher_says": "Put the claim up as people arrive and ask for thumbs up or down, then one minute with a partner. Do not say who is right yet: you will come back to this claim after the key ideas.",
+   "watch_for": "Technique: think, pair, share with a hidden answer. Many will give the myth that refusing is rude, so a small gift is fine. Listen for 'nobody will know' too.",
+   "alternatives": [
+    {
+     "activity": "odd_one_out",
+     "name": "Odd one out",
+     "kind": "talk",
+     "host": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Odd one out",
+      "title": "Which is the odd one out, and why?",
+      "points": [
+       "A thank-you card from a client",
+       "Chocolates left for the whole team",
+       "Cash 'for your trouble'",
+       "A scarf knitted just for you"
+      ]
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Odd one out",
+      "title": "Which is the odd one out, and why?",
+      "text": "Agree one with your partner. Say why.",
+      "points": [
+       "A thank-you card from a client",
+       "Chocolates left for the whole team",
+       "Cash 'for your trouble'",
+       "A scarf knitted just for you"
+      ]
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Odd one out",
+      "title": "Which is the odd one out, and why?",
+      "text": "Agree one with your partner. Say why.",
+      "points": [
+       "A thank-you card from a client",
+       "Chocolates left for the whole team",
+       "Cash 'for your trouble'",
+       "A scarf knitted just for you"
+      ]
+     },
+     "teacher_says": "Show the four gifts and ask pairs to choose the odd one out in one minute. Any answer can be right if the reason is good; take two or three reasons from the room.",
+     "watch_for": "Technique: odd one out. Listen for reasons about value, secrecy or who the gift is for. Catches the idea that only expensive gifts matter."
+    },
+    {
+     "activity": "one_word",
+     "name": "One gift",
+     "kind": "activity",
+     "host": {
+      "type": "word_cloud",
+      "prompt": "Name one gift a client might offer you",
+      "title": "Gifts clients offer",
+      "max_words": 2
+     },
+     "screen1": {
+      "type": "word_cloud",
+      "prompt": "Name one gift a client might offer you",
+      "title": "Gifts clients offer",
+      "max_words": 2
+     },
+     "screen2": {
+      "type": "word_cloud",
+      "prompt": "Name one gift a client might offer you",
+      "title": "Gifts clients offer",
+      "max_words": 2
+     },
+     "teacher_says": "Ask each table's runner to type one gift a client might really offer a care worker, one or two words. Read out the biggest words and ask which ones worry people.",
+     "watch_for": "Technique: build the room's knowledge. Expect biscuits, flowers and cash. Look for gifts nobody has thought of yet."
+    }
+   ]
+  },
+  {
+   "step": "L2",
+   "name": "Learning aims",
+   "lead_phase": "Launch",
+   "kind": "slide",
+   "host": {
+    "type": "designed_slide",
+    "layout": "split",
+    "look": "paper",
+    "kicker": "Today",
+    "title": "By the end you can",
+    "points": [
+     "Identify when a gift from a client crosses a professional boundary",
+     "Explain why gifts can put a worker and client at risk",
+     "Judge what to do when a client offers a gift, and justify it"
+    ],
+    "image_search": "care worker and client, living room, UK, diverse"
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "paper",
+    "kicker": "Today",
+    "title": "Which aim are you least sure about?",
+    "text": "Tell your partner which one, and why.",
+    "points": [
+     "Identify when a gift from a client crosses a professional boundary",
+     "Explain why gifts can put a worker and client at risk",
+     "Judge what to do when a client offers a gift, and justify it"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "paper",
+    "kicker": "Today",
+    "title": "Which aim are you least sure about?",
+    "text": "Tell your partner which one, and why.",
+    "points": [
+     "Identify when a gift from a client crosses a professional boundary",
+     "Explain why gifts can put a worker and client at risk",
+     "Judge what to do when a client offers a gift, and justify it"
+    ]
+   },
+   "teacher_says": "Read the three aims aloud. Explain that this is a real visit to a client's home, and that today they will think like a care worker. Pairs tell each other which aim feels hardest.",
+   "watch_for": "Technique: aims shared then self-rated. Note which aim most pairs pick, as it tells you where to slow down."
+  },
+  {
+   "step": "L3",
+   "name": "Opening question",
+   "lead_phase": "Launch",
+   "kind": "activity",
+   "host": {
+    "type": "voting",
+    "question": "A client offers you a gift. What is your first move?",
+    "options": [
+     "Accept it, refusing would be rude",
+     "Accept it if it is cheap",
+     "Accept it if nobody finds out",
+     "Thank them kindly, check the policy, tell my manager"
+    ]
+   },
+   "screen1": {
+    "type": "voting",
+    "question": "A client offers you a gift. What is your first move?",
+    "options": [
+     "Accept it, refusing would be rude",
+     "Accept it if it is cheap",
+     "Accept it if nobody finds out",
+     "Thank them kindly, check the policy, tell my manager"
+    ]
+   },
+   "screen2": {
+    "type": "voting",
+    "question": "A client offers you a gift. What is your first move?",
+    "options": [
+     "Accept it, refusing would be rude",
+     "Accept it if it is cheap",
+     "Accept it if nobody finds out",
+     "Thank them kindly, check the policy, tell my manager"
+    ]
+   },
+   "teacher_says": "Read the question and options aloud and ask everyone to vote. Do not show or discuss the answer: you will ask this exact question again at the end of the session.",
+   "watch_for": "Technique: predict before reveal. The first three options are the three common mistakes: refusing is rude, cheap does not matter, nobody will find out."
+  },
+  {
+   "step": "E1",
+   "activity": "read_aloud_case",
+   "name": "The case of Mrs Begum",
+   "lead_phase": "Establish",
+   "kind": "slide",
+   "host": {
+    "type": "designed_slide",
+    "layout": "split",
+    "look": "paper",
+    "kicker": "The case",
+    "title": "Mrs Begum's gifts",
+    "points": [
+     "Dev visits Mrs Begum every morning",
+     "Each week she gives him a small gift"
+    ],
+    "image_search": "wrapped gift beside cup of tea, kitchen table"
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "paper",
+    "kicker": "Listen for",
+    "title": "Listen to the case, then think",
+    "text": "Tell your neighbour what you heard.",
+    "points": [
+     "What went wrong?",
+     "Who could be at risk, and why?",
+     "What should Dev have done first?"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "paper",
+    "kicker": "Listen for",
+    "title": "Listen to the case, then think",
+    "text": "Tell your neighbour what you heard.",
+    "points": [
+     "What went wrong?",
+     "Who could be at risk, and why?",
+     "What should Dev have done first?"
+    ]
+   },
+   "teacher_says": "Read the case aloud with the photo showing. Dev is a care worker. At first Mrs Begum gives him biscuits, then a scarf, then a watch, and says 'don't tell the office'. Last week she asked him to use her bank card for some shopping 'as a favour', and a colleague noticed he was always her favourite. Stop there and ask the class to listen for the three questions.",
+   "watch_for": "Technique: read aloud and listen for. Learners should notice the growth from small to valuable, the secrecy, and the favour. Watch for anyone who blames Mrs Begum only.",
+   "bring": "a wrapped box and a mug"
+  },
+  {
+   "step": "E2",
+   "name": "Talk about it",
+   "lead_phase": "Establish",
+   "kind": "talk",
+   "host": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "paper",
+    "kicker": "Talk about it",
+    "title": "Talk it through with your partner",
+    "points": [
+     "What went wrong?",
+     "Who could be at risk, and why?",
+     "What should Dev have done first?"
+    ],
+    "chip": "4 minutes",
+    "timer_secs": 240
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "paper",
+    "kicker": "Talk about it",
+    "title": "Talk it through",
+    "text": "Tell your partner your answer to each. Pick one to share.",
+    "points": [
+     "What went wrong?",
+     "Who could be at risk, and why?",
+     "What should Dev have done first?"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "paper",
+    "kicker": "Talk about it",
+    "title": "Talk it through",
+    "text": "Tell your partner your answer to each. Pick one to share.",
+    "points": [
+     "What went wrong?",
+     "Who could be at risk, and why?",
+     "What should Dev have done first?"
+    ]
+   },
+   "teacher_says": "Pairs have four minutes to answer the three questions about the case. Then take answers from the room and ask for a reason each time.",
+   "watch_for": "Technique: think, pair, share. Listen for gifts getting bigger, secrecy, favouritism and the client being pressured or used. Note who has not yet said why it matters."
+  },
+  {
+   "step": "E3",
+   "name": "The key ideas",
+   "lead_phase": "Establish",
+   "kind": "slide",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Key ideas",
+    "title": "Four ideas for every gift",
+    "points": [
+     "Spot it: cash, valuable, secret or strings",
+     "Why: pressure, favouritism, a client at risk",
+     "Act: thank kindly, check policy, tell manager",
+     "Record it, even if you decline"
+    ]
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Key ideas",
+    "title": "Four ideas for every gift",
+    "text": "Which would Dev have missed? Tell your partner.",
+    "points": [
+     "Spot it: cash, valuable, secret or strings",
+     "Why: pressure, favouritism, a client at risk",
+     "Act: thank kindly, check policy, tell manager",
+     "Record it, even if you decline"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Key ideas",
+    "title": "Four ideas for every gift",
+    "text": "Which would Dev have missed? Tell your partner.",
+    "points": [
+     "Spot it: cash, valuable, secret or strings",
+     "Why: pressure, favouritism, a client at risk",
+     "Act: thank kindly, check policy, tell manager",
+     "Record it, even if you decline"
+    ]
+   },
+   "teacher_says": "Go through the four ideas one at a time, linking each to Dev and Mrs Begum. A gift crosses the line when it is cash, valuable, secret or comes with strings; it puts both people at risk through pressure, favouritism and possible exploitation. Always follow your employer's policy, and now go back to the true or myth claim and reveal that 'always fine' is a myth.",
+   "watch_for": "Technique: reveal after teaching. Check every learner could say why a secret gift matters. Make sure nobody thinks the rule is about cost alone."
+  },
+  {
+   "step": "E4",
+   "name": "Quick check",
+   "lead_phase": "Establish",
+   "kind": "check",
+   "host": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "true_or_false",
+      "text": "A gift that comes with 'keep it quiet' is a warning sign.",
+      "correct_tf": true
+     },
+     {
+      "type": "multiple_choice",
+      "text": "Mrs Begum offers cash 'for being so kind'. First move?",
+      "options": [
+       "Take it, then buy her shopping",
+       "Thank her kindly, decline, tell my manager",
+       "Take it if nobody sees"
+      ],
+      "correct": 1
+     },
+     {
+      "type": "true_or_false",
+      "text": "If a gift is cheap, you can ignore the policy.",
+      "correct_tf": false
+     },
+     {
+      "type": "multiple_choice",
+      "text": "Why can regular gifts put a client at risk?",
+      "options": [
+       "They may feel pressure to keep giving",
+       "It is only a risk if the client is rich",
+       "It is never a risk if the client is happy"
+      ],
+      "correct": 0
+     },
+     {
+      "type": "multiple_choice",
+      "text": "Which is the biggest boundary risk?",
+      "options": [
+       "A card left on the table",
+       "A gift with 'don't tell your manager'",
+       "A thank-you said at the door"
+      ],
+      "correct": 1
+     }
+    ]
+   },
+   "screen1": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "true_or_false",
+      "text": "A gift that comes with 'keep it quiet' is a warning sign.",
+      "correct_tf": true
+     },
+     {
+      "type": "multiple_choice",
+      "text": "Mrs Begum offers cash 'for being so kind'. First move?",
+      "options": [
+       "Take it, then buy her shopping",
+       "Thank her kindly, decline, tell my manager",
+       "Take it if nobody sees"
+      ],
+      "correct": 1
+     },
+     {
+      "type": "true_or_false",
+      "text": "If a gift is cheap, you can ignore the policy.",
+      "correct_tf": false
+     },
+     {
+      "type": "multiple_choice",
+      "text": "Why can regular gifts put a client at risk?",
+      "options": [
+       "They may feel pressure to keep giving",
+       "It is only a risk if the client is rich",
+       "It is never a risk if the client is happy"
+      ],
+      "correct": 0
+     },
+     {
+      "type": "multiple_choice",
+      "text": "Which is the biggest boundary risk?",
+      "options": [
+       "A card left on the table",
+       "A gift with 'don't tell your manager'",
+       "A thank-you said at the door"
+      ],
+      "correct": 1
+     }
+    ]
+   },
+   "screen2": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "true_or_false",
+      "text": "A gift that comes with 'keep it quiet' is a warning sign.",
+      "correct_tf": true
+     },
+     {
+      "type": "multiple_choice",
+      "text": "Mrs Begum offers cash 'for being so kind'. First move?",
+      "options": [
+       "Take it, then buy her shopping",
+       "Thank her kindly, decline, tell my manager",
+       "Take it if nobody sees"
+      ],
+      "correct": 1
+     },
+     {
+      "type": "true_or_false",
+      "text": "If a gift is cheap, you can ignore the policy.",
+      "correct_tf": false
+     },
+     {
+      "type": "multiple_choice",
+      "text": "Why can regular gifts put a client at risk?",
+      "options": [
+       "They may feel pressure to keep giving",
+       "It is only a risk if the client is rich",
+       "It is never a risk if the client is happy"
+      ],
+      "correct": 0
+     },
+     {
+      "type": "multiple_choice",
+      "text": "Which is the biggest boundary risk?",
+      "options": [
+       "A card left on the table",
+       "A gift with 'don't tell your manager'",
+       "A thank-you said at the door"
+      ],
+      "correct": 1
+     }
+    ]
+   },
+   "teacher_says": "Run the five questions at the learners' own pace and then show the class results on the big screen. Pick the question most got wrong and ask a pair to explain the right answer.",
+   "watch_for": "Technique: retrieval practice. A wrong answer on question 3 shows the 'cheap does not matter' mistake; question 2 shows the 'rude to refuse' mistake."
+  },
+  {
+   "step": "A1",
+   "activity": "diamond_nine",
+   "name": "Diamond nine: gifts",
+   "lead_phase": "Apply",
+   "kind": "paper",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Diamond nine",
+    "title": "Rank the nine gifts",
+    "points": [
+     "Rank nine cards in a diamond",
+     "Top card: the gift that worries you most",
+     "Agree every card with your partner",
+     "Be ready to defend your top card"
+    ],
+    "chip": "9 minutes",
+    "timer_secs": 540
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Your diamond",
+    "title": "Argue it out",
+    "text": "Stretch: which card would your manager move, and why?",
+    "points": [
+     "Say why your top card is first",
+     "Swap two cards and explain why",
+     "What would change the rank?"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Your diamond",
+    "title": "Argue it out",
+    "text": "Stretch: which card would your manager move, and why?",
+    "points": [
+     "Say why your top card is first",
+     "Swap two cards and explain why",
+     "What would change the rank?"
+    ]
+   },
+   "teacher_says": "Give each pair the nine cards. They rank them in a diamond, one at the top, then two, three, two, one, with the most worrying at the top. There is no right answer, so they must argue and be ready to defend the top card. Fast finishers answer the stretch on their screen.",
+   "watch_for": "Technique: diamond ranking and defend your choice. Listen for reasons that use secrecy, strings, value and who is at risk, not cost alone. Catches 'only expensive gifts matter'.",
+   "alternatives": [
+    {
+     "activity": "case_file",
+     "name": "Case file: Mr Hussain",
+     "kind": "paper",
+     "host": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Case file",
+      "title": "What happened, and what should have?",
+      "points": [
+       "Read the four exhibits",
+       "Find what went wrong",
+       "Find one exhibit that is a red herring",
+       "Say what should have happened"
+      ],
+      "chip": "9 minutes",
+      "timer_secs": 540
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Your case",
+      "title": "Work it out",
+      "text": "Stretch: which exhibit would you show your manager first, and why?",
+      "points": [
+       "Agree what happened",
+       "Say why it is a risk",
+       "Decide what Kelly should do now"
+      ]
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Your case",
+      "title": "Work it out",
+      "text": "Stretch: which exhibit would you show your manager first, and why?",
+      "points": [
+       "Agree what happened",
+       "Say why it is a risk",
+       "Decide what Kelly should do now"
+      ]
+     },
+     "teacher_says": "Hand one envelope to each table with four exhibits. Pairs work out what happened and what should have happened, and spot the exhibit that does not matter. Fast finishers choose the first thing to show a manager.",
+     "watch_for": "Technique: evidence from exhibits. The red herring is the rota note about rain. Listen for the secret message and the bank card as the real concerns."
+    },
+    {
+     "activity": "organiser",
+     "name": "Before, during, after",
+     "kind": "paper",
+     "host": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Mat",
+      "title": "Fill the mat: before, during, after",
+      "points": [
+       "Before: what warnings can you see?",
+       "During: what do you say?",
+       "After: who do you tell, what do you write?"
+      ],
+      "chip": "9 minutes",
+      "timer_secs": 540
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Your mat",
+      "title": "Fill it with Kelly's visit",
+      "text": "Stretch: what would be different if the client was lonely?",
+      "points": [
+       "Before the offer",
+       "At the offer",
+       "After the offer"
+      ]
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Your mat",
+      "title": "Fill it with Kelly's visit",
+      "text": "Stretch: what would be different if the client was lonely?",
+      "points": [
+       "Before the offer",
+       "At the offer",
+       "After the offer"
+      ]
+     },
+     "teacher_says": "Give each pair a mat with three boxes: before, during and after a gift is offered. They fill it for Kelly and Mr Hussain using the four ideas. Fast finishers add what changes if the client is lonely.",
+     "watch_for": "Technique: graphic organiser. Check the 'after' box includes telling the manager and recording it. Catches 'if nobody finds out, no harm'."
+    }
+   ]
+  },
+  {
+   "step": "A2",
+   "activity": "wheel_defend",
+   "name": "Spin and defend",
+   "lead_phase": "Apply",
+   "kind": "activity",
+   "host": {
+    "type": "wheel_spinner",
+    "prompt": "Spin your case. Say: We would ... because ... Stretch: what would change it?",
+    "items": [
+     "Mrs Dean: knitted scarf",
+     "Mr Ali: cash 'for tea'",
+     "Ms Okoro: concert tickets",
+     "Mr Nowak: late wife's ring",
+     "Mrs Khan: secret chocolates",
+     "Mr Reid: leave you money",
+     "Family: thank-you card"
+    ]
+   },
+   "screen1": {
+    "type": "wheel_spinner",
+    "prompt": "Spin your case. Say: We would ... because ... Stretch: what would change it?",
+    "items": [
+     "Mrs Dean: knitted scarf",
+     "Mr Ali: cash 'for tea'",
+     "Ms Okoro: concert tickets",
+     "Mr Nowak: late wife's ring",
+     "Mrs Khan: secret chocolates",
+     "Mr Reid: leave you money",
+     "Family: thank-you card"
+    ]
+   },
+   "screen2": {
+    "type": "wheel_spinner",
+    "prompt": "Spin your case. Say: We would ... because ... Stretch: what would change it?",
+    "items": [
+     "Mrs Dean: knitted scarf",
+     "Mr Ali: cash 'for tea'",
+     "Ms Okoro: concert tickets",
+     "Mr Nowak: late wife's ring",
+     "Mrs Khan: secret chocolates",
+     "Mr Reid: leave you money",
+     "Family: thank-you card"
+    ]
+   },
+   "teacher_says": "Spin the wheel for each table in turn. Each table agrees what to do and says it to the room: 'We would ... because ...'. Ask the room to challenge one reason.",
+   "watch_for": "Technique: defend your decision. Listen for reasons that use the four ideas, not just a rule. Catches 'a small gift is always fine'. Stretch learners say what would change their answer.",
+   "alternatives": [
+    {
+     "activity": "sort_piles",
+     "name": "Sort the gifts",
+     "kind": "paper",
+     "host": {
+      "type": "designed_slide",
+      "layout": "compare",
+      "look": "paper",
+      "kicker": "Sort it",
+      "title": "Sort the cards into three piles",
+      "points": [
+       "Thank and record",
+       "Decline and tell manager",
+       "Report today"
+      ],
+      "columns": [
+       {
+        "heading": "Thank and record",
+        "text": "Open, small, within policy"
+       },
+       {
+        "heading": "Report today",
+        "text": "Secret, strings or exploitation"
+       }
+      ],
+      "chip": "6 minutes",
+      "timer_secs": 360
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "compare",
+      "look": "paper",
+      "kicker": "Your piles",
+      "title": "Sort the cards",
+      "text": "Stretch: pick one card you almost put in the wrong pile. Why?",
+      "columns": [
+       {
+        "heading": "Thank and record",
+        "text": "Open, small, within policy"
+       },
+       {
+        "heading": "Report today",
+        "text": "Secret, strings or exploitation"
+       }
+      ]
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "compare",
+      "look": "paper",
+      "kicker": "Your piles",
+      "title": "Sort the cards",
+      "text": "Stretch: pick one card you almost put in the wrong pile. Why?",
+      "columns": [
+       {
+        "heading": "Thank and record",
+        "text": "Open, small, within policy"
+       },
+       {
+        "heading": "Report today",
+        "text": "Secret, strings or exploitation"
+       }
+      ]
+     },
+     "teacher_says": "Give each pair twelve cards and three headings. They sort the cards and explain any tricky one. Fast finishers name the card that nearly fooled them.",
+     "watch_for": "Technique: card sort with a tricky card. The cake for the whole team needs a policy check. Catches 'only expensive gifts matter'."
+    },
+    {
+     "activity": "sequence_strips",
+     "name": "Put it in order",
+     "kind": "paper",
+     "host": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "In order",
+      "title": "Put the steps in order, and bin two",
+      "points": [
+       "Order the strips",
+       "Bin the two bad ones",
+       "Be ready to say why they are bad"
+      ],
+      "chip": "6 minutes",
+      "timer_secs": 360
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Your strips",
+      "title": "Order them",
+      "text": "Stretch: add one step you think is missing.",
+      "points": [
+       "Put the strips in order",
+       "Bin two",
+       "Say why"
+      ]
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Your strips",
+      "title": "Order them",
+      "text": "Stretch: add one step you think is missing.",
+      "points": [
+       "Put the strips in order",
+       "Bin two",
+       "Say why"
+      ]
+     },
+     "teacher_says": "Give each pair six jumbled strips. They put the steps in order and bin the two bad ones. Fast finishers add a step they think is missing.",
+     "watch_for": "Technique: ordering with decoys. The two bin strips are the secret acceptance and telling him off. Catches 'if nobody finds out'."
+    }
+   ]
+  },
+  {
+   "step": "A3",
+   "activity": "best_answer",
+   "name": "Which is best?",
+   "lead_phase": "Apply",
+   "kind": "talk",
+   "host": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "paper",
+    "kicker": "Best answer",
+    "title": "Which is best, and why?",
+    "text": "Mr Hussain is lonely. He says refusing would break his heart.",
+    "points": [
+     "A: Decline kindly, say thanks is enough",
+     "B: Take it, log it, tell your manager"
+    ],
+    "chip": "3 minutes",
+    "image_search": "older man alone at kitchen table with tea, UK",
+    "timer_secs": 180
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "paper",
+    "kicker": "Best answer",
+    "title": "A or B, and why?",
+    "text": "Pick one with your partner. Say: I chose ... because ... Stretch: write the words you would say.",
+    "points": [
+     "A: Decline kindly",
+     "B: Take it, log it, tell manager"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "paper",
+    "kicker": "Best answer",
+    "title": "A or B, and why?",
+    "text": "Pick one with your partner. Say: I chose ... because ... Stretch: write the words you would say.",
+    "points": [
+     "A: Decline kindly",
+     "B: Take it, log it, tell manager"
+    ]
+   },
+   "teacher_says": "Read the case and the two answers aloud. Pairs choose one in a minute, then explain their reason to another pair. Take three reasons from the room and ask who changed their mind.",
+   "watch_for": "Technique: best-answer question. Both answers can be defended, so listen for reasons that mention the policy, the client's feelings and the record. Catches 'it would be rude to refuse'.",
+   "alternatives": [
+    {
+     "activity": "take_a_side",
+     "name": "Take a side",
+     "kind": "talk",
+     "host": {
+      "type": "designed_slide",
+      "layout": "compare",
+      "look": "paper",
+      "kicker": "Take a side",
+      "title": "Accept or decline?",
+      "columns": [
+       {
+        "heading": "Accept it",
+        "text": "He is lonely, refusing hurts, and it is a small thing"
+       },
+       {
+        "heading": "Decline it",
+        "text": "A line is crossed, and others could be at risk"
+       }
+      ],
+      "chip": "3 minutes",
+      "timer_secs": 180
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "compare",
+      "look": "paper",
+      "kicker": "Take a side",
+      "title": "Pick a side",
+      "text": "Give a reason. You may move if persuaded.",
+      "columns": [
+       {
+        "heading": "Accept it",
+        "text": "Small, kind, hard to refuse"
+       },
+       {
+        "heading": "Decline it",
+        "text": "Policy, fairness, risk"
+       }
+      ]
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "compare",
+      "look": "paper",
+      "kicker": "Take a side",
+      "title": "Pick a side",
+      "text": "Give a reason. You may move if persuaded.",
+      "columns": [
+       {
+        "heading": "Accept it",
+        "text": "Small, kind, hard to refuse"
+       },
+       {
+        "heading": "Decline it",
+        "text": "Policy, fairness, risk"
+       }
+      ]
+     },
+     "teacher_says": "Read the case about Mr Hussain's gift. Learners stand or point to the side they choose, give a reason, and may move if someone persuades them. Finish by asking what a manager would say.",
+     "watch_for": "Technique: take a side. Listen for reasons that use risk, fairness and policy. Watch for learners who change sides and say why."
+    },
+    {
+     "activity": "stop_me",
+     "name": "Stop me",
+     "kind": "talk",
+     "host": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "paper",
+      "kicker": "Stop me",
+      "title": "Stop me when it goes wrong",
+      "text": "Call 'Stop!' when you see the mistake.",
+      "points": [
+       "Watch the tutor",
+       "Call Stop",
+       "Show the right way"
+      ],
+      "chip": "3 minutes",
+      "timer_secs": 180
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "paper",
+      "kicker": "Stop me",
+      "title": "Spot the mistake",
+      "text": "Call 'Stop!' with your partner, then say the right way.",
+      "points": [
+       "Round 1",
+       "Round 2",
+       "Round 3"
+      ]
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "paper",
+      "kicker": "Stop me",
+      "title": "Spot the mistake",
+      "text": "Call 'Stop!' with your partner, then say the right way.",
+      "points": [
+       "Round 1",
+       "Round 2",
+       "Round 3"
+      ]
+     },
+     "teacher_says": "Play Mr Hussain's offer three times. Round one: say 'Oh go on, it would be rude to say no.' Round two: put the gift in your pocket and say 'Nobody will know.' Round three: keep a small gift and say 'It is only biscuits, no need to mention it.' Learners call stop and one shows the right way.",
+     "watch_for": "Technique: stop me. Each round is one mistake from the class list. Look for the right words: thank, explain policy, tell manager, record."
+    }
+   ]
+  },
+  {
+   "step": "D1",
+   "activity": "take_away_card",
+   "name": "Make your card",
+   "lead_phase": "Demonstrate",
+   "kind": "paper",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Your card",
+    "title": "Make your gift-response card",
+    "points": [
+     "Names who could be at risk",
+     "Gives words you could really say",
+     "Says to tell your manager",
+     "Says to write it down",
+     "Gives a reason, not just a rule"
+    ],
+    "chip": "7 minutes",
+    "timer_secs": 420
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Your card",
+    "title": "Fill the four boxes",
+    "text": "Stretch: what would you say if they insist?",
+    "points": [
+     "A gift I might be offered",
+     "Why it puts us at risk",
+     "Words I would say",
+     "What I do next"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Your card",
+    "title": "Fill the four boxes",
+    "text": "Stretch: what would you say if they insist?",
+    "points": [
+     "A gift I might be offered",
+     "Why it puts us at risk",
+     "Words I would say",
+     "What I do next"
+    ]
+   },
+   "teacher_says": "Give each learner a card with four sections. They fill it for a gift they might really be offered, using the five checks at the bottom. This is the card they keep. Fast finishers answer 'what if they insist'.",
+   "watch_for": "Technique: make then check against criteria. Listen for reasons, not rules. The checks are the criteria for the next step, so make sure everyone can read them.",
+   "alternatives": [
+    {
+     "activity": "write_rules",
+     "name": "Three rules",
+     "kind": "paper",
+     "host": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Three rules",
+      "title": "Write three rules for someone new",
+      "points": [
+       "Says how to spot a risky gift",
+       "Says what to say to the client",
+       "Says who to tell and what to write",
+       "Gives a reason for each rule"
+      ],
+      "chip": "7 minutes",
+      "timer_secs": 420
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Your rules",
+      "title": "Write on plain paper",
+      "text": "Stretch: add a fourth rule for when a client insists.",
+      "points": [
+       "Rule 1",
+       "Rule 2",
+       "Rule 3"
+      ]
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Your rules",
+      "title": "Write on plain paper",
+      "text": "Stretch: add a fourth rule for when a client insists.",
+      "points": [
+       "Rule 1",
+       "Rule 2",
+       "Rule 3"
+      ]
+     },
+     "teacher_says": "Each learner writes three rules for a new care worker on plain paper. They use the four criteria on screen. Fast finishers add a rule for when a client insists.",
+     "watch_for": "Technique: write for someone else. Look for rules with reasons, not only 'never accept'. Catches 'nobody finds out'."
+    },
+    {
+     "activity": "briefing",
+     "name": "30-second briefing",
+     "kind": "talk",
+     "host": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Briefing",
+      "title": "Give a 30-second briefing",
+      "points": [
+       "Name the risk",
+       "Say what you would say",
+       "Say who you tell",
+       "Give your reason"
+      ]
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Briefing",
+      "title": "Brief your partner",
+      "text": "Stretch: add what to do if the client insists.",
+      "points": [
+       "Tell them in 30 seconds",
+       "Then swap"
+      ]
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "paper",
+      "kicker": "Briefing",
+      "title": "Brief your partner",
+      "text": "Stretch: add what to do if the client insists.",
+      "points": [
+       "Tell them in 30 seconds",
+       "Then swap"
+      ]
+     },
+     "teacher_says": "Each learner gives a 30-second briefing to their partner on how to handle a gift, and then they swap. Use the four criteria on screen. Fast finishers add the 'client insists' case.",
+     "watch_for": "Technique: short briefing against criteria. Listen for the reason as well as the action. Catches 'a small gift is always fine'."
+    }
+   ]
+  },
+  {
+   "step": "D2",
+   "activity": "peer_tick",
+   "name": "Check it",
+   "lead_phase": "Demonstrate",
+   "kind": "talk",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Check it",
+    "title": "Tick your partner's card",
+    "points": [
+     "Names who could be at risk",
+     "Gives words you could really say",
+     "Says to tell your manager",
+     "Says to write it down",
+     "Gives a reason, not just a rule"
+    ],
+    "chip": "3 minutes",
+    "timer_secs": 180
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Check it",
+    "title": "Swap and tick",
+    "text": "Tick each one. Write one thing to improve, kindly.",
+    "points": [
+     "Names who could be at risk",
+     "Gives words you could really say",
+     "Says to tell your manager",
+     "Says to write it down",
+     "Gives a reason, not just a rule"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Check it",
+    "title": "Swap and tick",
+    "text": "Tick each one. Write one thing to improve, kindly.",
+    "points": [
+     "Names who could be at risk",
+     "Gives words you could really say",
+     "Says to tell your manager",
+     "Says to write it down",
+     "Gives a reason, not just a rule"
+    ]
+   },
+   "teacher_says": "Pairs swap cards and tick each of the five checks on their partner's card. They then write one thing their partner could improve. Collect a few improvements from the room.",
+   "watch_for": "Technique: peer assessment against the same criteria as D1. Look for ticks that are honest. Note common gaps, such as no reason given."
+  },
+  {
+   "step": "D3",
+   "name": "Opening question again",
+   "lead_phase": "Demonstrate",
+   "kind": "check",
+   "host": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "multiple_choice",
+      "text": "A client offers you a gift. What is your first move?",
+      "options": [
+       "Accept it, refusing would be rude",
+       "Accept it if it is cheap",
+       "Accept it if nobody finds out",
+       "Thank them kindly, check the policy, tell my manager"
+      ],
+      "correct": 3
+     }
+    ]
+   },
+   "screen1": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "multiple_choice",
+      "text": "A client offers you a gift. What is your first move?",
+      "options": [
+       "Accept it, refusing would be rude",
+       "Accept it if it is cheap",
+       "Accept it if nobody finds out",
+       "Thank them kindly, check the policy, tell my manager"
+      ],
+      "correct": 3
+     }
+    ]
+   },
+   "screen2": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "multiple_choice",
+      "text": "A client offers you a gift. What is your first move?",
+      "options": [
+       "Accept it, refusing would be rude",
+       "Accept it if it is cheap",
+       "Accept it if nobody finds out",
+       "Thank them kindly, check the policy, tell my manager"
+      ],
+      "correct": 3
+     }
+    ]
+   },
+   "teacher_says": "Ask the opening question again, with the answer now set. Learners answer, then see the right answer. Compare with the class vote at the start and ask what changed.",
+   "watch_for": "Technique: ask again, with the answer. The answer is the last option. Watch how many have moved from the three mistakes."
+  },
+  {
+   "step": "D4",
+   "name": "Aims revisited",
+   "lead_phase": "Demonstrate",
+   "kind": "talk",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Look back",
+    "title": "Which can you do now?",
+    "points": [
+     "I can identify risky gifts",
+     "I can explain why gifts cause risk",
+     "I can judge what to do, and why"
+    ]
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Look back",
+    "title": "Which can you do now?",
+    "text": "Tell your partner which you can do now, and one thing to practise.",
+    "points": [
+     "I can identify risky gifts",
+     "I can explain why gifts cause risk",
+     "I can judge what to do, and why"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "paper",
+    "kicker": "Look back",
+    "title": "Which can you do now?",
+    "text": "Tell your partner which you can do now, and one thing to practise.",
+    "points": [
+     "I can identify risky gifts",
+     "I can explain why gifts cause risk",
+     "I can judge what to do, and why"
+    ]
+   },
+   "teacher_says": "Read the three lines aloud. Pairs tell each other which they can do now and one thing to practise. Collect a few to feed forward.",
+   "watch_for": "Technique: aims revisited and feed forward. Note which aim few pairs claim, as that is next lesson's focus."
+  }
+ ]
+}

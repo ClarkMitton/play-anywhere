@@ -27,6 +27,7 @@ const SWAPPED = [
   "screen2",
   "teacher_says",
   "watch_for",
+  "bring",
 ] as const;
 
 /** A step's choices in order: what is in the slot, then its alternatives. */
@@ -55,6 +56,20 @@ export function withPicks(raw: unknown, picks: Picks): Raw {
     return next;
   });
   return d;
+}
+
+/**
+ * The screens of the activities in the session now (not the swaps), as the
+ * very objects inside `data`, so finding their photos fills them in place.
+ */
+export function chosenScreens(data: unknown, picks: Picks): Record<string, unknown>[] {
+  const d = (data ?? {}) as Raw;
+  return (d.slots ?? []).flatMap((slot) => {
+    const choice = choicesOf(slot)[picks[String(slot.step)] ?? 0] ?? choicesOf(slot)[0];
+    return (["host", "screen1", "screen2"] as const)
+      .map((k) => choice?.[k])
+      .filter((c): c is Record<string, unknown> => !!c && typeof c === "object");
+  });
 }
 
 /** The printed resources for the activities in the session now (not the ones swapped out). */

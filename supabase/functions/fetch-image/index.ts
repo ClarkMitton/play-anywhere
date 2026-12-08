@@ -194,6 +194,12 @@ type Candidate = {
 
 // The biggest file we will keep. Lesson pictures are shown at most 1920 px wide.
 const MAX_BYTES = 8 * 1024 * 1024;
+// A stock photo is kept only at a sensible size (Clark, 8 Dec 2026: compress
+// pictures). Pexels serves about 1880 px and Pixabay 1280 px, both compressed,
+// well under this; Openverse serves the original, so a huge one is refused and
+// the page tries the next photo. Openverse results wider than this are not offered.
+const STOCK_MAX_BYTES = 1.5 * 1024 * 1024;
+const OPENVERSE_MAX_WIDTH = 3200;
 
 async function pexelsSearch(query: string, orientation: Orientation): Promise<Candidate[]> {
   const key = Deno.env.get("PEXELS_API_KEY");
@@ -281,10 +287,12 @@ async function openverseSearch(query: string, orientation: Orientation): Promise
   if (res.status === 429) return []; // Over today's allowance: the other libraries still answer.
   if (!res.ok) throw new Error(`Openverse search failed (${res.status}).`);
   const data = await res.json();
-  return (data?.results ?? []).map((r: Record<string, any>) => ({
-    source: "openverse", id: String(r.id), thumb: r.thumbnail ?? r.url, alt: String(r.title ?? ""),
-    width: Number(r.width) || 0, height: Number(r.height) || 0, credit: openverseCredit(r),
-  }));
+  return (data?.results ?? [])
+    .filter((r: Record<string, any>) => !(Number(r.width) > OPENVERSE_MAX_WIDTH))
+    .map((r: Record<string, any>) => ({
+      source: "openverse", id: String(r.id), thumb: r.thumbnail ?? r.url, alt: String(r.title ?? ""),
+      width: Number(r.width) || 0, height: Number(r.height) || 0, credit: openverseCredit(r),
+    }));
 }
 
 async function openverseFile(id: string): Promise<{ url: string; credit?: string }> {
@@ -371,6 +379,7 @@ serve(async (req) => {
         : null;
       if (!found?.url) return badRequest("Unknown photo library.");
       const { bytes, contentType } = await download(found.url);
+      if (bytes.byteLength > STOCK_MAX_BYTES) return json({ ok: false, error: "That photo is too big to use. Pick another." }, 422);
       const url = await store(bytes, contentType);
       return json({ ok: true, url, source: src, ...(found.credit ? { credit: found.credit } : {}) });
     }

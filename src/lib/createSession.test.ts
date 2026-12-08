@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { choicesOf, levelText, printablesFor, withPicks } from "./createSession";
+import { choicesOf, chosenScreens, levelText, printablesFor, withPicks } from "./createSession";
 
 const slot = (step: string, activity: string, alts: string[]) => ({
   step,
@@ -72,4 +72,20 @@ test("ESOL is added only at Pre-Entry and Entry", () => {
   assert.equal(levelText("Pre-Entry", true), "ESOL Pre-Entry");
   assert.equal(levelText("Level 1", true), "Level 1");
   assert.equal(levelText("Entry 1", false), "Entry 1");
+});
+
+test("the screens to find photos for are the chosen activities' own, so filling them fills the session", () => {
+  const data = JSON.parse(JSON.stringify(raw));
+  data.slots[1].host.image_search = "nine cards on a table";
+  data.slots[1].alternatives[0].host.image_search = "a case file";
+  const first = chosenScreens(data, {});
+  assert.equal(first.filter((c) => c.image_search).length, 1);
+  first.find((c) => c.image_search)!.image_url = "https://example.test/a.jpg";
+  assert.equal(data.slots[1].host.image_url, "https://example.test/a.jpg");
+  // After a swap, the swapped-in activity's photo is the one wanted.
+  const swapped = chosenScreens(data, { A1: 1 });
+  assert.deepEqual(
+    swapped.filter((c) => c.image_search).map((c) => c.image_search),
+    ["a case file"],
+  );
 });

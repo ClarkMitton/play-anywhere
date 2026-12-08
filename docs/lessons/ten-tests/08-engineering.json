@@ -1,0 +1,507 @@
+{
+  "lesson": {
+    "title": "Reading a micrometer accurately",
+    "description": "Learners follow one scrapped shaft in an engineering workshop, learn to read a metric micrometer, then make and check a reading card of their own.",
+    "level": "Level 2"
+  },
+  "aims": [
+    "Identify the parts of a micrometer and the scales on the barrel and thimble",
+    "Explain how to combine the sleeve and thimble readings to give one measurement",
+    "Judge whether a reading is trustworthy and correct errors such as a missed half millimetre"
+  ],
+  "teaching_notes": {
+    "rationale": "A micrometer is a hands-on method, so learners try it before being shown, then practise readings that climb in difficulty. One case runs through the session: Amara scrapped a good shaft because she missed the half millimetre line. Learners finish by making and checking a reading card of their own.",
+    "verify_before_teaching": [
+      "The college micrometers are metric, with whole and half millimetre marks on the sleeve and 50 thimble steps of 0.01 mm. Check your own model, because digital or finer types read differently.",
+      "The drawing sizes and limits in the case (7.75 to 7.80 mm) are made up. Swap in the real limits from the workshop drawings if you have them.",
+      "Check the stock photos show a metric micrometer and a safe workshop before using them.",
+      "Check the college rules for caring for and storing micrometers, and how often they are calibrated."
+    ],
+    "safety_note": null
+  },
+  "printables": [
+    {
+      "step": "A1",
+      "activity": "challenge_ladder",
+      "piece": "challenge ladder",
+      "title": "Micrometer ladder",
+      "per": "pair",
+      "items": [
+        "Bronze: 🔩 Sleeve 5 mm, no half line, thimble 20. Reading?",
+        "Bronze: 🔩 Sleeve 8 mm, no half line, thimble 03. Reading?",
+        "Bronze: 🔩 Sleeve 12 mm, no half line, thimble 45. Reading?",
+        "Silver: 🔧 Sleeve 6 mm, half line showing, thimble 10. Reading?",
+        "Silver: 🔧 Sleeve 9 mm, half line showing, thimble 35. Reading?",
+        "Silver: 🔧 Sleeve 14 mm, half line showing, thimble 02. Reading?",
+        "Gold: 😬 Sam writes 11.18 but the half line shows. Fix it.",
+        "Gold: 📐 Sleeve 7 mm, half line, thimble 28. Limits 7.75 to 7.80. In or out?",
+        "Gold: 🤔 Priya writes 43 for sleeve 3 mm, no half line, thimble 40. Fix it.",
+        "Boss: 💪 Tomasz forced the thimble tight. Why might his reading be wrong?",
+        "Boss: 📝 Write a three-step check so nobody misses the half line."
+      ]
+    },
+    {
+      "step": "A1",
+      "activity": "sequence_strips",
+      "piece": "strips with a trap",
+      "title": "Reading in order",
+      "per": "pair",
+      "items": [
+        "✅ Write the total in millimetres",
+        "💪 Tighten the thimble hard (bin)",
+        "👀 Read whole millimetres on the sleeve",
+        "🔄 Add the thimble number in hundredths",
+        "🔢 Read the thimble number as whole mm (bin)",
+        "🔩 Close on the shaft with the ratchet",
+        "➕ Add 0.5 if the half line shows"
+      ]
+    },
+    {
+      "step": "A2",
+      "activity": "card_match_race",
+      "piece": "cards (12)",
+      "title": "Match the reading",
+      "per": "pair",
+      "items": [
+        "✅ 10.57 mm",
+        "🔩 Sleeve 4 mm, no half line, thimble 25",
+        "🔩 Sleeve 2 mm, half line, thimble 49",
+        "✅ 4.75 mm",
+        "🔩 Sleeve 10 mm, no half line, thimble 07",
+        "✅ 13.30 mm",
+        "🔩 Sleeve 4 mm, half line, thimble 25",
+        "✅ 2.99 mm",
+        "🔩 Sleeve 13 mm, no half line, thimble 30",
+        "✅ 4.25 mm",
+        "🔩 Sleeve 10 mm, half line, thimble 07",
+        "✅ 10.07 mm"
+      ]
+    },
+    {
+      "step": "A2",
+      "activity": "practice_sheet",
+      "piece": "worksheet",
+      "title": "Micrometer practice that climbs",
+      "per": "learner",
+      "items": [
+        "Example: 🔩 Sleeve 7 mm, half line, thimble 28 gives 7 + 0.5 + 0.28 = 7.78 mm",
+        "Bronze: 📏 Sleeve 3 mm, no half line, thimble 12. Reading?",
+        "Bronze: 📏 Sleeve 6 mm, no half line, thimble 40. Reading?",
+        "Bronze: 📏 Sleeve 1 mm, no half line, thimble 09. Reading?",
+        "Silver: 🔧 Sleeve 5 mm, half line, thimble 20. Reading?",
+        "Silver: 🔧 Sleeve 12 mm, half line, thimble 33. Reading?",
+        "Silver: 🔧 Sleeve 8 mm, half line, thimble 07. Reading?",
+        "Gold: 😬 Dev writes 4.18 but the half line shows. Fix it.",
+        "Gold: 🔩 Which part do you turn so you do not squash the shaft?",
+        "Boss: 📝 Write a rule that stops anyone missing the half line."
+      ]
+    },
+    {
+      "step": "A4",
+      "activity": "sort_piles",
+      "piece": "small cards with headings (18)",
+      "title": "What went right or wrong?",
+      "per": "pair",
+      "items": [
+        "# CORRECT READING",
+        "# FORGOT THE HALF LINE",
+        "# THIMBLE READ WRONG",
+        "# FORCED THE THIMBLE",
+        "✅ Sleeve 6, half line, thimble 12: reads 6.62 mm",
+        "✅ Sleeve 3, no half line, thimble 40: reads 3.40 mm",
+        "✅ Closed with the ratchet, it clicked, reads 8.15 mm",
+        "😬 Sleeve 5, half line, thimble 20: reads 5.20 mm",
+        "😬 Sleeve 9, half line, thimble 31: reads 9.31 mm",
+        "😬 Amara: sleeve 7, half line, thimble 28: reads 7.28 mm",
+        "🔢 Sleeve 4, no half line, thimble 30: reads 34 mm",
+        "🔢 Sleeve 2, no half line, thimble 15: reads 17 mm",
+        "🔢 Sleeve 8, no half line, thimble 05: reads 8.5 mm",
+        "💪 Kwame twisted the thimble until it would not turn",
+        "💪 Mei squeezed the shaft hard before she read it",
+        "🤔 Callum skipped the ratchet and the reading came out too small"
+      ]
+    },
+    {
+      "step": "D1",
+      "activity": "take_away_card",
+      "piece": "take-away card",
+      "title": "My reading card",
+      "per": "learner",
+      "items": [
+        "1. 🔩 My shaft is called ... and I closed it with the ...",
+        "2. 👀 Sleeve whole mm ... half line yes or no ... thimble ...",
+        "3. ➕ My total reading is ... mm",
+        "4. ⚙️ In or out of the drawing limits, because ...",
+        "☐ Closed on the shaft with the ratchet",
+        "☐ Read whole mm on the sleeve and checked the half line",
+        "☐ Added the thimble number in hundredths",
+        "☐ Wrote the total in mm",
+        "☐ Said in or out, and why"
+      ]
+    },
+    {
+      "step": "D1",
+      "activity": "exam_questions",
+      "piece": "worksheet",
+      "title": "Micrometer exam-style questions",
+      "per": "learner",
+      "items": [
+        "📏 Name the part you turn until it clicks. (1 mark)",
+        "📏 Sleeve 6 mm, no half line, thimble 18. Give the reading. (1 mark)",
+        "🔩 Sleeve 11 mm, half line, thimble 04. Give the reading. (2 marks)",
+        "😬 Mei writes 9.31 mm for sleeve 9 mm, half line, thimble 31. What did she miss? (2 marks)",
+        "🔧 Explain why you close the micrometer with the ratchet. (2 marks)",
+        "⚙️ Limits are 7.75 to 7.80 mm. Reading is 7.78 mm. In or out? Explain. (3 marks)",
+        "🧐 Explain how a missed half line could scrap a good shaft. (4 marks)"
+      ]
+    }
+  ],
+  "slots": [
+    {
+      "step": "L1",
+      "activity": "mystery_object",
+      "name": "What is it?",
+      "lead_phase": "Launch",
+      "kind": "talk",
+      "host": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Starter", "title": "What is it? What is it for?", "text": "Look closely. What do you notice?", "chip": "2 minutes", "image_search": "micrometer close up steel shaft workshop"},
+      "screen1": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Starter", "title": "What is it? What is it for?", "text": "Agree one guess with your partner.", "chip": "2 minutes", "image_search": "micrometer close up steel shaft workshop"},
+      "screen2": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Starter", "title": "What is it? What is it for?", "text": "Agree one guess with your partner.", "chip": "2 minutes", "image_search": "micrometer close up steel shaft workshop"},
+      "teacher_says": "Look at this close-up with your partner. What is it, and what is it used for? Take two guesses, then I will tell you. It is a micrometer, and it measures to a hundredth of a millimetre.",
+      "watch_for": "Learners may say vernier, clamp or tap. Any guess with a reason is good. Technique: mystery object, guess then reveal.",
+      "bring": "a micrometer in a closed hand or cloth",
+      "alternatives": [
+        {
+          "activity": "demo_hook",
+          "name": "What am I doing?",
+          "kind": "talk",
+          "host": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Starter", "title": "What am I doing, and why?", "text": "Watch, then guess with your partner.", "chip": "2 minutes"},
+          "screen1": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Starter", "title": "What am I doing, and why?", "text": "Tell your partner what you saw.", "chip": "2 minutes"},
+          "screen2": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Starter", "title": "What am I doing, and why?", "text": "Tell your partner what you saw.", "chip": "2 minutes"},
+          "teacher_says": "Watch what I do and say nothing. Then tell your partner what I did and why it matters. Show: close the micrometer on a shaft by twisting the thimble tight, read it, then close it with the ratchet and read it again.",
+          "watch_for": "Learners notice the two readings differ. A good answer says pressure changes the reading. Technique: demonstrate, then predict."
+        },
+        {
+          "activity": "odd_one_out",
+          "name": "Odd one out",
+          "kind": "talk",
+          "host": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Starter", "title": "Which is the odd one out, and why?", "points": ["Steel rule", "Micrometer", "Tape measure", "Hammer"]},
+          "screen1": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Starter", "title": "Odd one out", "text": "Pick one and give a reason.", "points": ["Steel rule", "Micrometer", "Tape measure", "Hammer"]},
+          "screen2": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Starter", "title": "Odd one out", "text": "Pick one and give a reason.", "points": ["Steel rule", "Micrometer", "Tape measure", "Hammer"]},
+          "teacher_says": "Which is the odd one out? Talk to your partner and give a reason. Any answer is fine if the reason is good. Then name the micrometer as the tool for today.",
+          "watch_for": "Hammer is not a measuring tool, but micrometer is the most precise. Accept any reason. Technique: odd one out."
+        }
+      ]
+    },
+    {
+      "step": "L2",
+      "name": "Learning aims",
+      "lead_phase": "Launch",
+      "kind": "slide",
+      "host": {"type": "designed_slide", "layout": "split", "look": "clean", "kicker": "Today", "title": "By the end you can", "points": ["Identify the parts of a micrometer and the scales on the barrel and thimble", "Explain how to combine the sleeve and thimble readings to give one measurement", "Judge whether a reading is trustworthy and correct errors such as a missed half millimetre"], "image_search": "engineer measuring turned steel shaft with micrometer, UK workshop, diverse"},
+      "screen1": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Today", "title": "Which aim are you least sure about?", "text": "Tell your partner which one, and why.", "points": ["Identify the parts of a micrometer and the scales on the barrel and thimble", "Explain how to combine the sleeve and thimble readings to give one measurement", "Judge whether a reading is trustworthy and correct errors such as a missed half millimetre"]},
+      "screen2": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Today", "title": "Which aim are you least sure about?", "text": "Tell your partner which one, and why.", "points": ["Identify the parts of a micrometer and the scales on the barrel and thimble", "Explain how to combine the sleeve and thimble readings to give one measurement", "Judge whether a reading is trustworthy and correct errors such as a missed half millimetre"]},
+      "teacher_says": "These are today's three aims. Read them, then tell your partner which one you are least sure about and why. We will come back to them at the end.",
+      "watch_for": "Learners often pick the aim about judging errors. Note which table picks which. Technique: think, pair, share."
+    },
+    {
+      "step": "L3",
+      "name": "Opening question",
+      "lead_phase": "Launch",
+      "kind": "activity",
+      "host": {"type": "voting", "question": "Sleeve shows 7 mm and the half line. Thimble shows 28. What is the reading?", "options": ["7.28 mm", "7.78 mm", "35.5 mm"]},
+      "screen1": {"type": "voting", "question": "Sleeve shows 7 mm and the half line. Thimble shows 28. What is the reading?", "options": ["7.28 mm", "7.78 mm", "35.5 mm"]},
+      "screen2": {"type": "voting", "question": "Sleeve shows 7 mm and the half line. Thimble shows 28. What is the reading?", "options": ["7.28 mm", "7.78 mm", "35.5 mm"]},
+      "teacher_says": "Here is our case. Amara turned a shaft, read 7.28 mm, and scrapped it because the drawing allows 7.75 to 7.80 mm. Her reading was wrong. Vote now on what you think the right reading is. I will not tell you yet.",
+      "watch_for": "7.28 is the missed half line. 35.5 reads the thimble as whole millimetres. Do not reveal the answer. Technique: predict before reveal."
+    },
+    {
+      "step": "E1",
+      "activity": "have_a_go",
+      "name": "Have a go",
+      "lead_phase": "Establish",
+      "kind": "paper",
+      "host": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Have a go", "title": "Measure the shaft. What size is it?", "text": "No help yet: what would you try?", "chip": "5 minutes", "timer_secs": 300},
+      "screen1": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Have a go", "title": "Measure the shaft. What size is it?", "text": "Try it in pairs. Write down what you read.", "chip": "5 minutes"},
+      "screen2": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Have a go", "title": "Measure the shaft. What size is it?", "text": "Try it in pairs. Write down what you read.", "chip": "5 minutes"},
+      "teacher_says": "Each pair has a micrometer and a shaft. Without any help from me, measure the shaft and write down the size and how you got it. You have five minutes. Do not worry about getting it wrong.",
+      "watch_for": "Watch who forces the thimble and who ignores the half line. Do not correct yet. Technique: do it before being told.",
+      "bring": "a micrometer and a turned shaft for each pair, plain paper"
+    },
+    {
+      "step": "E2",
+      "name": "Talk about it",
+      "lead_phase": "Establish",
+      "kind": "talk",
+      "host": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Talk about it", "title": "Measure the shaft. What size is it?", "text": "What would you try? Compare with another pair.", "chip": "4 minutes", "timer_secs": 240},
+      "screen1": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Talk about it", "title": "Measure the shaft. What size is it?", "text": "Tell your partner how you got your reading, step by step.", "chip": "4 minutes"},
+      "screen2": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Talk about it", "title": "Measure the shaft. What size is it?", "text": "Tell your partner how you got your reading, step by step.", "chip": "4 minutes"},
+      "teacher_says": "Compare your reading with the pair next to you. Did you get the same size? Say how you got it, step by step. After four minutes I will ask two pairs to share.",
+      "watch_for": "Different readings for the same shaft show why we need a method. Listen for forgotten half lines and hard squeezing. Technique: think, pair, share."
+    },
+    {
+      "step": "E3",
+      "name": "The key ideas",
+      "lead_phase": "Establish",
+      "kind": "slide",
+      "host": {"type": "designed_slide", "layout": "split", "look": "clean", "kicker": "The key ideas", "title": "Reading a micrometer", "points": ["Sleeve: whole mm, then half mm marks", "Thimble: 50 steps of 0.01 mm", "Close with the ratchet until it clicks", "Add sleeve reading and thimble reading"], "image_search": "micrometer thimble and sleeve close up"},
+      "screen1": {"type": "designed_slide", "layout": "split", "look": "clean", "kicker": "The key ideas", "title": "Reading a micrometer", "text": "Tell your partner which point was new to you.", "points": ["Sleeve: whole mm, then half mm marks", "Thimble: 50 steps of 0.01 mm", "Close with the ratchet until it clicks", "Add sleeve reading and thimble reading"]},
+      "screen2": {"type": "designed_slide", "layout": "split", "look": "clean", "kicker": "The key ideas", "title": "Reading a micrometer", "text": "Tell your partner which point was new to you.", "points": ["Sleeve: whole mm, then half mm marks", "Thimble: 50 steps of 0.01 mm", "Close with the ratchet until it clicks", "Add sleeve reading and thimble reading"]},
+      "teacher_says": "Hold up the real micrometer and point to the sleeve, thimble, ratchet, anvil and spindle as you name them. One full turn of the thimble moves the spindle half a millimetre, so the half line matters. Show 7.78 mm: 7 on the sleeve, plus 0.5 for the half line, plus 0.28 from the thimble. The drawing gives limits, and a good reading sits between them.",
+      "watch_for": "Ask learners to point to each part on their own micrometer. Listen for confusing the thimble number with whole millimetres. Technique: show it before you explain it.",
+      "bring": "a micrometer to show, and one per pair"
+    },
+    {
+      "step": "E4",
+      "name": "Quick check",
+      "lead_phase": "Establish",
+      "kind": "check",
+      "host": {"type": "question_round", "questions": [
+        {"type": "multiple_choice", "text": "Sleeve 6 mm, no half line, thimble 14. Reading?", "options": ["6.14 mm", "6.64 mm", "20 mm"], "correct": 0},
+        {"type": "true_or_false", "text": "Tighten the thimble hard for a better reading.", "correct_tf": false},
+        {"type": "multiple_choice", "text": "Sleeve 7 mm, half line, thimble 28. Reading?", "options": ["7.28 mm", "7.78 mm", "35.5 mm"], "correct": 1},
+        {"type": "multiple_choice", "text": "Sleeve 12 mm, half line, thimble 05. Reading?", "options": ["12.05 mm", "12.55 mm", "12.5 mm"], "correct": 1},
+        {"type": "true_or_false", "text": "A thimble number of 35 means 35 mm.", "correct_tf": false}
+      ]},
+      "screen1": {"type": "question_round", "questions": [
+        {"type": "multiple_choice", "text": "Sleeve 6 mm, no half line, thimble 14. Reading?", "options": ["6.14 mm", "6.64 mm", "20 mm"], "correct": 0},
+        {"type": "true_or_false", "text": "Tighten the thimble hard for a better reading.", "correct_tf": false},
+        {"type": "multiple_choice", "text": "Sleeve 7 mm, half line, thimble 28. Reading?", "options": ["7.28 mm", "7.78 mm", "35.5 mm"], "correct": 1},
+        {"type": "multiple_choice", "text": "Sleeve 12 mm, half line, thimble 05. Reading?", "options": ["12.05 mm", "12.55 mm", "12.5 mm"], "correct": 1},
+        {"type": "true_or_false", "text": "A thimble number of 35 means 35 mm.", "correct_tf": false}
+      ]},
+      "screen2": {"type": "question_round", "questions": [
+        {"type": "multiple_choice", "text": "Sleeve 6 mm, no half line, thimble 14. Reading?", "options": ["6.14 mm", "6.64 mm", "20 mm"], "correct": 0},
+        {"type": "true_or_false", "text": "Tighten the thimble hard for a better reading.", "correct_tf": false},
+        {"type": "multiple_choice", "text": "Sleeve 7 mm, half line, thimble 28. Reading?", "options": ["7.28 mm", "7.78 mm", "35.5 mm"], "correct": 1},
+        {"type": "multiple_choice", "text": "Sleeve 12 mm, half line, thimble 05. Reading?", "options": ["12.05 mm", "12.55 mm", "12.5 mm"], "correct": 1},
+        {"type": "true_or_false", "text": "A thimble number of 35 means 35 mm.", "correct_tf": false}
+      ]},
+      "teacher_says": "Five quick questions on what we just learned. Answer on your own screen. When it is done, tell your partner one you got wrong and why.",
+      "watch_for": "Wrong options are the real mistakes: forgetting the half line, reading the thimble as whole mm, squeezing hard. Note which question the most learners miss. Technique: retrieval check."
+    },
+    {
+      "step": "BREAK",
+      "name": "Break",
+      "lead_phase": "Establish",
+      "kind": "slide",
+      "host": {"type": "designed_slide", "layout": "statement", "look": "clean", "title": "Break", "text": "Back in 5 minutes", "chip": "5 minutes"},
+      "screen1": {"type": "designed_slide", "layout": "statement", "look": "clean", "title": "Break", "text": "Back in 5 minutes", "chip": "5 minutes"},
+      "screen2": {"type": "designed_slide", "layout": "statement", "look": "clean", "title": "Break", "text": "Back in 5 minutes", "chip": "5 minutes"},
+      "teacher_says": "Take five minutes. Leave your micrometers closed on the bench, not on the edge. Be back on time.",
+      "watch_for": "Use the break to see which tables struggled at the quick check."
+    },
+    {
+      "step": "A1",
+      "activity": "challenge_ladder",
+      "name": "Challenge ladder",
+      "lead_phase": "Apply",
+      "kind": "paper",
+      "host": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Challenge ladder", "title": "Climb the ladder with your partner", "points": ["Bronze: three readings", "Silver: three with the half line", "Gold: three with a trap", "Boss: two, if you finish"], "chip": "11 minutes", "timer_secs": 660},
+      "screen1": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Challenge ladder", "title": "Climb the ladder", "text": "Read alone, then check with your partner before you climb.", "points": ["Bronze: three readings", "Silver: three with the half line", "Gold: three with a trap", "Boss: two, if you finish"]},
+      "screen2": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Challenge ladder", "title": "Climb the ladder", "text": "Read alone, then check with your partner before you climb.", "points": ["Bronze: three readings", "Silver: three with the half line", "Gold: three with a trap", "Boss: two, if you finish"]},
+      "teacher_says": "Each pair has a ladder. Answer each rung alone, then compare with your partner and fix any difference before you climb. You have eleven minutes, and boss cards are for pairs who finish.",
+      "watch_for": "Silver catches the missed half line, gold catches wrong thimble reading and forced readings. Ask fast pairs why the boss answer matters. Technique: challenge that climbs, peer check."
+    ,
+      "alternatives": [
+        {
+          "activity": "sequence_strips",
+          "name": "Reading in order",
+          "kind": "paper",
+          "host": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Put it in order", "title": "Order the strips and bin 2", "points": ["Put the strips in order", "Bin the 2 wrong strips", "Check with the next pair"], "chip": "11 minutes", "timer_secs": 660},
+          "screen1": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Put it in order", "title": "Order the strips", "text": "Argue why each wrong strip goes in the bin.", "points": ["Put the strips in order", "Bin the 2 wrong strips", "Check with the next pair"]},
+          "screen2": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Put it in order", "title": "Order the strips", "text": "Argue why each wrong strip goes in the bin.", "points": ["Put the strips in order", "Bin the 2 wrong strips", "Check with the next pair"]},
+          "teacher_says": "Your pair has seven strips for reading a micrometer. Put five in the right order and bin the two that are wrong. Then check with the next pair and give a reason for each bin.",
+          "watch_for": "Decoys are the squeezed thimble and the thimble read as whole mm. Listen for reasons, not just order. Technique: sequencing with decoys."
+        },
+        {
+          "activity": "draw_what_you_hear",
+          "name": "Draw what you hear",
+          "kind": "activity",
+          "host": {"type": "whiteboard", "title": "Draw the sleeve and thimble for 9.62 mm"},
+          "screen1": {"type": "whiteboard", "title": "Draw the sleeve and thimble for 9.62 mm"},
+          "screen2": {"type": "whiteboard", "title": "Draw the sleeve and thimble for 9.62 mm"},
+          "teacher_says": "Pairs first write words-only instructions for a reading of 9.62 mm, with no picture. Swap with another pair, who draw the sleeve and thimble from those words and send the drawing. Then we compare with the real reading.",
+          "watch_for": "9.62 is sleeve 9, half line showing, thimble 12. Check drawings show the half line. Technique: harder way round, writing then drawing."
+        }
+      ]
+    },
+    {
+      "step": "A2",
+      "activity": "card_match_race",
+      "name": "Card match race",
+      "lead_phase": "Apply",
+      "kind": "paper",
+      "host": {"type": "designed_slide", "layout": "statement", "look": "clean", "title": "Match the six pairs", "text": "First pair to match all six correctly wins", "chip": "6 minutes", "timer_secs": 390},
+      "screen1": {"type": "designed_slide", "layout": "statement", "look": "clean", "title": "Match each reading to its answer", "text": "Argue it out. Watch the half line.", "chip": "6 minutes"},
+      "screen2": {"type": "designed_slide", "layout": "statement", "look": "clean", "title": "Match each reading to its answer", "text": "Argue it out. Watch the half line.", "chip": "6 minutes"},
+      "teacher_says": "Your pair has twelve cards: six readings and six answers. Match them. The first pair to match all six correctly puts their hands up. You have about six minutes.",
+      "watch_for": "Pairs of cards differ only by the half line, so the trap catches anyone who skips it. Ask the winners to explain one match. Technique: race with a trap.",
+      "alternatives": [
+        {
+          "activity": "practice_sheet",
+          "name": "Practice that climbs",
+          "kind": "paper",
+          "host": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Practice", "title": "Start at bronze and climb", "points": ["Bronze: plain readings", "Silver: half line readings", "Gold: fix the mistake", "Boss: write a rule"], "chip": "7 minutes", "timer_secs": 390},
+          "screen1": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Practice", "title": "Climb the sheet", "text": "Check with your partner, then climb.", "points": ["Bronze: plain readings", "Silver: half line readings", "Gold: fix the mistake", "Boss: write a rule"]},
+          "screen2": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Practice", "title": "Climb the sheet", "text": "Check with your partner, then climb.", "points": ["Bronze: plain readings", "Silver: half line readings", "Gold: fix the mistake", "Boss: write a rule"]},
+          "teacher_says": "Read the worked example at the top, then start at bronze. Check with your partner after each level before you climb. Boss is for anyone who finishes.",
+          "watch_for": "Gold asks learners to fix a real mistake. Look for answers that name the missing 0.5 mm. Technique: practice that climbs."
+        },
+        {
+          "activity": "message_wall",
+          "name": "Message wall",
+          "kind": "activity",
+          "host": {"type": "padlet", "title": "Amara's next shaft", "question": "Sleeve 9 mm, half line, thimble 15. What is the reading, and how do you know?"},
+          "screen1": {"type": "padlet", "title": "Amara's next shaft", "question": "Sleeve 9 mm, half line, thimble 15. What is the reading, and how do you know?"},
+          "screen2": {"type": "padlet", "title": "Amara's next shaft", "question": "Sleeve 9 mm, half line, thimble 15. What is the reading, and how do you know?"},
+          "teacher_says": "Each pair posts the reading and the steps they used, in a sentence or two. Then I will read out the clearest one. The correct reading is 9.65 mm.",
+          "watch_for": "A good post names the half line and the thimble separately. Technique: best-answer wall."
+        }
+      ]
+    },
+    {
+      "step": "A3",
+      "activity": "spot_the_mistake",
+      "name": "Spot the mistake",
+      "lead_phase": "Apply",
+      "kind": "talk",
+      "host": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Spot the mistake", "title": "Amara's reading: which line is wrong?", "points": ["1. Close with the ratchet until it clicks", "2. Sleeve shows 7 mm and the half line", "3. Half line is small: leave it out", "4. Thimble 28 is 0.28: total 7.28 mm"], "chip": "5 minutes", "timer_secs": 330},
+      "screen1": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Spot the mistake", "title": "Which line is wrong?", "text": "Explain it and put it right with your partner.", "points": ["1. Close with the ratchet until it clicks", "2. Sleeve shows 7 mm and the half line", "3. Half line is small: leave it out", "4. Thimble 28 is 0.28: total 7.28 mm"]},
+      "screen2": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Spot the mistake", "title": "Which line is wrong?", "text": "Explain it and put it right with your partner.", "points": ["1. Close with the ratchet until it clicks", "2. Sleeve shows 7 mm and the half line", "3. Half line is small: leave it out", "4. Thimble 28 is 0.28: total 7.28 mm"]},
+      "teacher_says": "This is how Amara worked. One line is wrong. Find it with your partner, explain why it is wrong, and put it right. Then tell me why it mattered for her shaft.",
+      "watch_for": "Line 3 is the missed half line. The right answer is 7.78 mm, which sits inside the limits, so a good shaft was scrapped. Ask why it matters. Technique: find the error, best-answer question.",
+      "alternatives": [
+        {
+          "activity": "stop_me",
+          "name": "Stop me",
+          "kind": "talk",
+          "host": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Stop me", "title": "Stop me when it goes wrong", "text": "Shout Stop, then show the right way.", "chip": "5 minutes", "timer_secs": 330},
+          "screen1": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Stop me", "title": "Stop me when it goes wrong", "text": "Say Stop when you see a mistake. Then say the right way.", "chip": "5 minutes"},
+          "screen2": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Stop me", "title": "Stop me when it goes wrong", "text": "Say Stop when you see a mistake. Then say the right way.", "chip": "5 minutes"},
+          "teacher_says": "I will read a shaft with the micrometer, and I will get one thing wrong each time. Shout Stop when you see it, then one of you shows the right way. We will do three rounds.",
+          "watch_for": "Round 1: leave out the half line. Round 2: read the thimble as whole mm. Round 3: twist the thimble tight instead of using the ratchet. Technique: stop me when it goes wrong.",
+          "bring": "a micrometer and a turned shaft"
+        },
+        {
+          "activity": "best_answer",
+          "name": "Best answer",
+          "kind": "talk",
+          "host": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Hard case", "title": "Kwame reads 7.74. Limits are 7.75 to 7.80.", "text": "Scrap it, or measure again? Which is best, and why?", "chip": "5 minutes", "timer_secs": 330},
+          "screen1": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Hard case", "title": "Scrap it, or measure again?", "text": "Pick one and give a reason your partner cannot argue with.", "chip": "5 minutes"},
+          "screen2": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Hard case", "title": "Scrap it, or measure again?", "text": "Pick one and give a reason your partner cannot argue with.", "chip": "5 minutes"},
+          "teacher_says": "Kwame reads 7.74 mm, just outside the limits. Decide with your partner: scrap it, or measure again? Give a reason, then we will hear two.",
+          "watch_for": "Measuring again with the ratchet, in more than one spot, is the stronger answer before scrapping. Accept scrap if the reason is good. Technique: best-answer question."
+        }
+      ]
+    },
+    {
+      "step": "A4",
+      "activity": "sort_piles",
+      "name": "Sort into piles",
+      "lead_phase": "Apply",
+      "kind": "paper",
+      "host": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Sort it", "title": "Sort the cards into four piles", "points": ["Correct reading", "Forgot the half line", "Thimble read wrong", "Forced the thimble"], "chip": "10 minutes", "timer_secs": 660},
+      "screen1": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Sort it", "title": "Sort into four piles", "text": "Argue the tricky ones. Which pile, and why?", "points": ["Correct reading", "Forgot the half line", "Thimble read wrong", "Forced the thimble"]},
+      "screen2": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Sort it", "title": "Sort into four piles", "text": "Argue the tricky ones. Which pile, and why?", "points": ["Correct reading", "Forgot the half line", "Thimble read wrong", "Forced the thimble"]},
+      "teacher_says": "Your pair has four heading cards and twelve cards. Sort each card under the right heading, and be ready to say why. Two cards are tricky, so argue them out. Stop after ten minutes.",
+      "watch_for": "Amara's card goes under forgot the half line. The ratchet card is correct and Callum's card is the forced one. Ask why for the tricky cards. Technique: card sort with argument.",
+      "alternatives": [
+        {
+          "activity": "team_whiteboard",
+          "name": "Label the micrometer",
+          "kind": "activity",
+          "host": {"type": "whiteboard", "title": "Label the sleeve, thimble and ratchet", "image_search": "micrometer side view full tool"},
+          "screen1": {"type": "whiteboard", "title": "Label the sleeve, thimble and ratchet", "image_search": "micrometer side view full tool"},
+          "screen2": {"type": "whiteboard", "title": "Label the sleeve, thimble and ratchet", "image_search": "micrometer side view full tool"},
+          "teacher_says": "Each pair labels the sleeve, thimble and ratchet on the picture, then adds where the half line sits. Send your drawing. We will compare them on the big screen.",
+          "watch_for": "Watch for sleeve and thimble swapped. Compare the labels across teams. Technique: label and compare."
+        },
+        {
+          "activity": "speed_explain",
+          "name": "Speed explain",
+          "kind": "talk",
+          "host": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Speed explain", "title": "Explain it in 30 seconds. Swap.", "text": "Round 1: how to read the sleeve. Round 2: why use the ratchet.", "chip": "2 rounds", "timer_secs": 600},
+          "screen1": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Speed explain", "title": "Explain it in 30 seconds. Swap.", "text": "Use the real words: sleeve, half line, thimble, ratchet.", "chip": "2 rounds"},
+          "screen2": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Speed explain", "title": "Explain it in 30 seconds. Swap.", "text": "Use the real words: sleeve, half line, thimble, ratchet.", "chip": "2 rounds"},
+          "teacher_says": "Turn to your partner. Round 1: explain how to read the sleeve in thirty seconds, then swap. Round 2: explain why we use the ratchet, then swap.",
+          "watch_for": "Listen for the correct part names and for saying why, not only what. Technique: explain to a partner."
+        }
+      ]
+    },
+    {
+      "step": "D1",
+      "activity": "take_away_card",
+      "name": "Make your reading card",
+      "lead_phase": "Demonstrate",
+      "kind": "paper",
+      "host": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Make it", "title": "Fill your reading card", "points": ["Closed on the shaft with the ratchet", "Read the sleeve and the half line", "Added the thimble in hundredths", "Wrote the total in mm", "Said in or out, and why"], "chip": "8 minutes", "timer_secs": 480},
+      "screen1": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Make it", "title": "Fill your reading card", "text": "Measure the shaft yourself. Fill every section.", "points": ["Closed on the shaft with the ratchet", "Read the sleeve and the half line", "Added the thimble in hundredths", "Wrote the total in mm", "Said in or out, and why"]},
+      "screen2": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Make it", "title": "Fill your reading card", "text": "Measure the shaft yourself. Fill every section.", "points": ["Closed on the shaft with the ratchet", "Read the sleeve and the half line", "Added the thimble in hundredths", "Wrote the total in mm", "Said in or out, and why"]},
+      "teacher_says": "Measure your own shaft and fill your reading card. The drawing limits for it are 7.75 to 7.80 mm, so say in or out and why. Use the five checks at the bottom. You keep this card.",
+      "watch_for": "Watch for the half line being checked and for a reason after in or out. Technique: make and test against criteria.",
+      "bring": "a micrometer and a turned shaft per learner or pair",
+      "alternatives": [
+        {
+          "activity": "exam_question",
+          "name": "Write an exam question",
+          "kind": "paper",
+          "host": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Make it", "title": "Write an exam-style question", "points": ["Give a sleeve and thimble reading", "Say how many marks", "Write the answer", "Add one trap"], "chip": "8 minutes", "timer_secs": 480},
+          "screen1": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Make it", "title": "Write an exam-style question", "text": "Write it, then swap and answer another pair's.", "points": ["Give a sleeve and thimble reading", "Say how many marks", "Write the answer", "Add one trap"]},
+          "screen2": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Make it", "title": "Write an exam-style question", "text": "Write it, then swap and answer another pair's.", "points": ["Give a sleeve and thimble reading", "Say how many marks", "Write the answer", "Add one trap"]},
+          "teacher_says": "With your partner, write one exam-style question about a micrometer reading, with its marks and its answer. Add one trap, like a half line. Then swap and answer another pair's question.",
+          "watch_for": "A good question has a clear reading and a fair trap. Technique: learners write the assessment."
+        },
+        {
+          "activity": "exam_questions",
+          "name": "Exam-style questions",
+          "kind": "paper",
+          "host": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Make it", "title": "Answer the exam questions alone", "points": ["Answer alone", "Show your working", "Check the marks", "Do the 4-mark one last"], "chip": "8 minutes", "timer_secs": 480},
+          "screen1": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Make it", "title": "Answer the exam questions alone", "text": "Show your working for every mark.", "points": ["Answer alone", "Show your working", "Check the marks", "Do the 4-mark one last"]},
+          "screen2": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Make it", "title": "Answer the exam questions alone", "text": "Show your working for every mark.", "points": ["Answer alone", "Show your working", "Check the marks", "Do the 4-mark one last"]},
+          "teacher_says": "Answer the worksheet on your own and show your working. The marks in brackets tell you how much to write. The mark scheme goes on the big screen afterwards.",
+          "watch_for": "Learners who miss the half line lose marks on question 3 and 4. Technique: exam-style questions, working alone."
+        }
+      ]
+    },
+    {
+      "step": "D2",
+      "activity": "peer_tick",
+      "name": "Check it",
+      "lead_phase": "Demonstrate",
+      "kind": "talk",
+      "host": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Check it", "title": "Tick your partner's card", "text": "Then write one thing to improve.", "points": ["Closed on the shaft with the ratchet", "Read the sleeve and the half line", "Added the thimble in hundredths", "Wrote the total in mm", "Said in or out, and why"], "chip": "3 minutes", "timer_secs": 210},
+      "screen1": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Check it", "title": "Tick your partner's card", "text": "Say one thing they can improve.", "points": ["Closed on the shaft with the ratchet", "Read the sleeve and the half line", "Added the thimble in hundredths", "Wrote the total in mm", "Said in or out, and why"]},
+      "screen2": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Check it", "title": "Tick your partner's card", "text": "Say one thing they can improve.", "points": ["Closed on the shaft with the ratchet", "Read the sleeve and the half line", "Added the thimble in hundredths", "Wrote the total in mm", "Said in or out, and why"]},
+      "teacher_says": "Swap cards with your partner. Tick each check on their card, and write one thing they can improve. Give the card back and talk about it.",
+      "watch_for": "Look for ticks that are earned, not automatic. Technique: peer assessment against criteria."
+    },
+    {
+      "step": "D3",
+      "name": "Opening question again",
+      "lead_phase": "Demonstrate",
+      "kind": "check",
+      "host": {"type": "question_round", "questions": [
+        {"type": "multiple_choice", "text": "Sleeve shows 7 mm and the half line. Thimble shows 28. What is the reading?", "options": ["7.28 mm", "7.78 mm", "35.5 mm"], "correct": 1}
+      ]},
+      "screen1": {"type": "question_round", "questions": [
+        {"type": "multiple_choice", "text": "Sleeve shows 7 mm and the half line. Thimble shows 28. What is the reading?", "options": ["7.28 mm", "7.78 mm", "35.5 mm"], "correct": 1}
+      ]},
+      "screen2": {"type": "question_round", "questions": [
+        {"type": "multiple_choice", "text": "Sleeve shows 7 mm and the half line. Thimble shows 28. What is the reading?", "options": ["7.28 mm", "7.78 mm", "35.5 mm"], "correct": 1}
+      ]},
+      "teacher_says": "Here is our opening question again. Answer it now, and see how far you have come. Then tell your partner what changed in your thinking.",
+      "watch_for": "Compare with the first vote. Anyone still choosing 7.28 still misses the half line. Technique: same question, then and now."
+    },
+    {
+      "step": "D4",
+      "name": "Aims revisited",
+      "lead_phase": "Demonstrate",
+      "kind": "talk",
+      "host": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Look back", "title": "Which can you do now?", "points": ["I can name micrometer parts and scales", "I can combine sleeve and thimble readings", "I can check a reading and fix errors"]},
+      "screen1": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Look back", "title": "Which can you do now?", "text": "Tell your partner which you can do now, and one thing to practise.", "points": ["I can name micrometer parts and scales", "I can combine sleeve and thimble readings", "I can check a reading and fix errors"]},
+      "screen2": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Look back", "title": "Which can you do now?", "text": "Tell your partner which you can do now, and one thing to practise.", "points": ["I can name micrometer parts and scales", "I can combine sleeve and thimble readings", "I can check a reading and fix errors"]},
+      "teacher_says": "Look back at the three aims. Tell your partner which you can do now, and one thing you still need to practise. Hand in your cards and close your micrometers carefully.",
+      "watch_for": "Note who still names the judging aim as the hardest, and plan to feed that forward. Technique: self-assessment against aims."
+    }
+  ]
+}

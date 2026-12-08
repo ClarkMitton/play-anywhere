@@ -66,3 +66,19 @@ test("a piece with too few items is flagged", () => {
     0,
   );
 });
+
+test("a fake card is printed without its marker, and an Entry 1 role card shows the lines to say", () => {
+  const cards = piecePages(
+    { piece: "cards (12)", title: "Fact or fake?", items: Array.from({ length: 12 }, (_, i) => (i === 3 ? "🧸 A soft toy keeps a baby safe. (fake)" : `💡 Fact ${i + 1}`)) },
+    0,
+  ).join("");
+  assert.ok(cards.includes("A soft toy keeps a baby safe."));
+  assert.ok(!cards.includes("(fake)"));
+  const roles = piecePages(
+    { piece: "role cards", title: "Phone call", items: ["📞 Amina, caller: wants Tuesday. Secret: none. Say: I'd like an appointment, please.", "💻 Sam, receptionist: Tuesday is full. Secret: only Wednesday is free."] },
+    1,
+  ).join("");
+  assert.ok(roles.includes("<b>Say:</b> I&#39;d like an appointment, please.") || roles.includes("<b>Say:</b> I'd like an appointment, please."), roles.slice(0, 600));
+  assert.ok(!roles.includes(">none"));
+  assert.ok(roles.includes("only Wednesday is free."));
+});

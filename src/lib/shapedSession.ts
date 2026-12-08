@@ -10,7 +10,13 @@ import { printableProblems } from "./printKit";
 import { contentSchema } from "./sessionSchema";
 import {
   kindOf,
+  LOOK_CLOSELY,
+  PHOTOS,
+  PICTURE_LAYOUTS,
   planSession,
+  PRACTICE_CAP,
+  PRACTICE_PIECES,
+  SHOWS_IT,
   SHAPES,
   STEP_KINDS,
   SWAPS_PER_STEP,
@@ -47,6 +53,10 @@ export type ShapeFit = "good" | "ok" | "not_recommended";
 export type SessionOutline = {
   title: string;
   aims: string[];
+  /** Where these learners will really use this (rule 1). Older outlines have none. */
+  setting?: string;
+  /** The common mistakes or myths at this level (rule 4). */
+  mistakes?: string[];
   video_search: string;
   topic_type: TopicType;
   flags: {
@@ -65,6 +75,8 @@ export type CreateRequest = {
   aims: string[];
   flags: SessionOutline["flags"];
   topic_type?: TopicType;
+  setting?: string;
+  mistakes?: string[];
   video_search: string;
   /** False switches the clip search off (the shapes test uses it). */
   videos?: boolean;
@@ -88,6 +100,8 @@ type RawAlt = {
   screen2?: Screen;
   teacher_says?: string;
   watch_for?: string;
+  /** What the tutor brings to show (rule 2). */
+  bring?: string;
 };
 type RawStep = RawAlt & {
   step?: string;
@@ -115,6 +129,7 @@ export type StepChoice = {
   screen2: Screen;
   teacher_says: string;
   watch_for: string;
+  bring: string;
 };
 
 /** Per step, what the Clock view and Swap need beside the lesson itself. */
@@ -159,6 +174,21 @@ const youTubeId = (url: unknown) =>
   /(?:youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(
     String(url ?? ""),
   )?.[1] ?? null;
+
+const PHOTO_KEYS = ["image_search", "image_url", "image_credit", "image_frame"];
+/** A screen that asks for, or has, a photo. */
+export const hasPhoto = (c?: Screen | null) => !!c && (!!String(c.image_search ?? "").trim() || !!c.image_url);
+const DOING =
+  /\b(tell|talk|discuss|decide|choose|pick|find|spot|sort|rank|order|match|put|write|draw|circle|label|explain|predict|guess|say|ask|agree|score|tick|check|swap|make|build|plan|list|name|read|listen|watch|work|solve|complete|show|vote|answer|share|compare|bin|try|fold|measure|act)\b/i;
+/** A slide that gives the learner something to do: it asks a question, or says what to do. */
+const hasJob = (c: Screen) => {
+  const said = [c.kicker, c.title, c.text].map((x) => String(x ?? "")).join(" ");
+  const points = Array.isArray(c.points) ? c.points.map(String).join(" ") : "";
+  return /\?/.test(`${said} ${points}`) || DOING.test(said);
+};
+const dropPhoto = (c: Screen) => {
+  for (const k of PHOTO_KEYS) delete c[k];
+};
 
 /** A step's swaps, from the current shape ("alternatives") or the first one ("alternative"). */
 function altsOf(s: RawStep): RawAlt[] {
@@ -207,6 +237,23 @@ export function tidyCreated(raw: unknown): { data: Raw; fixes: string[] } {
   }
   for (const s of slots) {
     for (const holder of [s, ...altsOf(s)]) {
+      const where = `${s.step}${holder === s ? "" : ` swap ${holder.activity ?? ""}`}`;
+      // Rule 7: a photo shows only on cover, split and question slides (or a
+      // whiteboard); anywhere else it would be fetched and never seen. And the
+      // learner screens get one only when the task is on the photo, because
+      // forty phones each download their own copy.
+      const onLearners = LOOK_CLOSELY.includes(String(holder.activity ?? ""));
+      for (const k of SCREENS) {
+        const c = holder[k];
+        if (!c || !hasPhoto(c)) continue;
+        if (c.type === "designed_slide" && !PICTURE_LAYOUTS.includes(String(c.layout ?? ""))) {
+          dropPhoto(c);
+          if (k !== "screen2") fixes.push(`${where} ${k}: photo dropped from a ${c.layout ?? "plain"} slide, which cannot show one`);
+        } else if (k !== "host" && !onLearners) {
+          dropPhoto(c);
+          if (k === "screen1") fixes.push(`${where}: photo kept to the big screen`);
+        }
+      }
       for (const k of SCREENS) {
         const c = holder[k];
         fixQuestion(c, `${s.step} ${k}`);
@@ -237,6 +284,7 @@ const choiceOf = (a: RawAlt, p: PlannedStep | undefined): StepChoice => ({
   screen2: a.screen2 ?? a.screen1 ?? {},
   teacher_says: String(a.teacher_says ?? ""),
   watch_for: String(a.watch_for ?? ""),
+  bring: String(a.bring ?? ""),
 });
 
 /**
@@ -280,6 +328,7 @@ export function toBuild(raw: unknown, plan: PlannedStep[]): { build: Record<stri
         slot_index: i,
         teacher_says: String(s.teacher_says ?? ""),
         watch_for: String(s.watch_for ?? ""),
+        ...(String(s.bring ?? "").trim() ? { bring: String(s.bring).trim() } : {}),
       })),
     },
     slots: built,
@@ -497,6 +546,76 @@ export function checkShapedSession(
       if (options.some((o) => o.length > 3)) problems.push(`${where}: more than three options for the level`);
     }
   }
+
+  // ── The eight rules (sessionShapes.ts SESSION_RULES) ──
+  // Rule 1 and 7: the aims slide carries the setting's photo.
+  if (at("L2") && !hasPhoto(at("L2")?.host)) problems.push("L2: no photo of the real setting on the aims slide (rules 1 and 7)");
+  // Rule 7: three to six photos on the big screen.
+  const photos = new Set(slots.map((s) => s.host).filter(hasPhoto).map((h) => norm(h!.image_url ?? h!.image_search)));
+  if (photos.size < PHOTOS.min)
+    problems.push(`only ${photos.size} photo${photos.size === 1 ? "" : "s"} on the big screen; a session has ${PHOTOS.min} to ${PHOTOS.max} (rule 7)`);
+  if (photos.size > PHOTOS.max) problems.push(`${photos.size} photos; at most ${PHOTOS.max}, each one what its slide is about (rule 7)`);
+  // Rule 2: something real is shown before the key ideas are explained.
+  const beforeWords = ["L1", "L3", "E1", "E2", "E3"];
+  const shown = slots.some(
+    (s) =>
+      beforeWords.includes(String(s.step)) &&
+      (hasPhoto(s.host) ||
+        s.host?.type === "youtube" ||
+        !!String(s.bring ?? "").trim() ||
+        SHOWS_IT.includes(String(s.activity ?? "")) ||
+        printables.some((x) => x.step === s.step)),
+  );
+  if (!shown)
+    problems.push("nothing real is shown before E3: add a photo of the real thing, the clip, or something the tutor brings (rule 2)");
+  // Rule 3: practice to fill the time, about one item a minute.
+  for (const s of slots) {
+    const p = planOf(s.step);
+    if (p?.phase !== "Apply" || s.step === "BREAK") continue;
+    const want = Math.min(p.mins, PRACTICE_CAP);
+    const printed = printables.find((x) => x.step === s.step && (!x.activity || x.activity === s.activity));
+    const c = s.screen1 ?? {};
+    let have: number | null = null;
+    if (printed && PRACTICE_PIECES.includes(String(printed.piece)))
+      have = (printed.items ?? []).filter((x) => !/^\s*(example|text|case)\s*:|^\s*#/i.test(String(x))).length;
+    else if (["question_round", "quiz_buzzer", "questions_answers"].includes(String(c.type)))
+      have = Array.isArray(c.questions) ? c.questions.length : 0;
+    if (have !== null && have < want)
+      problems.push(`${s.step}: ${have} practice items for ${p.mins} minutes; about one a minute, so at least ${want} (rule 3)`);
+  }
+  // Rule 6: the learner screens have a job. Repeating the big screen is only a
+  // fault when the slide gives learners nothing to do (the aims copied across):
+  // a slide that asks a question or tells them what to do is a job on any screen.
+  const copies = (h?: Screen, l?: Screen) =>
+    h?.type === "designed_slide" &&
+    l?.type === "designed_slide" &&
+    norm(h.title) === norm(l.title) &&
+    norm(h.text) === norm(l.text) &&
+    !hasJob(l);
+  for (const s of slots) {
+    if (s.step !== "BREAK" && copies(s.host, s.screen1))
+      problems.push(`${s.step}: the learner screens only repeat the big screen, with nothing to do (rule 6)`);
+    altsOf(s).forEach((a, n) => {
+      if (copies(a.host, a.screen1)) notes.push(`${s.step} swap${n + 1}: the learner screens only repeat the big screen (rule 6)`);
+    });
+  }
+  // Rule 8: what is said matches what is shown.
+  for (const s of slots) {
+    const h = s.host ?? {};
+    const points = Array.isArray(h.points) ? h.points.length : 0;
+    const out = /\bout of (\d+)\b/i.exec(`${h.title ?? ""} ${h.text ?? ""}`);
+    if (out && points && points !== Number(out[1]))
+      problems.push(`${s.step}: says "out of ${out[1]}" but lists ${points} (rule 8)`);
+    const columns = (Array.isArray(h.columns) ? (h.columns as Screen[]) : []).flatMap((col) => [col?.heading, col?.text]);
+    const said = [h.title, h.text, ...columns, s.screen1?.title, s.screen1?.text, s.teacher_says, s.watch_for].map((x) => String(x ?? "")).join(" ");
+    const line = /\bline (\d+)\b/i.exec(said);
+    if (line && points < Number(line[1]))
+      problems.push(`${s.step}: refers to line ${line[1]} but the big screen does not show numbered lines (rule 8)`);
+  }
+  const made = at("D1")?.host?.points;
+  const scored = at("D2");
+  if (scored?.activity === "score_other_team" && Array.isArray(made) && Array.isArray(scored.host?.points) && made.length !== scored.host.points.length)
+    problems.push(`D2 scores ${scored.host.points.length} things but D1 set ${made.length} criteria (rule 8)`);
 
   // Paper and talk steps carry a timer on the big screen.
   slots.forEach((s) => {

@@ -33,12 +33,24 @@ function screenFor(type: string, label: string): Record<string, unknown> {
   if (type === "whiteboard") return { type, title: label };
   if (type === "wheel_spinner") return { type, prompt: label, items: ["one", "two", "three"] };
   if (type === "quiz_buzzer")
-    return { type, questions: ["q1", "q2", "q3", "q4", "q5"], answers: ["a1", "a2", "a3", "a4", "a5"] };
+    return { type, questions: Array.from({ length: 12 }, (_, i) => `q${i + 1}`), answers: Array.from({ length: 12 }, (_, i) => `a${i + 1}`) };
   return slide(label, { timer_secs: 180 });
 }
 
+/** The learner side of a designed slide: its own job (rule 6). */
+const ownJob = (c: Record<string, unknown>) =>
+  c.type === "designed_slide" ? { ...c, text: "Tell your partner what you would do.", timer_secs: undefined } : c;
+
 const FIXED: Record<string, Record<string, unknown>> = {
-  L2: { type: "designed_slide", layout: "steps", title: "By the end you can", points: ["Identify a", "Explain b", "Judge c"] },
+  L2: {
+    type: "designed_slide",
+    layout: "split",
+    title: "By the end you can",
+    points: ["Identify a", "Explain b", "Judge c"],
+    image_search: "chef at a busy UK café kitchen",
+  },
+  E2: slide("Talk about it", { timer_secs: 120, image_search: "chef checking a fridge thermometer" }),
+  E3: slide("The key ideas", { timer_secs: 120, image_search: "colour coded chopping boards" }),
   L3: { type: "voting", question: "Which is safest?", options: ["A", "B", "C"] },
   D3: { type: "multiple_choice", text: "Which is safest?", options: ["A", "B", "C"], correct: 1 },
   E4: {
@@ -64,7 +76,8 @@ function goodSession(plan: PlannedStep[], flags: TopicFlags = {}) {
     const note = { teacher_says: "Say this.", watch_for: "At their seats. Technique: think, pair, share." };
     if (p.fixed) {
       const screen = FIXED[p.id] ?? slide(p.label, { timer_secs: 120 });
-      return { step: p.id, name: p.label, lead_phase: p.phase, kind: p.fixed.kind, host: screen, screen1: screen, screen2: screen, ...note };
+      const learnerSide = p.id === "BREAK" ? screen : ownJob(screen);
+      return { step: p.id, name: p.label, lead_phase: p.phase, kind: p.fixed.kind, host: screen, screen1: learnerSide, screen2: learnerSide, ...note };
     }
     const menu = p.menu!;
     const pick =
@@ -75,7 +88,9 @@ function goodSession(plan: PlannedStep[], flags: TopicFlags = {}) {
     const host = pick.hostType === "youtube" ? { type: "youtube", url: CLIP } : screen;
     if (pick.printed)
       printables.push({ step: p.id, activity: pick.id, piece: pick.print, title: pick.name, per: "pair", items: Array.from({ length: 12 }, (_, i) => `💡 Item ${i + 1}`) });
-    const slot: Slot = { step: p.id, activity: pick.id, name: pick.name, lead_phase: p.phase, kind: pick.kind, host, screen1: screen, screen2: screen, ...note };
+    const learnerSide = ownJob(screen);
+    const slot: Slot = { step: p.id, activity: pick.id, name: pick.name, lead_phase: p.phase, kind: pick.kind, host, screen1: learnerSide, screen2: learnerSide, ...note };
+    if (p.id === "E1") slot.bring = "a real chopping board";
     if (p.swap) {
       slot.alternatives = menu
         .filter((m) => m.id !== pick.id)
@@ -83,7 +98,7 @@ function goodSession(plan: PlannedStep[], flags: TopicFlags = {}) {
         .map((m) => {
           const s = screenFor(m.type, `${p.label}: ${m.name} (swap)`);
           const h = m.hostType === "youtube" ? { type: "youtube", url: CLIP } : s;
-          return { activity: m.id, name: m.name, kind: m.kind, host: h, screen1: s, screen2: s, teacher_says: "Say that.", watch_for: "Watch." };
+          return { activity: m.id, name: m.name, kind: m.kind, host: h, screen1: ownJob(s), screen2: ownJob(s), teacher_says: "Say that.", watch_for: "Watch." };
         });
     }
     return slot;
@@ -325,4 +340,98 @@ test("the second task offers different choices from the main task, and Head to h
   assert.ok(offered.filter((id) => games.includes(id)).length >= 3, offered.join(", "));
   for (const topicType of TOPIC_TYPES)
     assert.ok(planSession("make", 60, { topicType, noVideo: true }).find((s) => s.id === "E1")!.menu!.length >= 2, topicType);
+});
+
+test("the eight rules: photos, showing it first, enough practice, own jobs and matching counts", () => {
+  const flags = { topicType: "method" as const, printed: true, noVideo: true };
+  const plan = planSession("race", 60, flags);
+  const good = () => goodSession(plan, flags);
+
+  // Rule 7: the aims slide needs the setting's photo, and three to six in all.
+  const s = good();
+  delete (at(s, "L2").host as Record<string, unknown>).image_search;
+  delete (at(s, "E3").host as Record<string, unknown>).image_search;
+  let problems = checkShapedSession(s, plan, { videos: [], flags }).problems;
+  assert.ok(problems.includes("L2: no photo of the real setting on the aims slide (rules 1 and 7)"), problems.join("\n"));
+  assert.ok(problems.some((p) => p.startsWith("only 1 photo on the big screen")), problems.join("\n"));
+
+  // Rule 7: a photo on a learner screen outside a look-closely activity, or on a
+  // layout that cannot show it, is tidied away rather than failed.
+  const t = good();
+  const e1 = at(t, "E1");
+  e1.screen1 = { ...(e1.screen1 as object), layout: "question", image_search: "a chopping board" };
+  (at(t, "E2").host as Record<string, unknown>).layout = "steps";
+  const tidied = checkShapedSession(t, plan, { videos: [], flags });
+  assert.ok(tidied.notes.some((n) => n.includes("E1: photo kept to the big screen")), tidied.notes.join("\n"));
+  assert.ok(tidied.notes.some((n) => n.includes("E2 host: photo dropped from a steps slide")), tidied.notes.join("\n"));
+
+  // Rule 2: nothing real before the key ideas.
+  const u = good();
+  delete at(u, "E1").bring;
+  for (const id of ["E2", "E3"]) delete (at(u, id).host as Record<string, unknown>).image_search;
+  assert.equal(at(u, "L1").activity, "closest_guess");
+  assert.equal(at(u, "E1").activity, "worked_example");
+  const shownProblems = checkShapedSession(u, plan, { videos: [], flags }).problems;
+  assert.ok(shownProblems.some((p) => p.startsWith("nothing real is shown before E3")), shownProblems.join("\n"));
+
+  // Rule 3: a 6 minute quiz with 5 questions is too little practice.
+  const v = good();
+  const a2 = at(v, "A2");
+  a2.host = a2.screen1 = a2.screen2 = { type: "quiz_buzzer", questions: ["1", "2", "3", "4", "5"], answers: ["1", "2", "3", "4", "5"] };
+  const mins = plan.find((p) => p.id === "A2")!.mins;
+  assert.ok(
+    checkShapedSession(v, plan, { videos: [], flags }).problems.some((p) => p.startsWith(`A2: 5 practice items for ${mins} minutes`)),
+  );
+
+  // Rule 6: the aims copied onto the learner screens.
+  const w = good();
+  at(w, "L2").screen1 = at(w, "L2").screen2 = at(w, "L2").host;
+  assert.ok(
+    checkShapedSession(w, plan, { videos: [], flags }).problems.includes(
+      "L2: the learner screens only repeat the big screen, with nothing to do (rule 6)",
+    ),
+  );
+
+  // ...but a repeated slide that asks a question is a job on any screen.
+  const w2 = good();
+  at(w2, "E3").screen1 = at(w2, "E3").screen2 = at(w2, "E3").host = slide("Which one is missed most?", { image_search: "colour coded chopping boards" });
+  assert.ok(!checkShapedSession(w2, plan, { videos: [], flags }).problems.some((p) => p.includes("rule 6")));
+
+  // Rule 8: "out of 5" with four criteria, and "line 3" with no numbered lines.
+  const x = good();
+  at(x, "D2").host = slide("Score the other team out of 5", { layout: "steps", points: ["a", "b", "c", "d"] });
+  at(x, "A3").teacher_says = "Ask what went wrong in line 3.";
+  at(x, "A3").host = slide("Spot it", { layout: "compare" });
+  problems = checkShapedSession(x, plan, { videos: [], flags }).problems;
+  assert.ok(problems.includes('D2: says "out of 5" but lists 4 (rule 8)'), problems.join("\n"));
+  assert.ok(problems.includes("A3: refers to line 3 but the big screen does not show numbered lines (rule 8)"), problems.join("\n"));
+});
+
+test("the menus follow the learners' level: nothing they cannot read, and ways of working written for them", () => {
+  const menu = (level: string, shape: ShapeId, topicType: TopicFlags["topicType"], step: string, length: SessionLength = 60) =>
+    planSession(shape, length, { topicType, level, printed: true, noVideo: true }).find((s) => s.id === step)!.menu!;
+  const ids = (m: { id: string }[]) => m.map((x) => x.id);
+  // Pre-Entry is never offered exam questions, case studies or research.
+  for (const shape of SHAPE_IDS)
+    for (const topicType of TOPIC_TYPES)
+      for (const step of ["L1", "E1", "A1", "D1", "D2"]) {
+        const offered = ids(menu("Pre-Entry", shape, topicType, step, 30));
+        assert.ok(offered.length, `Pre-Entry ${shape} ${topicType} ${step}: nothing to choose`);
+        for (const no of ["exam_question", "exam_questions", "mark_scheme", "case_study_sheet", "guided_research", "structured_reading", "diamond_nine"])
+          assert.ok(!offered.includes(no), `Pre-Entry is offered ${no} at ${step}`);
+      }
+  // ESOL Entry 1 leads with speaking, and its activities say how to run them at that level.
+  const esol = menu("ESOL Entry 1", "talk", "language", "A1");
+  assert.ok(ids(esol).slice(0, 3).some((id) => ["ask_three", "spin_and_say"].includes(id)), ids(esol).join(", "));
+  assert.match(esol.find((m) => m.id === "role_play")!.what, /WITH ENTRY 1 LEARNERS: no secret/);
+  // The same activity is there for Level 3, as written.
+  const l3 = menu("Level 3", "talk", "judgement", "A1");
+  assert.ok(ids(l3).includes("diamond_nine"));
+  assert.doesNotMatch(l3.find((m) => m.id === "diamond_nine")!.what, /WITH .* LEARNERS/);
+  // Every band has three choices for the starter, the main task and the thing made.
+  for (const level of ["Pre-Entry", "Entry 1", "Entry 3", "Level 1", "Level 3"])
+    for (const shape of SHAPE_IDS)
+      for (const topicType of TOPIC_TYPES)
+        for (const step of ["L1", "A1", "D1"])
+          assert.ok(menu(level, shape, topicType, step).length >= 3, `${level} ${shape} ${topicType} ${step}: fewer than three`);
 });

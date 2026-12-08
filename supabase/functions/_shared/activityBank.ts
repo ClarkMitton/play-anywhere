@@ -21,6 +21,33 @@ export const TOPIC_TYPES: TopicType[] = ["method", "language", "judgement", "kno
 
 export type Job = "starter" | "input" | "main" | "second" | "hard" | "make" | "check";
 
+/**
+ * How much reading and writing the learners can carry (docs/lessons/ACTIVITY-MAP.md).
+ * The same activity can be the main task for one band and a two-minute starter
+ * for another, or be done a simpler way, so the bank says so per band.
+ */
+export type Band = "pre" | "e1" | "e23" | "l1" | "l23";
+export const BANDS: Band[] = ["pre", "e1", "e23", "l1", "l23"];
+export const BAND_NAMES: Record<Band, string> = {
+  pre: "Pre-Entry",
+  e1: "Entry 1",
+  e23: "Entry 2 and 3",
+  l1: "Level 1",
+  l23: "Level 2 and 3",
+};
+
+const LOW_BANDS: Band[] = ["pre", "e1", "e23"];
+
+/** The band for a level as the Create page sends it ("ESOL Entry 2", "Level 1", "Pre-Entry"). */
+export function bandOf(level?: string): Band {
+  const l = String(level ?? "").toLowerCase();
+  if (/pre-?\s?entry/.test(l)) return "pre";
+  if (/entry\s*1/.test(l)) return "e1";
+  if (/entry/.test(l)) return "e23";
+  if (/level\s*1/.test(l) || !l.trim()) return "l1";
+  return "l23";
+}
+
 /** The printed pieces in public/print-kit/print-kit.css. */
 export type PrintPiece =
   | "big cards (9)"
@@ -54,6 +81,21 @@ export type Activity = {
   needsVideo?: boolean;
   /** What to put on the screens and what learners do, for the model. */
   what: string;
+  /**
+   * Per band: false = not offered to these learners; words = how it is done
+   * with them (added to "what"). A band not named gets the activity as written.
+   */
+  at?: Partial<Record<Band, false | string>>;
+  /** Per band: the moments it is used at, when they differ from "jobs". */
+  jobsAt?: Partial<Record<Band, Job[]>>;
+  /** Bands it is a first choice for (how the course is assessed, say). */
+  best?: Band[];
+  /**
+   * Where it has been used in a lesson built for a real class
+   * (docs/lessons/WWW.md). Absent: not yet used in one. For the activity map
+   * only; the model never sees it.
+   */
+  seen?: string;
 };
 
 const ALL: TopicType[] = ["method", "language", "judgement", "knowledge"];
@@ -64,36 +106,48 @@ export const BANK: Activity[] = [
   {
     id: "closest_guess", name: "Closest guess wins", kind: "activity", jobs: ["starter"], type: "word_cloud",
     topics: ["method", "knowledge", "judgement"], lean: L(2, 0, 1),
+    at: {"pre": false, "e1": false, "e23": "the tutor reads the question aloud; the answer is a number learners can count or picture (coins, minutes, people)"},
     what: `word_cloud on all three screens: a number question about the topic with a surprising answer ("How many ...?"); learners send one number; the tutor reveals the real figure. Never a legal, safety or medical figure stated as fact.`,
   },
   {
     id: "picture_puzzle", name: "What's going on here?", kind: "talk", jobs: ["starter"], type: "designed_slide",
     topics: ALL, lean: L(1, 2, 1),
+    at: {"pre": "the tutor asks it aloud; learners answer in single words or by pointing; nothing to read", "e1": "the tutor asks it aloud; answers are single words or a short phrase"},
+    seen: "Picture-led openers in both Entry 1 lessons (Our Flat, Our First Flat)",
     what: `designed_slide layout "question" with image_search on all three screens: a picture that raises the session's question, "What's going on here?". Pairs guess for a minute.`,
   },
   {
     id: "odd_one_out", name: "Odd one out", kind: "talk", jobs: ["starter"], type: "designed_slide",
     topics: ALL, lean: L(1, 2, 1),
+    at: {"pre": false, "e1": "four single words already known, each read aloud; learners say which one and point", "e23": "four words or short phrases; the reason uses a frame on screen ('... is different because ...')"},
+    seen: "A quiz question at ESOL Pre-Entry (Daily Routines); 'odd one out with a reason' was the harder task at ESOL Level 1",
     what: `designed_slide layout "steps" on all three screens: four items (points), "Which is the odd one out, and why?" Any answer can be right with a good reason.`,
   },
   {
-    id: "one_word", name: "One word", kind: "activity", jobs: ["starter"], type: "word_cloud",
-    topics: ALL, lean: L(1, 1, 1),
-    what: `word_cloud on all three screens: "One word that comes to mind when you hear ..." (one word each).`,
+    id: "one_word", name: "Name one", kind: "activity", jobs: ["starter"], type: "word_cloud",
+    topics: ["knowledge", "judgement", "language"], lean: L(1, 1, 1),
+    at: {"pre": false, "e1": "one runner per table types one word; the tutor reads the question aloud", "e23": "one word each; spelling does not matter"},
+    seen: "Word clouds from Entry 2 up (Adjectives, Us vs AI); runners typing for a table at Pre-Entry and Entry 2",
+    what: `word_cloud on all three screens: "Name one ..." from the topic itself, in the setting (one thing in a kitchen that can spread germs; one thing a receptionist says to a caller), one or two words each; the cloud shows what the room already knows. Never a mood or feelings word unless feelings are the topic.`,
   },
   {
     id: "real_case", name: "A real case", kind: "talk", jobs: ["starter"], type: "designed_slide",
     topics: ["judgement", "knowledge"], lean: L(0, 1, 2),
+    at: {"pre": false, "e1": "two lines of six words at most, read aloud; the photo carries the story", "e23": "two short lines, read aloud once"},
     what: `designed_slide layout "split" with image_search on all three screens: a realistic case in two short lines (made-up people), "What went wrong?"`,
   },
   {
     id: "mystery_object", name: "Mystery object", kind: "talk", jobs: ["starter"], type: "designed_slide",
     topics: ["knowledge", "language", "method"], lean: L(1, 1, 1),
+    at: {"pre": "the tutor gives spoken clues one at a time; learners guess aloud", "e1": "spoken clues; learners guess aloud"},
+    seen: "Clue guessing at ESOL Pre-Entry (Jobs, Places and Skills)",
     what: `designed_slide layout "question" with image_search of a close-up on all three screens: "What is it? What is it for?" Pairs guess; the tutor reveals.`,
   },
   {
     id: "true_or_myth", name: "True or myth?", kind: "talk", jobs: ["starter"], type: "designed_slide",
     topics: ["knowledge", "judgement"], lean: L(2, 1, 0),
+    at: {"pre": "four words at most, read aloud twice; thumbs up or down", "e1": "six words at most, read aloud; thumbs up or down"},
+    seen: "True or false read aloud at ESOL Pre-Entry and Entry 1 (Daily Routines, Our Flat)",
     what: `designed_slide layout "statement" on all three screens: one surprising claim about the topic, "True or myth? Thumbs up or down." The tutor reveals after E3, not now.`,
   },
 
@@ -101,154 +155,245 @@ export const BANK: Activity[] = [
   {
     id: "watch_with_task", name: "Watch with a task", kind: "video", jobs: ["input"], type: "designed_slide", hostType: "youtube",
     topics: ALL, lean: L(2, 2, 2), needsVideo: true,
+    at: {"pre": "at most one minute of the clip, with actions to copy; one thing to watch for, said aloud", "e1": "at most two minutes; one or two things to watch for, six words each", "e23": "at most three minutes; two watching questions"},
+    seen: "Clips cut to 30 seconds at ESOL Pre-Entry ('the rest is too fast'); 8 minutes was too long at Entry; act-along clips at Pre-Entry",
     what: `youtube on the host: one clip from VIDEOS, trimmed with &start= and &end= to at most 4 minutes, chosen from its transcript. screen1 and screen2: designed_slide layout "question", kicker "Watch for", two or three watching questions as points.`,
   },
   {
     id: "read_aloud_case", name: "A case read aloud", kind: "slide", jobs: ["input"], type: "designed_slide",
     topics: ["judgement", "knowledge", "language"], lean: L(1, 1, 2),
+    at: {"pre": false, "e1": false, "e23": "four short sentences, read twice; one thing to listen for each time"},
     what: `designed_slide layout "split" with image_search on the host: a realistic case in two lines; the tutor reads the rest from teacher_says. screen1 and screen2: designed_slide layout "question", kicker "Listen for", two or three questions.`,
   },
   {
     id: "worked_example", name: "Worked example", kind: "slide", jobs: ["input"], type: "designed_slide",
     topics: ["method"], lean: L(1, 1, 2),
+    at: {"pre": false, "e1": "three steps, each a number or three words, said aloud as it is shown", "e23": "four steps of six words at most"},
+    seen: "Worked sums at Level 1 (Ohm's Law)",
     what: `designed_slide layout "steps" on all three screens: one worked example, step by step (points). The tutor stops before the last step: "What comes next?" Learner screens add "Predict the next step" in "text".`,
   },
   {
     id: "model_dialogue", name: "Model dialogue", kind: "slide", jobs: ["input"], type: "designed_slide",
     topics: ["language"], lean: L(1, 2, 1),
+    at: {"pre": "two lines only (a question and its answer), said by the tutor, then everyone, then pairs", "e1": "four lines of six words at most; the tutor models it twice before pairs read"},
+    seen: "Models and act-along at ESOL Pre-Entry and Entry 1 (This Is Me, My Dream Home)",
     what: `designed_slide layout "steps" on all three screens: a short model dialogue (four lines as points, each starting with who speaks). The tutor reads it with a learner; then pairs read it.`,
   },
   {
     id: "demo_hook", name: "What am I doing?", kind: "talk", jobs: ["starter"], type: "designed_slide",
     topics: ["method", "knowledge", "judgement"], lean: L(1, 1, 2),
+    seen: "Mime and guess before the words at Entry 1 (Our First Flat)",
     what: `Practical demonstration (LEAD Launch): the tutor does something real without explaining it (a technique, a check, a mistake on purpose); learners watch, then guess with their partner what was done and why. designed_slide layout "question" on all three screens: "What am I doing, and why?" The tutor note says exactly what to show.`,
   },
   {
     id: "have_a_go", name: "Have a go first", kind: "paper", jobs: ["input"], type: "designed_slide",
     topics: ["method", "language", "knowledge"], lean: L(1, 1, 2),
+    at: {"pre": "a practical try with real objects, no paper; the tutor watches and names what went well", "e1": "a practical try, or one line on the table"},
     what: `Practical activity (LEAD Establish; "do it before being told"): learners try the task before anyone shows them how, in pairs on plain paper or the table, then compare attempts; the teaching at E3 follows from what they tried. designed_slide layout "question" on all three screens with the task in one line and "No help yet: what would you try?", timer_secs on the host.`,
   },
   {
     id: "guided_research", name: "Guided research", kind: "activity", jobs: ["input"], type: "padlet",
     topics: ["knowledge", "judgement"], lean: L(1, 1, 2),
+    at: {"pre": false, "e1": false, "e23": false},
     what: `Guided research (LEAD Establish): pairs look up three set questions on their phones or tablets (name one or two trusted sources by name, such as NHS, GOV.UK or BBC Bitesize, never a link), then post one finding each on the message wall. padlet on all three screens with the three questions in the question.`,
   },
   {
     id: "structured_reading", name: "Read and find", kind: "paper", jobs: ["input"], type: "designed_slide",
     topics: ["knowledge", "judgement", "language"], lean: L(1, 1, 2), print: "worksheet",
     paperless: `The short text on the big screen in two parts; pairs answer the questions in their books.`,
+    at: {"pre": false, "e1": false, "e23": "a text of 60 to 90 words in short sentences with a picture; five find-it questions"},
+    seen: "Reading for instructions at ESOL Entry 2 (Phantom: Escape the Theatre)",
     what: `Structured reading (LEAD Establish): a short text (150 to 250 words, at the level) with questions that send learners back into it to find, then explain. designed_slide layout "steps" on all three screens with the questions, timer_secs on the host. The worksheet's first item is "Text: ..." (the whole text), then the questions.`,
   },
   {
     id: "tutor_demo", name: "Watch me do it", kind: "slide", jobs: ["input"], type: "designed_slide",
     topics: ["method", "judgement", "knowledge"], lean: L(1, 1, 2),
+    at: {"pre": "three steps, each with a gesture; learners copy each step as it is shown", "e1": "three or four steps of three words; learners copy or tick"},
+    seen: "Act-along at ESOL Pre-Entry (Daily Routines, This Is Me)",
     what: `designed_slide layout "steps" on all three screens: the tutor shows it live (a technique, a check, a conversation) while learners tick off each step as they see it (points). Learner screens add "Spot each step" in "text"; the tutor note says exactly what to show.`,
   },
   {
     id: "picture_story", name: "Picture story", kind: "slide", jobs: ["input"], type: "designed_slide",
     topics: ["judgement", "language", "knowledge"], lean: L(1, 2, 1),
-    what: `designed_slide layout "split" with image_search on all three screens: one picture and three short beats of a story (points); the tutor tells it, stopping before the last beat: "What happens next?"`,
+    at: {"pre": "three beats of three words; the tutor tells it with actions", "e1": "three beats of six words at most"},
+    what: `host: designed_slide layout "split" with image_search: one picture and three short beats of a story (points); the tutor tells it, stopping before the last beat. screen1 and screen2: designed_slide layout "question", no photo: "What happens next? Tell your partner."`,
   },
   {
     id: "marketplace", name: "Marketplace", kind: "paper", jobs: ["input"], type: "designed_slide",
     topics: ["knowledge", "judgement"], lean: L(1, 1, 2), print: "cards (12)",
+    at: {"pre": false, "e1": false, "e23": "each card is one short sentence with its emoji; the three questions are read aloud first"},
     what: `Marketplace: fact cards are spread round the tables; pairs walk, read and collect the answer to three questions. designed_slide layout "steps" on all three screens with the three questions, timer_secs on the host. List the cards in printables.`,
+  },
+
+  // ── Seen in the lessons built for Pre-Entry, Entry and ESOL classes, and missing
+  //    from the bank until the activity map (docs/lessons/ACTIVITY-MAP.md) ──
+  {
+    id: "spin_and_say", name: "Spin and say", kind: "activity", jobs: ["main", "second"], type: "wheel_spinner",
+    topics: ["language", "knowledge"], lean: L(1, 2, 1),
+    at: { pre: "the items are single words already taught; the frame is three words; the tutor says it first", e1: "the items are words or two-word phrases already taught", l23: false },
+    seen: "The wheel as a speaking prompt at ESOL Pre-Entry, Entry 1 and Entry 2 and 3 (Daily Routines, My Dream Home, Adjectives)",
+    what: `wheel_spinner on all three screens with 6 to 8 words or short phrases already taught as the items: the wheel picks one and the pair says a sentence with it (or says what it is for), using the frame in the prompt ("Say: I have a ..."). Each pair has three turns.`,
+  },
+  {
+    id: "act_it_out", name: "Act it, guess it", kind: "talk", jobs: ["starter", "second"], type: "designed_slide",
+    topics: ["language", "method", "knowledge"], lean: L(2, 1, 1),
+    at: { pre: "the table says the one word; no sentence needed", l1: false, l23: false },
+    seen: "Acting and guessing at ESOL Pre-Entry (Jobs) and Entry 1 (Our First Flat)",
+    what: `designed_slide layout "question" on all three screens: "Act it. Your table guesses." One learner per table acts a word, a job or a step that has been taught, without speaking; the table guesses it and says it in a sentence. Three or four turns; the tutor shows each actor what to act (listed in the tutor note, never on screen).`,
+  },
+  {
+    id: "draw_what_you_hear", name: "Draw what you hear", kind: "activity", jobs: ["main", "second"], type: "whiteboard",
+    topics: ["language", "knowledge", "method"], lean: L(1, 1, 2),
+    at: {
+      pre: "three things to draw, said one at a time, each already taught",
+      e1: "four or five things, said one at a time",
+      l1: "the harder way round: pairs write words-only instructions for it, another pair draws from them, then they compare with the real thing",
+      l23: "the harder way round: pairs write words-only instructions for it, another pair draws from them, then they compare with the real thing",
+    },
+    seen: "Picture dictation at ESOL Pre-Entry (Daily Routines, This Is Me); writing instructions for another team to draw at Level 2 (Cut It in Half)",
+    what: `whiteboard on all three screens, title = what to draw: the tutor says or reads a description that uses what was taught (a room, a route, a set-up, an order); each pair draws it and sends it; then everyone compares with the real thing.`,
+  },
+  {
+    id: "ask_three", name: "Ask three people", kind: "talk", jobs: ["main", "second"], type: "designed_slide",
+    topics: ["language"], lean: L(0, 2, 1),
+    at: { pre: "one question only; the answers are one word", e1: "two questions; answers with the frame on screen" },
+    seen: "Partner interviews at ESOL Entry 1 (My Dream Home); an information gap at ESOL Entry 2 (Adjectives 2)",
+    what: `designed_slide layout "question" on all three screens with one or two questions and the answer frame: each learner asks three different people and remembers (or notes) the answers, then tells their partner what one person said. Never questions about a classmate's body, family or past. timer_secs on the host.`,
+  },
+  {
+    id: "stop_me", name: "Stop me when it goes wrong", kind: "talk", jobs: ["hard"], type: "designed_slide",
+    topics: ALL, lean: L(1, 1, 1),
+    at: { pre: "one mistake at a time, big and visible; learners call Stop and show the right way with their hands", e1: "one mistake at a time; learners call Stop and say the right way in a few words" },
+    seen: "Planted mistakes to find at Entry 1 (Our Flat) and Level 2 (Patient Zero); learners acting out their own card to test it at Entry 1",
+    what: `designed_slide layout "question" on all three screens: "Stop me when it goes wrong." The tutor does it (or says it) with ONE mistake from the MISTAKES; learners call "Stop!" when they see it, then one shows or says the right way. Two or three rounds. The tutor note says exactly what to do wrong each time.`,
   },
 
   // ── Main and second tasks (A1, A2, A4) ──
   {
     id: "diamond_nine", name: "Diamond nine", kind: "paper", jobs: ["main", "second"], type: "designed_slide",
     topics: ["judgement", "knowledge"], lean: L(0, 2, 1), print: "big cards (9)",
-    paperless: `The nine items on the big screen as two compare columns or points; pairs rank them in their books, top three only.`,
+    paperless: `The tutor writes the nine items on the board (or reads them out twice); the slide shows the task; pairs write their top three in order in their books.`,
+    at: {"pre": false, "e1": false, "e23": "each card is three words and its emoji; read all nine aloud first; pairs say why with 'because'"},
+    seen: "Level 1 adults (The Jigsaw) and Level 2 (Camera On)",
     what: `Diamond nine: pairs rank nine cards in a diamond (1 most important, then 2, 3, 2, 1). No single right answer, so they must argue. designed_slide layout "steps" on all three screens: the task and "Be ready to defend your top card", timer_secs on the host. List the nine cards in printables.`,
   },
   {
     id: "sort_piles", name: "Sort into piles", kind: "paper", jobs: ["main", "second"], type: "designed_slide",
     topics: ALL, lean: L(1, 1, 2), print: "small cards with headings (18)",
     paperless: `The headings on the big screen; pairs draw the columns in their books and write each item in the right one.`,
+    at: {"pre": "two piles only; each card is an emoji and one word; the tutor names each card aloud", "e1": "two or three piles; cards of one to three words with an emoji", "e23": "three piles; cards of six words at most"},
+    seen: "Tick or cross sorting at Entry 1 (Our Flat); table sorts at ESOL Entry 2 (Comparatives); group sorts at Level 1 (Ohm's Law)",
     what: `Sort into piles: pairs sort 12 to 15 cards under 3 or 4 headings, one or two cards deliberately tricky. designed_slide layout "compare" (or "steps") on all three screens with the headings and the task, timer_secs on the host. List the headings and cards in printables.`,
   },
   {
     id: "card_match_race", name: "Card match race", kind: "paper", jobs: ["main", "second"], type: "designed_slide",
     topics: ["knowledge", "language", "method", "judgement"], lean: L(2, 0, 1), print: "cards (12)",
+    at: {"pre": "picture (emoji) to word, six pairs, words already taught and said aloud", "e1": "picture to word, or word to a three-word meaning", "e23": "word to meaning, or question to answer, six words at most"},
+    seen: "Matching at every level from ESOL Pre-Entry to Level 1; at Level 1 hairdressing 'the competition worked best' (the one lesson with feedback from the room)",
     what: `Card match race: six pairs of cards (a word and its meaning, a problem and its answer, a situation and the right action); first pair or team to match all six correctly wins. designed_slide layout "statement" on all three screens with the rules, timer_secs on the host. List the pairs in printables.`,
   },
   {
     id: "sequence_strips", name: "Put it in order", kind: "paper", jobs: ["main", "second"], type: "designed_slide",
     topics: ["method", "language", "judgement"], lean: L(1, 1, 1), print: "strips with a trap",
     paperless: `The strips on the big screen labelled A to F, jumbled; pairs write the order and which to bin.`,
+    at: {"pre": "five strips, each an emoji and one or two words; no decoys", "e1": "five strips of three words; no decoys", "e23": "five strips of six words at most, one decoy"},
+    seen: "Jumbled strips at Level 2 (Camera On); unjumbling sentences at ESOL Entry 2, dropped at Entry 1 as too hard",
     what: `Put it in order: jumbled strips (a method, a dialogue, a procedure) with one or two decoys to bin ("bin 2"). designed_slide layout "steps" on all three screens: the task and how many to bin, timer_secs on the host. List the strips and the decoys in printables.`,
   },
   {
     id: "case_file", name: "Case file", kind: "paper", jobs: ["main", "second"], type: "designed_slide",
     topics: ["judgement", "knowledge"], lean: L(1, 1, 2), print: "case file",
     paperless: `The four exhibits on the big screen one after another; pairs note what each tells them.`,
+    at: {"pre": false, "e1": false, "e23": "four exhibits, each one short sentence with its emoji; the fourth is the red herring"},
+    seen: "Level 2 and 3 (Us vs AI); envelope puzzles at ESOL Entry 2 (Phantom)",
     what: `Case file: an envelope per table with four exhibits (a log, a message, a record, a note), one a red herring; pairs work out what happened and what should have happened. designed_slide layout "steps" on all three screens with what to find, timer_secs on the host. List the exhibits in printables.`,
   },
   {
     id: "challenge_ladder", name: "Challenge ladder", kind: "paper", jobs: ["main", "second"], type: "designed_slide",
     topics: ["method", "knowledge", "language"], lean: L(1, 0, 2), print: "challenge ladder",
     paperless: `Bronze, silver and gold questions on the big screen; pairs climb as far as they can in their books.`,
+    at: {"pre": false, "e1": "each question is one sum or a one-word gap; the tutor reads Bronze aloud", "e23": "questions of one line each"},
+    seen: "One task at two levels: ESOL Entry 2 and Level 1 (Phantom Language Escape Room)",
     what: `Challenge ladder: questions that get harder, bronze, silver, gold, then boss cards for pairs who finish (the stretch). designed_slide layout "steps" on all three screens with the rules, timer_secs on the host. List the questions by level in printables.`,
   },
   {
     id: "practice_sheet", name: "Practice that climbs", kind: "paper", jobs: ["main", "second"], type: "designed_slide",
     topics: ["method", "language", "knowledge", "judgement"], lean: L(1, 1, 2), print: "worksheet",
     paperless: `The questions on the big screen by level; learners answer in their books and climb as far as they can.`,
+    at: {"pre": false, "e1": "gap fills with a word bank and pictures; lines of six words at most", "e23": "gap fills, then build a sentence; lines of six words at most"},
+    seen: "Gap fills in ESOL Pre-Entry quizzes; a gap-fill race at Level 1 hairdressing (Salon)",
     what: `Practice that climbs (LEAD Apply: questions of increasing challenge): a worksheet that starts with one worked example ("Example: ..."), then 8 to 10 questions in three levels (Bronze, Silver, Gold) and one or two Boss questions for fast finishers. Method: calculations or procedures. Language: gap fills, then build a sentence, then write your own. Judgement or knowledge: short scenarios ("What should Dev do first?") that get harder. designed_slide layout "steps" on all three screens: start at bronze, check with your partner, climb. timer_secs on the host.`,
   },
   {
     id: "case_study_sheet", name: "Case study", kind: "paper", jobs: ["main", "second", "make"], type: "designed_slide",
     topics: ["judgement", "knowledge", "language"], lean: L(0, 2, 2), print: "worksheet",
     paperless: `The case on the big screen; pairs answer the questions in their books.`,
+    at: {"pre": false, "e1": false, "e23": "a case of 50 to 70 words in short sentences; four questions"},
     what: `Case study (LEAD Apply: scenario-based; Demonstrate when it is the final product): a worksheet whose first item is "Case: ..." (a realistic case, 100 to 180 words, made-up people), then 6 to 8 questions that climb from what happened, to why, to what should be done and how you would justify it. designed_slide layout "question" on all three screens with the case's headline and "Read it, then answer", timer_secs on the host.`,
   },
   {
     id: "role_play", name: "Role play", kind: "talk", jobs: ["main", "second", "hard"], type: "designed_slide",
     topics: ["language", "judgement"], lean: L(0, 2, 1), print: "role cards",
-    paperless: `Both roles on the big screen; pairs choose who is who.`,
+    paperless: `The scene and both roles' goals on the big screen; pairs choose who is who. A secret is never on a screen: the tutor whispers it to that role (or hands it over on a slip).`,
+    at: {"pre": false, "e1": "no secret: each card is who you are and the two lines to say; the tutor models it first", "e23": "each card is who you are and what you want; the phrases to use stay on the big screen"},
+    seen: "Level 1 (The Jigsaw; Customer Service, acted at reception); partner interviews at ESOL Entry 1; at Entry 2 it 'needs two confident' speakers per table",
     what: `Role play: two (or four) role cards, each with a goal and a secret the other does not know; pairs act it, then swap. designed_slide layout "question" on all three screens with the scene, timer_secs on the host. List the roles in printables.`,
   },
   {
     id: "buzzer_round", name: "Buzzer round", kind: "activity", jobs: ["main", "second"], type: "quiz_buzzer",
     topics: ["knowledge", "method", "language", "judgement"], lean: L(2, 0, 0),
+    at: {"pre": false, "e1": false, "e23": "the tutor reads each question aloud twice; answers are one word or a number"},
+    seen: "Level 1, Level 2 and staff only (Salon, Patient Zero, SEND 3)",
     what: `quiz_buzzer on all three screens, 5 or 6 questions that APPLY the ideas to cases (not recall; for a judgement topic, "What do you do first when ...?"), short answers. Leave team1_name and team2_name empty.`,
   },
   {
     id: "team_whiteboard", name: "Team whiteboard", kind: "activity", jobs: ["main", "second", "make"], type: "whiteboard",
     topics: ALL, lean: L(2, 0, 1),
+    at: {"pre": "draw it, tick it or join it with a line; no writing needed", "e1": "draw it or label it with single words"},
+    seen: "Drawing on a board or a picture from ESOL Pre-Entry to GCSE; 'drawing counts as writing'",
     what: `whiteboard on all three screens, title = a challenge to draw or label (image_search if it needs a picture to draw on). Each team or pair sends one drawing; the tutor compares them.`,
   },
   {
     id: "photo_markup", name: "Circle it on the photo", kind: "activity", jobs: ["main", "second"], type: "whiteboard",
     topics: ["judgement", "knowledge"], lean: L(1, 0, 2),
+    at: {"pre": "tick what is right and cross what is wrong on the photo", "e1": "tick what is right, cross what is wrong, and say why"},
+    jobsAt: {"pre": ["main", "second", "hard"], "e1": ["main", "second", "hard"]},
+    seen: "Entry 1 (Our Flat: planted mistakes) to Level 2 (Patient Zero: six mistakes); at Level 1 free circling 'told them nothing', so say exactly what to mark",
     what: `whiteboard on all three screens with image_search of the scene: "Circle what is wrong, and label why" (learners draw on the photo and send it).`,
   },
   {
-    id: "wheel_defend", name: "The wheel picks who defends", kind: "activity", jobs: ["second"], type: "wheel_spinner",
+    id: "wheel_defend", name: "The wheel picks your case", kind: "activity", jobs: ["second"], type: "wheel_spinner",
     topics: ALL, lean: L(1, 2, 0),
-    what: `wheel_spinner on all three screens with 6 to 8 table numbers or short cases: the wheel picks who explains their answer to the room ("Our answer is ... because ...").`,
+    at: {"pre": false, "e1": false, "e23": "the wheel holds six short situations of four words; the table says what to do, using a frame"},
+    seen: "A wheel picking the case or client a table must deal with, at Level 1 and Level 2 (Customer Service, Patient Zero, The Five Parties)",
+    what: `wheel_spinner on all three screens with 6 to 8 short cases as the items, two to four words each (a client, a situation, a fault): the wheel picks the case each table must deal with; they agree what to do and defend it to the room ("We would ... because ...").`,
   },
   {
     id: "message_wall", name: "Message wall", kind: "activity", jobs: ["second", "make"], type: "padlet",
     topics: ALL, lean: L(1, 1, 1),
+    at: {"pre": "one runner per table types one or two words, copying a model on the big screen", "e1": "one sentence per pair, with the frame and an example in the question", "e23": "two or three sentences, with an example in the question"},
+    seen: "Every level: a runner types a name and country at Pre-Entry (This Is Me); one sentence at Entry; a customer explanation at Level 1 (Engines)",
     what: `padlet on all three screens: each pair posts its answer to a new case or question, in a sentence or two; the tutor reads out the best.`,
   },
   {
     id: "spot_the_fakes", name: "Spot the fakes", kind: "paper", jobs: ["main", "second"], type: "designed_slide",
     topics: ["knowledge", "judgement"], lean: L(2, 1, 1), print: "cards (12)",
-    paperless: `Nine statements on the big screen, three of them false; pairs write the three fakes and why.`,
-    what: `Spot the fakes: twelve statement cards (facts, or pieces of advice for a judgement topic), three are false or bad advice; pairs find them and correct them. designed_slide layout "statement" on all three screens with the task, timer_secs on the host. List the twelve statements (mark the fakes) in printables.`,
+    paperless: `Six statements on the big screen as points, two of them false; pairs write the two fakes and why.`,
+    at: {"pre": false, "e1": false, "e23": "statements of five words at most; pairs read them aloud to each other"},
+    what: `Spot the fakes: twelve statement cards (facts, or pieces of advice for a judgement topic), three are false or bad advice; pairs find them and correct them. designed_slide layout "statement" on all three screens with the task, timer_secs on the host. List the twelve statements in printables, ending each false one with "(fake)" (not printed), and name the three fakes in watch_for.`,
   },
   {
     id: "organiser", name: "Graphic organiser", kind: "paper", jobs: ["main", "second"], type: "designed_slide",
     topics: ["knowledge", "judgement"], lean: L(0, 1, 2), print: "mat",
     paperless: `Pairs draw the organiser in their books from the big screen.`,
+    at: {"pre": false, "e1": "a spider diagram filled with single words or drawings", "e23": "two columns or a spider diagram, single words"},
+    seen: "Spider diagrams at Entry 1 (Our First Flat); a table split into two columns at Level 1 (Salon)",
     what: `Graphic organiser: a mat (a Venn, cause and effect, or before / during / after) that pairs fill with what they learned. designed_slide layout "compare" or "steps" on all three screens showing its shape, timer_secs on the host. Name the organiser in printables.`,
   },
   {
     id: "speed_explain", name: "30-second explain", kind: "talk", jobs: ["second", "hard"], type: "designed_slide",
     topics: ["language", "knowledge", "method"], lean: L(1, 2, 0),
+    at: {"pre": false, "e1": false, "e23": "say three sentences with the frame on screen, then swap"},
     what: `designed_slide layout "question" on all three screens: "Explain ... to your partner in 30 seconds. Swap." Two rounds with a different prompt, timer_secs on the host.`,
   },
 
@@ -256,26 +401,34 @@ export const BANK: Activity[] = [
   {
     id: "take_a_side", name: "Take a side", kind: "talk", jobs: ["hard"], type: "designed_slide",
     topics: ["judgement"], lean: L(1, 2, 0),
+    at: {"pre": false, "e1": false, "e23": "two sides of one short line each; learners move to a side and say one reason with 'I think ... because ...'"},
+    seen: "Walking to a corner and agreeing a reason at GCSE (Santa's Data Lab)",
     what: `designed_slide layout "compare" on all three screens: two sides of a hard case; learners pick a side, give a reason, and may move if persuaded.`,
   },
   {
     id: "spot_the_mistake", name: "Spot the mistake", kind: "talk", jobs: ["hard"], type: "designed_slide",
     topics: ["method", "language", "knowledge"], lean: L(1, 1, 2),
-    what: `designed_slide layout "compare" on all three screens: a worked answer with one mistake beside a correct one (or two answers, one wrong); "Which is right? Find the mistake and explain it."`,
+    at: {"pre": false, "e1": "three lines, each a number or three words; learners point to the wrong one", "e23": "three or four short lines"},
+    seen: "Right and wrong worked sums at Level 1 (Ohm's Law)",
+    what: `designed_slide layout "steps" on all three screens: a worked answer or a piece of work as numbered points, one step per point, with one real mistake (from the MISTAKES) in one point; "Which line is wrong? Explain it and put it right." Learner screens add the job in "text".`,
   },
   {
     id: "best_answer", name: "Best answer", kind: "talk", jobs: ["hard"], type: "designed_slide",
     topics: ALL, lean: L(1, 1, 1),
+    at: {"pre": false, "e1": false, "e23": "two answers of six words each; learners choose and say why with 'because'"},
+    seen: "ESOL Entry 2 (Adjectives: 'clever and thoughtful both look right')",
     what: `designed_slide layout "question" on all three screens: a hard case where two answers both look right; "Which is best, and why?" timer_secs on the host.`,
   },
   {
     id: "what_next", name: "What would you do next?", kind: "talk", jobs: ["hard"], type: "designed_slide",
     topics: ["judgement"], lean: L(0, 1, 2),
+    at: {"pre": false, "e1": false, "e23": "the twist in one short line, read aloud"},
     what: `designed_slide layout "question" on all three screens: a twist on the case ("And then ..."); pairs decide what to do next and why, then compare.`,
   },
   {
     id: "team_huddle", name: "Team huddle", kind: "talk", jobs: ["hard"], type: "designed_slide",
     topics: ALL, lean: L(2, 0, 0),
+    at: {"pre": false, "e1": false, "e23": "the case in two short lines, read aloud; the answer is said, not written"},
     what: `designed_slide layout "question" on all three screens: one hard case; each team agrees one answer with a reason in 2 minutes; the better reason wins the point. timer_secs on the host.`,
   },
 
@@ -284,42 +437,54 @@ export const BANK: Activity[] = [
     id: "take_away_card", name: "Take-away card", kind: "paper", jobs: ["make"], type: "designed_slide",
     topics: ALL, lean: L(1, 1, 2), print: "take-away card",
     paperless: `The card's sections on the big screen; learners copy and fill them in their books, then photograph the page.`,
+    at: {"pre": "three boxes to draw in or tick, one word each, and their name", "e1": "three sections of one starter each; ticks for the checks", "e23": "sections with short starters"},
+    seen: "Level 2 (Camera On)",
     what: `Take-away card: each learner fills a card of their own (numbered sections with starters) and keeps it; an amber checklist of the criteria at the bottom. designed_slide layout "steps" on all three screens: what goes on it (the criteria), timer_secs on the host. Describe the card's sections and checklist in printables.`,
   },
   {
     id: "write_rules", name: "Three rules", kind: "paper", jobs: ["make"], type: "designed_slide",
     topics: ["judgement", "knowledge"], lean: L(0, 2, 1),
+    at: {"pre": false, "e1": "three rules as three drawings with one word each", "e23": "three rules of six words at most"},
     what: `designed_slide layout "steps" on all three screens: "Write three rules for someone new", with what good rules look like (the criteria), timer_secs on the host. Written on plain paper.`,
   },
   {
     id: "briefing", name: "30-second briefing", kind: "talk", jobs: ["make"], type: "designed_slide",
     topics: ["language", "judgement"], lean: L(0, 2, 1),
+    at: {"pre": false, "e1": "two sentences with the frame on screen", "e23": "three sentences with the frame on screen"},
     what: `designed_slide layout "steps" on all three screens: "Give a 30-second briefing to your partner", with what a good briefing has (the criteria).`,
   },
   {
     id: "exam_question", name: "Write the exam question", kind: "paper", jobs: ["make"], type: "designed_slide",
     topics: ["method", "knowledge"], lean: L(1, 1, 1),
+    at: {"pre": false, "e1": false, "e23": false},
     what: `designed_slide layout "steps" on all three screens: pairs write one exam-style question with its answer and how many marks, then swap and answer another pair's. The criteria for a good question, timer_secs on the host.`,
   },
   {
     id: "mini_boards", name: "Mini whiteboards quiz", kind: "check", jobs: ["make"], type: "whiteboard",
     topics: ["method", "knowledge", "language"], lean: L(2, 1, 1),
+    at: {"pre": "answers are a drawing, a tick or a cross, or a number; the tutor reads every question", "e1": "answers are one word or a number"},
+    seen: "Number and picture dictation at ESOL Pre-Entry (This Is Me, Daily Routines)",
     what: `Mini whiteboards quiz (LEAD Demonstrate): 5 or 6 short questions, one at a time, read by the tutor and shown in the whiteboard title; every learner writes the answer on the drawing pad and sends it (or holds up a mini whiteboard), so the tutor sees every answer at once. whiteboard on all three screens, title = "Question 1 of 6: ..." with the others listed in the tutor note.`,
   },
   {
     id: "exam_questions", name: "Exam-style questions", kind: "paper", jobs: ["make"], type: "designed_slide",
     topics: ["method", "knowledge", "judgement", "language"], lean: L(1, 1, 2), print: "worksheet",
     paperless: `The questions on the big screen with their marks; learners answer alone in their books.`,
+    at: {"pre": false, "e1": false, "e23": false},
+    best: ["l23"],
+    seen: "A peer-marked exam question at Level 2 dental (Patient Zero); an exam answer at GCSE (Santa's Data Lab)",
     what: `Exam-style questions (LEAD Demonstrate): a worksheet of 6 to 8 questions as the course's assessment asks them, each with its marks in brackets ("(2 marks)"), from a 1-mark recall question to a 4 to 6-mark explain or evaluate question. Learners answer alone, so the tutor sees what each can do. designed_slide layout "steps" on all three screens: answer alone, show your working, timer_secs on the host. The mark scheme is NOT printed: it goes on the big screen at D2.`,
   },
   {
     id: "team_product", name: "Team product", kind: "paper", jobs: ["make"], type: "designed_slide",
     topics: ALL, lean: L(2, 0, 1),
-    what: `designed_slide layout "steps" on all three screens: each team makes the product (a plan, a guide, a checklist) on paper against criteria worth 5 points; the other team scores it at D2. timer_secs on the host.`,
+    at: {"pre": false, "e1": false, "e23": "a poster with three pictures and labels; three checks to tick"},
+    what: `designed_slide layout "steps" on all three screens: each team makes the product (a plan, a guide, a checklist) on paper against 4 or 5 criteria (points), a point each; the other team scores it at D2 with the same criteria. timer_secs on the host.`,
   },
   {
     id: "dialogue_make", name: "Write and perform", kind: "talk", jobs: ["make"], type: "designed_slide",
     topics: ["language"], lean: L(1, 2, 1),
+    at: {"pre": "no writing: pairs say the model with their own word in it, then perform it", "e1": "pairs change two words in the model and perform it; writing is optional"},
     what: `designed_slide layout "steps" on all three screens: pairs write a four-line dialogue using the phrases taught, then perform it to another pair. The criteria (the phrases that must appear), timer_secs on the host.`,
   },
 
@@ -327,21 +492,27 @@ export const BANK: Activity[] = [
   {
     id: "peer_tick", name: "Partner ticks it", kind: "talk", jobs: ["check"], type: "designed_slide",
     topics: ALL, lean: L(0, 2, 2),
+    at: {"pre": "a thumbs up for each of three picture checks; no writing", "e1": "a tick for each of three checks; say one thing that was good"},
     what: `designed_slide layout "steps" on all three screens: swap with a partner, tick their work against each criterion, and give one thing to improve.`,
   },
   {
     id: "mark_scheme", name: "Mark it against the scheme", kind: "talk", jobs: ["check"], type: "designed_slide",
     topics: ALL, lean: L(1, 1, 2),
+    at: {"pre": false, "e1": false, "e23": false},
+    seen: "Peer marking against a scheme at Level 2 dental (Patient Zero)",
     what: `Self or peer assessment (LEAD Demonstrate): designed_slide layout "steps" on all three screens with the mark scheme or success criteria, one point per line; partners swap, mark each other's work, add the total, and write one thing to do next (feed forward). If the step before was exam questions, these are the answers with their marks.`,
   },
   {
     id: "score_other_team", name: "Score the other team", kind: "talk", jobs: ["check"], type: "designed_slide",
     topics: ALL, lean: L(2, 0, 0),
-    what: `designed_slide layout "steps": each team scores the OTHER team's product against the criteria, out of 5. The tutor adds the scores and names the winning team.`,
+    at: {"pre": "a thumbs up for each of three checks, read aloud", "e1": "a tick for each of three checks, read aloud"},
+    what: `designed_slide layout "steps": each team scores the OTHER team's product against the SAME criteria as D1 (points), one point each. The tutor adds the scores and names the winning team.`,
   },
   {
     id: "gallery_walk", name: "Gallery walk", kind: "talk", jobs: ["check"], type: "designed_slide",
     topics: ALL, lean: L(1, 1, 2),
+    at: {"pre": "walk and leave one tick; no writing", "e1": "walk and leave one tick and one word"},
+    seen: "Tables judging another table's board at Level 1 (Salon); the next group adding in another colour at Entry 1 (Our First Flat)",
     what: `designed_slide layout "steps" on all three screens: work stays on the tables; pairs walk round and leave one tick and one question on two other pairs' work. timer_secs on the host.`,
   },
 ];
@@ -373,19 +544,30 @@ export function menuFor(
   stepId: string,
   shape: ShapeId,
   topic: TopicType,
-  opts: { printed: boolean; video: boolean; min?: number; max?: number; avoid?: string[] },
+  opts: { printed: boolean; video: boolean; min?: number; max?: number; avoid?: string[]; band?: Band },
 ): MenuItem[] {
   const jobs = STEP_JOBS[stepId];
   if (!jobs) return [];
   const min = opts.min ?? 3;
   const max = opts.max ?? 6;
+  const band = opts.band ?? "l1";
   const usable = BANK.filter(
-    (a) => a.jobs.some((j) => jobs.includes(j)) && (!a.needsVideo || opts.video) && (opts.printed || !a.print || a.paperless),
+    (a) =>
+      a.at?.[band] !== false &&
+      (a.jobsAt?.[band] ?? a.jobs).some((j) => jobs.includes(j)) &&
+      (!a.needsVideo || opts.video) &&
+      (opts.printed || !a.print || a.paperless),
   );
   // An activity made for this kind of topic beats an all-rounder, so a maths
   // session and a safeguarding session stop getting the same task.
+  // And below Level 1, one with a way of working written for these learners
+  // beats one that merely is not ruled out.
   const score = (a: Activity) =>
-    a.lean[shape] * 2 + (a.topics.includes(topic) ? 3 + (4 - a.topics.length) : 0) + (a.needsVideo ? 3 : 0);
+    a.lean[shape] * 2 +
+    (a.topics.includes(topic) ? 3 + (4 - a.topics.length) : 0) +
+    (a.needsVideo ? 3 : 0) +
+    (LOW_BANDS.includes(band) && typeof a.at?.[band] === "string" ? 2 : 0) +
+    (a.best?.includes(band) ? 3 : 0);
   const fits = usable.filter((a) => a.topics.includes(topic));
   const pool = fits.length >= min ? fits : usable;
   // What an earlier step already offers goes to the back, so A2's three
@@ -402,7 +584,9 @@ export function menuFor(
       hostType: a.hostType,
       print: opts.printed ? a.print : undefined,
       printed: !!(opts.printed && a.print),
-      what: !opts.printed && a.print && a.paperless ? `${a.what.split(". ")[0]}. NOTHING IS PRINTED: ${a.paperless}` : a.what,
+      what:
+        (!opts.printed && a.print && a.paperless ? `${a.what.split(". ")[0]}. NOTHING IS PRINTED: ${a.paperless}` : a.what) +
+        (typeof a.at?.[band] === "string" ? ` WITH ${BAND_NAMES[band].toUpperCase()} LEARNERS: ${a.at[band]}` : ""),
     }));
 }
 

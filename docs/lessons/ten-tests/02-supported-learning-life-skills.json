@@ -1,0 +1,257 @@
+{
+  "lesson": {
+    "title": "Washing your hands before making food",
+    "description": "Learners judge a made-up cafe case where a cook only rinses, learn when and how to wash hands properly, then make a take-away card to prove it. Practical, picture-led and read aloud throughout.",
+    "level": "Pre-Entry"
+  },
+  "aims": ["I can name when to wash hands", "I can show the hand washing steps", "I can say why it keeps food safe"],
+  "teaching_notes": {
+    "rationale": "Hand washing is a short routine learners must be able to do, so they see it done, copy it and sort when it is needed. The case of a cook who only rinses lets them judge a real mistake before being taught, then make a card that would have prevented it. Everything is picture-led and read aloud for Pre-Entry learners.",
+    "verify_before_teaching": [
+      "The hand washing steps and how long to rub follow your college kitchen or placement employer's own rules",
+      "When hands must be washed in your kitchen (for example after breaks, bins, phones) follows your site's hygiene policy",
+      "Whether hand gel is allowed anywhere in your kitchen, and when, per your site rules",
+      "Check every stock photo before showing it: no labels, signs or colour codes in it are to be relied on",
+      "The tutor demonstration at E1 uses clean water, soap and paper towels that are safe for all learners (check skin allergies first)"
+    ],
+    "safety_note": "Taught as general good practice only, with no timings or figures. Check your own kitchen's hand washing rules before the session."
+  },
+  "printables": [
+    {
+      "step": "A1", "activity": "sort_piles", "piece": "small cards with headings (18)", "title": "Wash or no need?", "per": "pair",
+      "items": [
+        "# WASH WITH SOAP",
+        "# NO NEED",
+        "🥪 Before sandwiches",
+        "🍳 Before cooking eggs",
+        "🍰 Before icing cakes",
+        "🚽 After toilet",
+        "🐔 After raw chicken",
+        "🥩 After raw mince",
+        "💧 Only rinsed",
+        "🧴 Gel only",
+        "🙌 Just washed",
+        "🪑 Sitting down",
+        "📖 Reading menu",
+        "👀 Watching cook"
+      ]
+    },
+    {
+      "step": "A1", "activity": "sequence_strips", "piece": "strips with a trap", "title": "Put it in order", "per": "pair",
+      "items": [
+        "🍳 Now cook",
+        "🧻 Dry hands",
+        "💧 Wet hands",
+        "🧼 Soap and rub"
+      ]
+    },
+    {
+      "step": "A1", "activity": "card_match_race", "piece": "cards (12)", "title": "Picture and word", "per": "pair",
+      "items": [
+        "🧼", "Soap",
+        "💧", "Water",
+        "🧻", "Towel",
+        "🚽", "Toilet",
+        "🐔", "Raw chicken",
+        "🦠", "Germs"
+      ]
+    },
+    {
+      "step": "D1", "activity": "take_away_card", "piece": "take-away card", "title": "My hand washing card", "per": "learner",
+      "items": [
+        "1. Draw one time to wash hands ...",
+        "2. Tick my three steps: 💧 🧼 🧻 ...",
+        "3. Draw why we wash: 🦠 ...",
+        "4. My name ...",
+        "☐ I drew when to wash",
+        "☐ I ticked three steps",
+        "☐ I drew a germ",
+        "☐ My name is on it"
+      ]
+    }
+  ],
+  "slots": [
+    {
+      "step": "L1",
+      "activity": "mystery_object",
+      "name": "What is it?",
+      "lead_phase": "Launch",
+      "kind": "talk",
+      "host": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Guess", "title": "What is it?", "text": "What is it for?", "chip": "1 minute", "image_search": "soap lather close up, hand basin"},
+      "screen1": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Guess", "title": "What is it?", "text": "Say it to your partner", "chip": "1 minute", "image_search": "soap lather close up, hand basin"},
+      "screen2": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Guess", "title": "What is it?", "text": "Say it to your partner", "chip": "1 minute", "image_search": "soap lather close up, hand basin"},
+      "teacher_says": "Look at the picture. I will give you clues, one at a time: you use it in the kitchen, it smells nice, it makes bubbles. Say your guess to the person next to you, then I will tell you.",
+      "watch_for": "Learners guess in single words or point; accept any sensible guess. Technique: picture clues, think, pair, share. Reveal it is soap, then ask what it is for.",
+      "bring": "a bar of soap in a bag",
+      "alternatives": [
+        {
+          "activity": "demo_hook", "name": "What am I doing?", "kind": "talk",
+          "host": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Watch", "title": "What am I doing?", "text": "Why?", "chip": "1 minute"},
+          "screen1": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Watch", "title": "What did I do?", "text": "Tell your partner", "chip": "1 minute"},
+          "screen2": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Watch", "title": "What did I do?", "text": "Tell your partner", "chip": "1 minute"},
+          "teacher_says": "Watch me. Tutor rubs flour on a hand, touches a clean plate, then holds the plate up. Ask the room aloud what happened and why it matters in a kitchen; point and gesture, no reading needed.",
+          "watch_for": "Learners say 'dirty' or 'flour' or point at the plate. Technique: demonstration then think, pair, share. This sets up the idea that hands pass things onto food."
+        },
+        {
+          "activity": "act_it_out", "name": "Act it", "kind": "talk",
+          "host": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Act", "title": "Act it", "text": "Your table guesses", "chip": "2 minutes"},
+          "screen1": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Act", "title": "Act it", "text": "Say the word", "chip": "2 minutes"},
+          "screen2": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Act", "title": "Act it", "text": "Say the word", "chip": "2 minutes"},
+          "teacher_says": "One person at each table acts a word without speaking: tap, soap, rub, towel. The table guesses and says the one word. I show each actor their word quietly, three or four turns.",
+          "watch_for": "A single word is enough at Pre-Entry. Words to give actors, never shown on screen: tap, soap, rub, towel. Technique: charades with a word per table."
+        }
+      ]
+    },
+    {
+      "step": "L2",
+      "name": "Today's aims",
+      "lead_phase": "Launch",
+      "kind": "slide",
+      "host": {"type": "designed_slide", "layout": "split", "look": "clean", "kicker": "Today", "title": "By the end you can", "points": ["I can name when to wash hands", "I can show the hand washing steps", "I can say why it keeps food safe"], "image_search": "cafe kitchen hand wash basin, soap dispenser, UK"},
+      "screen1": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Today", "title": "Which aim are you least sure about?", "text": "Tell your partner which one, and why.", "points": ["I can name when to wash hands", "I can show the hand washing steps", "I can say why it keeps food safe"]},
+      "screen2": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Today", "title": "Which aim are you least sure about?", "text": "Tell your partner which one, and why.", "points": ["I can name when to wash hands", "I can show the hand washing steps", "I can say why it keeps food safe"]},
+      "teacher_says": "Today we are in a cafe kitchen at the start of a busy lunch shift. I will read the three aims aloud. Point to the one you are least sure about and tell your partner.",
+      "watch_for": "Learners point or say a number. Technique: self-assessment of aims, think, pair, share."
+    },
+    {
+      "step": "L3",
+      "name": "Opening question",
+      "lead_phase": "Launch",
+      "kind": "activity",
+      "host": {"type": "voting", "question": "When do we wash hands?", "options": ["🍳 Before cooking", "🚽 Only after toilet"]},
+      "screen1": {"type": "voting", "question": "When do we wash hands?", "options": ["🍳 Before cooking", "🚽 Only after toilet"]},
+      "screen2": {"type": "voting", "question": "When do we wash hands?", "options": ["🍳 Before cooking", "🚽 Only after toilet"]},
+      "teacher_says": "Here is our case: Kofi starts his lunch shift at Amira's Cafe and only rinses his hands before making sandwiches. I will read the question and both choices aloud. Vote now; the answer stays hidden until the end.",
+      "watch_for": "Learners who pick 'only after toilet' hold the common myth that hands matter only after the toilet. Technique: predict before reveal, answer hidden."
+    },
+    {
+      "step": "E1",
+      "activity": "tutor_demo",
+      "name": "Watch and copy",
+      "lead_phase": "Establish",
+      "kind": "slide",
+      "host": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Watch", "title": "Three steps", "text": "Watch, then copy", "points": ["💧 Wet hands", "🧼 Soap and rub", "🧻 Dry hands"]},
+      "screen1": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Copy", "title": "Three steps", "text": "Spot each step", "points": ["💧 Wet hands", "🧼 Soap and rub", "🧻 Dry hands"]},
+      "screen2": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Copy", "title": "Three steps", "text": "Spot each step", "points": ["💧 Wet hands", "🧼 Soap and rub", "🧻 Dry hands"]},
+      "teacher_says": "I will wash my hands at the sink with the water and soap. Copy each step with your hands in the air as I do it: wet, soap and rub, dry. Tick each step on your screen when you see it; I will read each step aloud.",
+      "watch_for": "Learners copy the gesture for each step. Look for learners who skip the rubbing. Technique: model, copy, name each step aloud (I do, we do).",
+      "bring": "a bowl of water, soap, paper towels"
+    },
+    {
+      "step": "E2",
+      "name": "Talk about it",
+      "lead_phase": "Establish",
+      "kind": "talk",
+      "host": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Talk", "title": "Spot each step", "text": "Which three steps?", "chip": "90 seconds", "timer_secs": 90},
+      "screen1": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Talk", "title": "Spot each step", "text": "Show your partner with your hands"},
+      "screen2": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Talk", "title": "Spot each step", "text": "Show your partner with your hands"},
+      "teacher_says": "Show the person next to you the three steps with your hands and say each word. Then I will ask the room. Ready, go.",
+      "watch_for": "Learners gesture or say wet, soap, dry in order. A good answer has all three steps in order. Technique: think, pair, share."
+    },
+    {
+      "step": "E3",
+      "name": "The key ideas",
+      "lead_phase": "Establish",
+      "kind": "slide",
+      "host": {"type": "designed_slide", "layout": "split", "look": "clean", "kicker": "Key ideas", "title": "Wash when?", "points": ["🍳 Before food", "🚽 🐔 Toilet, raw meat", "🧼 Soap, not just rinse", "🦠 Germs make us ill"], "image_search": "commercial kitchen hand wash basin, soap dispenser, UK"},
+      "screen1": {"type": "designed_slide", "layout": "split", "look": "clean", "kicker": "Key ideas", "title": "Wash when?", "text": "Tell your partner: why wash?", "points": ["🍳 Before food", "🚽 🐔 Toilet, raw meat", "🧼 Soap, not just rinse", "🦠 Germs make us ill"]},
+      "screen2": {"type": "designed_slide", "layout": "split", "look": "clean", "kicker": "Key ideas", "title": "Wash when?", "text": "Tell your partner: why wash?", "points": ["🍳 Before food", "🚽 🐔 Toilet, raw meat", "🧼 Soap, not just rinse", "🦠 Germs make us ill"]},
+      "teacher_says": "I will read each point aloud. We wash before making food, after the toilet and after touching raw meat, with soap, because germs on hands can get into food and make people ill. Rinsing with water only, or using hand gel only, is not the same as washing with soap, so Kofi needs to do the full three steps. Tell your partner why we wash.",
+      "watch_for": "Listen for 'germs' or 'ill'. Correct the myths: rinsing is enough, gel is the same as soap, only wash after the toilet. Technique: short input then think, pair, share."
+    },
+    {
+      "step": "A1",
+      "activity": "sort_piles",
+      "name": "Wash or no need?",
+      "lead_phase": "Apply",
+      "kind": "paper",
+      "host": {"type": "designed_slide", "layout": "compare", "look": "clean", "kicker": "Sort", "title": "Which pile?", "columns": [{"heading": "🧼 Wash with soap", "text": "Hands need washing"}, {"heading": "✅ No need", "text": "Hands are clean"}], "chip": "6 minutes", "timer_secs": 360},
+      "screen1": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Sort", "title": "Which pile?", "text": "Say each card to your partner", "chip": "6 minutes"},
+      "screen2": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Sort", "title": "Which pile?", "text": "Say each card to your partner", "chip": "6 minutes"},
+      "teacher_says": "Each pair has cards and two piles: wash with soap, and no need. I will name each card aloud as you pick it up. Sort them together; one card is tricky, so talk before you choose. We stop when the timer ends and check each pile together.",
+      "watch_for": "Mistakes caught: 'Only rinsed' goes in wash (rinsing is enough), 'Gel only' goes in wash (gel is the same as soap). Look for pairs who put 'After toilet' as the only wash card. Technique: card sort with talk, then check as a class.",
+      "alternatives": [
+        {
+          "activity": "sequence_strips", "name": "Put it in order", "kind": "paper",
+          "host": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Order", "title": "Put it in order", "points": ["💧 First", "🧼 Next", "🧻 Then", "🍳 Last"], "chip": "6 minutes", "timer_secs": 360},
+          "screen1": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Order", "title": "What comes first?", "text": "Say the order", "chip": "6 minutes"},
+          "screen2": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Order", "title": "What comes first?", "text": "Say the order", "chip": "6 minutes"},
+          "teacher_says": "Each pair has four strips with a picture and words. I will read each strip aloud. Put them in order from first to last, then check with the pair next to you; we stop when the timer ends.",
+          "watch_for": "A good answer is wet, soap and rub, dry, then cook. Watch for pairs who skip the soap. Technique: sequencing with peer check."
+        },
+        {
+          "activity": "card_match_race", "name": "Picture and word", "kind": "paper",
+          "host": {"type": "designed_slide", "layout": "statement", "look": "clean", "kicker": "Race", "title": "Match them", "text": "Picture to word", "chip": "6 minutes", "timer_secs": 360},
+          "screen1": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Race", "title": "Match them", "text": "Say each word aloud", "chip": "6 minutes"},
+          "screen2": {"type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Race", "title": "Match them", "text": "Say each word aloud", "chip": "6 minutes"},
+          "teacher_says": "Each pair has twelve cards: six pictures and six words. I will say each word aloud first: soap, water, towel, toilet, raw chicken, germs. First pair to match all six wins; we stop when the timer ends.",
+          "watch_for": "Learners say the word as they match. Watch for raw chicken and germs, which are the least familiar. Technique: matching race with spoken words."
+        }
+      ]
+    },
+    {
+      "step": "D1",
+      "activity": "take_away_card",
+      "name": "My hand washing card",
+      "lead_phase": "Demonstrate",
+      "kind": "paper",
+      "host": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Make", "title": "My card", "points": ["🍳 Draw when to wash", "🧼 Tick 3 steps", "🦠 Draw a germ", "✍️ Add your name"], "chip": "4 minutes", "timer_secs": 240},
+      "screen1": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Make", "title": "My card", "text": "Do all four boxes", "points": ["🍳 When?", "🧼 Steps", "🦠 Why?", "✍️ Name"]},
+      "screen2": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Make", "title": "My card", "text": "Do all four boxes", "points": ["🍳 When?", "🧼 Steps", "🦠 Why?", "✍️ Name"]},
+      "teacher_says": "This card would have helped Kofi. Draw when to wash, tick the three steps, draw a germ for why, and write your name. I will read every box aloud; draw, tick or write one word, and keep the card.",
+      "watch_for": "The four checks at the bottom are what good looks like: when drawn, three steps ticked, a germ drawn, name on it. Learners who need a prompt can say the answer aloud first. Technique: success criteria checklist.",
+      "alternatives": [
+        {
+          "activity": "mini_boards", "name": "Mini boards quiz", "kind": "check",
+          "host": {"type": "whiteboard", "title": "Question 1 of 6: Wash before food? Tick or cross"},
+          "screen1": {"type": "whiteboard", "title": "Question 1 of 6: Wash before food? Tick or cross"},
+          "screen2": {"type": "whiteboard", "title": "Question 1 of 6: Wash before food? Tick or cross"},
+          "teacher_says": "I will read each question aloud and you draw a tick or a cross, or a number, then send it. Six questions: 1 Wash before food, tick or cross? 2 Rinse only is enough, tick or cross? 3 How many steps, draw the number? 4 Gel is the same as soap, tick or cross? 5 After raw chicken, wash, tick or cross? 6 Germs can make us ill, tick or cross? Change the title for each question.",
+          "watch_for": "Answers: tick, cross, 3, cross, tick, tick. Look for ticks on question 2 or 4, which catch the rinse and gel myths. Technique: mini whiteboard quiz, show me."
+        },
+        {
+          "activity": "message_wall", "name": "Message wall", "kind": "activity",
+          "host": {"type": "padlet", "title": "Help Kofi", "question": "What should Kofi do? One or two words"},
+          "screen1": {"type": "padlet", "title": "Help Kofi", "question": "What should Kofi do? One or two words"},
+          "screen2": {"type": "padlet", "title": "Help Kofi", "question": "What should Kofi do? One or two words"},
+          "teacher_says": "Kofi only rinsed his hands. One runner at each table types one or two words for what he should do; write a model such as 'wash with soap' where everyone can copy it. Everyone says the answer aloud first.",
+          "watch_for": "Good answers: wash with soap, use soap, wash hands. Watch for 'rinse' or 'gel' only. Technique: shared board with a copied model."
+        }
+      ]
+    },
+    {
+      "step": "D2",
+      "activity": "peer_tick",
+      "name": "Check it",
+      "lead_phase": "Demonstrate",
+      "kind": "talk",
+      "host": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Check", "title": "Swap and check", "points": ["🍳 Drew when to wash", "🧼 Ticked 3 steps", "🦠 Drew a germ", "✍️ Name on it"], "chip": "2 minutes", "timer_secs": 120},
+      "screen1": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Check", "title": "Swap cards", "text": "Thumbs up for each one", "points": ["🍳 When?", "🧼 Steps?", "🦠 Germ?", "✍️ Name?"]},
+      "screen2": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Check", "title": "Swap cards", "text": "Thumbs up for each one", "points": ["🍳 When?", "🧼 Steps?", "🦠 Germ?", "✍️ Name?"]},
+      "teacher_says": "Swap cards with your partner. Give a thumbs up for each check you can see on their card: I will read the four checks aloud. No writing; tell your partner one thing that is good.",
+      "watch_for": "Learners give a thumbs up per check and can say what is good. The same four checks as the card at D1. Technique: peer assessment against criteria."
+    },
+    {
+      "step": "D3",
+      "name": "Opening question again",
+      "lead_phase": "Demonstrate",
+      "kind": "check",
+      "host": {"type": "question_round", "questions": [{"type": "multiple_choice", "text": "When do we wash hands?", "options": ["🍳 Before cooking", "🚽 Only after toilet"], "correct": 0}]},
+      "screen1": {"type": "question_round", "questions": [{"type": "multiple_choice", "text": "When do we wash hands?", "options": ["🍳 Before cooking", "🚽 Only after toilet"], "correct": 0}]},
+      "screen2": {"type": "question_round", "questions": [{"type": "multiple_choice", "text": "When do we wash hands?", "options": ["🍳 Before cooking", "🚽 Only after toilet"], "correct": 0}]},
+      "teacher_says": "This is the question from the start. I will read the question and both choices aloud. Choose again, then see how far you have come.",
+      "watch_for": "Learners who still pick 'only after toilet' need one more example, such as Kofi's sandwiches. Technique: same question at start and end to show progress."
+    },
+    {
+      "step": "D4",
+      "name": "Aims revisited",
+      "lead_phase": "Demonstrate",
+      "kind": "talk",
+      "host": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Look back", "title": "Which can you do now?", "points": ["I can name when to wash hands", "I can show the hand washing steps", "I can say why it keeps food safe"]},
+      "screen1": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Look back", "title": "Which can you do now?", "text": "Tell your partner which you can do now, and one thing to practise.", "points": ["I can name when to wash hands", "I can show the hand washing steps", "I can say why it keeps food safe"]},
+      "screen2": {"type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Look back", "title": "Which can you do now?", "text": "Tell your partner which you can do now, and one thing to practise.", "points": ["I can name when to wash hands", "I can show the hand washing steps", "I can say why it keeps food safe"]},
+      "teacher_says": "I will read the three aims aloud. Tell your partner which one you can do now, and one thing to practise. Take your card with you to keep.",
+      "watch_for": "Note which aim most learners are unsure about to feed forward into the next session. Technique: self-assessment, think, pair, share."
+    }
+  ]
+}

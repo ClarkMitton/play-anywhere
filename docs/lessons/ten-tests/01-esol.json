@@ -1,0 +1,315 @@
+{
+  "lesson": {
+    "title": "Making a GP appointment on the phone",
+    "description": "Entry 1 ESOL learners practise saying who they are, asking for an appointment and agreeing a day and time, in short pair calls to a GP reception desk.",
+    "level": "Entry 1"
+  },
+  "aims": ["I can say who I am.", "I can ask for an appointment.", "I can choose a good time."],
+  "teaching_notes": {
+    "rationale": "Learners need a short model, then to say the same three phrases many times with a partner. The session moves from a picture, to a model call, to role play, to learners changing the model and performing it. Everything is spoken first, and the paper is kept to cards and a gap-fill sheet.",
+    "verify_before_teaching": [
+      "Rose Surgery and every name used are made up: swap in a real local surgery name if you prefer.",
+      "How local surgeries take bookings can change (phone, online form or app): check what your learners will really be asked.",
+      "Check what the receptionist asks first at local surgeries (name, date of birth, or a reason for the call) and change the model if it differs."
+    ],
+    "safety_note": null
+  },
+  "printables": [
+    { "step": "A1", "activity": "role_play", "piece": "role cards", "title": "Phone call cards", "per": "pair",
+      "items": [
+        "📞 Amina, caller: Tuesday. Secret: none. Say: I'd like an appointment.",
+        "💻 Sam, receptionist: Tuesday full. Secret: none. Say: Wednesday at ten?",
+        "📞 Yusuf, caller: works Wednesday. Secret: none. Say: Thursday, please?",
+        "💻 Grace, receptionist: Thursday free. Secret: none. Say: Thursday at nine?"
+      ] },
+    { "step": "A2", "activity": "practice_sheet", "piece": "worksheet", "title": "Phone call words", "per": "learner",
+      "items": [
+        "Example: My name is Amina. 🙂",
+        "Bronze: Hello. My ___ is Ali. (name / day / please) 🙂",
+        "Bronze: I'd like an ___, please. (appointment / apple / answer) 📅",
+        "Bronze: Is ___ at ten OK? (Tuesday / table / ticket) 🗓️",
+        "Silver: Put in order: please / appointment / like / I'd",
+        "Silver: Put in order: is / at / ten / Tuesday / OK",
+        "Silver: Put in order: birth / of / date / my / is",
+        "Gold: Write your name for the call. 🙂",
+        "Gold: Write: I'd like an appointment, please. Then add a day. 🗓️",
+        "Boss: Write your own short call: name, appointment, day. 📞"
+      ] },
+    { "step": "A2", "activity": "sequence_strips", "piece": "strips", "title": "Put the call in order", "per": "pair",
+      "items": [
+        "📞 Hello. Rose Surgery.",
+        "🙂 I'm Amina Rahman.",
+        "📅 Appointment, please.",
+        "🗓️ Tuesday at ten?",
+        "👍 Tuesday is OK."
+      ] },
+    { "step": "A3", "activity": "role_play", "piece": "role cards", "title": "Second phone call cards", "per": "pair",
+      "items": [
+        "📞 Priya, caller: first call. Secret: none. Say: Hello, I'm Priya.",
+        "💻 Omar, receptionist: asks birthday. Secret: none. Say: Date of birth, please?",
+        "📞 Marta, caller: busy Monday. Secret: none. Say: Tuesday, please?",
+        "💻 Omar, receptionist: Monday ten. Secret: none. Say: Monday at ten?"
+      ] }
+  ],
+  "slots": [
+    {
+      "step": "L1",
+      "activity": "picture_puzzle",
+      "name": "What is going on?",
+      "lead_phase": "Launch",
+      "kind": "talk",
+      "host": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Look", "title": "What is going on?", "text": "Look at the picture.", "chip": "1 minute", "image_search": "receptionist answering phone, GP surgery reception, UK" },
+      "screen1": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Look", "title": "What is going on?", "text": "Tell your partner one word.", "chip": "1 minute", "image_search": "receptionist answering phone, GP surgery reception, UK" },
+      "screen2": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Look", "title": "What is going on?", "text": "Tell your partner one word.", "chip": "1 minute", "image_search": "receptionist answering phone, GP surgery reception, UK" },
+      "teacher_says": "Look at the picture. What can you see? Tell your partner one word. Take one word from a few pairs and say it back in a short phrase, for example 'phone' and 'a receptionist on the phone'. Stop after one minute.",
+      "watch_for": "Learners naming things they know (phone, woman, desk). Technique: think, pair, share with single words. Accept any word in any language, then give the English."
+      ,
+      "alternatives": [
+        { "activity": "odd_one_out", "name": "Odd one out", "kind": "talk",
+          "host": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Think", "title": "Which is the odd one out?", "points": ["Doctor", "Nurse", "Receptionist", "Bus"], "chip": "1 minute" },
+          "screen1": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Think", "title": "Which is the odd one out?", "points": ["Doctor", "Nurse", "Receptionist", "Bus"], "text": "Point. Say why to your partner." },
+          "screen2": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Think", "title": "Which is the odd one out?", "points": ["Doctor", "Nurse", "Receptionist", "Bus"], "text": "Point. Say why to your partner." },
+          "teacher_says": "Read each word aloud and ask learners to repeat it. Which is the odd one out? Point and tell your partner why. Any answer is right with a reason; take answers for one minute.",
+          "watch_for": "Learners grouping people who work at a surgery. Technique: think, pair, share. Accept single words and pointing as reasons." },
+        { "activity": "one_word", "name": "One word", "kind": "activity",
+          "host": { "type": "word_cloud", "prompt": "Name one thing a receptionist says.", "title": "On the phone", "max_words": 2 },
+          "screen1": { "type": "word_cloud", "prompt": "Name one thing a receptionist says.", "title": "On the phone", "max_words": 2 },
+          "screen2": { "type": "word_cloud", "prompt": "Name one thing a receptionist says.", "title": "On the phone", "max_words": 2 },
+          "teacher_says": "Read the question aloud twice. One runner at each table types one or two words for their table. When the cloud fills, read out the biggest words and say them back in a short phrase.",
+          "watch_for": "Words like 'hello', 'name', 'please'. Technique: runner per table, then show what the room already knows. Do not correct spelling." }
+      ]
+    },
+    {
+      "step": "L2",
+      "name": "Today's aims",
+      "lead_phase": "Launch",
+      "kind": "slide",
+      "host": { "type": "designed_slide", "layout": "split", "look": "paper", "kicker": "Today", "title": "By the end you can", "points": ["I can say who I am.", "I can ask for an appointment.", "I can choose a good time."], "image_search": "GP surgery reception desk, receptionist at work, UK" },
+      "screen1": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Today", "title": "Which aim are you least sure about?", "points": ["I can say who I am.", "I can ask for an appointment.", "I can choose a good time."], "text": "Tell your partner which one, and why." },
+      "screen2": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Today", "title": "Which aim are you least sure about?", "points": ["I can say who I am.", "I can ask for an appointment.", "I can choose a good time."], "text": "Tell your partner which one, and why." },
+      "teacher_says": "Read the three aims aloud, then say them again and ask learners to say them with you. Today you will practise a phone call to the doctor's reception. Tell your partner which aim is hardest; use your own language if you need to.",
+      "watch_for": "Learners who point at the third aim often worry about numbers and days. Technique: sharing aims with a partner check."
+    },
+    {
+      "step": "L3",
+      "name": "What do you say first?",
+      "lead_phase": "Launch",
+      "kind": "activity",
+      "host": { "type": "voting", "question": "What do you say first?", "options": ["Hello. My name is Amina.", "I want doctor.", "Yes, Tuesday is OK."] },
+      "screen1": { "type": "voting", "question": "What do you say first?", "options": ["Hello. My name is Amina.", "I want doctor.", "Yes, Tuesday is OK."] },
+      "screen2": { "type": "voting", "question": "What do you say first?", "options": ["Hello. My name is Amina.", "I want doctor.", "Yes, Tuesday is OK."] },
+      "teacher_says": "You are Amina and you ring the surgery. The receptionist says hello. What do you say first? Read the three choices aloud, then vote. Do not say the answer yet; we will ask it again at the end.",
+      "watch_for": "Votes for 'I want doctor' show the mistake of asking with no please or reason; votes for 'Yes, Tuesday is OK' show saying yes without checking the day. Technique: predict before reveal."
+    },
+    {
+      "step": "E1",
+      "activity": "model_dialogue",
+      "name": "A model call",
+      "lead_phase": "Establish",
+      "kind": "slide",
+      "host": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Listen", "title": "What does Amina say?", "points": ["Reception: Hello, Rose Surgery.", "Amina: Hello. My name is Amina.", "Amina: I'd like an appointment, please.", "Reception: Tuesday at ten?"] },
+      "screen1": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Listen", "title": "What does Amina say?", "points": ["Reception: Hello, Rose Surgery.", "Amina: Hello. My name is Amina.", "Amina: I'd like an appointment, please.", "Reception: Tuesday at ten?"], "text": "Read it with your partner." },
+      "screen2": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Listen", "title": "What does Amina say?", "points": ["Reception: Hello, Rose Surgery.", "Amina: Hello. My name is Amina.", "Amina: I'd like an appointment, please.", "Reception: Tuesday at ten?"], "text": "Read it with your partner." },
+      "teacher_says": "Listen. I read the receptionist and a learner reads Amina; I say it twice. Now read it with your partner, then swap parts. Stop when each pair has read both parts.",
+      "watch_for": "Learners reading 'I'd like' as 'I like'. Technique: model, then choral repetition, then pairs. Do not explain the grammar.",
+      "bring": "a mobile phone"
+    },
+    {
+      "step": "E2",
+      "name": "Talk about it",
+      "lead_phase": "Establish",
+      "kind": "talk",
+      "host": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Talk", "title": "What does Amina say?", "text": "Tell your partner. Then the room.", "chip": "3 minutes", "timer_secs": 180 },
+      "screen1": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Talk", "title": "What does Amina say?", "text": "Tell your partner two things Amina says." },
+      "screen2": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Talk", "title": "What does Amina say?", "text": "Tell your partner two things Amina says." },
+      "teacher_says": "Same question again. What does Amina say? Tell your partner two things, with the sentences. You have three minutes; then I ask the room.",
+      "watch_for": "Answers like 'My name is Amina' and 'I'd like an appointment, please'. Technique: think, pair, share. Note pairs who leave out 'please'."
+    },
+    {
+      "step": "E3",
+      "name": "Three things to say",
+      "lead_phase": "Establish",
+      "kind": "slide",
+      "host": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Key ideas", "title": "Three things to say", "points": ["My name is Amina Rahman.", "I'd like an appointment, please.", "Is Tuesday at ten OK?"], "text": "Then: My date of birth is 4 May 1990." },
+      "screen1": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Key ideas", "title": "Three things to say", "points": ["My name is Amina Rahman.", "I'd like an appointment, please.", "Is Tuesday at ten OK?"], "text": "Say each one to your partner." },
+      "screen2": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Key ideas", "title": "Three things to say", "points": ["My name is Amina Rahman.", "I'd like an appointment, please.", "Is Tuesday at ten OK?"], "text": "Say each one to your partner." },
+      "teacher_says": "Look at the first line: My name is Amina Rahman; now say yours, for example My name is Yusuf Khan. Then the date: My date of birth is 4 May 1990; another example is My date of birth is 12 July 1985. Next, I'd like an appointment, please, and I'd like an appointment for Friday, please. Last, check the day: Is Tuesday at ten OK? Is Wednesday at nine OK? Say each one to your partner.",
+      "watch_for": "Listen for name and date of birth said first, and for 'please'. Technique: choral repetition, then pairs. Mistakes to catch: 'I want doctor' and a 'yes' with no check of the day."
+    },
+    {
+      "step": "E4",
+      "name": "Quick check",
+      "lead_phase": "Establish",
+      "kind": "check",
+      "host": { "type": "question_round", "questions": [
+        { "type": "multiple_choice", "text": "Which sentence is polite?", "options": ["I want doctor.", "I'd like an appointment, please.", "Appointment now."], "correct": 1 },
+        { "type": "true_or_false", "text": "Say your name and date of birth first.", "correct_tf": true },
+        { "type": "multiple_choice", "text": "She says: Tuesday at ten. What do you check?", "options": ["The day and the time", "Only the time", "Nothing, say yes"], "correct": 0 },
+        { "type": "true_or_false", "text": "'I want doctor' is a polite sentence.", "correct_tf": false },
+        { "type": "multiple_choice", "text": "Which is a date of birth?", "options": ["4 May 1990", "Amina Rahman", "Tuesday at ten"], "correct": 0 }
+      ] },
+      "screen1": { "type": "question_round", "questions": [
+        { "type": "multiple_choice", "text": "Which sentence is polite?", "options": ["I want doctor.", "I'd like an appointment, please.", "Appointment now."], "correct": 1 },
+        { "type": "true_or_false", "text": "Say your name and date of birth first.", "correct_tf": true },
+        { "type": "multiple_choice", "text": "She says: Tuesday at ten. What do you check?", "options": ["The day and the time", "Only the time", "Nothing, say yes"], "correct": 0 },
+        { "type": "true_or_false", "text": "'I want doctor' is a polite sentence.", "correct_tf": false },
+        { "type": "multiple_choice", "text": "Which is a date of birth?", "options": ["4 May 1990", "Amina Rahman", "Tuesday at ten"], "correct": 0 }
+      ] },
+      "screen2": { "type": "question_round", "questions": [
+        { "type": "multiple_choice", "text": "Which sentence is polite?", "options": ["I want doctor.", "I'd like an appointment, please.", "Appointment now."], "correct": 1 },
+        { "type": "true_or_false", "text": "Say your name and date of birth first.", "correct_tf": true },
+        { "type": "multiple_choice", "text": "She says: Tuesday at ten. What do you check?", "options": ["The day and the time", "Only the time", "Nothing, say yes"], "correct": 0 },
+        { "type": "true_or_false", "text": "'I want doctor' is a polite sentence.", "correct_tf": false },
+        { "type": "multiple_choice", "text": "Which is a date of birth?", "options": ["4 May 1990", "Amina Rahman", "Tuesday at ten"], "correct": 0 }
+      ] },
+      "teacher_says": "Five quick questions on what we have just learned. I read each question and the choices aloud; choose on your screen. We look at the class answers together after each one.",
+      "watch_for": "Wrong choices that catch the three mistakes: 'I want doctor', no name first, and 'say yes' with no day check. Technique: best-answer question with a quick reveal and a spoken correction."
+    },
+    {
+      "step": "A1",
+      "activity": "role_play",
+      "name": "Make the call",
+      "lead_phase": "Apply",
+      "kind": "talk",
+      "host": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Role play", "title": "Make the phone call", "text": "Caller and receptionist. Then swap.", "chip": "8 minutes", "timer_secs": 480, "image_search": "GP receptionist on the phone, UK surgery desk" },
+      "screen1": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Role play", "title": "Make the phone call", "text": "Read your card. Say the two lines." },
+      "screen2": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Role play", "title": "Make the phone call", "text": "Read your card. Say the two lines." },
+      "teacher_says": "Sit back to back, like a phone call. I show one call first with a learner. Now each pair has a caller card and a receptionist card; say your lines, then swap cards and the second call. You have eight minutes.",
+      "watch_for": "Name first, 'please', and a check of the day before 'yes'. Technique: model first, then pairs, then swap roles. Catches all three mistakes.",
+      "alternatives": [
+        { "activity": "ask_three", "name": "Ask three people", "kind": "talk",
+          "host": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Ask three", "title": "Ask three people", "points": ["What is your name?", "What day is good?"], "text": "Answer: My name is ... . ... is good.", "chip": "8 minutes", "timer_secs": 480 },
+          "screen1": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Ask three", "title": "Ask three people", "points": ["What is your name?", "What day is good?"], "text": "Ask three people. Tell your partner one answer." },
+          "screen2": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Ask three", "title": "Ask three people", "points": ["What is your name?", "What day is good?"], "text": "Ask three people. Tell your partner one answer." },
+          "teacher_says": "Stand up. Ask three different people the two questions and use the answer frame on the big screen. Then sit and tell your partner what one person said. You have eight minutes.",
+          "watch_for": "Full answers with the frame, not one word. Technique: mingle and report back. Listen for a day said clearly." },
+        { "activity": "spin_and_say", "name": "Spin and say", "kind": "activity",
+          "host": { "type": "wheel_spinner", "prompt": "Spin. Say a sentence with the word.", "items": ["name", "date of birth", "appointment", "please", "Tuesday", "morning", "ten o'clock", "OK"] },
+          "screen1": { "type": "wheel_spinner", "prompt": "Spin. Say a sentence with the word.", "items": ["name", "date of birth", "appointment", "please", "Tuesday", "morning", "ten o'clock", "OK"] },
+          "screen2": { "type": "wheel_spinner", "prompt": "Spin. Say a sentence with the word.", "items": ["name", "date of birth", "appointment", "please", "Tuesday", "morning", "ten o'clock", "OK"] },
+          "teacher_says": "A runner from each table spins the wheel. Every pair says one sentence with the word, using a phrase from the board. Each pair has three turns; I stop you after about eight minutes.",
+          "watch_for": "Sentences that use the frames, not single words. Technique: random pick with a sentence frame. Prompt gentle repeats of 'I'd like an appointment, please'." }
+      ]
+    },
+    {
+      "step": "A2",
+      "activity": "practice_sheet",
+      "name": "Phone call words",
+      "lead_phase": "Apply",
+      "kind": "paper",
+      "host": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Sheet", "title": "Start at Bronze", "points": ["Do Bronze.", "Check with your partner.", "Climb to Silver, then Gold."], "chip": "5 minutes", "timer_secs": 300 },
+      "screen1": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Sheet", "title": "Start at Bronze", "points": ["Do Bronze.", "Check with your partner.", "Climb to Silver, then Gold."], "text": "Say each answer aloud to your partner." },
+      "screen2": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Sheet", "title": "Start at Bronze", "points": ["Do Bronze.", "Check with your partner.", "Climb to Silver, then Gold."], "text": "Say each answer aloud to your partner." },
+      "teacher_says": "Each of you has a sheet. Look at the example, then do the Bronze gap fills and check with your partner by saying the sentence aloud. Climb to Silver and Gold if you are quick; Boss is for fast finishers. Stop after five minutes.",
+      "watch_for": "Gap fills that show the 'I'd like an appointment' frame, and word order in Silver. Technique: challenge ladder with peer checking. A missing 'please' or birth date order shows the mistakes."
+      ,
+      "alternatives": [
+        { "activity": "sequence_strips", "name": "Put the call in order", "kind": "paper",
+          "host": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Order", "title": "Put the call in order", "points": ["Cut the strips.", "Put them in order.", "Read the call aloud."], "chip": "5 minutes", "timer_secs": 300 },
+          "screen1": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Order", "title": "Put the call in order", "points": ["Cut the strips.", "Put them in order.", "Read the call aloud."], "text": "Check your order with another pair." },
+          "screen2": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Order", "title": "Put the call in order", "points": ["Cut the strips.", "Put them in order.", "Read the call aloud."], "text": "Check your order with another pair." },
+          "teacher_says": "Each pair has five strips from a phone call. Put the strips in order, then read the call aloud as a caller and a receptionist. You have five minutes.",
+          "watch_for": "Name before appointment, and the day check before 'OK'. Technique: sequencing then read-aloud check. A pair with the day check first has not heard the call yet." },
+        { "activity": "act_it_out", "name": "Act it", "kind": "talk",
+          "host": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Act it", "title": "Act it. Your table guesses.", "text": "Say it in a sentence.", "chip": "5 minutes", "timer_secs": 300 },
+          "screen1": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Act it", "title": "Act it. Your table guesses.", "text": "Guess. Say: It is a ..." },
+          "screen2": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Act it", "title": "Act it. Your table guesses.", "text": "Guess. Say: It is a ..." },
+          "teacher_says": "One learner at each table comes to me and I show them what to act. Act without speaking and your table guesses and says it in a sentence. Four turns, then the next actor; stop after five minutes.",
+          "watch_for": "Guesses in a sentence, not one word. Technique: guessing game with a sentence frame. Tutor note, words to act: phone, calendar, doctor, writing a name." }
+      ]
+    },
+    {
+      "step": "A3",
+      "activity": "spot_the_mistake",
+      "name": "Which line is wrong?",
+      "lead_phase": "Apply",
+      "kind": "talk",
+      "host": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Spot it", "title": "Which line is wrong?", "points": ["1. Hello. My name is Amina.", "2. I'd like an appointment, please.", "3. Monday at ten? Yes, OK."], "text": "Amina works on Monday.", "chip": "4 minutes", "timer_secs": 240 },
+      "screen1": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Spot it", "title": "Which line is wrong?", "points": ["1. Hello. My name is Amina.", "2. I'd like an appointment, please.", "3. Monday at ten? Yes, OK."], "text": "Point to it. Say it right." },
+      "screen2": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Spot it", "title": "Which line is wrong?", "points": ["1. Hello. My name is Amina.", "2. I'd like an appointment, please.", "3. Monday at ten? Yes, OK."], "text": "Point to it. Say it right." },
+      "teacher_says": "Read the three lines with me. Amina works on Monday, so which line is wrong? Point to it, tell your partner why, and say the line the right way, for example: Is Tuesday OK? You have four minutes.",
+      "watch_for": "Learners who choose line 3 and say 'Monday no'. This is the 'yes' with no check of the day mistake. Technique: spot-the-error with partner explanation.",
+      "alternatives": [
+        { "activity": "stop_me", "name": "Stop me", "kind": "talk",
+          "host": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Listen", "title": "Stop me when it goes wrong.", "text": "Say: Stop! Then say it right.", "chip": "4 minutes", "timer_secs": 240 },
+          "screen1": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Listen", "title": "Stop me when it goes wrong.", "text": "Say Stop! Tell your partner why." },
+          "screen2": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Listen", "title": "Stop me when it goes wrong.", "text": "Say Stop! Tell your partner why." },
+          "teacher_says": "I make a phone call and do one thing wrong. When you hear it, shout Stop! and say the right way in a few words. Three rounds; four minutes.",
+          "watch_for": "Learners calling Stop and giving the fix. Technique: tutor error with learner correction. Tutor note: round 1 say 'I want doctor'; round 2 start with no name; round 3 say 'Yes' to a day when the learner said they work then." },
+        { "activity": "role_play", "name": "Second phone call", "kind": "talk",
+          "host": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Role play", "title": "A new phone call", "text": "Caller and receptionist. Then swap.", "chip": "4 minutes", "timer_secs": 240 },
+          "screen1": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Role play", "title": "A new phone call", "text": "Read your card. Say the two lines." },
+          "screen2": { "type": "designed_slide", "layout": "question", "look": "paper", "kicker": "Role play", "title": "A new phone call", "text": "Read your card. Say the two lines." },
+          "teacher_says": "New cards, new people. Caller and receptionist: say your lines, check the day, then swap. You have four minutes.",
+          "watch_for": "A check of the day before 'OK'. Technique: role play with swapped roles. Catches the mistake of saying yes with no day check." }
+      ]
+    },
+    {
+      "step": "D1",
+      "activity": "dialogue_make",
+      "name": "Make your own call",
+      "lead_phase": "Demonstrate",
+      "kind": "talk",
+      "host": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Make it", "title": "Change the call", "points": ["Say your name.", "Ask: I'd like an appointment, please.", "Check the day."], "text": "Change two words. Then perform.", "chip": "6 minutes", "timer_secs": 360 },
+      "screen1": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Make it", "title": "Change the call", "points": ["Say your name.", "Ask: I'd like an appointment, please.", "Check the day."], "text": "Change two words. Perform it for another pair." },
+      "screen2": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Make it", "title": "Change the call", "points": ["Say your name.", "Ask: I'd like an appointment, please.", "Check the day."], "text": "Change two words. Perform it for another pair." },
+      "teacher_says": "Take the model call from the start. Change two words, for example your own name and a different day, then practise it. Now perform it for another pair; they listen for the three checks on the screen. You have six minutes.",
+      "watch_for": "The three checks: name, 'please', day. Technique: scaffolded rewriting with performance. Writing is optional; speaking counts."
+      ,
+      "alternatives": [
+        { "activity": "briefing", "name": "How to book", "kind": "talk",
+          "host": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Tell", "title": "Tell your partner how to book", "points": ["First, say your name.", "Then say: appointment, please.", "Last, check the day."], "chip": "6 minutes", "timer_secs": 360 },
+          "screen1": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Tell", "title": "Tell your partner how to book", "points": ["First, say your name.", "Then say: appointment, please.", "Last, check the day."], "text": "Two sentences. Then swap." },
+          "screen2": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Tell", "title": "Tell your partner how to book", "points": ["First, say your name.", "Then say: appointment, please.", "Last, check the day."], "text": "Two sentences. Then swap." },
+          "teacher_says": "Tell your partner how to book an appointment in two sentences, using First, Then, Last. Your partner listens for the three things on the screen. Swap after three minutes.",
+          "watch_for": "Two sentences using the frame, with all three checks. Technique: partner briefing against criteria." },
+        { "activity": "mini_boards", "name": "Mini boards", "kind": "check",
+          "host": { "type": "whiteboard", "title": "Question 1 of 5: Write your first name." },
+          "screen1": { "type": "whiteboard", "title": "Question 1 of 5: Write your first name." },
+          "screen2": { "type": "whiteboard", "title": "Question 1 of 5: Write your first name." },
+          "teacher_says": "I read each question aloud. Write your answer on the pad and send it, one word or number. Tutor note, questions 2 to 5: write the day you like; write your birth month; write 'please'; write 'appointment'.",
+          "watch_for": "Spelling of 'appointment' and a month for the date of birth. Technique: mini whiteboard quiz with every answer seen at once. Short answers only." }
+      ]
+    },
+    {
+      "step": "D2",
+      "activity": "peer_tick",
+      "name": "Tick it",
+      "lead_phase": "Demonstrate",
+      "kind": "talk",
+      "host": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Check", "title": "Tick the call", "points": ["Said their name.", "Said please.", "Checked the day."], "text": "Tick. Say one good thing.", "chip": "2 minutes", "timer_secs": 120 },
+      "screen1": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Check", "title": "Tick the call", "points": ["Said their name.", "Said please.", "Checked the day."], "text": "Tell your partner one good thing." },
+      "screen2": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Check", "title": "Tick the call", "points": ["Said their name.", "Said please.", "Checked the day."], "text": "Tell your partner one good thing." },
+      "teacher_says": "Find the pair you performed for. Think about their call and give a tick for each check on the screen. Tell them one good thing. You have two minutes.",
+      "watch_for": "Ticks matching what was said, and a kind comment. Technique: peer assessment against the same three checks as the task."
+    },
+    {
+      "step": "D3",
+      "name": "What do you say first?",
+      "lead_phase": "Demonstrate",
+      "kind": "check",
+      "host": { "type": "question_round", "questions": [
+        { "type": "multiple_choice", "text": "What do you say first?", "options": ["Hello. My name is Amina.", "I want doctor.", "Yes, Tuesday is OK."], "correct": 0 }
+      ] },
+      "screen1": { "type": "question_round", "questions": [
+        { "type": "multiple_choice", "text": "What do you say first?", "options": ["Hello. My name is Amina.", "I want doctor.", "Yes, Tuesday is OK."], "correct": 0 }
+      ] },
+      "screen2": { "type": "question_round", "questions": [
+        { "type": "multiple_choice", "text": "What do you say first?", "options": ["Hello. My name is Amina.", "I want doctor.", "Yes, Tuesday is OK."], "correct": 0 }
+      ] },
+      "teacher_says": "The same question as the start. Read the three choices with me, then choose. Now look at the answer and tell your partner why the other two are not good.",
+      "watch_for": "Learners who changed their vote from the start. Technique: predict before reveal, then compare with the first vote."
+    },
+    {
+      "step": "D4",
+      "name": "Aims revisited",
+      "lead_phase": "Demonstrate",
+      "kind": "talk",
+      "host": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Look back", "title": "Which can you do now?", "points": ["I can say who I am.", "I can ask for an appointment.", "I can choose a good time."] },
+      "screen1": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Look back", "title": "Which can you do now?", "points": ["I can say who I am.", "I can ask for an appointment.", "I can choose a good time."], "text": "Tell your partner which you can do now, and one thing to practise." },
+      "screen2": { "type": "designed_slide", "layout": "steps", "look": "paper", "kicker": "Look back", "title": "Which can you do now?", "points": ["I can say who I am.", "I can ask for an appointment.", "I can choose a good time."], "text": "Tell your partner which you can do now, and one thing to practise." },
+      "teacher_says": "Read the three aims with me. Which can you do now? Tell your partner which one, and one thing you want to practise again. Then take two or three answers from the room.",
+      "watch_for": "The aim most pairs still want to practise, for the next session. Technique: self-assessment against the aims."
+    }
+  ]
+}

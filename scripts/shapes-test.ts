@@ -388,6 +388,8 @@ async function run(): Promise<Saved[]> {
         aims: o.outline.aims,
         flags: o.outline.flags,
         topic_type: o.outline.topic_type,
+        setting: o.outline.setting,
+        mistakes: o.outline.mistakes,
         video_search: o.outline.video_search,
         videos: c.videos !== false,
       };

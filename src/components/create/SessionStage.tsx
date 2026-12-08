@@ -384,7 +384,8 @@ export function SessionView({
           </summary>
           <ul className="mt-1 mb-1 grid max-h-[18vh] gap-0.5 overflow-auto pl-5 text-[#ffe3b8]">
             {check.problems.map((p) => (
-              <li key={p}>{p}</li>
+              // The rule numbers are for the test report, not for staff.
+              <li key={p}>{p.replace(/ \(rules? [0-9 and]+\)$/, "")}</li>
             ))}
           </ul>
         </details>
@@ -706,6 +707,12 @@ function StepCard({
           <dt className="text-[11px] tracking-[0.14em] text-[#9fb0d6] uppercase">You say</dt>
           <dd className="m-0 line-clamp-3">{String(c.teacher_says ?? "")}</dd>
         </div>
+        {String(c.bring ?? "").trim() && (
+          <div>
+            <dt className="text-[11px] tracking-[0.14em] text-[#9fb0d6] uppercase">Bring</dt>
+            <dd className="m-0 line-clamp-1">{String(c.bring)}</dd>
+          </div>
+        )}
       </dl>
       {list.length > 1 && (
         <div

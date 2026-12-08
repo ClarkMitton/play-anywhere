@@ -1,0 +1,1135 @@
+{
+  "lesson": {
+    "title": "How vaccines train the immune system",
+    "description": "Teams race to explain how a vaccine shows the body a safe piece of a germ so that memory cells are ready. Learners sort fact from fake and answer a worried patient's questions as a practice nurse would.",
+    "level": "Level 3"
+  },
+  "aims": [
+    "Identify the main parts of the immune response to a vaccine",
+    "Explain how a vaccine produces memory cells without causing the disease",
+    "Evaluate claims about vaccine safety and herd immunity using evidence"
+  ],
+  "teaching_notes": {
+    "rationale": "Head to head keeps the pace high while the paper tasks make learners handle and argue over real claims a worried patient might bring to a GP practice nurse. Facts are taught once (E1 to E3), then tested, then used to judge claims, so each point scored needs a reason.",
+    "verify_before_teaching": [
+      "Check the wording on the cards against the NHS or UKHSA information the college uses for vaccines.",
+      "Check which vaccines your learners may mention (flu, measles, Covid-19) and whether each needs boosters; this differs by vaccine and can change.",
+      "Check that how long protection lasts, and how well natural illness protects compared with a vaccine, is described as varying by illness.",
+      "Check that 'a sore arm can show the body is responding' matches the aftercare leaflet your local practices give out.",
+      "Check the case of Mr Khan: say that no vaccine is perfect and that illness is often milder, without giving figures.",
+      "Remind learners this is general learning, not personal medical advice: they should ask their own GP or pharmacist."
+    ],
+    "safety_note": "This is general teaching about how vaccines work, with no doses, schedules or figures. Learners with worries about their own health should talk to their GP, practice nurse or pharmacist."
+  },
+  "printables": [
+    {
+      "step": "E1",
+      "activity": "marketplace",
+      "piece": "cards (12)",
+      "title": "Immune system fact cards",
+      "per": "table",
+      "items": [
+        "💉 Vaccine: carries a safe piece or copy of a germ",
+        "🦠 Antigen: the marker on a germ the body can spot",
+        "🛡️ White blood cells spot antigens and raise the alarm",
+        "🧪 Antibodies: proteins that lock onto an antigen",
+        "🧠 Memory cells stay in the body and remember the germ",
+        "🐢 First meeting with a germ: the body is slow to react",
+        "⚡ Second meeting: memory cells help the body react fast",
+        "🙂 A vaccine trains the body without the illness",
+        "💪 A sore arm can show the body is responding",
+        "🔁 Boosters remind memory cells when protection fades",
+        "🏘️ Herd immunity: many protected people slow the spread",
+        "🔬 Vaccines are tested before they are offered"
+      ]
+    },
+    {
+      "step": "A1",
+      "activity": "spot_the_fakes",
+      "piece": "cards (12)",
+      "title": "Fact or fake?",
+      "per": "pair",
+      "items": [
+        "💉 A vaccine shows the body a safe piece of a germ.",
+        "🦠 An antigen is a marker the body can spot.",
+        "🧪 Antibodies lock onto antigens.",
+        "🧠 Memory cells remember a germ for next time.",
+        "🤒 A vaccine gives you the full illness to train you. (fake)",
+        "🔁 Boosters remind memory cells when protection fades.",
+        "🏠 Catching the illness is always safer than a vaccine. (fake)",
+        "♾️ One jab always protects you for life. (fake)",
+        "🏘️ Many protected people slow the spread to others.",
+        "🔬 Vaccines are tested before they are offered.",
+        "💪 A sore arm can show the body is responding.",
+        "🛡️ White blood cells spot antigens and raise the alarm."
+      ]
+    },
+    {
+      "step": "A1",
+      "activity": "card_match_race",
+      "piece": "cards (12)",
+      "title": "Word and meaning match",
+      "per": "pair",
+      "items": [
+        "🦠 Antigen",
+        "🔎 A marker on a germ the body can spot",
+        "🧪 Antibody",
+        "🔒 A protein that locks onto an antigen",
+        "🧠 Memory cell",
+        "📓 Remembers a germ for next time",
+        "🔁 Booster",
+        "⏰ A reminder when protection fades",
+        "🏘️ Herd immunity",
+        "🚧 Enough protected people to slow the spread",
+        "💉 Vaccine",
+        "🛡️ Shows the body a safe piece of a germ"
+      ]
+    },
+    {
+      "step": "A1",
+      "activity": "case_file",
+      "piece": "case file",
+      "title": "Did the jab give Gran the flu?",
+      "per": "table",
+      "items": [
+        "Message: Tariq texts the clinic, 'Gran had her jab and a cold next day. Did it give her flu?'",
+        "Clinic note: Gran had her jab on Monday. Cold symptoms started on Tuesday.",
+        "Leaflet: This vaccine carries a safe piece of the germ. It cannot cause the illness.",
+        "Appointment card: Gran's next visit is for her blood pressure check."
+      ]
+    },
+    {
+      "step": "A2",
+      "activity": "challenge_ladder",
+      "piece": "challenge ladder",
+      "title": "Jab to memory ladder",
+      "per": "pair",
+      "items": [
+        "Bronze: 🦠 What does a vaccine show the body?",
+        "Bronze: 🧪 What do antibodies lock onto?",
+        "Bronze: 🧠 What do memory cells do?",
+        "Silver: ⚡ Why does a second meeting with a germ go faster?",
+        "Silver: 🙂 Why is a sore arm not the illness?",
+        "Silver: 🔁 Why might a booster be offered?",
+        "Gold: 🏠 Mo says catching it beats a jab. Reply with a reason.",
+        "Gold: 🏘️ How do protected people help someone who cannot have the jab?",
+        "Gold: ♾️ Rewrite 'one jab is for life' so it is safer to say.",
+        "Boss: 🩺 Priya feels fine so skips her jab. Write the nurse's reply."
+      ]
+    },
+    {
+      "step": "D1",
+      "activity": "take_away_card",
+      "piece": "take-away card",
+      "title": "My reply to a worried patient",
+      "per": "learner",
+      "items": [
+        "1. A patient is worried about a jab. First I would say...",
+        "2. The jab trains the body because...",
+        "3. If they say 'catching it is better', I would answer...",
+        "☐ I named what the vaccine shows the body",
+        "☐ I said how memory cells help",
+        "☐ I answered one worry with a reason",
+        "☐ I used two words from today",
+        "☐ I kept it kind and clear"
+      ]
+    }
+  ],
+  "slots": [
+    {
+      "step": "L1",
+      "activity": "true_or_myth",
+      "name": "True or myth?",
+      "lead_phase": "Launch",
+      "kind": "talk",
+      "host": {
+        "type": "designed_slide",
+        "layout": "statement",
+        "look": "bold",
+        "kicker": "True or myth?",
+        "title": "Your body can learn to fight a germ without illness",
+        "text": "Thumbs up or down.",
+        "timer_secs": 120
+      },
+      "screen1": {
+        "type": "designed_slide",
+        "layout": "statement",
+        "look": "bold",
+        "kicker": "Your call",
+        "title": "Your body can learn to fight a germ without illness",
+        "text": "Thumbs up or down. Tell your partner why."
+      },
+      "screen2": {
+        "type": "designed_slide",
+        "layout": "statement",
+        "look": "bold",
+        "kicker": "Your call",
+        "title": "Your body can learn to fight a germ without illness",
+        "text": "Thumbs up or down. Tell your partner why."
+      },
+      "teacher_says": "Welcome in. Read the claim aloud and ask everyone for thumbs up or down, then pairs have one minute to say why. Do not reveal yet: we come back to this after the key ideas, and the team with the better reasons wins the point.",
+      "watch_for": "Listen for the mistake 'a vaccine gives you a mild dose of the real illness' in the reasons. Technique: predict before reveal. Note which team has most thumbs up and why.",
+      "alternatives": [
+        {
+          "activity": "one_word",
+          "name": "Name one illness",
+          "kind": "activity",
+          "host": { "type": "word_cloud", "prompt": "Name one illness a vaccine protects against", "title": "One illness each", "max_words": 2 },
+          "screen1": { "type": "word_cloud", "prompt": "Name one illness a vaccine protects against", "title": "One illness each", "max_words": 2 },
+          "screen2": { "type": "word_cloud", "prompt": "Name one illness a vaccine protects against", "title": "One illness each", "max_words": 2 },
+          "teacher_says": "Everyone sends one illness, one or two words. Look at the cloud together: which are the biggest? Teams get a point for each different illness their side sends. Keep it quick, under two minutes.",
+          "watch_for": "Which illnesses learners already link to vaccines, and any that are not really vaccine-preventable. Technique: surfacing prior knowledge."
+        },
+        {
+          "activity": "demo_hook",
+          "name": "What am I doing?",
+          "kind": "talk",
+          "host": {
+            "type": "designed_slide",
+            "layout": "question",
+            "look": "bold",
+            "kicker": "Watch closely",
+            "title": "What am I doing, and why?",
+            "text": "Guess with your partner.",
+            "chip": "1 minute",
+            "timer_secs": 90
+          },
+          "screen1": {
+            "type": "designed_slide",
+            "layout": "question",
+            "look": "bold",
+            "kicker": "Guess",
+            "title": "What was done, and why?",
+            "text": "Tell your partner your guess. Then listen."
+          },
+          "screen2": {
+            "type": "designed_slide",
+            "layout": "question",
+            "look": "bold",
+            "kicker": "Guess",
+            "title": "What was done, and why?",
+            "text": "Tell your partner your guess. Then listen."
+          },
+          "teacher_says": "Say nothing about it. Pin a 'wanted' poster of a made-up germ on the board, then show one volunteer six photos and let them pick the match before anyone else. Ask pairs what I did and why, for one minute, and give a point for the best reason.",
+          "watch_for": "Learners linking the poster to a marker the body can spot. Technique: practical demonstration then guess. A good answer says the guard learned the face before meeting the real thing."
+        }
+      ]
+    },
+    {
+      "step": "L2",
+      "name": "Learning aims",
+      "lead_phase": "Launch",
+      "kind": "slide",
+      "host": {
+        "type": "designed_slide",
+        "layout": "split",
+        "look": "bold",
+        "kicker": "Today",
+        "title": "By the end you can",
+        "points": [
+          "Identify the main parts of the immune response to a vaccine",
+          "Explain how a vaccine produces memory cells without causing the disease",
+          "Evaluate claims about vaccine safety and herd immunity using evidence"
+        ],
+        "image_search": "practice nurse talking to patient, UK GP clinic room, diverse"
+      },
+      "screen1": {
+        "type": "designed_slide",
+        "layout": "question",
+        "look": "bold",
+        "kicker": "Today",
+        "title": "Which aim are you least sure about?",
+        "points": [
+          "Identify the main parts of the immune response to a vaccine",
+          "Explain how a vaccine produces memory cells without causing the disease",
+          "Evaluate claims about vaccine safety and herd immunity using evidence"
+        ],
+        "text": "Tell your partner which one, and why."
+      },
+      "screen2": {
+        "type": "designed_slide",
+        "layout": "question",
+        "look": "bold",
+        "kicker": "Today",
+        "title": "Which aim are you least sure about?",
+        "points": [
+          "Identify the main parts of the immune response to a vaccine",
+          "Explain how a vaccine produces memory cells without causing the disease",
+          "Evaluate claims about vaccine safety and herd immunity using evidence"
+        ],
+        "text": "Tell your partner which one, and why."
+      },
+      "teacher_says": "Today we are in a practice nurse's clinic, explaining a vaccine to a worried patient. Read the three aims, then pairs tell each other which one they are least sure about. Blue and Red will earn points for every task, and every point needs a reason.",
+      "watch_for": "Learners who pick the third aim: they need the evidence work later. Technique: sharing aims, then partner talk."
+    },
+    {
+      "step": "L3",
+      "name": "Opening question",
+      "lead_phase": "Launch",
+      "kind": "activity",
+      "host": {
+        "type": "voting",
+        "question": "How does a vaccine protect you?",
+        "options": [
+          "It gives you a mild dose of the real illness",
+          "It shows your body a safe sign of the germ",
+          "It kills germs with antibiotics straight away"
+        ]
+      },
+      "screen1": {
+        "type": "voting",
+        "question": "How does a vaccine protect you?",
+        "options": [
+          "It gives you a mild dose of the real illness",
+          "It shows your body a safe sign of the germ",
+          "It kills germs with antibiotics straight away"
+        ]
+      },
+      "screen2": {
+        "type": "voting",
+        "question": "How does a vaccine protect you?",
+        "options": [
+          "It gives you a mild dose of the real illness",
+          "It shows your body a safe sign of the germ",
+          "It kills germs with antibiotics straight away"
+        ]
+      },
+      "teacher_says": "Vote on what you think right now. Do not show the result as right or wrong: we ask this again at the end. A point for each team whose vote is in within the minute.",
+      "watch_for": "The first option is the common mistake that a vaccine gives a mild dose of the real illness; the third is a mix-up with antibiotics. Technique: predict before reveal."
+    },
+    {
+      "step": "E1",
+      "activity": "marketplace",
+      "name": "Fact card marketplace",
+      "lead_phase": "Establish",
+      "kind": "paper",
+      "host": {
+        "type": "designed_slide",
+        "layout": "steps",
+        "look": "bold",
+        "kicker": "Marketplace",
+        "title": "Walk, read, collect three answers",
+        "points": [
+          "What does a vaccine carry?",
+          "What do antibodies do?",
+          "Why is a second meeting with a germ faster?"
+        ],
+        "chip": "5 minutes",
+        "timer_secs": 300
+      },
+      "screen1": {
+        "type": "designed_slide",
+        "layout": "steps",
+        "look": "bold",
+        "kicker": "Your job",
+        "title": "Find the answers on the cards",
+        "points": [
+          "What does a vaccine carry?",
+          "What do antibodies do?",
+          "Why is a second meeting with a germ faster?"
+        ],
+        "text": "Walk with your partner and write each answer in your own words."
+      },
+      "screen2": {
+        "type": "designed_slide",
+        "layout": "steps",
+        "look": "bold",
+        "kicker": "Your job",
+        "title": "Find the answers on the cards",
+        "points": [
+          "What does a vaccine carry?",
+          "What do antibodies do?",
+          "Why is a second meeting with a germ faster?"
+        ],
+        "text": "Walk with your partner and write each answer in your own words."
+      },
+      "teacher_says": "Twelve fact cards are spread round the tables. Pairs walk, read and collect the answer to the three questions on screen, in their own words. You have five minutes; a point for the first pair on each team with all three.",
+      "watch_for": "Pairs copying a card word for word rather than saying it themselves, and pairs that stop at the first card. Technique: marketplace activity with a task that sends learners to read."
+    },
+    {
+      "step": "E2",
+      "name": "Talk about it",
+      "lead_phase": "Establish",
+      "kind": "talk",
+      "host": {
+        "type": "designed_slide",
+        "layout": "question",
+        "look": "bold",
+        "kicker": "Talk about it",
+        "title": "Your three answers",
+        "points": [
+          "What does a vaccine carry?",
+          "What do antibodies do?",
+          "Why is a second meeting with a germ faster?"
+        ],
+        "chip": "4 minutes",
+        "timer_secs": 240
+      },
+      "screen1": {
+        "type": "designed_slide",
+        "layout": "question",
+        "look": "bold",
+        "kicker": "Tell your partner",
+        "title": "Say your three answers out loud",
+        "points": [
+          "What does a vaccine carry?",
+          "What do antibodies do?",
+          "Why is a second meeting with a germ faster?"
+        ],
+        "text": "Say each answer, then say which card told you."
+      },
+      "screen2": {
+        "type": "designed_slide",
+        "layout": "question",
+        "look": "bold",
+        "kicker": "Tell your partner",
+        "title": "Say your three answers out loud",
+        "points": [
+          "What does a vaccine carry?",
+          "What do antibodies do?",
+          "Why is a second meeting with a germ faster?"
+        ],
+        "text": "Say each answer, then say which card told you."
+      },
+      "teacher_says": "Pairs say their three answers to each other, then we take them from the room. Listen to each other: if you disagree, say which card backs you up. The team that gives the clearest reason wins the point.",
+      "watch_for": "Mix-ups between antibodies and memory cells. Technique: think, pair, share."
+    },
+    {
+      "step": "E3",
+      "name": "The key ideas",
+      "lead_phase": "Establish",
+      "kind": "slide",
+      "host": {
+        "type": "designed_slide",
+        "layout": "split",
+        "look": "bold",
+        "kicker": "Key ideas",
+        "title": "How a vaccine trains the body",
+        "points": [
+          "Vaccine shows a safe piece of germ",
+          "White cells make antibodies, then memory cells",
+          "Boosters remind memory when it fades",
+          "Many protected people slow the spread"
+        ],
+        "text": "Catching the illness is the risky way to learn.",
+        "image_search": "vaccine vial and syringe on a tray, close up, clinic"
+      },
+      "screen1": {
+        "type": "designed_slide",
+        "layout": "split",
+        "look": "bold",
+        "kicker": "Key ideas",
+        "title": "How a vaccine trains the body",
+        "points": [
+          "Vaccine shows a safe piece of germ",
+          "White cells make antibodies, then memory cells",
+          "Boosters remind memory when it fades",
+          "Many protected people slow the spread"
+        ],
+        "text": "Tell your partner which idea is hardest to explain."
+      },
+      "screen2": {
+        "type": "designed_slide",
+        "layout": "split",
+        "look": "bold",
+        "kicker": "Key ideas",
+        "title": "How a vaccine trains the body",
+        "points": [
+          "Vaccine shows a safe piece of germ",
+          "White cells make antibodies, then memory cells",
+          "Boosters remind memory when it fades",
+          "Many protected people slow the spread"
+        ],
+        "text": "Tell your partner which idea is hardest to explain."
+      },
+      "teacher_says": "Show the wanted poster: the antigen is the face on the poster, white blood cells are the guards who match it, antibodies are the handcuffs, and memory cells keep the poster on the wall. Then go through the four ideas, and say that the vaccine gives the face on the poster without the criminal. Mention that how long protection lasts, and how natural illness compares, differs by illness, so the nurse checks the leaflet.",
+      "watch_for": "Learners who still think the vaccine is a weak dose of the actual illness, or that one jab is always for life. Technique: concrete analogy before the tasks.",
+      "bring": "a printed wanted poster of a made-up germ"
+    },
+    {
+      "step": "E4",
+      "name": "Quick check",
+      "lead_phase": "Establish",
+      "kind": "check",
+      "host": {
+        "type": "question_round",
+        "questions": [
+          { "type": "multiple_choice", "text": "What does a vaccine carry?", "options": ["A safe piece or copy of a germ", "The full illness", "Antibiotics"], "correct": 0 },
+          { "type": "true_or_false", "text": "Antibodies lock onto antigens.", "correct_tf": true },
+          { "type": "multiple_choice", "text": "What do memory cells do?", "options": ["Remember the germ for next time", "Cure the illness once you have it", "Carry the vaccine to your arm"], "correct": 0 },
+          { "type": "true_or_false", "text": "Catching an illness is always safer than a vaccine.", "correct_tf": false },
+          { "type": "true_or_false", "text": "One jab always protects you for life.", "correct_tf": false }
+        ]
+      },
+      "screen1": {
+        "type": "question_round",
+        "questions": [
+          { "type": "multiple_choice", "text": "What does a vaccine carry?", "options": ["A safe piece or copy of a germ", "The full illness", "Antibiotics"], "correct": 0 },
+          { "type": "true_or_false", "text": "Antibodies lock onto antigens.", "correct_tf": true },
+          { "type": "multiple_choice", "text": "What do memory cells do?", "options": ["Remember the germ for next time", "Cure the illness once you have it", "Carry the vaccine to your arm"], "correct": 0 },
+          { "type": "true_or_false", "text": "Catching an illness is always safer than a vaccine.", "correct_tf": false },
+          { "type": "true_or_false", "text": "One jab always protects you for life.", "correct_tf": false }
+        ]
+      },
+      "screen2": {
+        "type": "question_round",
+        "questions": [
+          { "type": "multiple_choice", "text": "What does a vaccine carry?", "options": ["A safe piece or copy of a germ", "The full illness", "Antibiotics"], "correct": 0 },
+          { "type": "true_or_false", "text": "Antibodies lock onto antigens.", "correct_tf": true },
+          { "type": "multiple_choice", "text": "What do memory cells do?", "options": ["Remember the germ for next time", "Cure the illness once you have it", "Carry the vaccine to your arm"], "correct": 0 },
+          { "type": "true_or_false", "text": "Catching an illness is always safer than a vaccine.", "correct_tf": false },
+          { "type": "true_or_false", "text": "One jab always protects you for life.", "correct_tf": false }
+        ]
+      },
+      "teacher_says": "Five quick questions, on your own device or your team's screen. Each right answer scores a point for your team. Afterwards, reveal the true or myth claim from the start: it was true.",
+      "watch_for": "The wrong options are the common mistakes: the full illness, natural illness being safer, protection for life. Technique: retrieval practice."
+    },
+    {
+      "step": "A1",
+      "activity": "spot_the_fakes",
+      "name": "Fact or fake?",
+      "lead_phase": "Apply",
+      "kind": "paper",
+      "host": {
+        "type": "designed_slide",
+        "layout": "statement",
+        "look": "bold",
+        "kicker": "Fact or fake?",
+        "title": "Three cards are fake. Find and fix them.",
+        "text": "Then say why people believe each fake.",
+        "chip": "8 minutes",
+        "timer_secs": 480
+      },
+      "screen1": {
+        "type": "designed_slide",
+        "layout": "statement",
+        "look": "bold",
+        "kicker": "Your job",
+        "title": "Which three are fake?",
+        "text": "Sort the cards, rewrite each fake so it is true, and say why it is tempting."
+      },
+      "screen2": {
+        "type": "designed_slide",
+        "layout": "statement",
+        "look": "bold",
+        "kicker": "Your job",
+        "title": "Which three are fake?",
+        "text": "Sort the cards, rewrite each fake so it is true, and say why it is tempting."
+      },
+      "teacher_says": "Each pair has twelve cards: three are fake. Find them, rewrite each so it is true, and then say why someone would believe the fake one. Eight minutes; a point for each fake fixed with a reason, and a bonus point for the best 'why is it tempting?'.",
+      "watch_for": "Pairs who spot the fake but cannot say what is true. The fakes are the three common mistakes: a mild dose of the real illness, natural illness being safer, and a jab for life. Technique: best-answer questioning and correction."
+    ,
+      "alternatives": [
+        {
+          "activity": "card_match_race",
+          "name": "Word and meaning match",
+          "kind": "paper",
+          "host": {
+            "type": "designed_slide",
+            "layout": "statement",
+            "look": "bold",
+            "kicker": "Match race",
+            "title": "Match all six words to their meanings",
+            "text": "First pair or team with all six right wins.",
+            "chip": "5 minutes",
+            "timer_secs": 300
+          },
+          "screen1": {
+            "type": "designed_slide",
+            "layout": "statement",
+            "look": "bold",
+            "kicker": "Your job",
+            "title": "Six words, six meanings",
+            "text": "Match them, then explain one pair to your partner."
+          },
+          "screen2": {
+            "type": "designed_slide",
+            "layout": "statement",
+            "look": "bold",
+            "kicker": "Your job",
+            "title": "Six words, six meanings",
+            "text": "Match them, then explain one pair to your partner."
+          },
+          "teacher_says": "Each pair has twelve cards: six words and six meanings. Match them as fast as you can, and call 'done' when you think you have all six. A point to the first correct pair, and a point to any pair who can explain one match in their own words.",
+          "watch_for": "Antigen and antibody being swapped. Technique: card match with a race to add urgency."
+        },
+        {
+          "activity": "case_file",
+          "name": "Did the jab give Gran the flu?",
+          "kind": "paper",
+          "host": {
+            "type": "designed_slide",
+            "layout": "steps",
+            "look": "bold",
+            "kicker": "Case file",
+            "title": "What happened, and what should have happened?",
+            "points": [
+              "Read all four exhibits",
+              "Find the one that does not matter",
+              "Say what really happened",
+              "Say what the nurse should reply"
+            ],
+            "chip": "8 minutes",
+            "timer_secs": 480
+          },
+          "screen1": {
+            "type": "designed_slide",
+            "layout": "steps",
+            "look": "bold",
+            "kicker": "Your job",
+            "title": "Solve the case",
+            "points": [
+              "Read the exhibits",
+              "Spot the red herring",
+              "Write the nurse's reply"
+            ],
+            "text": "Agree an answer with your partner, with one reason."
+          },
+          "screen2": {
+            "type": "designed_slide",
+            "layout": "steps",
+            "look": "bold",
+            "kicker": "Your job",
+            "title": "Solve the case",
+            "points": [
+              "Read the exhibits",
+              "Spot the red herring",
+              "Write the nurse's reply"
+            ],
+            "text": "Agree an answer with your partner, with one reason."
+          },
+          "teacher_says": "Each table has an envelope with four exhibits about Tariq's gran. One exhibit does not help. Work out what happened and what the nurse should say, with a reason. A point to the pair with the best reason, and a bonus point for naming the red herring.",
+          "watch_for": "Pairs who think the cold proves the jab caused flu. The red herring is the appointment card. Technique: evidence-based reasoning from exhibits."
+        }
+      ]
+    },
+    {
+      "step": "A2",
+      "activity": "draw_what_you_hear",
+      "name": "Words only, then draw",
+      "lead_phase": "Apply",
+      "kind": "activity",
+      "host": {
+        "type": "whiteboard",
+        "title": "Draw the journey from jab to memory cells, using the words only"
+      },
+      "screen1": {
+        "type": "whiteboard",
+        "title": "Draw the journey from jab to memory cells, using the words only"
+      },
+      "screen2": {
+        "type": "whiteboard",
+        "title": "Draw the journey from jab to memory cells, using the words only"
+      },
+      "teacher_says": "This is the harder way round. Pairs write words-only instructions for how a vaccine leads to memory cells, with no pictures. Swap with another pair, who draw it from the words and send the drawing; then compare with the real order. Six minutes; points for the drawing closest to the real order and for the clearest words.",
+      "watch_for": "Instructions that skip a step (usually antibodies) or leave out that the piece of germ is safe. Technique: peer assessment of instructions through a drawing.",
+      "alternatives": [
+        {
+          "activity": "challenge_ladder",
+          "name": "Jab to memory ladder",
+          "kind": "paper",
+          "host": {
+            "type": "designed_slide",
+            "layout": "steps",
+            "look": "bold",
+            "kicker": "Challenge ladder",
+            "title": "Climb from bronze to boss",
+            "points": [
+              "Three bronze: recall",
+              "Three silver: explain why",
+              "Three gold: reply to a claim",
+              "Boss: write the nurse's reply"
+            ],
+            "chip": "6 minutes",
+            "timer_secs": 360
+          },
+          "screen1": {
+            "type": "designed_slide",
+            "layout": "steps",
+            "look": "bold",
+            "kicker": "Your job",
+            "title": "How high can you climb?",
+            "points": [
+              "Bronze first",
+              "Then silver",
+              "Then gold",
+              "Boss if you finish"
+            ],
+            "text": "Answer each rung and tell your partner your best one."
+          },
+          "screen2": {
+            "type": "designed_slide",
+            "layout": "steps",
+            "look": "bold",
+            "kicker": "Your job",
+            "title": "How high can you climb?",
+            "points": [
+              "Bronze first",
+              "Then silver",
+              "Then gold",
+              "Boss if you finish"
+            ],
+            "text": "Answer each rung and tell your partner your best one."
+          },
+          "teacher_says": "Pairs have a ladder: bronze, silver, gold, then a boss card for pairs who finish. Work up it in order. A point for each gold with a reason, and two for the boss.",
+          "watch_for": "Pairs stuck at silver because they only recall; ask 'why?'. Technique: questions of increasing challenge."
+        },
+        {
+          "activity": "speed_explain",
+          "name": "Explain in 30 seconds",
+          "kind": "talk",
+          "host": {
+            "type": "designed_slide",
+            "layout": "question",
+            "look": "bold",
+            "kicker": "Speed explain",
+            "title": "Explain it in 30 seconds. Swap.",
+            "points": [
+              "Round 1: how a vaccine trains the body",
+              "Round 2: why a booster may be offered"
+            ],
+            "chip": "6 minutes",
+            "timer_secs": 360
+          },
+          "screen1": {
+            "type": "designed_slide",
+            "layout": "question",
+            "look": "bold",
+            "kicker": "Your job",
+            "title": "Explain it, then swap",
+            "points": [
+              "Round 1: the vaccine and the body",
+              "Round 2: the booster"
+            ],
+            "text": "Thirty seconds each, no notes. Partner says what was missing."
+          },
+          "screen2": {
+            "type": "designed_slide",
+            "layout": "question",
+            "look": "bold",
+            "kicker": "Your job",
+            "title": "Explain it, then swap",
+            "points": [
+              "Round 1: the vaccine and the body",
+              "Round 2: the booster"
+            ],
+            "text": "Thirty seconds each, no notes. Partner says what was missing."
+          },
+          "teacher_says": "Partner 1 has 30 seconds to explain how a vaccine trains the body, then swap. Round two: why a booster may be offered. A point to the team where most pairs name an antigen, antibodies and memory cells.",
+          "watch_for": "Explanations that skip memory cells or say the vaccine is a mild dose of the illness. Technique: explain to a partner."
+        }
+      ]
+    },
+    {
+      "step": "A3",
+      "activity": "best_answer",
+      "name": "The hard case",
+      "lead_phase": "Apply",
+      "kind": "talk",
+      "host": {
+        "type": "designed_slide",
+        "layout": "question",
+        "look": "bold",
+        "kicker": "The hard case",
+        "title": "Which reply is best, and why?",
+        "text": "Mr Khan: 'My uncle had the jab and still caught it.'",
+        "points": [
+          "A: Jabs are not perfect but often soften illness",
+          "B: Protection can fade, so a booster may help"
+        ],
+        "chip": "2 minutes",
+        "timer_secs": 150,
+        "image_search": "female nurse talking with older man patient, UK GP health centre"
+      },
+      "screen1": {
+        "type": "designed_slide",
+        "layout": "question",
+        "look": "bold",
+        "kicker": "Decide",
+        "title": "A or B? Pick one and say why",
+        "points": [
+          "A: Jabs are not perfect but often soften illness",
+          "B: Protection can fade, so a booster may help"
+        ],
+        "text": "Agree one reason with your team."
+      },
+      "screen2": {
+        "type": "designed_slide",
+        "layout": "question",
+        "look": "bold",
+        "kicker": "Decide",
+        "title": "A or B? Pick one and say why",
+        "points": [
+          "A: Jabs are not perfect but often soften illness",
+          "B: Protection can fade, so a booster may help"
+        ],
+        "text": "Agree one reason with your team."
+      },
+      "teacher_says": "Mr Khan says his uncle had the jab and still caught it, so does it work? Both replies can be true, so decide which is best for Mr Khan right now, and why. Two minutes; the better reason wins the point, not the louder team.",
+      "watch_for": "Teams who say 'it does not work' or use the single case as proof. A good answer says no jab is perfect and illness is often milder, then adds that a booster is checked. Technique: best-answer question."
+    ,
+      "alternatives": [
+        {
+          "activity": "team_huddle",
+          "name": "Team huddle",
+          "kind": "talk",
+          "host": {
+            "type": "designed_slide",
+            "layout": "question",
+            "look": "bold",
+            "kicker": "Team huddle",
+            "title": "What does the nurse say?",
+            "text": "Priya: 'Catching it is better than a jab.'",
+            "chip": "2 minutes",
+            "timer_secs": 120
+          },
+          "screen1": {
+            "type": "designed_slide",
+            "layout": "question",
+            "look": "bold",
+            "kicker": "Huddle",
+            "title": "Agree one reply and one reason",
+            "text": "Write the nurse's reply in one sentence."
+          },
+          "screen2": {
+            "type": "designed_slide",
+            "layout": "question",
+            "look": "bold",
+            "kicker": "Huddle",
+            "title": "Agree one reply and one reason",
+            "text": "Write the nurse's reply in one sentence."
+          },
+          "teacher_says": "Each team has two minutes to agree one reply for Priya, with a reason. Share both and the better reason wins the point.",
+          "watch_for": "Replies that dismiss Priya instead of explaining the safe training. Technique: team huddle."
+        },
+        {
+          "activity": "spot_the_mistake",
+          "name": "Spot the mistake",
+          "kind": "talk",
+          "host": {
+            "type": "designed_slide",
+            "layout": "steps",
+            "look": "bold",
+            "kicker": "A nurse explains",
+            "title": "One line here is wrong",
+            "points": [
+              "1. The jab carries a safe piece of the germ",
+              "2. White cells spot it and raise the alarm",
+              "3. It works by giving a mild dose of the illness",
+              "4. Memory cells then remember the germ",
+              "5. Next time the body reacts faster"
+            ],
+            "chip": "2 minutes",
+            "timer_secs": 120
+          },
+          "screen1": {
+            "type": "designed_slide",
+            "layout": "steps",
+            "look": "bold",
+            "kicker": "Your job",
+            "title": "Which line is wrong?",
+            "points": [
+              "Line 1",
+              "Line 2",
+              "Line 3",
+              "Line 4",
+              "Line 5"
+            ],
+            "text": "Say which line, explain it, and put it right."
+          },
+          "screen2": {
+            "type": "designed_slide",
+            "layout": "steps",
+            "look": "bold",
+            "kicker": "Your job",
+            "title": "Which line is wrong?",
+            "points": [
+              "Line 1",
+              "Line 2",
+              "Line 3",
+              "Line 4",
+              "Line 5"
+            ],
+            "text": "Say which line, explain it, and put it right."
+          },
+          "teacher_says": "A nurse has explained the jab to a patient and one line is wrong. Which line, why, and how would you say it right? A point for the team with the best correction.",
+          "watch_for": "Line 3 is the mistake 'a mild dose of the real illness'. Technique: spot the mistake."
+        }
+      ]
+    },
+    {
+      "step": "D1",
+      "activity": "take_away_card",
+      "name": "My reply card",
+      "lead_phase": "Demonstrate",
+      "kind": "paper",
+      "host": {
+        "type": "designed_slide",
+        "layout": "steps",
+        "look": "bold",
+        "kicker": "Take-away card",
+        "title": "Answer a worried patient",
+        "points": [
+          "Name what the vaccine shows the body",
+          "Say how memory cells help",
+          "Answer one worry with a reason",
+          "Use two words from today",
+          "Keep it kind and clear"
+        ],
+        "chip": "7 minutes",
+        "timer_secs": 420
+      },
+      "screen1": {
+        "type": "designed_slide",
+        "layout": "steps",
+        "look": "bold",
+        "kicker": "Your job",
+        "title": "Fill your card, then tick it",
+        "points": [
+          "Write all three sections",
+          "Tick each box you earned",
+          "Keep the card"
+        ],
+        "text": "Use your own words, as if you are the nurse."
+      },
+      "screen2": {
+        "type": "designed_slide",
+        "layout": "steps",
+        "look": "bold",
+        "kicker": "Your job",
+        "title": "Fill your card, then tick it",
+        "points": [
+          "Write all three sections",
+          "Tick each box you earned",
+          "Keep the card"
+        ],
+        "text": "Use your own words, as if you are the nurse."
+      },
+      "teacher_says": "Everyone fills their own card as the practice nurse: what you would say to a worried patient. Use the five criteria on screen, and tick each box you can honestly tick. You have seven minutes; the card is yours to keep.",
+      "watch_for": "Cards that give a reassurance with no reason, or that promise there are never side effects. Technique: self-check against success criteria.",
+      "alternatives": [
+        {
+          "activity": "exam_question",
+          "name": "Write an exam question",
+          "kind": "paper",
+          "host": {
+            "type": "designed_slide",
+            "layout": "steps",
+            "look": "bold",
+            "kicker": "Exam question",
+            "title": "Write one, then answer another pair's",
+            "points": [
+              "Write a question with marks",
+              "Write its answer",
+              "Swap with another pair",
+              "Answer theirs",
+              "Mark it together"
+            ],
+            "chip": "7 minutes",
+            "timer_secs": 420
+          },
+          "screen1": {
+            "type": "designed_slide",
+            "layout": "steps",
+            "look": "bold",
+            "kicker": "Your job",
+            "title": "Write it, swap it, answer it",
+            "points": [
+              "Question and marks",
+              "Answer ready",
+              "Swap, then answer"
+            ],
+            "text": "A good question needs a reason, not a one-word answer."
+          },
+          "screen2": {
+            "type": "designed_slide",
+            "layout": "steps",
+            "look": "bold",
+            "kicker": "Your job",
+            "title": "Write it, swap it, answer it",
+            "points": [
+              "Question and marks",
+              "Answer ready",
+              "Swap, then answer"
+            ],
+            "text": "A good question needs a reason, not a one-word answer."
+          },
+          "teacher_says": "Pairs write one exam-style question on how a vaccine trains the body, with its answer and marks. Swap with another pair and answer theirs. A point for each question that needs a reason.",
+          "watch_for": "Questions that only ask for a word. Technique: learners as question writers. Match the D2 check to these criteria."
+        },
+        {
+          "activity": "message_wall",
+          "name": "Message wall",
+          "kind": "activity",
+          "host": {
+            "type": "padlet",
+            "title": "Reply to Mr Aziz",
+            "question": "Mr Aziz says: 'I feel fine, so why bother with a jab?' Post your reply in one or two sentences."
+          },
+          "screen1": {
+            "type": "padlet",
+            "title": "Reply to Mr Aziz",
+            "question": "Mr Aziz says: 'I feel fine, so why bother with a jab?' Post your reply in one or two sentences."
+          },
+          "screen2": {
+            "type": "padlet",
+            "title": "Reply to Mr Aziz",
+            "question": "Mr Aziz says: 'I feel fine, so why bother with a jab?' Post your reply in one or two sentences."
+          },
+          "teacher_says": "Each pair posts a reply to Mr Aziz in a sentence or two. I will read the best aloud. A point for each reply that uses memory cells or herd immunity with a reason.",
+          "watch_for": "Replies that just say 'it is safe'. Technique: shared board, best-answer reading."
+        }
+      ]
+    },
+    {
+      "step": "D2",
+      "activity": "peer_tick",
+      "name": "Tick and improve",
+      "lead_phase": "Demonstrate",
+      "kind": "talk",
+      "host": {
+        "type": "designed_slide",
+        "layout": "steps",
+        "look": "bold",
+        "kicker": "Check it",
+        "title": "Swap cards and tick each one",
+        "points": [
+          "Name what the vaccine shows the body",
+          "Say how memory cells help",
+          "Answer one worry with a reason",
+          "Use two words from today",
+          "Keep it kind and clear"
+        ],
+        "chip": "3 minutes",
+        "timer_secs": 180
+      },
+      "screen1": {
+        "type": "designed_slide",
+        "layout": "steps",
+        "look": "bold",
+        "kicker": "Your job",
+        "title": "Tick your partner's card",
+        "points": [
+          "Swap cards",
+          "Tick each criterion you can see",
+          "Give one thing to improve"
+        ],
+        "text": "Say the improvement out loud, kindly."
+      },
+      "screen2": {
+        "type": "designed_slide",
+        "layout": "steps",
+        "look": "bold",
+        "kicker": "Your job",
+        "title": "Tick your partner's card",
+        "points": [
+          "Swap cards",
+          "Tick each criterion you can see",
+          "Give one thing to improve"
+        ],
+        "text": "Say the improvement out loud, kindly."
+      },
+      "teacher_says": "Swap cards with your partner and tick each of the five criteria you can see, then give one thing to improve. Each team adds up the ticks and the tutor names the winning team.",
+      "watch_for": "Ticks given with no evidence on the card. A good tick points to the words. Technique: peer assessment against the same criteria as D1."
+    },
+    {
+      "step": "D3",
+      "name": "Opening question again",
+      "lead_phase": "Demonstrate",
+      "kind": "check",
+      "host": {
+        "type": "question_round",
+        "questions": [
+          {
+            "type": "multiple_choice",
+            "text": "How does a vaccine protect you?",
+            "options": [
+              "It gives you a mild dose of the real illness",
+              "It shows your body a safe sign of the germ",
+              "It kills germs with antibiotics straight away"
+            ],
+            "correct": 1
+          }
+        ]
+      },
+      "screen1": {
+        "type": "question_round",
+        "questions": [
+          {
+            "type": "multiple_choice",
+            "text": "How does a vaccine protect you?",
+            "options": [
+              "It gives you a mild dose of the real illness",
+              "It shows your body a safe sign of the germ",
+              "It kills germs with antibiotics straight away"
+            ],
+            "correct": 1
+          }
+        ]
+      },
+      "screen2": {
+        "type": "question_round",
+        "questions": [
+          {
+            "type": "multiple_choice",
+            "text": "How does a vaccine protect you?",
+            "options": [
+              "It gives you a mild dose of the real illness",
+              "It shows your body a safe sign of the germ",
+              "It kills germs with antibiotics straight away"
+            ],
+            "correct": 1
+          }
+        ]
+      },
+      "teacher_says": "Same question as the start, but now with the answer. Choose again, then look at how the class has moved from the first vote. A point to the team with the most right.",
+      "watch_for": "Anyone still choosing the mild dose: that learner needs the safe piece of the germ revisited. Technique: same question, before and after."
+    },
+    {
+      "step": "D4",
+      "name": "Aims revisited",
+      "lead_phase": "Demonstrate",
+      "kind": "talk",
+      "host": {
+        "type": "designed_slide",
+        "layout": "steps",
+        "look": "bold",
+        "kicker": "Look back",
+        "title": "Which can you do now?",
+        "points": [
+          "I can identify the parts of the immune response",
+          "I can explain how memory cells form safely",
+          "I can judge vaccine claims using evidence"
+        ]
+      },
+      "screen1": {
+        "type": "designed_slide",
+        "layout": "steps",
+        "look": "bold",
+        "kicker": "Look back",
+        "title": "Which can you do now?",
+        "points": [
+          "I can identify the parts of the immune response",
+          "I can explain how memory cells form safely",
+          "I can judge vaccine claims using evidence"
+        ],
+        "text": "Tell your partner which you can do now, and one thing to practise."
+      },
+      "screen2": {
+        "type": "designed_slide",
+        "layout": "steps",
+        "look": "bold",
+        "kicker": "Look back",
+        "title": "Which can you do now?",
+        "points": [
+          "I can identify the parts of the immune response",
+          "I can explain how memory cells form safely",
+          "I can judge vaccine claims using evidence"
+        ],
+        "text": "Tell your partner which you can do now, and one thing to practise."
+      },
+      "teacher_says": "Look back at the three aims. Tell your partner which you can do now and one thing to practise. Tally the final points and name the winning team.",
+      "watch_for": "Learners who still pick the third aim as unsure: feed forward with a claim to check on their own. Technique: feed forward."
+    }
+  ]
+}

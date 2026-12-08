@@ -1,0 +1,1306 @@
+{
+ "lesson": {
+  "title": "How vaccines train the immune system",
+  "description": "Head to head: two teams learn how a vaccine trains the immune system, then judge safety and herd immunity claims as a practice nurse would with a worried patient.",
+  "level": "Level 3"
+ },
+ "aims": [
+  "Identify the main parts of the immune response to a vaccine",
+  "Explain how a vaccine produces memory cells without causing the disease",
+  "Evaluate claims about vaccine safety and herd immunity using evidence"
+ ],
+ "teaching_notes": {
+  "rationale": "Teams compete through cards, claims and a buzzer round so every point needs a reason. Learners meet the immune response on cards first, then the key ideas, then judge real claims using the mistakes learners commonly make.",
+  "verify_before_teaching": [
+   "Check the awarding body specification for the depth of immune response expected at Level 3",
+   "Check which vaccines need boosters and when, against NHS and UKHSA guidance",
+   "Check how vaccine safety is tested and monitored, in the current UK system",
+   "Herd immunity depends on the illness: say how it works without quoting a figure",
+   "Check the year given for Jenner's first smallpox vaccine if you use the closest guess starter",
+   "Check each stock photo looks British and shows a mix of people"
+  ],
+  "safety_note": "Teach general principles only: learners should take clinical questions about their own health to a doctor or nurse."
+ },
+ "printables": [
+  {
+   "step": "E1",
+   "activity": "marketplace",
+   "piece": "cards (12)",
+   "title": "Immune response fact cards",
+   "per": "table",
+   "items": [
+    "💉 A vaccine carries an antigen, not the full illness",
+    "🧪 An antigen is a marker the body learns to spot",
+    "🛡️ B cells make antibodies that lock onto antigens",
+    "🎯 T cells find and destroy infected body cells",
+    "🧠 Memory cells remember the antigen for a long time",
+    "⚡ Second meeting: memory cells respond faster and stronger",
+    "🌡️ Mild aches after a jab show the body responding",
+    "🔁 Some memory fades, so boosters top it up",
+    "🤒 Catching the real illness risks harm to gain immunity",
+    "👥 When many are protected, germs struggle to spread",
+    "👩‍⚕️ Nurse Amina: safety is checked in trials first",
+    "🧑🏾 Mr Okafor's body made memory cells without illness"
+   ]
+  },
+  {
+   "step": "A1",
+   "activity": "spot_the_fakes",
+   "piece": "cards (12)",
+   "title": "Spot the fakes",
+   "per": "pair",
+   "items": [
+    "💉 Mrs Khan: vaccines hold harmless antigens, not full illness",
+    "🧪 Tariq: the jab gives you a mild illness (fake)",
+    "🧠 Ellie: memory cells keep a record of the antigen",
+    "🌿 Gabriel: natural infection always beats vaccine protection (fake)",
+    "🔁 Dan: one jab lasts for life, boosters are pointless (fake)",
+    "👥 Fatima: herd immunity protects people who cannot be vaccinated",
+    "📋 Mr Singh: side effects are still tracked after approval",
+    "🌡️ Aisha: mild aches can show the immune system working",
+    "🔬 Joe: a trial compares vaccinated and unvaccinated groups",
+    "📱 Hamza: one story is not enough evidence on safety",
+    "🛡️ Beth: antibodies from B cells lock onto the antigen",
+    "📈 Chloe: herd immunity depends on how many are protected"
+   ]
+  },
+  {
+   "step": "A1",
+   "activity": "card_match_race",
+   "piece": "cards (12)",
+   "title": "Match race",
+   "per": "pair",
+   "items": [
+    "🦠 Antigen",
+    "🔎 A marker the body learns to spot",
+    "🧫 B cell",
+    "🛡️ Makes antibodies",
+    "⚔️ T cell",
+    "🎯 Destroys infected body cells",
+    "🧠 Memory cell",
+    "⚡ Gives a faster response next time",
+    "👥 Herd immunity",
+    "🧱 Spread slows when many are protected",
+    "🔁 Booster",
+    "📈 Tops up memory that fades"
+   ]
+  },
+  {
+   "step": "A1",
+   "activity": "case_file",
+   "piece": "case file",
+   "title": "Mr Rahman's jab",
+   "per": "table",
+   "items": [
+    "Nurse's note: Mr Rahman had his jab and had a sore arm",
+    "Message from neighbour: He caught flu from the jab, I know it",
+    "Patient record: Mr Rahman's cold began before his jab",
+    "Poster: Flu clinic reopens on Thursday evening"
+   ]
+  },
+  {
+   "step": "A2",
+   "activity": "challenge_ladder",
+   "piece": "challenge ladder",
+   "title": "Vaccine challenge ladder",
+   "per": "pair",
+   "items": [
+    "Bronze: Name the marker a vaccine carries.",
+    "Bronze: Which cells make antibodies?",
+    "Bronze: What do memory cells do?",
+    "Silver: Why can a vaccine not give the full illness?",
+    "Silver: Why is the second response faster?",
+    "Silver: Why might a booster be offered?",
+    "Gold: Mrs Patel says natural infection beats jabs. Reply.",
+    "Gold: How does herd immunity protect a young baby?",
+    "Gold: Compare first and second responses to the antigen.",
+    "Boss: Is one friend's story good evidence? Explain.",
+    "Boss: Write your own question about vaccine safety evidence."
+   ]
+  },
+  {
+   "step": "D1",
+   "activity": "exam_questions",
+   "piece": "worksheet",
+   "title": "Vaccine exam questions",
+   "per": "learner",
+   "items": [
+    "Case: Mrs Hussain asks the practice nurse if a vaccine is worth having.",
+    "Name the part of a germ a vaccine contains. (1 mark)",
+    "State the job of B cells after a vaccine. (1 mark)",
+    "Describe what memory cells do. (2 marks)",
+    "Explain why a vaccine does not cause the disease it protects against. (3 marks)",
+    "Explain why the second response to the real germ is faster. (3 marks)",
+    "Explain why some people need boosters. (2 marks)",
+    "Evaluate the claim: one friend's bad reaction proves vaccines are unsafe. (4 marks)",
+    "Explain how herd immunity protects someone who cannot be vaccinated. (4 marks)"
+   ]
+  }
+ ],
+ "slots": [
+  {
+   "step": "L1",
+   "activity": "true_or_myth",
+   "name": "True or myth",
+   "lead_phase": "Launch",
+   "kind": "talk",
+   "host": {
+    "type": "designed_slide",
+    "layout": "statement",
+    "look": "bold",
+    "kicker": "True or myth?",
+    "title": "A vaccine gives you a mild dose of the illness.",
+    "text": "Thumbs up or down.",
+    "timer_secs": 60
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "statement",
+    "look": "bold",
+    "kicker": "True or myth?",
+    "title": "A vaccine gives you a mild dose of the illness.",
+    "text": "Thumbs up or down, then tell your partner why."
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "statement",
+    "look": "bold",
+    "kicker": "True or myth?",
+    "title": "A vaccine gives you a mild dose of the illness.",
+    "text": "Thumbs up or down, then tell your partner why."
+   },
+   "teacher_says": "Read the claim aloud and ask for thumbs up or down, then take one reason from two pairs. Do not reveal: say we will come back to it once we know how vaccines work.",
+   "watch_for": "Many learners say true: that is the 'mild dose of the real illness' mistake. Technique: predict before reveal. After E3, reveal it as a myth: the vaccine carries a harmless antigen.",
+   "alternatives": [
+    {
+     "activity": "closest_guess",
+     "name": "Closest guess",
+     "kind": "activity",
+     "host": {
+      "type": "word_cloud",
+      "prompt": "In which year did Edward Jenner first test a smallpox vaccine? Type a year.",
+      "title": "Closest guess",
+      "max_words": 1
+     },
+     "screen1": {
+      "type": "word_cloud",
+      "prompt": "In which year did Edward Jenner first test a smallpox vaccine? Type a year.",
+      "title": "Closest guess",
+      "max_words": 1
+     },
+     "screen2": {
+      "type": "word_cloud",
+      "prompt": "In which year did Edward Jenner first test a smallpox vaccine? Type a year.",
+      "title": "Closest guess",
+      "max_words": 1
+     },
+     "teacher_says": "Ask each learner to type one year. Show the cloud, then reveal the real year (1796) and say that people in India, China and Africa used earlier forms of protection long before.",
+     "watch_for": "Guesses cluster in the twentieth century, which shows how old the idea is. Technique: closest guess, then reveal. Check the year before teaching."
+    },
+    {
+     "activity": "one_word",
+     "name": "One word",
+     "kind": "activity",
+     "host": {
+      "type": "word_cloud",
+      "prompt": "Name one illness you can be vaccinated against.",
+      "title": "One word",
+      "max_words": 2
+     },
+     "screen1": {
+      "type": "word_cloud",
+      "prompt": "Name one illness you can be vaccinated against.",
+      "title": "One word",
+      "max_words": 2
+     },
+     "screen2": {
+      "type": "word_cloud",
+      "prompt": "Name one illness you can be vaccinated against.",
+      "title": "One word",
+      "max_words": 2
+     },
+     "teacher_says": "Ask for one illness, one or two words each. Read out the biggest words and ask why those are the ones the room knows.",
+     "watch_for": "Look for common ones (flu, measles) and gaps. Technique: show what the room already knows before teaching."
+    }
+   ]
+  },
+  {
+   "step": "L2",
+   "name": "Learning aims",
+   "lead_phase": "Launch",
+   "kind": "slide",
+   "host": {
+    "type": "designed_slide",
+    "layout": "split",
+    "look": "bold",
+    "kicker": "Today",
+    "title": "By the end you can",
+    "points": [
+     "Identify the main parts of the immune response to a vaccine",
+     "Explain how a vaccine produces memory cells without causing the disease",
+     "Evaluate claims about vaccine safety and herd immunity using evidence"
+    ],
+    "image_search": "GP nurse and patient talking, UK clinic, diverse"
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "bold",
+    "kicker": "Today",
+    "title": "Which is hardest for you?",
+    "text": "Tell your partner.",
+    "points": [
+     "Identify the main parts of the immune response to a vaccine",
+     "Explain how a vaccine produces memory cells without causing the disease",
+     "Evaluate claims about vaccine safety and herd immunity using evidence"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "bold",
+    "kicker": "Today",
+    "title": "Which is hardest for you?",
+    "text": "Tell your partner.",
+    "points": [
+     "Identify the main parts of the immune response to a vaccine",
+     "Explain how a vaccine produces memory cells without causing the disease",
+     "Evaluate claims about vaccine safety and herd immunity using evidence"
+    ]
+   },
+   "teacher_says": "Read the three aims aloud. Ask pairs to tell each other which looks hardest and why, then take a show of hands.",
+   "watch_for": "Learners who already know some of the words may rate aim 1 easy but aim 3 hard. Technique: aims shared and gauged with partner talk."
+  },
+  {
+   "step": "L3",
+   "name": "Opening question",
+   "lead_phase": "Launch",
+   "kind": "activity",
+   "host": {
+    "type": "voting",
+    "question": "What does a vaccine do inside your body?",
+    "options": [
+     "Gives you a mild dose of the actual illness",
+     "Trains your immune system without the illness",
+     "Protects you for life after one jab"
+    ]
+   },
+   "screen1": {
+    "type": "voting",
+    "question": "What does a vaccine do inside your body?",
+    "options": [
+     "Gives you a mild dose of the actual illness",
+     "Trains your immune system without the illness",
+     "Protects you for life after one jab"
+    ]
+   },
+   "screen2": {
+    "type": "voting",
+    "question": "What does a vaccine do inside your body?",
+    "options": [
+     "Gives you a mild dose of the actual illness",
+     "Trains your immune system without the illness",
+     "Protects you for life after one jab"
+    ]
+   },
+   "teacher_says": "Ask the question and have everyone vote on their own screen. Keep the answer hidden: say we will ask it again at the end.",
+   "watch_for": "The first option is the mild dose mistake and the third is the 'one jab protects for life' mistake. Technique: predict before reveal."
+  },
+  {
+   "step": "E1",
+   "activity": "marketplace",
+   "name": "Fact card marketplace",
+   "lead_phase": "Establish",
+   "kind": "paper",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Marketplace",
+    "title": "Walk, read, collect three answers",
+    "points": [
+     "What does a vaccine contain?",
+     "What do memory cells do?",
+     "Why might someone need a booster?"
+    ],
+    "timer_secs": 240
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Marketplace",
+    "title": "Walk, read, collect three answers",
+    "text": "Find each answer on the cards. Tell your partner what you found.",
+    "points": [
+     "What does a vaccine contain?",
+     "What do memory cells do?",
+     "Why might someone need a booster?"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Marketplace",
+    "title": "Walk, read, collect three answers",
+    "text": "Find each answer on the cards. Tell your partner what you found.",
+    "points": [
+     "What does a vaccine contain?",
+     "What do memory cells do?",
+     "Why might someone need a booster?"
+    ]
+   },
+   "teacher_says": "Fact cards are spread round the tables. In pairs, walk, read and collect the answer to each of the three questions; you have four minutes, then come back to your seats.",
+   "watch_for": "Pairs reading every card rather than hunting for the three answers; the decoy facts on cards 3, 4, 9 and 10 are for E3 and A1. Technique: marketplace activity, then think, pair, share at E2."
+  },
+  {
+   "step": "E2",
+   "name": "Talk about it",
+   "lead_phase": "Establish",
+   "kind": "talk",
+   "host": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "bold",
+    "kicker": "Talk about it",
+    "title": "What did the cards tell you?",
+    "points": [
+     "What does a vaccine contain?",
+     "What do memory cells do?",
+     "Why might someone need a booster?"
+    ],
+    "timer_secs": 180,
+    "chip": "3 minutes"
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "bold",
+    "kicker": "Talk about it",
+    "title": "What did the cards tell you?",
+    "text": "Tell your partner each answer and the card it came from.",
+    "points": [
+     "What does a vaccine contain?",
+     "What do memory cells do?",
+     "Why might someone need a booster?"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "bold",
+    "kicker": "Talk about it",
+    "title": "What did the cards tell you?",
+    "text": "Tell your partner each answer and the card it came from.",
+    "points": [
+     "What does a vaccine contain?",
+     "What do memory cells do?",
+     "Why might someone need a booster?"
+    ]
+   },
+   "teacher_says": "Talk to your partner about each question for three minutes, saying which card gave you the answer. Then I will take answers from the room.",
+   "watch_for": "Look for answers in learners' own words rather than copied card wording. Technique: think, pair, share."
+  },
+  {
+   "step": "E3",
+   "name": "The key ideas",
+   "lead_phase": "Establish",
+   "kind": "slide",
+   "host": {
+    "type": "designed_slide",
+    "layout": "split",
+    "look": "bold",
+    "kicker": "Key ideas",
+    "title": "How a vaccine trains you",
+    "points": [
+     "Vaccine: harmless antigen, no illness",
+     "B cells make antibodies, T cells attack",
+     "Memory cells stay, ready for next time",
+     "Many protected: herd immunity; boosters top up"
+    ],
+    "image_search": "nurse holding vaccine vial, UK clinic"
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "split",
+    "look": "bold",
+    "kicker": "Key ideas",
+    "title": "How a vaccine trains you",
+    "text": "Tell your neighbour which idea is newest to you.",
+    "points": [
+     "Vaccine: harmless antigen, no illness",
+     "B cells make antibodies, T cells attack",
+     "Memory cells stay, ready for next time",
+     "Many protected: herd immunity; boosters top up"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "split",
+    "look": "bold",
+    "kicker": "Key ideas",
+    "title": "How a vaccine trains you",
+    "text": "Tell your neighbour which idea is newest to you.",
+    "points": [
+     "Vaccine: harmless antigen, no illness",
+     "B cells make antibodies, T cells attack",
+     "Memory cells stay, ready for next time",
+     "Many protected: herd immunity; boosters top up"
+    ]
+   },
+   "teacher_says": "Walk through the four ideas in order: the antigen, the B and T cells, the memory cells, then herd immunity and boosters. Go back to the L1 claim and reveal it as a myth: the jab carries a harmless antigen, so you do not get the illness.",
+   "watch_for": "Learners mixing up B cells and T cells, and thinking memory cells mean lifelong protection. Technique: reveal after teaching, then pair talk."
+  },
+  {
+   "step": "E4",
+   "name": "Quick check",
+   "lead_phase": "Establish",
+   "kind": "check",
+   "host": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "true_or_false",
+      "text": "A vaccine holds a harmless antigen, not the full illness.",
+      "correct_tf": true
+     },
+     {
+      "type": "multiple_choice",
+      "text": "Which cells make antibodies?",
+      "options": [
+       "B cells",
+       "T cells",
+       "Red blood cells"
+      ],
+      "correct": 0
+     },
+     {
+      "type": "true_or_false",
+      "text": "Memory cells help the body react faster to the real germ.",
+      "correct_tf": true
+     },
+     {
+      "type": "multiple_choice",
+      "text": "Why do some vaccines need boosters?",
+      "options": [
+       "Some memory fades over time",
+       "The first jab never works",
+       "Boosters just make money"
+      ],
+      "correct": 0
+     },
+     {
+      "type": "true_or_false",
+      "text": "Catching the illness is always the safest way to gain immunity.",
+      "correct_tf": false
+     },
+     {
+      "type": "multiple_choice",
+      "text": "What is herd immunity?",
+      "options": [
+       "Many people protected, so spread slows",
+       "Everyone protected for life",
+       "Only the vaccinated can catch it"
+      ],
+      "correct": 0
+     }
+    ]
+   },
+   "screen1": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "true_or_false",
+      "text": "A vaccine holds a harmless antigen, not the full illness.",
+      "correct_tf": true
+     },
+     {
+      "type": "multiple_choice",
+      "text": "Which cells make antibodies?",
+      "options": [
+       "B cells",
+       "T cells",
+       "Red blood cells"
+      ],
+      "correct": 0
+     },
+     {
+      "type": "true_or_false",
+      "text": "Memory cells help the body react faster to the real germ.",
+      "correct_tf": true
+     },
+     {
+      "type": "multiple_choice",
+      "text": "Why do some vaccines need boosters?",
+      "options": [
+       "Some memory fades over time",
+       "The first jab never works",
+       "Boosters just make money"
+      ],
+      "correct": 0
+     },
+     {
+      "type": "true_or_false",
+      "text": "Catching the illness is always the safest way to gain immunity.",
+      "correct_tf": false
+     },
+     {
+      "type": "multiple_choice",
+      "text": "What is herd immunity?",
+      "options": [
+       "Many people protected, so spread slows",
+       "Everyone protected for life",
+       "Only the vaccinated can catch it"
+      ],
+      "correct": 0
+     }
+    ]
+   },
+   "screen2": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "true_or_false",
+      "text": "A vaccine holds a harmless antigen, not the full illness.",
+      "correct_tf": true
+     },
+     {
+      "type": "multiple_choice",
+      "text": "Which cells make antibodies?",
+      "options": [
+       "B cells",
+       "T cells",
+       "Red blood cells"
+      ],
+      "correct": 0
+     },
+     {
+      "type": "true_or_false",
+      "text": "Memory cells help the body react faster to the real germ.",
+      "correct_tf": true
+     },
+     {
+      "type": "multiple_choice",
+      "text": "Why do some vaccines need boosters?",
+      "options": [
+       "Some memory fades over time",
+       "The first jab never works",
+       "Boosters just make money"
+      ],
+      "correct": 0
+     },
+     {
+      "type": "true_or_false",
+      "text": "Catching the illness is always the safest way to gain immunity.",
+      "correct_tf": false
+     },
+     {
+      "type": "multiple_choice",
+      "text": "What is herd immunity?",
+      "options": [
+       "Many people protected, so spread slows",
+       "Everyone protected for life",
+       "Only the vaccinated can catch it"
+      ],
+      "correct": 0
+     }
+    ]
+   },
+   "teacher_says": "Everyone answers on their own screen. Go through the class results after each question, and ask who changed their mind since the opening vote.",
+   "watch_for": "Wrong answers map to: mild dose, boosters as a scam, natural infection always better. Technique: low-stakes retrieval quiz."
+  },
+  {
+   "step": "A1",
+   "activity": "spot_the_fakes",
+   "name": "Spot the fakes",
+   "lead_phase": "Apply",
+   "kind": "paper",
+   "host": {
+    "type": "designed_slide",
+    "layout": "statement",
+    "look": "bold",
+    "kicker": "Spot the fakes",
+    "title": "Three of these cards are fake",
+    "text": "Find them. Correct them.",
+    "timer_secs": 480
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "statement",
+    "look": "bold",
+    "kicker": "Spot the fakes",
+    "title": "Three of these cards are fake",
+    "text": "Find all three with your partner and say why each is wrong. Stretch: say what evidence would back one true card."
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "statement",
+    "look": "bold",
+    "kicker": "Spot the fakes",
+    "title": "Three of these cards are fake",
+    "text": "Find all three with your partner and say why each is wrong. Stretch: say what evidence would back one true card."
+   },
+   "teacher_says": "Each pair has twelve claim cards and three are false. Find the three fakes, correct them using what you learned, and give a reason for each. Pairs who finish take the stretch: say what evidence would back one true card.",
+   "watch_for": "The three fakes are Tariq (mild illness), Gabriel (natural always beats vaccine) and Dan (one jab for life). Listen for corrections that name the antigen and memory cells. Technique: best-answer questioning, then take the corrections to the room.",
+   "alternatives": [
+    {
+     "activity": "card_match_race",
+     "name": "Card match race",
+     "kind": "paper",
+     "host": {
+      "type": "designed_slide",
+      "layout": "statement",
+      "look": "bold",
+      "kicker": "Match race",
+      "title": "Match all six pairs first",
+      "text": "A word and its meaning. Fastest correct team wins.",
+      "timer_secs": 420
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "statement",
+      "look": "bold",
+      "kicker": "Match race",
+      "title": "Match all six pairs first",
+      "text": "Match each word to its meaning. Stretch: use two words in one sentence."
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "statement",
+      "look": "bold",
+      "kicker": "Match race",
+      "title": "Match all six pairs first",
+      "text": "Match each word to its meaning. Stretch: use two words in one sentence."
+     },
+     "teacher_says": "Each pair has twelve cards: six words and six meanings. Match them all, check with another pair, and the first correct pair wins a point. Finished early? Use two words in one sentence.",
+     "watch_for": "Confusion between B cells (antibodies) and T cells (destroy infected cells), and between herd immunity and booster. Technique: peer check."
+    },
+    {
+     "activity": "case_file",
+     "name": "Case file",
+     "kind": "paper",
+     "host": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Case file",
+      "title": "What happened, and what should have?",
+      "points": [
+       "Read all four exhibits",
+       "Decide what happened to Mr Rahman",
+       "Decide what should have been said",
+       "Find the one that does not matter"
+      ],
+      "timer_secs": 480
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Case file",
+      "title": "What happened, and what should have?",
+      "text": "Agree your answer with your partner. Stretch: write the reply Nurse Amina gives.",
+      "points": [
+       "Read all four exhibits",
+       "Decide what happened to Mr Rahman",
+       "Decide what should have been said",
+       "Find the one that does not matter"
+      ]
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Case file",
+      "title": "What happened, and what should have?",
+      "text": "Agree your answer with your partner. Stretch: write the reply Nurse Amina gives.",
+      "points": [
+       "Read all four exhibits",
+       "Decide what happened to Mr Rahman",
+       "Decide what should have been said",
+       "Find the one that does not matter"
+      ]
+     },
+     "teacher_says": "Each table has an envelope with four exhibits. Work out what happened to Mr Rahman and what the nurse should say to him. One exhibit does not matter: spot it. Pairs who finish write the nurse's reply.",
+     "watch_for": "Pairs who accept the neighbour's message as proof. The poster is the red herring. Technique: evidence ranking in pairs."
+    }
+   ]
+  },
+  {
+   "step": "A2",
+   "activity": "buzzer_round",
+   "name": "Buzzer round",
+   "lead_phase": "Apply",
+   "kind": "activity",
+   "host": {
+    "type": "quiz_buzzer",
+    "questions": [
+     "After a jab, which cells make antibodies?",
+     "Which cells stay behind to remember the antigen?",
+     "Mr Begum thinks one jab lasts for life. What top-up might he need?",
+     "Ms Osei asks what the jab carries. Name the harmless marker.",
+     "Many people protected slows the spread. What is this called?",
+     "Which cells destroy infected body cells?"
+    ],
+    "answers": [
+     "B cells",
+     "Memory cells",
+     "Booster",
+     "Antigen",
+     "Herd immunity",
+     "T cells"
+    ],
+    "team1_name": "",
+    "team2_name": ""
+   },
+   "screen1": {
+    "type": "quiz_buzzer",
+    "questions": [
+     "After a jab, which cells make antibodies?",
+     "Which cells stay behind to remember the antigen?",
+     "Mr Begum thinks one jab lasts for life. What top-up might he need?",
+     "Ms Osei asks what the jab carries. Name the harmless marker.",
+     "Many people protected slows the spread. What is this called?",
+     "Which cells destroy infected body cells?"
+    ],
+    "answers": [
+     "B cells",
+     "Memory cells",
+     "Booster",
+     "Antigen",
+     "Herd immunity",
+     "T cells"
+    ],
+    "team1_name": "",
+    "team2_name": ""
+   },
+   "screen2": {
+    "type": "quiz_buzzer",
+    "questions": [
+     "After a jab, which cells make antibodies?",
+     "Which cells stay behind to remember the antigen?",
+     "Mr Begum thinks one jab lasts for life. What top-up might he need?",
+     "Ms Osei asks what the jab carries. Name the harmless marker.",
+     "Many people protected slows the spread. What is this called?",
+     "Which cells destroy infected body cells?"
+    ],
+    "answers": [
+     "B cells",
+     "Memory cells",
+     "Booster",
+     "Antigen",
+     "Herd immunity",
+     "T cells"
+    ],
+    "team1_name": "",
+    "team2_name": ""
+   },
+   "teacher_says": "Teams answer each case question on their own screens. The first team to buzz with the right answer takes the point, and I will keep score on the board.",
+   "watch_for": "Quick correct buzzing on antigen and memory cells, but slowness on boosters and herd immunity. Technique: buzzer quiz with immediate feedback.",
+   "alternatives": [
+    {
+     "activity": "challenge_ladder",
+     "name": "Challenge ladder",
+     "kind": "paper",
+     "host": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Challenge ladder",
+      "title": "Climb Bronze, Silver, Gold",
+      "points": [
+       "Start at Bronze",
+       "Move up when you are sure",
+       "Gold answers need a reason",
+       "Finished? Try a Boss card"
+      ],
+      "timer_secs": 300
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Challenge ladder",
+      "title": "Climb Bronze, Silver, Gold",
+      "text": "Climb as far as you can. Boss cards are for the first to finish.",
+      "points": [
+       "Start at Bronze",
+       "Move up when you are sure",
+       "Gold answers need a reason",
+       "Finished? Try a Boss card"
+      ]
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Challenge ladder",
+      "title": "Climb Bronze, Silver, Gold",
+      "text": "Climb as far as you can. Boss cards are for the first to finish.",
+      "points": [
+       "Start at Bronze",
+       "Move up when you are sure",
+       "Gold answers need a reason",
+       "Finished? Try a Boss card"
+      ]
+     },
+     "teacher_says": "Each pair gets a ladder that gets harder from Bronze to Gold. Climb as far as you can in five minutes and finished pairs take a Boss card.",
+     "watch_for": "Pairs stuck at Silver because they cannot say why memory is faster. Technique: questions of increasing challenge."
+    },
+    {
+     "activity": "speed_explain",
+     "name": "Speed explain",
+     "kind": "talk",
+     "host": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "bold",
+      "kicker": "Speed explain",
+      "title": "Explain it in 30 seconds",
+      "points": [
+       "Round 1: how a vaccine makes memory cells",
+       "Round 2: why boosters are not a scam"
+      ],
+      "timer_secs": 360,
+      "chip": "Two rounds"
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "bold",
+      "kicker": "Speed explain",
+      "title": "Explain it in 30 seconds",
+      "text": "Partner A first, then swap. No notes.",
+      "points": [
+       "Round 1: how a vaccine makes memory cells",
+       "Round 2: why boosters are not a scam"
+      ]
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "bold",
+      "kicker": "Speed explain",
+      "title": "Explain it in 30 seconds",
+      "text": "Partner A first, then swap. No notes.",
+      "points": [
+       "Round 1: how a vaccine makes memory cells",
+       "Round 2: why boosters are not a scam"
+      ]
+     },
+     "teacher_says": "Explain the prompt to your partner in 30 seconds, then swap. We do two rounds with different prompts.",
+     "watch_for": "Explanations that skip the antigen or the memory cells. Technique: explain to a partner, then peer feedback."
+    }
+   ]
+  },
+  {
+   "step": "A3",
+   "activity": "best_answer",
+   "name": "The hard case",
+   "lead_phase": "Apply",
+   "kind": "talk",
+   "host": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "bold",
+    "kicker": "Hard case",
+    "title": "Which reply is best, and why?",
+    "text": "Mr Okafor: 'My cousin's jab made him ill, so I will skip mine.'",
+    "points": [
+     "A: Aches mean it is working, so carry on",
+     "B: Ask what happened, then explain evidence"
+    ],
+    "timer_secs": 120,
+    "chip": "2 minutes",
+    "image_search": "nurse listening to worried patient, UK GP surgery"
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "bold",
+    "kicker": "Hard case",
+    "title": "Which reply is best, and why?",
+    "text": "Pick A or B. Give your reason to your partner.",
+    "points": [
+     "A: Aches mean it is working, so carry on",
+     "B: Ask what happened, then explain evidence"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "question",
+    "look": "bold",
+    "kicker": "Hard case",
+    "title": "Which reply is best, and why?",
+    "text": "Pick A or B. Give your reason to your partner.",
+    "points": [
+     "A: Aches mean it is working, so carry on",
+     "B: Ask what happened, then explain evidence"
+    ]
+   },
+   "teacher_says": "Read the case. Pairs decide which reply is best and say why in two minutes. Take one reason for each, then ask what evidence you would want about the cousin.",
+   "watch_for": "Both look right: B is better because it listens first and treats one story as weak evidence. Technique: best-answer question.",
+   "alternatives": [
+    {
+     "activity": "team_huddle",
+     "name": "Team huddle",
+     "kind": "talk",
+     "host": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "bold",
+      "kicker": "Team huddle",
+      "title": "Agree one answer and a reason",
+      "text": "Ms Dawson: 'I had the illness naturally, so my immunity beats any jab.'",
+      "timer_secs": 120,
+      "chip": "2 minutes"
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "bold",
+      "kicker": "Team huddle",
+      "title": "Agree one answer and a reason",
+      "text": "Agree one reply as a team. Be ready to give your reason."
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "question",
+      "look": "bold",
+      "kicker": "Team huddle",
+      "title": "Agree one answer and a reason",
+      "text": "Agree one reply as a team. Be ready to give your reason."
+     },
+     "teacher_says": "Each team agrees one reply to Ms Dawson in two minutes, with a reason. The better reason wins the point.",
+     "watch_for": "Replies that dismiss her rather than weigh the risks of catching the illness. Technique: team huddle."
+    },
+    {
+     "activity": "spot_the_mistake",
+     "name": "Spot the mistake",
+     "kind": "talk",
+     "host": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Spot the mistake",
+      "title": "Nurse Zainab explains a vaccine",
+      "points": [
+       "The jab holds a harmless antigen",
+       "B cells make antibodies against it",
+       "So you get a mild dose of the illness",
+       "Memory cells stay behind",
+       "Next time the response is faster"
+      ]
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Spot the mistake",
+      "title": "Nurse Zainab explains a vaccine",
+      "text": "Which line is wrong? Explain it and put it right.",
+      "points": [
+       "The jab holds a harmless antigen",
+       "B cells make antibodies against it",
+       "So you get a mild dose of the illness",
+       "Memory cells stay behind",
+       "Next time the response is faster"
+      ]
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Spot the mistake",
+      "title": "Nurse Zainab explains a vaccine",
+      "text": "Which line is wrong? Explain it and put it right.",
+      "points": [
+       "The jab holds a harmless antigen",
+       "B cells make antibodies against it",
+       "So you get a mild dose of the illness",
+       "Memory cells stay behind",
+       "Next time the response is faster"
+      ]
+     },
+     "teacher_says": "Look at Nurse Zainab's five lines. One is wrong. Find it, explain why and put it right.",
+     "watch_for": "Line 3 is the mild dose mistake. Technique: spot the mistake."
+    }
+   ]
+  },
+  {
+   "step": "D1",
+   "activity": "exam_questions",
+   "name": "Exam questions",
+   "lead_phase": "Demonstrate",
+   "kind": "paper",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Exam questions",
+    "title": "Answer alone. Show your working.",
+    "points": [
+     "Read the case first",
+     "Answer all eight questions",
+     "Marks tell you how much to write",
+     "Stuck? Move on and come back"
+    ],
+    "timer_secs": 420
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Exam questions",
+    "title": "Answer alone. Show your working.",
+    "text": "Work alone. Use the marks to decide how much to write.",
+    "points": [
+     "Read the case first",
+     "Answer all eight questions",
+     "Marks tell you how much to write",
+     "Stuck? Move on and come back"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Exam questions",
+    "title": "Answer alone. Show your working.",
+    "text": "Work alone. Use the marks to decide how much to write.",
+    "points": [
+     "Read the case first",
+     "Answer all eight questions",
+     "Marks tell you how much to write",
+     "Stuck? Move on and come back"
+    ]
+   },
+   "teacher_says": "Answer the worksheet on your own. The marks in brackets tell you how much to write, and I will see what each of you can do. The mark scheme comes next.",
+   "watch_for": "Learners who give one-line answers to 3 and 4 mark questions, and who reuse the 'one friend' story as evidence. Technique: exam-style questions marked against a scheme.",
+   "alternatives": [
+    {
+     "activity": "mini_boards",
+     "name": "Mini whiteboards",
+     "kind": "check",
+     "host": {
+      "type": "whiteboard",
+      "title": "Question 1 of 6: Name the marker a vaccine carries"
+     },
+     "screen1": {
+      "type": "whiteboard",
+      "title": "Question 1 of 6: Name the marker a vaccine carries"
+     },
+     "screen2": {
+      "type": "whiteboard",
+      "title": "Question 1 of 6: Name the marker a vaccine carries"
+     },
+     "teacher_says": "Read each question aloud and show it in the title, and everyone sends an answer. Question 2: which cells make antibodies? Question 3: what do memory cells do? Question 4: why can a vaccine not give the full illness? Question 5: why might someone need a booster? Question 6: what does herd immunity protect?",
+     "watch_for": "Every answer arrives at once, so look for blanks and the mild dose mistake. Technique: mini whiteboard quiz."
+    },
+    {
+     "activity": "exam_question",
+     "name": "Write an exam question",
+     "kind": "paper",
+     "host": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Write the exam question",
+      "title": "Write, mark, swap, answer",
+      "points": [
+       "Write one exam-style question",
+       "Write its answer and marks",
+       "Swap with another pair",
+       "Answer their question"
+      ],
+      "timer_secs": 420
+     },
+     "screen1": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Write the exam question",
+      "title": "Write, mark, swap, answer",
+      "text": "Good question: clear, answerable, marks match the answer.",
+      "points": [
+       "Write one exam-style question",
+       "Write its answer and marks",
+       "Swap with another pair",
+       "Answer their question"
+      ]
+     },
+     "screen2": {
+      "type": "designed_slide",
+      "layout": "steps",
+      "look": "bold",
+      "kicker": "Write the exam question",
+      "title": "Write, mark, swap, answer",
+      "text": "Good question: clear, answerable, marks match the answer.",
+      "points": [
+       "Write one exam-style question",
+       "Write its answer and marks",
+       "Swap with another pair",
+       "Answer their question"
+      ]
+     },
+     "teacher_says": "Pairs write one exam-style question on vaccines with its answer and marks, then swap and answer another pair's. A good question is clear, answerable and the marks match the answer.",
+     "watch_for": "Questions that only ask for recall, and marks that do not match the answer. Technique: learners make then judge."
+    }
+   ]
+  },
+  {
+   "step": "D2",
+   "activity": "mark_scheme",
+   "name": "Mark it",
+   "lead_phase": "Demonstrate",
+   "kind": "talk",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Mark scheme",
+    "title": "Mark your partner's answers",
+    "points": [
+     "Q1 to 3: antigen, antibodies, memory (4 marks)",
+     "Q4: harmless antigen, no illness (3 marks)",
+     "Q5 to 6: memory faster, fading, booster (5 marks)",
+     "Q7: one story, no comparison, no trial (4 marks)",
+     "Q8: less spread, protects vulnerable (4 marks)"
+    ],
+    "timer_secs": 180
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Mark scheme",
+    "title": "Mark your partner's answers",
+    "text": "Swap, mark, add the total, write one thing to do next.",
+    "points": [
+     "Q1 to 3: antigen, antibodies, memory (4 marks)",
+     "Q4: harmless antigen, no illness (3 marks)",
+     "Q5 to 6: memory faster, fading, booster (5 marks)",
+     "Q7: one story, no comparison, no trial (4 marks)",
+     "Q8: less spread, protects vulnerable (4 marks)"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Mark scheme",
+    "title": "Mark your partner's answers",
+    "text": "Swap, mark, add the total, write one thing to do next.",
+    "points": [
+     "Q1 to 3: antigen, antibodies, memory (4 marks)",
+     "Q4: harmless antigen, no illness (3 marks)",
+     "Q5 to 6: memory faster, fading, booster (5 marks)",
+     "Q7: one story, no comparison, no trial (4 marks)",
+     "Q8: less spread, protects vulnerable (4 marks)"
+    ]
+   },
+   "teacher_says": "Swap sheets with your partner and mark each answer against the scheme. Add the total, then write one thing they should do next.",
+   "watch_for": "Generous marking of 3 and 4 mark answers. Technique: peer assessment and feed forward."
+  },
+  {
+   "step": "D3",
+   "name": "Opening question again",
+   "lead_phase": "Demonstrate",
+   "kind": "check",
+   "host": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "multiple_choice",
+      "text": "What does a vaccine do inside your body?",
+      "options": [
+       "Gives you a mild dose of the actual illness",
+       "Trains your immune system without the illness",
+       "Protects you for life after one jab"
+      ],
+      "correct": 1
+     }
+    ]
+   },
+   "screen1": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "multiple_choice",
+      "text": "What does a vaccine do inside your body?",
+      "options": [
+       "Gives you a mild dose of the actual illness",
+       "Trains your immune system without the illness",
+       "Protects you for life after one jab"
+      ],
+      "correct": 1
+     }
+    ]
+   },
+   "screen2": {
+    "type": "question_round",
+    "questions": [
+     {
+      "type": "multiple_choice",
+      "text": "What does a vaccine do inside your body?",
+      "options": [
+       "Gives you a mild dose of the actual illness",
+       "Trains your immune system without the illness",
+       "Protects you for life after one jab"
+      ],
+      "correct": 1
+     }
+    ]
+   },
+   "teacher_says": "Ask the opening question again and have everyone answer. Show how many changed their mind since the first vote.",
+   "watch_for": "Learners who still choose the mild dose or the lifelong option. Technique: predict, then compare."
+  },
+  {
+   "step": "D4",
+   "name": "Aims revisited",
+   "lead_phase": "Demonstrate",
+   "kind": "talk",
+   "host": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Look back",
+    "title": "Which can you do now?",
+    "points": [
+     "I can identify parts of the immune response",
+     "I can explain how memory cells form safely",
+     "I can evaluate safety and herd immunity claims"
+    ]
+   },
+   "screen1": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Look back",
+    "title": "Which can you do now?",
+    "text": "Tell your partner one you can do now.",
+    "points": [
+     "I can identify parts of the immune response",
+     "I can explain how memory cells form safely",
+     "I can evaluate safety and herd immunity claims"
+    ]
+   },
+   "screen2": {
+    "type": "designed_slide",
+    "layout": "steps",
+    "look": "bold",
+    "kicker": "Look back",
+    "title": "Which can you do now?",
+    "text": "Tell your partner one you can do now.",
+    "points": [
+     "I can identify parts of the immune response",
+     "I can explain how memory cells form safely",
+     "I can evaluate safety and herd immunity claims"
+    ]
+   },
+   "teacher_says": "Read the three aims back. Tell your partner one you can do now and one you want to practise.",
+   "watch_for": "Learners who can name parts but find evaluating claims hard: feed forward to that. Technique: aims revisited."
+  }
+ ]
+}

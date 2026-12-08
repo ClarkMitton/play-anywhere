@@ -1,0 +1,334 @@
+{
+  "lesson": {
+    "title": "Client consultation before a colour service",
+    "description": "Learners judge a colour service that went wrong, learn the checks that come first, then make a consultation card and test it against five criteria.",
+    "level": "Level 1"
+  },
+  "aims": [
+    "Identify the checks needed before a colour service",
+    "Explain why each consultation check protects the client",
+    "Judge whether a colour service should go ahead"
+  ],
+  "teaching_notes": {
+    "rationale": "A made-up case (Sam and Mrs Khan) runs through the session. Learners judge it before being taught, practise the checks on cases and roles, then make a consultation card and test it against five criteria. Every check is tied to the client harm it prevents.",
+    "verify_before_teaching": [
+      "Your salon's patch test policy: who needs one, and when it must be repeated",
+      "The colour manufacturer's instructions for the product you show",
+      "What your salon records on a client record card, and who signs it",
+      "Who the supervisor or senior stylist is, and what to do if a client has a reaction",
+      "That your demonstration and role play match your salon's own consultation routine",
+      "Stock photos come from other countries: check each one looks like a safe, realistic UK salon"
+    ],
+    "safety_note": "No figures, timings or legal duties are given as fact. Patch test timing and policy are the salon's and the manufacturer's: tell learners to check them."
+  },
+  "printables": [],
+  "slots": [
+    {
+      "step": "L1",
+      "activity": "demo_hook",
+      "name": "What am I doing?",
+      "lead_phase": "Launch",
+      "kind": "talk",
+      "host": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Watch closely", "title": "What am I doing, and why?", "text": "Watch, then guess with your partner.", "chip": "1 minute" },
+      "screen1": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Your guess", "title": "What did I do, and why?", "text": "Tell your partner what you saw, and one thing I missed." },
+      "screen2": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Your guess", "title": "What did I do, and why?", "text": "Tell your partner what you saw, and one thing I missed." },
+      "teacher_says": "Greet a volunteer as a client who says 'same as usual'. Mix the colour and start to apply it without asking anything or looking at the scalp, then stop. Ask: what did I do, and what did I leave out? Pairs guess for a minute, then take two answers.",
+      "watch_for": "Learners noticing that nothing was asked or checked. Technique: predict before reveal. This catches the mistake 'skipping the consultation is fine if the client wants the same colour'.",
+      "bring": "a volunteer or head block, a colour bowl and brush, a gown",
+      "alternatives": [
+        {
+          "activity": "real_case",
+          "name": "What went wrong?",
+          "kind": "talk",
+          "host": { "type": "designed_slide", "layout": "split", "look": "clean", "kicker": "A real case", "title": "Dev starts colour straight away", "text": "A client says 'same as usual'. Dev starts mixing.", "points": ["A regular client sits down", "Dev asks nothing, mixes colour"], "image_search": "hairdresser mixing colour, client waiting, salon, diverse, UK" },
+          "screen1": { "type": "designed_slide", "layout": "split", "look": "clean", "kicker": "A real case", "title": "What went wrong?", "text": "Tell your partner one thing Dev missed.", "points": ["A regular client sits down", "Dev asks nothing, mixes colour"], "image_search": "hairdresser mixing colour, client waiting, salon, diverse, UK" },
+          "screen2": { "type": "designed_slide", "layout": "split", "look": "clean", "kicker": "A real case", "title": "What went wrong?", "text": "Tell your partner one thing Dev missed.", "points": ["A regular client sits down", "Dev asks nothing, mixes colour"], "image_search": "hairdresser mixing colour, client waiting, salon, diverse, UK" },
+          "teacher_says": "Read the case in two lines. Pairs say what went wrong and why it matters. Take two answers and do not give the answer yet.",
+          "watch_for": "Learners naming the missing questions. Technique: think, pair, share. Catches 'if the client is happy, no questions are needed'."
+        },
+        {
+          "activity": "odd_one_out",
+          "name": "Odd one out",
+          "kind": "talk",
+          "host": { "type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Odd one out", "title": "Which is the odd one out, and why?", "points": ["Ask what the client wants", "Check the scalp", "Mix the colour straight away", "Ask about allergies"] },
+          "screen1": { "type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Odd one out", "title": "Pick one and say why", "text": "Tell your partner which does not belong.", "points": ["Ask what the client wants", "Check the scalp", "Mix the colour straight away", "Ask about allergies"] },
+          "screen2": { "type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Odd one out", "title": "Pick one and say why", "text": "Tell your partner which does not belong.", "points": ["Ask what the client wants", "Check the scalp", "Mix the colour straight away", "Ask about allergies"] },
+          "teacher_says": "Pairs pick the odd one out and give a reason for one minute. Any answer can be right with a good reason, but listen for 'mixing is not a check'.",
+          "watch_for": "Learners separating checks from doing the colour. Technique: best-answer question."
+        }
+      ]
+    },
+    {
+      "step": "L2",
+      "name": "Learning aims",
+      "lead_phase": "Launch",
+      "kind": "slide",
+      "host": { "type": "designed_slide", "layout": "split", "look": "clean", "kicker": "Today", "title": "By the end you can", "points": ["Identify the checks needed before a colour service", "Explain why each consultation check protects the client", "Judge whether a colour service should go ahead"], "image_search": "stylist greeting client at colour station, salon, diverse, UK" },
+      "screen1": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Today", "title": "Which aim are you least sure about?", "text": "Tell your partner which one, and why.", "points": ["Identify the checks needed before a colour service", "Explain why each consultation check protects the client", "Judge whether a colour service should go ahead"] },
+      "screen2": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Today", "title": "Which aim are you least sure about?", "text": "Tell your partner which one, and why.", "points": ["Identify the checks needed before a colour service", "Explain why each consultation check protects the client", "Judge whether a colour service should go ahead"] },
+      "teacher_says": "Read the three aims aloud and say that by the end they will make a consultation card of their own. Pairs tell each other which aim they are least sure about.",
+      "watch_for": "Honest answers about the judging aim. Technique: think, pair, share."
+    },
+    {
+      "step": "L3",
+      "name": "Opening question",
+      "lead_phase": "Launch",
+      "kind": "activity",
+      "host": { "type": "voting", "question": "Mrs Khan wants her usual colour. What happens first?", "options": ["Mix her usual colour, she is a regular", "Ask if she is happy, then start", "Do the checks again, then decide"] },
+      "screen1": { "type": "voting", "question": "Mrs Khan wants her usual colour. What happens first?", "options": ["Mix her usual colour, she is a regular", "Ask if she is happy, then start", "Do the checks again, then decide"] },
+      "screen2": { "type": "voting", "question": "Mrs Khan wants her usual colour. What happens first?", "options": ["Mix her usual colour, she is a regular", "Ask if she is happy, then start", "Do the checks again, then decide"] },
+      "teacher_says": "Tell learners to vote on their own and that the answer stays hidden until the end of the session. Do not comment on the votes.",
+      "watch_for": "The spread of votes: the first two options are the mistakes 'same colour means skip it' and 'happy means no questions'. Technique: predict before reveal."
+    },
+    {
+      "step": "E1",
+      "activity": "read_aloud_case",
+      "name": "Sam and Mrs Khan",
+      "lead_phase": "Establish",
+      "kind": "slide",
+      "host": { "type": "designed_slide", "layout": "split", "look": "clean", "kicker": "The case", "title": "Sam skips the questions", "text": "Sam asks Mrs Khan one thing: same as usual?", "points": ["Mrs Khan is a regular client", "Her scalp tingled last time", "Sam starts mixing straight away"], "image_search": "stylist mixing hair colour, client waiting, salon, diverse, UK" },
+      "screen1": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Listen for", "title": "Listen for three things", "text": "Jot one answer each with your partner.", "points": ["What did Sam not ask?", "Why could that hurt Mrs Khan?", "What should Sam have done first?"] },
+      "screen2": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Listen for", "title": "Listen for three things", "text": "Jot one answer each with your partner.", "points": ["What did Sam not ask?", "Why could that hurt Mrs Khan?", "What should Sam have done first?"] },
+      "teacher_says": "Read the case aloud: Sam is new. Mrs Khan sits down and says 'same as usual'. Sam nods, mixes her usual shade and starts at the roots. Soon Mrs Khan says her scalp is burning. Give the three questions on the learner screens and let pairs jot answers.",
+      "watch_for": "Answers that name the missing checks and the harm. Technique: guided listening. Do not give the answers: E2 and E3 do that."
+    },
+    {
+      "step": "E2",
+      "name": "Talk about it",
+      "lead_phase": "Establish",
+      "kind": "talk",
+      "host": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Talk about it", "title": "Share your answers with your partner", "points": ["What did Sam not ask?", "Why could that hurt Mrs Khan?", "What should Sam have done first?"], "chip": "4 minutes", "timer_secs": 240 },
+      "screen1": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Talk about it", "title": "Share your answers", "text": "Tell your partner your answer to each, with one reason.", "points": ["What did Sam not ask?", "Why could that hurt Mrs Khan?", "What should Sam have done first?"] },
+      "screen2": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Talk about it", "title": "Share your answers", "text": "Tell your partner your answer to each, with one reason.", "points": ["What did Sam not ask?", "Why could that hurt Mrs Khan?", "What should Sam have done first?"] },
+      "teacher_says": "Pairs compare answers for about three minutes, then take answers from the room for the last minute. Collect the checks they name on the board without correcting yet.",
+      "watch_for": "Learners giving reasons, not just checks. Technique: think, pair, share."
+    },
+    {
+      "step": "E3",
+      "name": "Four checks",
+      "lead_phase": "Establish",
+      "kind": "slide",
+      "host": { "type": "designed_slide", "layout": "split", "look": "clean", "kicker": "Key ideas", "title": "Four steps before any colour", "points": ["Ask: what do they want, past colour?", "Check hair and scalp", "Ask: allergies, past reactions", "Patch test, then go or stop, record it"], "image_search": "stylist checking client scalp, salon, diverse, UK" },
+      "screen1": { "type": "designed_slide", "layout": "split", "look": "clean", "kicker": "Key ideas", "title": "Four steps before any colour", "text": "Tell your partner which step Sam missed first.", "points": ["Ask: what do they want, past colour?", "Check hair and scalp", "Ask: allergies, past reactions", "Patch test, then go or stop, record it"] },
+      "screen2": { "type": "designed_slide", "layout": "split", "look": "clean", "kicker": "Key ideas", "title": "Four steps before any colour", "text": "Tell your partner which step Sam missed first.", "points": ["Ask: what do they want, past colour?", "Check hair and scalp", "Ask: allergies, past reactions", "Patch test, then go or stop, record it"] },
+      "teacher_says": "Teach each step with its reason. Asking about wants and past colour stops surprises. Checking hair and scalp finds damage or sore skin. Asking about allergies and past reactions protects against another reaction. A patch test is for every client having colour, regulars too: follow your salon's policy for when. If something is wrong, stop, tell your supervisor, and record what you found and decided. Show the real leaflet.",
+      "watch_for": "Learners linking each step to the harm it prevents. Technique: explain then check. Corrects 'a patch test is only needed for new clients'.",
+      "bring": "an empty colour box with its instruction leaflet"
+    },
+    {
+      "step": "E4",
+      "name": "Quick check",
+      "lead_phase": "Establish",
+      "kind": "check",
+      "host": { "type": "question_round", "questions": [
+        { "type": "true_or_false", "text": "A patch test is only needed for new clients.", "correct_tf": false },
+        { "type": "multiple_choice", "text": "Sam only asked 'same as usual?'. What was missing?", "options": ["Nothing, regulars are fine", "A scalp and allergy check", "A different shade"], "correct": 1 },
+        { "type": "multiple_choice", "text": "Why ask about past reactions?", "options": ["Only for the record card", "To avoid another reaction", "To choose the shade"], "correct": 1 },
+        { "type": "true_or_false", "text": "If the client says she is happy, skip the checks.", "correct_tf": false },
+        { "type": "multiple_choice", "text": "The scalp is red and sore. What next?", "options": ["Go ahead, she is booked", "Stop and tell your supervisor", "Use a paler shade"], "correct": 1 }
+      ] },
+      "screen1": { "type": "question_round", "questions": [
+        { "type": "true_or_false", "text": "A patch test is only needed for new clients.", "correct_tf": false },
+        { "type": "multiple_choice", "text": "Sam only asked 'same as usual?'. What was missing?", "options": ["Nothing, regulars are fine", "A scalp and allergy check", "A different shade"], "correct": 1 },
+        { "type": "multiple_choice", "text": "Why ask about past reactions?", "options": ["Only for the record card", "To avoid another reaction", "To choose the shade"], "correct": 1 },
+        { "type": "true_or_false", "text": "If the client says she is happy, skip the checks.", "correct_tf": false },
+        { "type": "multiple_choice", "text": "The scalp is red and sore. What next?", "options": ["Go ahead, she is booked", "Stop and tell your supervisor", "Use a paler shade"], "correct": 1 }
+      ] },
+      "screen2": { "type": "question_round", "questions": [
+        { "type": "true_or_false", "text": "A patch test is only needed for new clients.", "correct_tf": false },
+        { "type": "multiple_choice", "text": "Sam only asked 'same as usual?'. What was missing?", "options": ["Nothing, regulars are fine", "A scalp and allergy check", "A different shade"], "correct": 1 },
+        { "type": "multiple_choice", "text": "Why ask about past reactions?", "options": ["Only for the record card", "To avoid another reaction", "To choose the shade"], "correct": 1 },
+        { "type": "true_or_false", "text": "If the client says she is happy, skip the checks.", "correct_tf": false },
+        { "type": "multiple_choice", "text": "The scalp is red and sore. What next?", "options": ["Go ahead, she is booked", "Stop and tell your supervisor", "Use a paler shade"], "correct": 1 }
+      ] },
+      "teacher_says": "Learners answer each question on their own screen. Reveal each answer and ask one learner to say why. Keep it quick.",
+      "watch_for": "Which questions most of the room gets wrong. Wrong options are the real mistakes from this topic. Technique: retrieval practice."
+    },
+    {
+      "step": "A1",
+      "activity": "case_file",
+      "name": "Case file",
+      "lead_phase": "Apply",
+      "kind": "paper",
+      "host": { "type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Case file", "title": "Four exhibits, one red herring", "text": "For each: what does it tell you?", "points": ["Log: Mrs Khan, same shade as usual", "Text: 'My scalp tingled last time'", "Record card: no patch test written down", "Note: Sam's lunch is at one"], "chip": "9 minutes", "timer_secs": 540 },
+      "screen1": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Case file", "title": "Work out what went wrong", "text": "Per exhibit: what it tells you, and one question Sam should have asked. Then find the red herring." },
+      "screen2": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Case file", "title": "Work out what went wrong", "text": "Per exhibit: what it tells you, and one question Sam should have asked. Then find the red herring." },
+      "teacher_says": "Pairs look at the four exhibits on the big screen. In their books, for each exhibit they write what it tells them and one question Sam should have asked. Then they name the red herring and write what should have happened. After seven minutes, take answers: the lunch note is the red herring.",
+      "watch_for": "Pairs linking the text to the scalp check and the record card to the patch test. Technique: think, pair, share. Catches 'a patch test is only needed for new clients'."
+      ,
+      "alternatives": [
+        {
+          "activity": "organiser",
+          "name": "Cause and effect",
+          "kind": "paper",
+          "host": { "type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Organiser", "title": "Draw three columns in your books", "points": ["Cause: a check was missed", "Effect: what happens to the client", "Fix: the check that stops it"], "chip": "9 minutes", "timer_secs": 540 },
+          "screen1": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Organiser", "title": "Fill your three columns", "text": "Use Sam and Mrs Khan. Find at least three missed checks." },
+          "screen2": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Organiser", "title": "Fill your three columns", "text": "Use Sam and Mrs Khan. Find at least three missed checks." },
+          "teacher_says": "Pairs draw the three columns from the big screen and fill one row for every check Sam missed. Fast finishers add a row for a check Sam did not miss. Take rows from three pairs.",
+          "watch_for": "Each effect linked to its fix. Technique: graphic organiser."
+        },
+        {
+          "activity": "diamond_nine",
+          "name": "Diamond nine",
+          "kind": "paper",
+          "host": { "type": "designed_slide", "layout": "compare", "look": "clean", "kicker": "Diamond nine", "title": "Rank the checks, most important first", "columns": [
+            { "heading": "Checks 1 to 5", "text": "Ask what they want; hair history; allergies; scalp check; patch test" },
+            { "heading": "Checks 6 to 9", "text": "Past reactions; record card; ask if happy; tell supervisor" }
+          ], "chip": "9 minutes", "timer_secs": 540 },
+          "screen1": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Diamond nine", "title": "Pick your top three", "text": "Agree your top three with your partner, and a reason for each." },
+          "screen2": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Diamond nine", "title": "Pick your top three", "text": "Agree your top three with your partner, and a reason for each." },
+          "teacher_says": "Pairs draw a diamond in their books and rank the nine checks, 1 most important, but write only their top three. Tell them 'ask if happy' is a trap. Compare top threes across pairs.",
+          "watch_for": "Pairs explaining why a check protects the client. Technique: ranking and defending."
+        }
+      ]
+    },
+    {
+      "step": "A2",
+      "activity": "role_play",
+      "name": "Stylist and client",
+      "lead_phase": "Apply",
+      "kind": "talk",
+      "host": { "type": "designed_slide", "layout": "compare", "look": "clean", "kicker": "Role play", "title": "Stylist and client", "columns": [
+        { "heading": "Stylist", "text": "Goal: do every check, then decide go or stop." },
+        { "heading": "Client", "text": "Goal: colour today. Secret: your scalp has itched since last time." }
+      ], "chip": "6 minutes", "timer_secs": 360 },
+      "screen1": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Role play", "title": "Choose who is who", "text": "Stylist: ask every check. Client: share your secret only if asked." },
+      "screen2": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Role play", "title": "Choose who is who", "text": "Stylist: ask every check. Client: share your secret only if asked." },
+      "teacher_says": "Pairs choose who is stylist and who is client and act the consultation for three minutes. Then swap. The client's secret is shown on the big screen, so the stylist should look away from it. Stop at six minutes.",
+      "watch_for": "Stylists who ask open questions and make a go or stop decision with a reason. Technique: role play with peer feedback. Catches 'if the client says happy, no questions'."
+      ,
+      "alternatives": [
+        {
+          "activity": "spot_the_fakes",
+          "name": "Spot the fakes",
+          "kind": "paper",
+          "host": { "type": "designed_slide", "layout": "compare", "look": "clean", "kicker": "Spot the fakes", "title": "Three of these are bad advice", "columns": [
+            { "heading": "Statements 1 to 5", "text": "1 Ask what they want; 2 Check the scalp; 3 A patch test is only for new clients; 4 Ask about past reactions; 5 Record your decision" },
+            { "heading": "Statements 6 to 9", "text": "6 If she says she is happy, start; 7 Stop and tell your supervisor if sore; 8 Same colour means no consultation; 9 Ask about allergies" }
+          ], "chip": "6 minutes", "timer_secs": 360 },
+          "screen1": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Spot the fakes", "title": "Find the three fakes", "text": "Write the three fakes and why each is wrong." },
+          "screen2": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Spot the fakes", "title": "Find the three fakes", "text": "Write the three fakes and why each is wrong." },
+          "teacher_says": "Pairs read the nine statements and write the three that are bad advice, with a better version of each. The fakes are 3, 6 and 8. Take answers after five minutes.",
+          "watch_for": "Each fake matched to a mistake from this topic. Technique: error spotting."
+        },
+        {
+          "activity": "sort_piles",
+          "name": "Sort into piles",
+          "kind": "paper",
+          "host": { "type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Sort", "title": "Draw four columns in your books", "points": ["Ask", "Check", "Decide", "Record"], "chip": "6 minutes", "timer_secs": 360 },
+          "screen1": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Sort", "title": "Sort the cards", "text": "Write each card in the right column. One is tricky: say why." },
+          "screen2": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Sort", "title": "Sort the cards", "text": "Write each card in the right column. One is tricky: say why." },
+          "teacher_says": "Read out twelve cards, twice: what colour they want; past reactions; allergies; look at the scalp; hair condition; patch test; sore scalp means stop; tell your supervisor; write the decision on the card; write what you found; 'same colour, skip it' (tricky, it goes nowhere); ask if they are happy (tricky: it is not a check). Pairs write each in a column.",
+          "watch_for": "The two trap cards. Technique: sorting."
+        }
+      ]
+    },
+    {
+      "step": "A3",
+      "activity": "best_answer",
+      "name": "The hard case",
+      "lead_phase": "Apply",
+      "kind": "talk",
+      "host": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Hard case", "title": "Which is best, and why?", "text": "Daniel's scalp is red and sore. He insists on colour.", "points": ["A: Say no and send him away", "B: Say no, explain, record, offer another day"], "chip": "3 minutes", "timer_secs": 180 },
+      "screen1": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Hard case", "title": "Pick A or B", "text": "Tell your partner: best because...", "points": ["A: Say no and send him away", "B: Say no, explain, record, offer another day"] },
+      "screen2": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Hard case", "title": "Pick A or B", "text": "Tell your partner: best because...", "points": ["A: Say no and send him away", "B: Say no, explain, record, offer another day"] },
+      "teacher_says": "Kasia is the stylist and Daniel is the client. Both answers stop the colour. Pairs pick the best and give a reason, then compare with the next pair. The better answer keeps Daniel informed and records the decision.",
+      "watch_for": "Reasons that mention protecting the client and the record. Technique: best-answer question."
+      ,
+      "alternatives": [
+        {
+          "activity": "take_a_side",
+          "name": "Take a side",
+          "kind": "talk",
+          "host": { "type": "designed_slide", "layout": "compare", "look": "clean", "kicker": "Take a side", "title": "Daniel insists. Colour or stop?", "columns": [
+            { "heading": "Colour him", "text": "He knows his own scalp." },
+            { "heading": "Stop today", "text": "A sore scalp means no colour." }
+          ], "chip": "3 minutes", "timer_secs": 180 },
+          "screen1": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Take a side", "title": "Pick a side", "text": "Give one reason. Move if someone persuades you." },
+          "screen2": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Take a side", "title": "Pick a side", "text": "Give one reason. Move if someone persuades you." },
+          "teacher_says": "Learners stand or point to a side. Take two reasons from each side, then let anyone move. Ask what Kasia says to Daniel.",
+          "watch_for": "Learners who change their mind with a reason. Technique: take a side."
+        },
+        {
+          "activity": "stop_me",
+          "name": "Stop me",
+          "kind": "talk",
+          "host": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Stop me", "title": "Stop me when it goes wrong", "text": "Call 'Stop!' when you see the mistake.", "chip": "3 minutes", "timer_secs": 180 },
+          "screen1": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Stop me", "title": "Call Stop!", "text": "Say what went wrong, then show the right way." },
+          "screen2": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Stop me", "title": "Call Stop!", "text": "Say what went wrong, then show the right way." },
+          "teacher_says": "Run a consultation three times, each with one mistake. Round one: say 'You're happy? Great, no questions needed.' Round two: say 'Same colour as last time, so we can skip the checks.' Round three: say 'No patch test, you're not new.' Learners call Stop and one says the right way.",
+          "watch_for": "Learners naming the mistake and correcting it. Technique: spot the error."
+        }
+      ]
+    },
+    {
+      "step": "D1",
+      "activity": "take_away_card",
+      "name": "Make a consultation card",
+      "lead_phase": "Demonstrate",
+      "kind": "paper",
+      "host": { "type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Make it", "title": "Make your consultation card", "text": "Good: all filled, a reason each, a clear decision.", "points": ["1 What the client wants", "2 Hair and scalp checks", "3 Allergies and patch test", "4 Go or stop, and why", "5 Who I tell, what I record"], "chip": "7 minutes", "timer_secs": 420 },
+      "screen1": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Make it", "title": "Fill in your card", "text": "Use Sam and Mrs Khan. Start each: I check... because..." },
+      "screen2": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Make it", "title": "Fill in your card", "text": "Use Sam and Mrs Khan. Start each: I check... because..." },
+      "teacher_says": "Each learner copies the five sections into their books and fills them in for a client of their own choice, one reason each. They keep the card and photograph the page at the end. Criteria: every section filled, each check has a reason, patch test and past reactions covered, a clear go or stop decision, and it would keep a real client safe. Seven minutes.",
+      "watch_for": "A reason after every check and a clear decision. Technique: success criteria shared first. Faster learners add a second client."
+      ,
+      "alternatives": [
+        {
+          "activity": "write_rules",
+          "name": "Three rules",
+          "kind": "paper",
+          "host": { "type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Make it", "title": "Write three rules for someone new", "points": ["Each rule says what to check", "Each rule says why", "Someone new could follow it"], "chip": "7 minutes", "timer_secs": 420 },
+          "screen1": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Make it", "title": "Write your three rules", "text": "Write them on plain paper, for a new stylist." },
+          "screen2": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Make it", "title": "Write your three rules", "text": "Write them on plain paper, for a new stylist." },
+          "teacher_says": "Learners write three rules for a new stylist before any colour. Show the three criteria on the big screen. Seven minutes, then keep the paper.",
+          "watch_for": "Rules with a reason each. Technique: success criteria."
+        },
+        {
+          "activity": "briefing",
+          "name": "30-second briefing",
+          "kind": "talk",
+          "host": { "type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Make it", "title": "Give a 30-second briefing", "points": ["Say the checks in order", "Give a reason for each", "Say when you would stop"], "chip": "7 minutes", "timer_secs": 420 },
+          "screen1": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Make it", "title": "Brief your partner", "text": "Plan it for a minute, then speak. Swap." },
+          "screen2": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Make it", "title": "Brief your partner", "text": "Plan it for a minute, then speak. Swap." },
+          "teacher_says": "Each learner plans, then briefs their partner in 30 seconds on what to do before colouring a client. Partners listen for the three criteria. Swap.",
+          "watch_for": "Briefings in order with reasons. Technique: peer feedback."
+        }
+      ]
+    },
+    {
+      "step": "D2",
+      "activity": "peer_tick",
+      "name": "Check it",
+      "lead_phase": "Demonstrate",
+      "kind": "talk",
+      "host": { "type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Check it", "title": "Tick their card", "points": ["All five sections filled in", "Each check has a reason", "Patch test and past reactions covered", "A clear go or stop decision", "Would keep a real client safe"], "chip": "3 minutes", "timer_secs": 180 },
+      "screen1": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Check it", "title": "Swap and tick", "text": "Tick each point on your partner's card. Give one thing to improve." },
+      "screen2": { "type": "designed_slide", "layout": "question", "look": "clean", "kicker": "Check it", "title": "Swap and tick", "text": "Tick each point on your partner's card. Give one thing to improve." },
+      "teacher_says": "Partners swap cards and tick each of the five criteria out of five, then say one thing to improve. Three minutes.",
+      "watch_for": "Honest ticks with an improvement tied to a criterion. Technique: peer assessment."
+    },
+    {
+      "step": "D3",
+      "name": "Opening question again",
+      "lead_phase": "Demonstrate",
+      "kind": "check",
+      "host": { "type": "question_round", "questions": [ { "type": "multiple_choice", "text": "Mrs Khan wants her usual colour. What happens first?", "options": ["Mix her usual colour, she is a regular", "Ask if she is happy, then start", "Do the checks again, then decide"], "correct": 2 } ] },
+      "screen1": { "type": "question_round", "questions": [ { "type": "multiple_choice", "text": "Mrs Khan wants her usual colour. What happens first?", "options": ["Mix her usual colour, she is a regular", "Ask if she is happy, then start", "Do the checks again, then decide"], "correct": 2 } ] },
+      "screen2": { "type": "question_round", "questions": [ { "type": "multiple_choice", "text": "Mrs Khan wants her usual colour. What happens first?", "options": ["Mix her usual colour, she is a regular", "Ask if she is happy, then start", "Do the checks again, then decide"], "correct": 2 } ] },
+      "teacher_says": "Same question as the start. Learners answer, then you reveal the answer and the earlier votes. Ask who changed their mind and why.",
+      "watch_for": "Learners who changed their answer and can say why. Technique: predict, then compare."
+    },
+    {
+      "step": "D4",
+      "name": "Aims revisited",
+      "lead_phase": "Demonstrate",
+      "kind": "talk",
+      "host": { "type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Look back", "title": "Which can you do now?", "points": ["I can identify the checks before colour", "I can explain why each check protects clients", "I can judge if colour should go ahead"] },
+      "screen1": { "type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Look back", "title": "Which can you do now?", "text": "Tell your partner which you can do now, and one thing to practise.", "points": ["I can identify the checks before colour", "I can explain why each check protects clients", "I can judge if colour should go ahead"] },
+      "screen2": { "type": "designed_slide", "layout": "steps", "look": "clean", "kicker": "Look back", "title": "Which can you do now?", "text": "Tell your partner which you can do now, and one thing to practise.", "points": ["I can identify the checks before colour", "I can explain why each check protects clients", "I can judge if colour should go ahead"] },
+      "teacher_says": "Read the three aims. Pairs tell each other which they can do now and one thing to practise. Collect two practice points to feed forward.",
+      "watch_for": "Learners naming a specific next step. Technique: feed forward."
+    }
+  ]
+}

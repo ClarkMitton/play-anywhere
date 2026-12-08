@@ -1,0 +1,415 @@
+{
+  "lesson": {
+    "title": "Mixing mortar: the 4 to 1 ratio",
+    "description": "Learners see a batch of mortar mixed, learn what 4 to 1 means by volume, find out why the wrong ratio weakens a joint, and then judge and fix mixes in head to head teams.",
+    "level": "Level 1"
+  },
+  "aims": [
+    "Identify what 4 to 1 means in a mortar mix",
+    "Explain why the ratio changes how strong the mortar is",
+    "Judge whether a mix is right and fix it"
+  ],
+  "teaching_notes": {
+    "rationale": "Mortar mixing is a method, so learners watch it done, try the steps, then practise on mixes that climb in difficulty. Blue v Red teams keep the pace up, and every task is set on a brickwork site with real mistakes such as counting shovels or flooding the mix with water.",
+    "verify_before_teaching": [
+      "The mix your course or site uses for this job, and that 4 to 1 means 4 parts sand to 1 part cement by volume",
+      "Which sand and cement your site or workshop uses and whether it is measured in buckets, gauge boxes or something else",
+      "How much water is right for the mix: confirm with your supervisor or the specification, the session gives no amounts",
+      "The PPE your site or workshop requires for handling cement, and the first aid for splashes on skin or in eyes",
+      "How long a mixed batch stays workable and when it must be thrown away, as set by your site rules",
+      "That crumbly mortar from too much sand and hard, crack-prone mortar from too much cement match what your course teaches"
+    ],
+    "safety_note": "Cement can burn skin and eyes. Learners wear gloves and eye protection, keep sleeves down, and wash off splashes straight away. Follow your site or workshop rules for PPE, dust and first aid."
+  },
+  "printables": [
+    {
+      "step": "A1",
+      "activity": "sequence_strips",
+      "piece": "strips with a trap",
+      "title": "Mix a batch in order",
+      "per": "pair",
+      "items": [
+        "🪣 Measure 4 level buckets of sand, 1 of cement",
+        "🔄 Turn the dry mix until one colour",
+        "💧 Add water a little at a time",
+        "✅ Turn until smooth and even",
+        "💦 Pour the water in first (bin)",
+        "🥄 Count shovels, not buckets (bin)"
+      ]
+    },
+    {
+      "step": "A1",
+      "activity": "challenge_ladder",
+      "piece": "challenge ladder",
+      "title": "Mortar ladder",
+      "per": "pair",
+      "items": [
+        "Bronze: 🪣 Dev has 4 buckets of sand. How much cement?",
+        "Bronze: 🪣 Amira has 8 buckets of sand. How much cement?",
+        "Bronze: 🧱 Which is weak: too much sand or too much cement?",
+        "Silver: 🧮 Tariq used 2 buckets of cement. How much sand?",
+        "Silver: 😬 Jo's mortar crumbles on the trowel. What went wrong?",
+        "Silver: 🪣 Priya used 12 sand, 2 cement. Right or wrong?",
+        "Gold: 🔧 Marek's mix is 3 sand, 1 cement and cracks. Fix it.",
+        "Gold: 🥄 Sana counts shovels, Ben counts buckets. Whose batches differ?",
+        "Gold: 💧 Leah adds extra water to ease mixing. What is the risk?",
+        "Boss: 👷 Write a three-line guide for a new starter's first batch."
+      ]
+    },
+    {
+      "step": "A2",
+      "activity": "practice_sheet",
+      "piece": "worksheet",
+      "title": "Mortar practice that climbs",
+      "per": "learner",
+      "items": [
+        "Example: 4 buckets of sand go with 1 of cement, so 8 sand go with 2 cement.",
+        "Bronze: Dev has 4 buckets of sand. How much cement?",
+        "Bronze: Amira has 8 buckets of sand. How much cement?",
+        "Bronze: Mo has 12 buckets of sand. How much cement?",
+        "Silver: Kasia used 3 buckets of cement. How much sand?",
+        "Silver: Ben used 8 sand and 2 cement. Right or wrong? Why?",
+        "Silver: Hana's mortar is crumbly. Too much sand or cement?",
+        "Gold: Ravi used 5 cement with 16 sand. Fix it two ways.",
+        "Gold: Zoe counts shovels, Omar counts buckets. Who is more reliable, and why?",
+        "Boss: Write a three-step check for a new starter's first batch."
+      ]
+    },
+    {
+      "step": "A2",
+      "activity": "sort_piles",
+      "piece": "small cards with headings",
+      "title": "Sort the mixes",
+      "per": "pair",
+      "items": [
+        "# RIGHT MIX",
+        "# TOO MUCH SAND",
+        "# TOO MUCH CEMENT",
+        "# BAD HABIT",
+        "🪣 8 sand, 2 cement",
+        "🪣 4 sand, 1 cement",
+        "🪣 12 sand, 2 cement",
+        "🪣 3 sand, 1 cement",
+        "🪣 4 cement, 1 sand",
+        "🧱 Crumbles on the trowel",
+        "🧱 Powdery and weak when dry",
+        "💪 Hard and can crack",
+        "🧱 Sets stiff and brittle",
+        "🥄 Counts shovels, not buckets",
+        "💧 Adds water until it feels easy",
+        "🪣 Same level bucket every time"
+      ]
+    },
+    {
+      "step": "D1",
+      "activity": "take_away_card",
+      "piece": "take-away card",
+      "title": "My mortar card",
+      "per": "learner",
+      "items": [
+        "1. My batch uses ... buckets of sand and ... of cement",
+        "2. Too much sand makes mortar ...",
+        "3. If my mix is wrong, I will ...",
+        "☐ Same bucket every time",
+        "☐ Buckets level, not heaped",
+        "☐ Dry mix turned first",
+        "☐ Water added a little at a time",
+        "☐ Smooth and even before use"
+      ]
+    }
+  ],
+  "slots": [
+    {
+      "step": "L1",
+      "activity": "demo_hook",
+      "name": "What am I doing?",
+      "lead_phase": "Launch",
+      "kind": "talk",
+      "host": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Watch", "title": "What am I doing, and why?", "text": "Talk to your partner.", "chip": "1 minute", "image_search": "shovel of sand beside bucket and cement bag, UK building site"},
+      "screen1": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Watch", "title": "What did the tutor just do?", "text": "Tell your partner what you saw, and why it is wrong.", "chip": "1 minute"},
+      "screen2": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Watch", "title": "What did the tutor just do?", "text": "Tell your partner what you saw, and why it is wrong.", "chip": "1 minute"},
+      "teacher_says": "Say nothing and mix a quick batch on the spot board: count heaped shovels of sand and cement, then pour in water until it looks easy. Ask pairs what you did and why it might go wrong, and give one minute to talk. Award a point to the team with the best reason.",
+      "watch_for": "Learners spotting shovels instead of buckets and water added until it feels easy (two of the common mistakes). Technique: predict before reveal.",
+      "bring": "sand, cement, a bucket, a shovel, a spot board, gloves and eye protection",
+      "alternatives": [
+        {
+          "activity": "mystery_object",
+          "name": "What is it?",
+          "kind": "talk",
+          "host": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Look closely", "title": "What is it? What is it for?", "text": "Guess with your partner.", "chip": "1 minute", "image_search": "close-up of wet mortar on a trowel, UK building site"},
+          "screen1": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Look closely", "title": "What is it? What is it for?", "text": "Tell your partner what you think is in it.", "chip": "1 minute", "image_search": "close-up of wet mortar on a trowel, UK building site"},
+          "screen2": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Look closely", "title": "What is it? What is it for?", "text": "Tell your partner what you think is in it.", "chip": "1 minute", "image_search": "close-up of wet mortar on a trowel, UK building site"},
+          "teacher_says": "Show the close-up and let pairs guess for one minute what it is and what goes into it. Then reveal it is mortar, the glue between bricks, and that today is about getting it right. A point for the best guess.",
+          "watch_for": "Guesses like cement or concrete; steer to mortar being sand and cement. Technique: think, pair, share."
+        },
+        {
+          "activity": "picture_puzzle",
+          "name": "What is going on here?",
+          "kind": "talk",
+          "host": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Look closely", "title": "What's going on here?", "text": "Guess with your partner.", "chip": "1 minute", "image_search": "old brick wall with crumbling mortar joints, UK terraced house"},
+          "screen1": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Look closely", "title": "What's going on here?", "text": "Tell your partner what went wrong with the joints.", "chip": "1 minute", "image_search": "old brick wall with crumbling mortar joints, UK terraced house"},
+          "screen2": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Look closely", "title": "What's going on here?", "text": "Tell your partner what went wrong with the joints.", "chip": "1 minute", "image_search": "old brick wall with crumbling mortar joints, UK terraced house"},
+          "teacher_says": "Show the crumbling joints and ask pairs what might have gone wrong when the mortar was mixed. Take a few guesses, then say that today they find out how the mix decides this. A point for the best reason.",
+          "watch_for": "Guesses such as weak mix, too much sand or too much water, which link to the common mistakes. Technique: think, pair, share."
+        }
+      ]
+    },
+    {
+      "step": "L2",
+      "name": "Today's aims",
+      "lead_phase": "Launch",
+      "kind": "slide",
+      "host": {"type": "designed_slide", "layout": "split", "look": "bold", "kicker": "Today", "title": "By the end you can", "points": ["Identify what 4 to 1 means in a mortar mix", "Explain why the ratio changes how strong the mortar is", "Judge whether a mix is right and fix it"], "image_search": "bricklayer mixing mortar on spot board, UK building site, diverse"},
+      "screen1": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Today", "title": "Which aim are you least sure about?", "text": "Tell your partner which one, and why.", "points": ["Identify what 4 to 1 means in a mortar mix", "Explain why the ratio changes how strong the mortar is", "Judge whether a mix is right and fix it"]},
+      "screen2": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Today", "title": "Which aim are you least sure about?", "text": "Tell your partner which one, and why.", "points": ["Identify what 4 to 1 means in a mortar mix", "Explain why the ratio changes how strong the mortar is", "Judge whether a mix is right and fix it"]},
+      "teacher_says": "Read the three aims aloud and say Blue and Red will score points on every task today. Ask each pair to tell each other which aim they are least sure about.",
+      "watch_for": "Learners who are unsure about the ratio itself; use it to decide where to slow down. Technique: self-assessment of starting points."
+    },
+    {
+      "step": "L3",
+      "name": "Opening question",
+      "lead_phase": "Launch",
+      "kind": "activity",
+      "host": {"type": "voting", "question": "A mix is 4 to 1. What goes in?", "options": ["4 buckets of cement to 1 of sand", "4 buckets of sand to 1 of cement", "4 heaped shovels of sand to 1 of cement"]},
+      "screen1": {"type": "voting", "question": "A mix is 4 to 1. What goes in?", "options": ["4 buckets of cement to 1 of sand", "4 buckets of sand to 1 of cement", "4 heaped shovels of sand to 1 of cement"]},
+      "screen2": {"type": "voting", "question": "A mix is 4 to 1. What goes in?", "options": ["4 buckets of cement to 1 of sand", "4 buckets of sand to 1 of cement", "4 heaped shovels of sand to 1 of cement"]},
+      "teacher_says": "Ask everyone to vote on what a 4 to 1 mix means. Do not reveal the answer: say you will ask again at the end to see how far they have come. Take no points yet.",
+      "watch_for": "Votes for cement first or for shovels reveal the first and third mistakes. Technique: predict before reveal."
+    },
+    {
+      "step": "E1",
+      "activity": "tutor_demo",
+      "name": "Watch a batch mixed",
+      "lead_phase": "Establish",
+      "kind": "slide",
+      "host": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Watch", "title": "Mixing a 4 to 1 batch", "points": ["Measure 4 level buckets of sand", "Add 1 level bucket of cement", "Turn the dry mix until one colour", "Add water little by little", "Mix until smooth and even"]},
+      "screen1": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Watch", "title": "Mixing a 4 to 1 batch", "text": "Spot each step", "points": ["Measure 4 level buckets of sand", "Add 1 level bucket of cement", "Turn the dry mix until one colour", "Add water little by little", "Mix until smooth and even"]},
+      "screen2": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Watch", "title": "Mixing a 4 to 1 batch", "text": "Spot each step", "points": ["Measure 4 level buckets of sand", "Add 1 level bucket of cement", "Turn the dry mix until one colour", "Add water little by little", "Mix until smooth and even"]},
+      "teacher_says": "Mix a batch properly in front of the class, using the same level bucket each time, and say the step as you do it. Add the water a little at a time and tell them a flooded mix goes weak, so check with your supervisor for the right feel on your site. Stop before the last step and ask what comes next.",
+      "watch_for": "Learners ticking each step as they see it and predicting the last one. Technique: predict before reveal.",
+      "bring": "sand, cement, a bucket, a spot board, a shovel, a trowel, gloves and eye protection"
+    },
+    {
+      "step": "E2",
+      "name": "Talk about it",
+      "lead_phase": "Establish",
+      "kind": "talk",
+      "host": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Talk", "title": "What did you see at each step, and why?", "text": "Tell your partner.", "chip": "3 minutes", "timer_secs": 240},
+      "screen1": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Talk", "title": "What did you see at each step, and why?", "text": "Tell your partner the step you nearly missed.", "chip": "3 minutes"},
+      "screen2": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Talk", "title": "What did you see at each step, and why?", "text": "Tell your partner the step you nearly missed.", "chip": "3 minutes"},
+      "teacher_says": "Pairs talk through each step they saw and why it matters, then take answers from the room. A point to the team with the best reason for any one step. Finish when the timer ends.",
+      "watch_for": "Reasons for level buckets and water little by little; listen for any pair still thinking cement goes first. Technique: think, pair, share."
+    },
+    {
+      "step": "E3",
+      "name": "The key ideas",
+      "lead_phase": "Establish",
+      "kind": "slide",
+      "host": {"type": "designed_slide", "layout": "split", "look": "bold", "kicker": "Key ideas", "title": "What 4 to 1 means", "points": ["4 buckets sand to 1 cement", "Double the sand? Double the cement", "Too much sand: weak, crumbly", "Too much cement: hard, can crack"], "image_search": "bucket of sand and cement bag side by side, UK building site"},
+      "screen1": {"type": "designed_slide", "layout": "split", "look": "bold", "kicker": "Key ideas", "title": "What 4 to 1 means", "text": "Tell your partner which idea is new to you.", "points": ["4 buckets sand to 1 cement", "Double the sand? Double the cement", "Too much sand: weak, crumbly", "Too much cement: hard, can crack"]},
+      "screen2": {"type": "designed_slide", "layout": "split", "look": "bold", "kicker": "Key ideas", "title": "What 4 to 1 means", "text": "Tell your partner which idea is new to you.", "points": ["4 buckets sand to 1 cement", "Double the sand? Double the cement", "Too much sand: weak, crumbly", "Too much cement: hard, can crack"]},
+      "teacher_says": "Go through each idea, pointing back to what you did with the buckets: 4 to 1 is a measure by volume, in the same bucket. If the sand doubles, the cement doubles. Say that your site tells you the exact mix for the job, then ask pairs which idea is new to them.",
+      "watch_for": "Learners who still say cement first or use the bucket sizes unevenly. Technique: think, pair, share."
+    },
+    {
+      "step": "E4",
+      "name": "Quick check",
+      "lead_phase": "Establish",
+      "kind": "check",
+      "host": {"type": "question_round", "questions": [
+        {"type": "multiple_choice", "text": "How much cement goes with 4 buckets of sand?", "options": ["1 bucket", "2 buckets", "4 buckets"], "correct": 0},
+        {"type": "true_or_false", "text": "Mortar with too much sand is weak and crumbly.", "correct_tf": true},
+        {"type": "true_or_false", "text": "Counting shovels gives the same batch every time.", "correct_tf": false},
+        {"type": "multiple_choice", "text": "How much cement goes with 8 buckets of sand?", "options": ["1 bucket", "2 buckets", "4 buckets"], "correct": 1},
+        {"type": "multiple_choice", "text": "The mix is stiff. What do you do?", "options": ["Flood it with water", "Add water a little at a time", "Add more cement"], "correct": 1}
+      ]},
+      "screen1": {"type": "question_round", "questions": [
+        {"type": "multiple_choice", "text": "How much cement goes with 4 buckets of sand?", "options": ["1 bucket", "2 buckets", "4 buckets"], "correct": 0},
+        {"type": "true_or_false", "text": "Mortar with too much sand is weak and crumbly.", "correct_tf": true},
+        {"type": "true_or_false", "text": "Counting shovels gives the same batch every time.", "correct_tf": false},
+        {"type": "multiple_choice", "text": "How much cement goes with 8 buckets of sand?", "options": ["1 bucket", "2 buckets", "4 buckets"], "correct": 1},
+        {"type": "multiple_choice", "text": "The mix is stiff. What do you do?", "options": ["Flood it with water", "Add water a little at a time", "Add more cement"], "correct": 1}
+      ]},
+      "screen2": {"type": "question_round", "questions": [
+        {"type": "multiple_choice", "text": "How much cement goes with 4 buckets of sand?", "options": ["1 bucket", "2 buckets", "4 buckets"], "correct": 0},
+        {"type": "true_or_false", "text": "Mortar with too much sand is weak and crumbly.", "correct_tf": true},
+        {"type": "true_or_false", "text": "Counting shovels gives the same batch every time.", "correct_tf": false},
+        {"type": "multiple_choice", "text": "How much cement goes with 8 buckets of sand?", "options": ["1 bucket", "2 buckets", "4 buckets"], "correct": 1},
+        {"type": "multiple_choice", "text": "The mix is stiff. What do you do?", "options": ["Flood it with water", "Add water a little at a time", "Add more cement"], "correct": 1}
+      ]},
+      "teacher_says": "Run the five questions as a team race, one point for each team's best result. Explain every wrong answer by pointing back to the demo.",
+      "watch_for": "Wrong answers on shovels and on flooding the mix with water show the second and third mistakes are still there. Technique: low-stakes retrieval."
+    },
+    {
+      "step": "A1",
+      "activity": "sequence_strips",
+      "name": "Mix it in order",
+      "lead_phase": "Apply",
+      "kind": "paper",
+      "host": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Strips", "title": "Put the strips in order", "text": "First correct pair scores a point.", "points": ["Order the real mixing steps", "Bin the 2 decoys", "Agree with your partner", "Hands up when done"], "timer_secs": 540},
+      "screen1": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Strips", "title": "Order the strips", "text": "Tell your partner why each decoy is wrong.", "points": ["Order the 4 real steps", "Bin the 2 decoys", "Check with your partner"]},
+      "screen2": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Strips", "title": "Order the strips", "text": "Tell your partner why each decoy is wrong.", "points": ["Order the 4 real steps", "Bin the 2 decoys", "Check with your partner"]},
+      "teacher_says": "Give each pair a set of strips. They put the real steps in order and bin the two that are wrong, and the first correct pair scores a point for their team. Stop at the end of the timer and go through the order together.",
+      "watch_for": "Pairs keeping the water-first strip or the shovel strip, the second and third mistakes. Technique: sorting with a trap.",
+      "alternatives": [
+        {
+          "activity": "challenge_ladder",
+          "name": "Mortar ladder",
+          "kind": "paper",
+          "host": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Ladder", "title": "Climb the mortar ladder", "text": "Each rung done scores a point.", "points": ["Start at Bronze", "Check with your partner", "Climb to Silver, then Gold", "Finished? Take a Boss card"], "timer_secs": 540},
+          "screen1": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Ladder", "title": "Climb the ladder", "text": "Tell your partner how you got each answer.", "points": ["Bronze first", "Agree before you climb", "Boss card if you finish"]},
+          "screen2": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Ladder", "title": "Climb the ladder", "text": "Tell your partner how you got each answer.", "points": ["Bronze first", "Agree before you climb", "Boss card if you finish"]},
+          "teacher_says": "Hand each pair a ladder. They climb from Bronze to Gold and check every answer with their partner before moving on, and fast pairs take a Boss card. Teams score a point for each rung the pair agrees on.",
+          "watch_for": "Pairs stuck on scaling the sand up, or on the reason water must stay limited. Technique: questions of increasing challenge."
+        },
+        {
+          "activity": "buzzer_round",
+          "name": "Mortar buzzer",
+          "kind": "activity",
+          "host": {"type": "quiz_buzzer", "questions": ["Dev has 8 buckets of sand. How much cement?", "A mix is 4 cement, 1 sand. Too much of what?", "Crumbly mortar: too much sand or cement?", "Why use buckets, not shovels?", "Sana has 12 buckets of sand. How much cement?", "How do you add the water?"], "answers": ["2 buckets", "Cement", "Sand", "Same size every batch", "3 buckets", "A little at a time"], "team1_name": "", "team2_name": ""},
+          "screen1": {"type": "quiz_buzzer", "questions": ["Dev has 8 buckets of sand. How much cement?", "A mix is 4 cement, 1 sand. Too much of what?", "Crumbly mortar: too much sand or cement?", "Why use buckets, not shovels?", "Sana has 12 buckets of sand. How much cement?", "How do you add the water?"], "answers": ["2 buckets", "Cement", "Sand", "Same size every batch", "3 buckets", "A little at a time"], "team1_name": "", "team2_name": ""},
+          "screen2": {"type": "quiz_buzzer", "questions": ["Dev has 8 buckets of sand. How much cement?", "A mix is 4 cement, 1 sand. Too much of what?", "Crumbly mortar: too much sand or cement?", "Why use buckets, not shovels?", "Sana has 12 buckets of sand. How much cement?", "How do you add the water?"], "answers": ["2 buckets", "Cement", "Sand", "Same size every batch", "3 buckets", "A little at a time"], "team1_name": "", "team2_name": ""},
+          "teacher_says": "Read each case and the first team to buzz gets to answer; a right answer wins the point. Ask the winner to say why in one line.",
+          "watch_for": "Quick buzzes with cement and sand swapped. Technique: fast retrieval with a reason."
+        }
+      ]
+    },
+    {
+      "step": "A2",
+      "activity": "practice_sheet",
+      "name": "Practice that climbs",
+      "lead_phase": "Apply",
+      "kind": "paper",
+      "host": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Practice", "title": "Climb the sheet", "text": "Each correct pair scores a point.", "points": ["Start at Bronze", "Check with your partner", "Climb to Silver, then Gold", "Finished? Try the Boss"], "timer_secs": 360},
+      "screen1": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Practice", "title": "Work up the sheet", "text": "Explain one answer to your partner.", "points": ["Do the example first", "Bronze, then Silver, then Gold", "Boss if you finish"]},
+      "screen2": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Practice", "title": "Work up the sheet", "text": "Explain one answer to your partner.", "points": ["Do the example first", "Bronze, then Silver, then Gold", "Boss if you finish"]},
+      "teacher_says": "Give every learner the sheet and read the worked example together. They climb from Bronze to Gold, checking with a partner, and fast finishers try the Boss question. Stop at the timer and go through the Gold answers.",
+      "watch_for": "Learners who add instead of scale, or who put cement where the sand should be. Technique: questions of increasing challenge.",
+      "alternatives": [
+        {
+          "activity": "sort_piles",
+          "name": "Sort the mixes",
+          "kind": "paper",
+          "host": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Sort", "title": "Sort every card", "text": "Two cards are tricky.", "points": ["Right mix", "Too much sand", "Too much cement", "Bad habit"], "timer_secs": 360},
+          "screen1": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Sort", "title": "Sort the cards", "text": "Tell your partner about the tricky ones.", "points": ["Four piles", "Agree each card", "Defend the tricky ones"]},
+          "screen2": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Sort", "title": "Sort the cards", "text": "Tell your partner about the tricky ones.", "points": ["Four piles", "Agree each card", "Defend the tricky ones"]},
+          "teacher_says": "Pairs sort the cards under the four headings and must agree each one. Watch for pairs arguing about the tricky cards and award a point for the best reason.",
+          "watch_for": "Water until easy filed as a mix problem rather than a habit, and cement-first mixes put with the right mix. Technique: sorting with a trap."
+        },
+        {
+          "activity": "speed_explain",
+          "name": "Explain in 30 seconds",
+          "kind": "talk",
+          "host": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Explain", "title": "Explain it in 30 seconds", "text": "Round 1: why level buckets? Round 2: why not too much sand? Swap each round.", "chip": "30 seconds each", "timer_secs": 360},
+          "screen1": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Explain", "title": "Explain it in 30 seconds", "text": "Round 1: why level buckets? Round 2: why not too much sand? Then swap.", "chip": "30 seconds each"},
+          "screen2": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Explain", "title": "Explain it in 30 seconds", "text": "Round 1: why level buckets? Round 2: why not too much sand? Then swap.", "chip": "30 seconds each"},
+          "teacher_says": "Partners explain the first prompt for 30 seconds, then swap, then repeat with the second prompt. Take two explanations from each team and score the clearer reason.",
+          "watch_for": "Explanations that name same-size batches and weak, crumbly mortar. Technique: peer teaching."
+        }
+      ]
+    },
+    {
+      "step": "A3",
+      "activity": "stop_me",
+      "name": "Stop me!",
+      "lead_phase": "Apply",
+      "kind": "talk",
+      "host": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Stop me", "title": "Stop me when it goes wrong", "text": "Call Stop! Then show the right way.", "chip": "5 minutes", "timer_secs": 300},
+      "screen1": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Stop me", "title": "Stop me when it goes wrong", "text": "Shout Stop! Then tell your partner how to fix it.", "chip": "5 minutes"},
+      "screen2": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Stop me", "title": "Stop me when it goes wrong", "text": "Shout Stop! Then tell your partner how to fix it.", "chip": "5 minutes"},
+      "teacher_says": "Mix again, this time making one mistake in each of three rounds: counting heaped shovels, putting four cement to one sand, then flooding the mix with water. Learners shout Stop! and one learner shows or says the right way. A point for the team that calls it first and a point for the best fix.",
+      "watch_for": "The first Stop! call should name the mistake itself, one for each of the three common mistakes. Technique: call it out, then fix it.",
+      "bring": "sand, cement, a bucket, a shovel, a spot board, gloves and eye protection",
+      "alternatives": [
+        {
+          "activity": "spot_the_mistake",
+          "name": "Which line is wrong?",
+          "kind": "talk",
+          "host": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Spot it", "title": "Which line is wrong?", "text": "Explain it and put it right.", "points": ["Use the same bucket every time", "Fill 4 buckets cement, 1 sand", "Turn the dry mix until one colour", "Add water little by little", "Turn until smooth and even"], "timer_secs": 300},
+          "screen1": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Spot it", "title": "Which line is wrong?", "text": "Find it, say why it is wrong, and fix it.", "points": ["Use the same bucket every time", "Fill 4 buckets cement, 1 sand", "Turn the dry mix until one colour", "Add water little by little", "Turn until smooth and even"]},
+          "screen2": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Spot it", "title": "Which line is wrong?", "text": "Find it, say why it is wrong, and fix it.", "points": ["Use the same bucket every time", "Fill 4 buckets cement, 1 sand", "Turn the dry mix until one colour", "Add water little by little", "Turn until smooth and even"]},
+          "teacher_says": "Show the five lines of a worker's method; one line has a real mistake. Pairs find it, say what goes wrong, and fix it, and the team with the best reason takes the point.",
+          "watch_for": "Learners who say the buckets are the problem rather than cement and sand swapped. Technique: error analysis."
+        },
+        {
+          "activity": "best_answer",
+          "name": "Which is best?",
+          "kind": "talk",
+          "host": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Best answer", "title": "Which batch is best, and why?", "text": "A: 4 sand, 1 cement, a bit stiff. B: 5 sand, 1 cement, easy to spread.", "chip": "5 minutes", "timer_secs": 300},
+          "screen1": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Best answer", "title": "Which batch is best, and why?", "text": "Agree one answer with your partner and give a reason.", "chip": "5 minutes"},
+          "screen2": {"type": "designed_slide", "layout": "question", "look": "bold", "kicker": "Best answer", "title": "Which batch is best, and why?", "text": "Agree one answer with your partner and give a reason.", "chip": "5 minutes"},
+          "teacher_says": "Give pairs the two batches and ask which is best and why. Each team shares its reason and the better reason takes the point.",
+          "watch_for": "Learners choosing B because it is easy to spread; the right ratio with water added slowly is better. Technique: best-answer question."
+        }
+      ]
+    },
+    {
+      "step": "D1",
+      "activity": "take_away_card",
+      "name": "Make your card",
+      "lead_phase": "Demonstrate",
+      "kind": "paper",
+      "host": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Make it", "title": "Fill in your take-away card", "text": "Your card must pass all five checks.", "points": ["Same bucket every time", "Buckets level, not heaped", "Dry mix turned first", "Water added a little at a time", "Smooth and even before use"], "timer_secs": 420},
+      "screen1": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Make it", "title": "Fill in your card", "text": "Write your own answers, then tick each check.", "points": ["Fill each numbered section", "Tick the five checks", "Keep your card"]},
+      "screen2": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Make it", "title": "Fill in your card", "text": "Write your own answers, then tick each check.", "points": ["Fill each numbered section", "Tick the five checks", "Keep your card"]},
+      "teacher_says": "Give each learner a card and tell them to complete the three sections for a batch of their own, then tick the five checks on the screen. Stop when the timer ends; they swap cards at the next step.",
+      "watch_for": "Cards that still show cement first, shovels, or no mention of how the water goes in. Technique: product against success criteria.",
+      "alternatives": [
+        {
+          "activity": "mini_boards",
+          "name": "Mini whiteboard quiz",
+          "kind": "check",
+          "host": {"type": "whiteboard", "title": "Question 1 of 6: 8 buckets of sand. How much cement?"},
+          "screen1": {"type": "whiteboard", "title": "Question 1 of 6: 8 buckets of sand. How much cement?"},
+          "screen2": {"type": "whiteboard", "title": "Question 1 of 6: 8 buckets of sand. How much cement?"},
+          "teacher_says": "Read each question aloud and learners write their answer and send it. Question 2: a mix is 4 cement to 1 sand, what is wrong? Question 3: mortar crumbles, too much of what? Question 4: why use level buckets? Question 5: 12 sand and 3 cement, right or wrong? Question 6: the mix is stiff, what do you do?",
+          "watch_for": "Every answer on the board at once shows which learners still swap the sand and the cement. Technique: mini whiteboards."
+        },
+        {
+          "activity": "exam_question",
+          "name": "Write an exam question",
+          "kind": "paper",
+          "host": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Exam", "title": "Write an exam question", "text": "Swap and answer another pair's.", "points": ["Write one question about mortar", "Add its answer and the marks", "Swap with another pair", "Good question: clear, fair, one answer"], "timer_secs": 420},
+          "screen1": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Exam", "title": "Write an exam question", "text": "Make it fair, then answer your neighbours' question.", "points": ["Question and answer", "Say how many marks", "Swap and answer"]},
+          "screen2": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Exam", "title": "Write an exam question", "text": "Make it fair, then answer your neighbours' question.", "points": ["Question and answer", "Say how many marks", "Swap and answer"]},
+          "teacher_says": "Pairs write one exam-style question with its answer and marks, then swap with another pair and answer theirs. Check each question is fair against the four criteria on screen, and award points.",
+          "watch_for": "Questions that only ask for a recalled number rather than a judgement. Technique: peer-written exam questions."
+        }
+      ]
+    },
+    {
+      "step": "D2",
+      "activity": "peer_tick",
+      "name": "Tick your partner's card",
+      "lead_phase": "Demonstrate",
+      "kind": "talk",
+      "host": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Check it", "title": "Tick your partner's card", "text": "Then give one thing to improve.", "points": ["Same bucket every time", "Buckets level, not heaped", "Dry mix turned first", "Water added a little at a time", "Smooth and even before use"], "timer_secs": 180},
+      "screen1": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Check it", "title": "Tick your partner's card", "text": "Say one thing to improve, kindly.", "points": ["Swap cards", "Tick each check", "Give one improvement"]},
+      "screen2": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Check it", "title": "Tick your partner's card", "text": "Say one thing to improve, kindly.", "points": ["Swap cards", "Tick each check", "Give one improvement"]},
+      "teacher_says": "Partners swap cards, tick each of the five checks they can see on the card and give one thing to improve. Add up each team's ticks and name the winning team.",
+      "watch_for": "Ticks given without reading the card, and improvements that name a specific step. Technique: peer assessment."
+    },
+    {
+      "step": "D3",
+      "name": "Opening question again",
+      "lead_phase": "Demonstrate",
+      "kind": "check",
+      "host": {"type": "question_round", "questions": [{"type": "multiple_choice", "text": "A mix is 4 to 1. What goes in?", "options": ["4 buckets of cement to 1 of sand", "4 buckets of sand to 1 of cement", "4 heaped shovels of sand to 1 of cement"], "correct": 1}]},
+      "screen1": {"type": "question_round", "questions": [{"type": "multiple_choice", "text": "A mix is 4 to 1. What goes in?", "options": ["4 buckets of cement to 1 of sand", "4 buckets of sand to 1 of cement", "4 heaped shovels of sand to 1 of cement"], "correct": 1}]},
+      "screen2": {"type": "question_round", "questions": [{"type": "multiple_choice", "text": "A mix is 4 to 1. What goes in?", "options": ["4 buckets of cement to 1 of sand", "4 buckets of sand to 1 of cement", "4 heaped shovels of sand to 1 of cement"], "correct": 1}]},
+      "teacher_says": "Ask the opening question again and show how the votes have changed. Give a point to the team with the bigger shift towards the right answer.",
+      "watch_for": "Anyone still choosing cement first or shovels needs a quick one-to-one at the break. Technique: opening question revisited."
+    },
+    {
+      "step": "D4",
+      "name": "Aims revisited",
+      "lead_phase": "Demonstrate",
+      "kind": "talk",
+      "host": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Look back", "title": "Which can you do now?", "points": ["I can identify what 4 to 1 means", "I can explain why ratio changes strength", "I can judge a mix and fix it"]},
+      "screen1": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Look back", "title": "Which can you do now?", "text": "Tell your partner which you can do now, and one thing to practise.", "points": ["I can identify what 4 to 1 means", "I can explain why ratio changes strength", "I can judge a mix and fix it"]},
+      "screen2": {"type": "designed_slide", "layout": "steps", "look": "bold", "kicker": "Look back", "title": "Which can you do now?", "text": "Tell your partner which you can do now, and one thing to practise.", "points": ["I can identify what 4 to 1 means", "I can explain why ratio changes strength", "I can judge a mix and fix it"]},
+      "teacher_says": "Read the three I can lines and ask pairs to say which they can do now and one thing to practise. Add up the points, name the winning team, and note who to feed forward to next time.",
+      "watch_for": "Learners unsure of the third aim, judging and fixing a mix; plan to feed forward. Technique: self-assessment against aims."
+    }
+  ]
+}

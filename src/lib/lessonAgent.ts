@@ -404,15 +404,38 @@ export async function fillStockPhotos(
   session: GeneratedSession,
   onProgress?: (done: number, total: number) => void,
 ): Promise<{ found: number; missed: string[]; rejected: number; drawn: number }> {
-  type Slide = { type: string; title?: string; image_url?: string; image_search?: string; image_credit?: string };
+  return fillPhotos(
+    session.slots.flatMap((slot) => (["host", "screen1", "screen2"] as const).map((k) => slot[k] as unknown as PhotoSlide)),
+    onProgress,
+  );
+}
+
+/** A screen that may ask for a photo. */
+export type PhotoSlide = { type?: string; title?: string; image_url?: string; image_search?: string; image_credit?: string };
+
+/** The screens that still ask for a photo (designed slides and whiteboards with image_search). */
+export function photosWanted(screens: (PhotoSlide | null | undefined)[]): PhotoSlide[] {
+  return screens.filter(
+    (c): c is PhotoSlide =>
+      !!c && (c.type === "designed_slide" || c.type === "whiteboard") && !c.image_url && !!c.image_search?.trim(),
+  );
+}
+
+/**
+ * Fill these screens' image_search with stock photos, in place. Each photo is
+ * judged from the library's own small copy BEFORE it is stored, so a photo
+ * that does not suit is never kept; a stored one has been sized by the library
+ * (fetch-image refuses files over its limit, and the next best is tried).
+ */
+export async function fillPhotos(
+  screens: (PhotoSlide | null | undefined)[],
+  onProgress?: (done: number, total: number) => void,
+): Promise<{ found: number; missed: string[]; rejected: number; drawn: number }> {
+  type Slide = PhotoSlide;
   const wanted = new Map<string, Slide[]>();
-  for (const slot of session.slots) {
-    for (const screen of ["host", "screen1", "screen2"] as const) {
-      const c = slot[screen] as unknown as Slide;
-      if ((c.type !== "designed_slide" && c.type !== "whiteboard") || c.image_url || !c.image_search?.trim()) continue;
-      const key = c.image_search.trim().toLowerCase();
-      wanted.set(key, [...(wanted.get(key) ?? []), c]);
-    }
+  for (const c of photosWanted(screens)) {
+    const key = c.image_search!.trim().toLowerCase();
+    wanted.set(key, [...(wanted.get(key) ?? []), c]);
   }
   let found = 0;
   let rejected = 0;
@@ -444,21 +467,23 @@ export async function fillStockPhotos(
       hits = await searchPhotos(where);
     }
     const ranked = hits.ok ? rankPhotos(hits.candidates.filter((c) => !board || !c.credit), query) : [];
-    // The best three, each downloaded and looked at before it is used.
+    // The best four, each looked at from the library's small copy first; only
+    // one that suits is stored. One the library serves too big is skipped.
     let res: { ok: true; url: string; credit?: string } | { ok: false; error: string } = { ok: false, error: "nothing found" };
-    for (const c of ranked.slice(0, 3)) {
+    for (const c of ranked.slice(0, 4)) {
+      const verdict = c.thumb ? await checkPhoto(c.thumb, query) : { suitable: true };
+      if (!verdict.suitable) {
+        rejected++;
+        continue;
+      }
       let next = await pickPhoto(c);
       if (!next.ok && busy(next.error)) {
         await new Promise((r) => setTimeout(r, 15_000));
         next = await pickPhoto(c);
       }
       if (!next.ok) continue;
-      const verdict = await checkPhoto(next.url, query);
-      if (verdict.suitable) {
-        res = next;
-        break;
-      }
-      rejected++;
+      res = next;
+      break;
     }
     for (const s of slides) {
       if (res.ok) {

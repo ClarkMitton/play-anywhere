@@ -32,7 +32,7 @@ const CATALOGUE = `
 ═══ CONTENT TYPES (the only ones that exist) ═══
 {"type":"waiting"}
 {"type":"text_slide","title":"optional heading","text":"...","subtitle":"...","size":"sm|md|lg|xl|2xl"}
-{"type":"designed_slide","layout":"cover|split|steps|statement|compare|question","look":"clean|paper|bold|calm|night","kicker":"small heading","title":"...","text":"one short line","points":["..."],"columns":[{"heading":"...","text":"..."},{"heading":"...","text":"..."}],"chip":"2 minutes","image_url":"<resource url>","image_search":"plain words for a stock photo"}
+{"type":"designed_slide","layout":"cover|split|steps|statement|compare|question","look":"clean|paper|bold|calm|night","kicker":"small heading","title":"...","text":"one short line","points":["..."],"timer_secs":180,"columns":[{"heading":"...","text":"..."},{"heading":"...","text":"..."}],"chip":"2 minutes","image_url":"<resource url>","image_search":"plain words for a stock photo"}
 {"type":"image","url":"<resource url>","title":"optional","file_name":"optional"}
 {"type":"youtube","url":"https://www.youtube.com/watch?v=ID"}   add &start=SECS / &end=SECS to trim
 {"type":"video","url":"<resource url>","loop":false}              an uploaded video file
@@ -734,12 +734,22 @@ TOPIC TYPE (one of these, the best fit):
 - judgement: weighing up cases and choices (safeguarding, client care, business decisions, ethics).
 - knowledge: facts, ideas and how things work (history, biology, how a system works).
 
+SETTING: one real place where these learners will use this, with who is there and what they are
+doing, in at most 15 words. Pick from their likely course and level: "a joiner's workshop, cutting
+skirting board to length"; "a nursery room at lunchtime"; "a GP reception desk". For a general
+subject (maths, English), a workplace or everyday adult situation where it really matters. Never a
+classroom or an exam.
+
+MISTAKES: the three most common mistakes or myths learners at this level have about this topic, each
+in at most 15 words, as a learner would make it ("adds the bottom numbers: 1/3 + 1/4 = 2/7"). For
+an opinion topic, three common misunderstandings of the facts.
+
 VIDEO: plain words a teacher would type into YouTube to find a short clip that opens this topic up
 (a real case, a demonstration, a myth to bust), with "UK" where practice differs by country.
 
 British English. No em dashes.
 Return ONLY JSON:
-{"title":"...","aims":["...","...","..."],"video_search":"...","topic_type":"method|language|judgement|knowledge",
+{"title":"...","aims":["...","...","..."],"setting":"...","mistakes":["...","...","..."],"video_search":"...","topic_type":"method|language|judgement|knowledge",
  "flags":{"sensitive":false,"safety_critical":false,"opinion":false,"nothing_to_argue":false},
  "shapes":{"race":{"line":"...","fit":"good","why":"..."},"talk":{...},"make":{...}}}`;
 }
@@ -755,11 +765,12 @@ const CREATE_RULES = `
 - The session runs in the immersive room AND on tablets with no changes: follow the tablet rules
   below (they also work in the room). screen2 is identical to screen1 in every slot.
 - Never use rotation_timer, hazard_hotspots, embed, image, video, audio or text_slide. Never write
-  image_url. Pictures come only from image_search (three to six plain words, at most six in the
-  whole session, on cover, split and question layouts and whiteboards).
+  image_url. Pictures come only from image_search (three to six plain words for a real photograph);
+  how many and where: rule 7 below.
 - A youtube url may ONLY be one of the clips under VIDEOS, with &start= and &end= taken from its
   transcript. With no VIDEOS, there is no youtube anywhere.
-- Teach before you test: every question, task and case uses only what E1 to E3 taught.
+- Teach before you test: every question, task and case uses only what E1 to E3 taught. Cards to rank
+  or sort may add everyday items that need no teaching; the tutor names them as E3 ends.
 - Ask, then reveal: the answer is never on the big screen while learners are answering.
 - No activity twice: voting appears only at L3 and (for an opinion topic) D3; every other app
   activity (word_cloud, padlet, wheel_spinner, question_round, quiz_buzzer, whiteboard) at most
@@ -824,6 +835,7 @@ ${INCLUSION_BLOCK}
       "screen2": { "type": "..." },
       "teacher_says": "...",
       "watch_for": "...",
+      "bring": "only when the tutor shows something real (rule 2): what to bring, a few words",
       "alternatives": [
         { "activity": "another menu id", "name": "short label", "kind": "...",
           "host": { "type": "..." }, "screen1": { "type": "..." }, "screen2": { "type": "..." },
@@ -838,10 +850,15 @@ ${INCLUSION_BLOCK}
 - Do not output duration_mins, end_behaviour or order_index: the minutes are fixed by the shape.`;
 }
 
-export function createUserMessage(i: CreateInput, aims: string[], videos: string): string {
+export function createUserMessage(i: CreateInput, aims: string[], videos: string, setting = "", mistakes: string[] = []): string {
   return `${inputBlock(i)}
 LEARNING AIMS (use exactly these):
 ${aims.map((a, n) => `${n + 1}. ${a}`).join("\n")}
+
+SETTING (rule 1): ${setting || "choose one real place where these learners will use this, and keep to it."}
+
+MISTAKES (rule 4):
+${mistakes.length ? mistakes.map((m) => `- ${m}`).join("\n") : "- the common mistakes learners at this level make with this topic"}
 
 VIDEOS:
 ${videos}

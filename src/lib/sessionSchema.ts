@@ -402,6 +402,8 @@ export const generatedSessionSchema = z
             slot_index: z.number().int().min(0),
             teacher_says: z.string().default(""),
             watch_for: z.string().default(""),
+            /** What the tutor brings to show (Create, rule 2). */
+            bring: z.string().optional(),
           }),
         )
         .default([]),

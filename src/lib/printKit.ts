@@ -60,6 +60,7 @@ export function splitLevel(item: string): { level: (typeof LEVELS)[number] | nul
 }
 
 const DECOY = /\s*\((?:bin|decoy|trap)\)\s*$/i;
+const FAKE = /\s*\((?:fake|false|myth|wrong|decoy|trap)\)\s*$/i;
 const isHeading = (s: string) =>
   /^\s*#\s*/.test(s) || (/^[A-Z0-9 ,'&/-]{3,}$/.test(s.trim()) && s.trim().length <= 28);
 
@@ -92,8 +93,14 @@ const COLOURS = ["blue", "orange", "pink", "amber", "green"];
 export function piecePages(p: MadePrintable, n: number): string[] {
   const title = p.title || "Printed resource";
   const per = p.per ? `one per ${p.per}` : "";
-  const items = (p.items ?? []).map((x) => String(x)).filter((x) => x.trim());
   const piece = (p.piece ?? "").toLowerCase();
+  // "(fake)" marks a false card for the tutor's eyes; printed, it would give
+  // the game away (found in the ten test sessions, 8 Dec 2026). Strips keep
+  // their "(bin)" marker until they are counted below.
+  const items = (p.items ?? [])
+    .map((x) => String(x))
+    .map((x) => (piece.startsWith("strips") ? x : x.replace(FAKE, "")))
+    .filter((x) => x.trim());
   const colour = COLOURS[n % COLOURS.length];
   const tag = esc(title.toUpperCase().slice(0, 30));
   const card = (raw: string, cls = colour) => {
@@ -168,11 +175,15 @@ export function piecePages(p: MadePrintable, n: number): string[] {
   if (piece.startsWith("role")) {
     const roles = items.map((x, i) => {
       const { icon, text } = splitIcon(x);
-      const [main, secret] = text.split(/\s*(?:Secret|Your goal|Goal)\s*:\s*/i);
+      // "Secret: ..." for most learners; "Say: ..." (the lines to say, no secret) at Entry 1.
+      const main = text.split(/\s*(?:Secret|Your goal|Goal|Say)\s*:\s*/i)[0];
+      const kept = /\b(?:Secret|Your goal|Goal)\s*:\s*(.*?)(?=\s*\bSay\s*:|$)/i.exec(text)?.[1].trim() ?? "";
+      const secret = /^none\.?$/i.test(kept) ? "" : kept;
+      const say = /\bSay\s*:\s*(.*)$/i.exec(text)?.[1].trim() ?? "";
       const at = main.indexOf(":");
       const who = at > 0 && at < 40 ? main.slice(0, at) : `Role ${i + 1}`;
       const body = at > 0 && at < 40 ? main.slice(at + 1).trim() : main;
-      return `<div class="role${i % 2 ? " b" : ""}"><div class="rh">${icon ? `<span class="ic">${esc(icon)}</span>` : ""}<b>You are: ${esc(who.replace(/^you are\s*:?\s*/i, ""))}</b></div><p>${esc(body)}</p>${secret ? `<div class="secret">${esc(secret)}</div>` : ""}</div>`;
+      return `<div class="role${i % 2 ? " b" : ""}"><div class="rh">${icon ? `<span class="ic">${esc(icon)}</span>` : ""}<b>You are: ${esc(who.replace(/^you are\s*:?\s*/i, ""))}</b></div><p>${esc(body)}</p>${say ? `<p><b>Say:</b> ${esc(say)}</p>` : ""}${secret ? `<div class="secret">${esc(secret)}</div>` : ""}</div>`;
     });
     return chunk(roles, 4).map(
       (g) =>

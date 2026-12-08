@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "loadtest": "bun scripts/loadtest.ts",
     "shapes-test": "bun scripts/shapes-test.ts",
+    "activity-map": "bun scripts/activity-map.ts",
     "format": "prettier --write ."
   },
   "dependencies": {

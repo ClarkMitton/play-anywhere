@@ -320,6 +320,11 @@ export function TeacherPlan({ lesson, slots }: { lesson: PlanLesson; slots: Plan
               {(run?.teacher_says || doing.length > 0 || run?.watch_for || ending) && (
                 <div className="tp-heading">What you do</div>
               )}
+              {run?.bring && (
+                <p className="tp-say">
+                  <strong>Bring:</strong> {run.bring}
+                </p>
+              )}
               {run?.teacher_says && (
                 <p className="tp-say">
                   <strong>Say:</strong> {run.teacher_says}
