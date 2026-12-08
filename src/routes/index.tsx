@@ -6,9 +6,11 @@
 // screen PC keeps /screen/1 or /screen/2 as a bookmark or start page.
 //
 // Featured lessons (Clark, 8 Dec 2026, "I might remove this later"): a fourth
-// sticker opens a box listing the lessons starred in Admin (up to 5). Each
-// opens its preview, which still asks staff to sign in, so nothing is started
-// from this page.
+// sticker opens a box listing the lessons starred in Admin (up to 5), each with
+// Begin, which starts it with no sign-in "like it used to": the browser signs
+// in anonymously (as Load your session does), featured_open() lets it run that
+// lesson while it stays featured (docs/sql/phase2/12-featured-begin.sql), and
+// the session starts through create_session as usual.
 //
 // The look (7 Dec 2026, the SCREEN'D rename): the full background, the logo
 // slapped on like a sticker, one line on what the app is, three chunky
@@ -17,10 +19,11 @@
 // Everything moves once on arrival and then settles; nothing moves for anyone
 // who has asked their device to reduce motion.
 
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { FileUp, Grid3x3, LogIn, Star, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { db, readStaffRoom, startSession } from "@/lib/account";
 import { ScreendLogo } from "@/components/ScreendLogo";
 import { BLOB_RADIUS, BRAND, KIND_TONES, type ActivityKind } from "@/components/BrandKit";
 
@@ -106,13 +109,53 @@ function FrontDoor() {
   );
 }
 
-type Featured = { id: string; title: string; description: string | null; estimated_duration_mins: number };
+type Featured = { id: string; title: string; description: string | null; estimated_duration_mins: number; delivery?: string | null };
+
+/** Start a featured lesson with no sign-in, and say what went wrong in plain words. */
+async function beginFeatured(l: Featured): Promise<string> {
+  const { data: sess } = await supabase.auth.getSession();
+  if (!sess.session) {
+    const { error } = await supabase.auth.signInAnonymously();
+    if (error) {
+      throw new Error(/anonymous/i.test(error.message)
+        ? "Featured lessons can't start yet: the admin team need to switch on anonymous sign-ins."
+        : "No connection. Check the internet and try again.");
+    }
+  }
+  const { data, error } = await db().rpc("featured_open", { p_lesson: l.id, p_name: "Front page" });
+  const r = data as { lesson_id?: string; error?: string } | null;
+  if (error || !r?.lesson_id) {
+    throw new Error(r?.error === "not_featured"
+      ? "This lesson is no longer featured."
+      : /featured_open|PGRST202|schema cache/i.test(`${error?.code} ${error?.message}`)
+        ? "Begin isn't switched on yet: the admin team need to run 12-featured-begin.sql."
+        : "No connection. Check the internet and try again.");
+  }
+  const s = await startSession(l.id, "live", readStaffRoom() ?? null, l.delivery === "tablet" ? "tablet" : "room");
+  return s.id;
+}
 
 /** The fourth sticker, and the box of featured lessons it opens. */
 function FeaturedSticker() {
   const [open, setOpen] = useState(false);
   const [lessons, setLessons] = useState<Featured[] | null>(null);
+  const [starting, setStarting] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
+  const navigate = useNavigate();
+
+  const begin = async (l: Featured) => {
+    if (starting) return;
+    setStarting(l.id);
+    setProblem(null);
+    try {
+      const id = await beginFeatured(l);
+      navigate({ to: "/host", search: { session: id } as never });
+    } catch (e) {
+      setStarting(null);
+      setProblem((e as Error).message);
+    }
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -120,7 +163,7 @@ function FeaturedSticker() {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     window.addEventListener("keydown", onKey);
     if (lessons === null) {
-      void supabase.from("lessons").select("id,title,description,estimated_duration_mins")
+      void supabase.from("lessons").select("id,title,description,estimated_duration_mins,delivery" as "id,title,description,estimated_duration_mins")
         .eq("featured", true).eq("archived", false).order("updated_at", { ascending: false }).limit(5)
         .then(({ data }) => setLessons((data ?? []) as Featured[]));
     }
@@ -164,19 +207,26 @@ function FeaturedSticker() {
             )}
             <div className="grid gap-3">
               {(lessons ?? []).map((l, i) => (
-                <a key={l.id} href={`/preview/${l.id}`} className="fd-door block" style={{ ["--tilt" as string]: `${i % 2 ? 0.8 : -0.8}deg` }}>
-                  <span className="fd-sticker block" style={{ background: [BRAND.blue, BRAND.orange, BRAND.magenta, BRAND.amber, BRAND.navy3][i % 5],
-                    color: i % 5 === 3 ? BRAND.navy : "#ffffff", padding: "14px 18px" }}>
-                    <span className="block font-extrabold leading-tight" style={{ fontSize: "clamp(1.05rem,2.4vmin,1.3rem)" }}>{l.title}</span>
-                    {l.description && <span className="mt-1 font-semibold opacity-90 line-clamp-2" style={{ fontSize: "0.92rem" }}>{l.description}</span>}
-                    <span className="block mt-2 font-bold uppercase" style={{ fontSize: "0.75rem", letterSpacing: ".08em", opacity: .85 }}>
-                      {l.estimated_duration_mins} min · Open the preview
+                <button key={l.id} type="button" onClick={() => void begin(l)} disabled={!!starting}
+                  className="fd-door block w-full text-left disabled:cursor-wait" style={{ ["--tilt" as string]: `${i % 2 ? 0.8 : -0.8}deg`, background: "none", border: 0, padding: 0 }}>
+                  <span className="fd-sticker flex items-center gap-4" style={{ background: [BRAND.blue, BRAND.orange, BRAND.magenta, BRAND.amber, BRAND.navy3][i % 5],
+                    color: i % 5 === 3 ? BRAND.navy : "#ffffff", padding: "14px 18px", opacity: starting && starting !== l.id ? 0.55 : 1 }}>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-extrabold leading-tight" style={{ fontSize: "clamp(1.05rem,2.4vmin,1.3rem)" }}>{l.title}</span>
+                      {l.description && <span className="mt-1 font-semibold opacity-90 line-clamp-2" style={{ fontSize: "0.92rem" }}>{l.description}</span>}
+                      <span className="block mt-2 font-bold uppercase" style={{ fontSize: "0.75rem", letterSpacing: ".08em", opacity: .85 }}>
+                        {l.estimated_duration_mins} min
+                      </span>
+                    </span>
+                    <span className="shrink-0 rounded-full font-extrabold uppercase"
+                      style={{ background: "rgba(255,255,255,.94)", color: BRAND.navy, padding: "10px 16px", fontSize: "0.9rem", letterSpacing: ".06em" }}>
+                      {starting === l.id ? "Starting…" : "Begin ▶"}
                     </span>
                   </span>
-                </a>
+                </button>
               ))}
             </div>
-            <p className="mt-4 text-sm font-semibold opacity-75">Previews ask staff to sign in first.</p>
+            {problem && <p role="alert" className="mt-4 font-bold" style={{ color: BRAND.orange }}>{problem}</p>}
           </div>
         </div>
       )}
