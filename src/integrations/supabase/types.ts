@@ -247,6 +247,7 @@ export type Database = {
           level: string | null
           ms_form_title: string | null
           ms_form_url: string | null
+          printed_resources: NonNullable<Json>
           resource_bucket: NonNullable<Json>
           slots: NonNullable<Json>
           title: string
@@ -268,6 +269,7 @@ export type Database = {
           level?: string | null
           ms_form_title?: string | null
           ms_form_url?: string | null
+          printed_resources?: NonNullable<Json>
           resource_bucket?: NonNullable<Json>
           slots?: NonNullable<Json>
           title: string
@@ -288,6 +290,7 @@ export type Database = {
           level?: string | null
           ms_form_title?: string | null
           ms_form_url?: string | null
+          printed_resources?: NonNullable<Json>
           resource_bucket?: NonNullable<Json>
           slots?: NonNullable<Json>
           title?: string
@@ -868,6 +871,13 @@ export type Database = {
         Returns: Json
       }
       lesson_file_stop: { Args: { p_lesson: string }; Returns: number }
+      library_run_counts: {
+        Args: { p_since: string }
+        Returns: {
+          lesson_id: string
+          runs: number
+        }[]
+      }
       lock_session: {
         Args: { p_locked: boolean; p_session: string }
         Returns: undefined
