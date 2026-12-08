@@ -478,7 +478,7 @@ _To fill in after the lesson has been taught._
 
 - **Built:** 8 December 2026, for 9 December, 2 to 3pm
 - **For:** Phoebe's Level 1 hairdressing group, two teams at the two touch screens
-- **Length:** 60 minutes, 17 steps: Launch 10, Establish 17, Apply 20, Demonstrate 13
+- **Length:** 60 minutes, 17 steps: Launch 9, Establish 18, Apply 21, Demonstrate 12
 - **Source:** her deck `The-Science-of-Shampooing.pptx` (its diagrams, ingredient sort, true or false and quiz), the YouTube clip from her slide 8 (0:51 to 1:21), her Chalkie audio, and her feedback on Hair, Skin and pH
 - **Lesson file:** [phoebe-shampoo-science.sql](phoebe-shampoo-science.sql)
 - **Pictures:** `public/lessons/phoebe-shampoo-science/` and the media storage
@@ -498,6 +498,7 @@ _To fill in after the lesson has been taught._
 - **The final race can be gamed:** wrong taps cost nothing, so the rule is one tap per question, watched by the tutor.
 - **Her Chalkie audio cannot be framed** (it refuses), so a button on the big screen opens it in a new tab.
 - **Not played through in the preview:** the database now only takes lessons from an admin, so the throwaway-copy play-through used before is no longer possible from here. Every screen passed the content rules and the SQL ran against a database engine.
+- **Clark: every quiz has at least 5 questions** (now an overall rule). Round 3 had one question and Round 8 three; both now have five (four hair and skin recall questions, two more true or false), and three steps lost a minute each. `phoebe-shampoo-science-update-quizzes.sql` updates the copy already in the database.
 - Storage refuses to replace a picture: a changed picture needs a new file name (the quiz sheet is `quiz-race-v2.png`).
 
 ### WWW in the room

@@ -9,6 +9,7 @@ import {
   SAFETY_BLOCK,
   STYLE_BLOCK,
 } from "../_shared/lessonPromptBlocks.ts";
+import { SHAPES, shapePromptBlock, type PlannedStep, type ShapeId, type TopicFlags } from "../_shared/sessionShapes.ts";
 
 export type Resource = {
   id: string;
@@ -92,6 +93,8 @@ PICTURES (cover, split and question only):
 
 SCREEN RULES
 - Both touch screens (screen1, screen2) always carry the SAME payload when learners do something.
+- Every quiz (question_round, questions_answers, quiz_buzzer) has AT LEAST 5 questions. Never a
+  one- or two-question quiz: put a single question in a multiple_choice or true_or_false instead.
 - Whole-room tools (question_round, word_cloud, voting, padlet, quiz_buzzer, confidence_checker,
   wheel_spinner, rotation_timer, countdown_timer) use the identical payload on all three screens.
 - A whiteboard goes on the touch screens AND the host with the identical payload (same title and
@@ -671,3 +674,156 @@ Return ONLY JSON: {"items":[{"id":"<the id given>","description":"one sentence: 
 "text_on_image":"the words on it, or empty","role":"title|story|activity|answer|clue|photo|diagram|blank|other"}]}
 "activity" means a worksheet, puzzle or questions learners should answer. "blank" means an empty
 or single-colour frame.`;
+
+// ─── Create (docs/create-handover.md): one box, three shapes ────────────────
+
+/** What staff gave on the Create page. Everything is short and already checked. */
+export type CreateInput = {
+  topic: string;
+  level: string;
+  length: number;
+  printed: boolean;
+  notes?: string;
+};
+
+function inputBlock(i: CreateInput): string {
+  return `TOPIC: ${i.topic}
+LEVEL: ${i.level || "not given (assume Level 1 adult learners)"}
+LENGTH: ${i.length} minutes
+PRINTED RESOURCES: ${i.printed ? "yes" : "no"}${i.notes ? `\nANYTHING ELSE THE TUTOR SAID: ${i.notes}` : ""}`;
+}
+
+const SHAPE_LIST = (Object.keys(SHAPES) as ShapeId[])
+  .map((id) => `- ${id}: ${SHAPES[id].name}. ${SHAPES[id].line}`)
+  .join("\n");
+
+/** Call 1: fast and cheap. A title, three aims, and how the topic looks in each shape. */
+export function outlineSystemPrompt(): string {
+  return `You help a member of staff at Bradford College start a classroom session. They have typed what
+the session is about. Work out a short title, three learning aims, and how the topic would look in
+each of the three session shapes, so they can pick one. ${todayLine()}
+
+THE SHAPES:
+${SHAPE_LIST}
+
+AIMS: three, climbing Bloom's taxonomy (for example identify, then explain, then judge or create),
+each starting with the verb, never task based ("Explain why...", not "Complete the sheet"),
+worded for the level. Pre-Entry and Entry: "I can ..." lines of six words or fewer.
+
+FLAGS (true or false):
+- sensitive: safeguarding, abuse, self-harm, bereavement, domestic violence, mental health crises,
+  or anything a learner may have lived through.
+- safety_critical: health and safety, food hygiene, medication, electrical work, working at height,
+  machinery, or any regulated practice.
+- opinion: the session's main question has no right answer (values, politics, ethics, taste).
+- nothing_to_argue: pure facts or a method (a maths rule, a spelling pattern, a procedure).
+
+For each shape write one line (at most 20 words) saying what THIS topic would look like in it, a
+fit of "good", "ok" or "not_recommended", and why in a few words. A sensitive topic is
+"not_recommended" for race (Head to head). nothing_to_argue makes talk (Talk it through) at best "ok".
+
+VIDEO: plain words a teacher would type into YouTube to find a short clip that opens this topic up
+(a real case, a demonstration, a myth to bust), with "UK" where practice differs by country.
+
+British English. No em dashes.
+Return ONLY JSON:
+{"title":"...","aims":["...","...","..."],"video_search":"...",
+ "flags":{"sensitive":false,"safety_critical":false,"opinion":false,"nothing_to_argue":false},
+ "shapes":{"race":{"line":"...","fit":"good","why":"..."},"talk":{...},"make":{...}}}`;
+}
+
+export function outlineUserMessage(i: CreateInput): string {
+  return `${inputBlock(i)}\n\nReturn only the JSON.`;
+}
+
+// The rules for a Create session. Shorter than the agent's WAYS because there
+// is no teacher material and no conversation: the shape decides the order.
+const CREATE_RULES = `
+═══ HOW TO FILL EACH STEP ═══
+- The session runs in the immersive room AND on tablets with no changes: follow the tablet rules
+  below (they also work in the room). screen2 is identical to screen1 in every slot.
+- Never use rotation_timer, hazard_hotspots, embed, image, video, audio or text_slide. Never write
+  image_url. Pictures come only from image_search (three to six plain words, at most six in the
+  whole session, on cover, split and question layouts and whiteboards).
+- A youtube url may ONLY be one of the clips under VIDEOS, with &start= and &end= taken from its
+  transcript. With no VIDEOS, there is no youtube anywhere.
+- Teach before you test: every question, task and case uses only what E1 to E3 taught.
+- Ask, then reveal: the answer is never on the big screen while learners are answering.
+- No activity twice: voting appears only at L3 and (for an opinion topic) D3; every other app
+  activity (word_cloud, padlet, wheel_spinner, question_round, quiz_buzzer, whiteboard) at most
+  once among the default steps. An alternative may repeat a type only if its default does not.
+- Every learner screen gives the learner something to do or say. Never "look at the big screen".
+- Paper and talk steps: the task, and what good looks like, are on the big screen in large words,
+  with timer_secs on the host's designed_slide.
+- teacher_says: what the tutor says, in two or three sentences, including the task and when it ends.
+  watch_for: where learners are, what a good answer looks like, and the technique by name
+  ("predict before reveal", "think, pair, share", "best-answer question", "peer assessment").
+- Facts must be right. Where a fact could have changed (a law, a price, a guideline), say it in
+  plain words without figures and add it to verify_before_teaching.
+═══════════════════════════════════════════════════════════════`;
+
+/** Call 2: the whole session in the chosen shape, with every swap ready. */
+export function createSystemPrompt(shape: ShapeId, steps: PlannedStep[], flags: TopicFlags): string {
+  return `You write a complete classroom session for Bradford College in a fixed shape. The member of
+staff picked the topic, level, length and shape; you fill every step of the shape for this topic.
+${todayLine()}
+
+${ROOM_BLOCK}
+${CATALOGUE}
+${TABLET_RULES}
+${CREATE_RULES}
+${shapePromptBlock(shape, steps, flags)}
+${CHECKLIST}
+${TOOL_CARDS}
+${LEAD_BLOCK}
+${STYLE_BLOCK}
+${SAFETY_BLOCK}
+${INCLUSION_BLOCK}
+
+═══ RETURN ONLY THIS JSON. NO PROSE, NO CODE FENCES. ═══
+{
+  "lesson": {
+    "title": "string",
+    "description": "one or two sentences a tutor reads when picking the session",
+    "level": "Pre-Entry|Entry 1|Entry 2|Entry 3|Level 1|Level 2|Level 3|HE/Foundation|GCSE|Functional Skills|Other"
+  },
+  "aims": ["the three learning aims, exactly as given"],
+  "teaching_notes": {
+    "rationale": "2 or 3 sentences on why the session is built this way for this topic",
+    "verify_before_teaching": ["what the tutor must check first: the clip, any fact that could have changed"],
+    "safety_note": null
+  },
+  "printables": [{ "title": "short name", "what": "what is on it, and for which step" }],
+  "slots": [
+    {
+      "step": "L1",
+      "name": "short label",
+      "lead_phase": "Launch|Establish|Apply|Demonstrate",
+      "kind": "slide|talk|paper|video|activity|check",
+      "host": { "type": "..." },
+      "screen1": { "type": "..." },
+      "screen2": { "type": "..." },
+      "teacher_says": "...",
+      "watch_for": "...",
+      "alternative": {
+        "name": "short label", "kind": "...",
+        "host": { "type": "..." }, "screen1": { "type": "..." }, "screen2": { "type": "..." },
+        "teacher_says": "...", "watch_for": "..."
+      }
+    }
+  ]
+}
+- One slot per step, in the order given, with "step" set to its id. "alternative" only on steps with a SWAP line.
+- Do not output duration_mins, end_behaviour, order_index or alternatives (plural): the minutes are fixed by the shape.`;
+}
+
+export function createUserMessage(i: CreateInput, aims: string[], videos: string): string {
+  return `${inputBlock(i)}
+LEARNING AIMS (use exactly these):
+${aims.map((a, n) => `${n + 1}. ${a}`).join("\n")}
+
+VIDEOS:
+${videos}
+
+Write the session now. Return only the JSON.`;
+}
