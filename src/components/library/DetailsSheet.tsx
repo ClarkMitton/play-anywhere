@@ -51,16 +51,22 @@ export function DetailsSheet({
   onRun,
   onClose,
   onChanged,
+  runWord = "Run it",
+  problem = null,
 }: {
   lessonId: string;
   cover?: ContentDef;
   isAdmin: boolean;
   launching: boolean;
-  featuredCount: number;
+  featuredCount?: number;
   onRun: (mode: "room" | "tablet") => void;
   onClose: () => void;
   /** After a change in Manage; `deleted` when the lesson is gone. */
-  onChanged: (deleted?: boolean) => void;
+  onChanged?: (deleted?: boolean) => void;
+  /** The start button's word: "Run it" in the library, "Begin" on the front page. */
+  runWord?: string;
+  /** Why starting failed, in plain words. */
+  problem?: string | null;
 }) {
   const [lesson, setLesson] = useState<SheetLesson | null>(null);
   const [slots, setSlots] = useState<PlanSlot[]>([]);
@@ -184,13 +190,13 @@ export function DetailsSheet({
               <div className="flex flex-wrap items-center gap-2.5">
                 {delivery !== "tablet" && (
                   <button type="button" className={btnGo} disabled={launching} onClick={() => onRun("room")}>
-                    ▶ {launching ? "Starting…" : delivery === "both" ? "Run it in the room" : "Run it"}
+                    ▶ {launching ? "Starting…" : delivery === "both" ? `${runWord} in the room` : runWord}
                   </button>
                 )}
                 {delivery !== "room" && (
                   <button type="button" className={delivery === "both" ? btnGhost : btnGo} disabled={launching} onClick={() => onRun("tablet")}>
                     {delivery === "both" ? "" : "▶ "}
-                    {launching ? "Starting…" : "Run it with tablets"}
+                    {launching ? "Starting…" : `${runWord} with tablets`}
                   </button>
                 )}
                 <a href={`/preview/${lesson.id}`} target="_blank" rel="noopener" className={btnGhost}>
@@ -202,6 +208,11 @@ export function DetailsSheet({
                   </button>
                 )}
               </div>
+            )}
+            {problem && (
+              <p role="alert" className="m-0 mt-3 font-semibold text-[#ff9a7a]">
+                {problem}
+              </p>
             )}
           </div>
         </div>
@@ -237,12 +248,12 @@ export function DetailsSheet({
                   key={version}
                   lesson={lesson}
                   printed={printed}
-                  featuredCount={featuredCount}
+                  featuredCount={featuredCount ?? 0}
                   onChanged={() => {
                     setVersion((v) => v + 1);
-                    onChanged();
+                    onChanged?.();
                   }}
-                  onDeleted={() => onChanged(true)}
+                  onDeleted={() => onChanged?.(true)}
                 />
               )}
             </div>

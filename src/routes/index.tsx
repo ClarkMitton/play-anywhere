@@ -6,8 +6,10 @@
 // screen PC keeps /screen/1 or /screen/2 as a bookmark or start page.
 //
 // Featured lessons (Clark, 8 Dec 2026, "I might remove this later"): a fourth
-// sticker opens a box listing the lessons starred in Admin (up to 5), each with
-// Begin, which starts it with no sign-in "like it used to": the browser signs
+// sticker opens a box listing the lessons starred in Admin (up to 5). Each
+// opens the library's details sheet (Clark, 8 Dec 2026: "so people can still
+// read it beforehand and look at the preview"), whose Begin starts it with no
+// sign-in "like it used to": the browser signs
 // in anonymously (as Load your session does), featured_open() lets it run that
 // lesson while it stays featured (docs/sql/phase2/12-featured-begin.sql), and
 // the session starts through create_session as usual.
@@ -21,11 +23,14 @@
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { FileUp, Grid3x3, LogIn, Star, X } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { db, readStaffRoom, startSession } from "@/lib/account";
 import { ScreendLogo } from "@/components/ScreendLogo";
 import { BLOB_RADIUS, BRAND, KIND_TONES, type ActivityKind } from "@/components/BrandKit";
+import { DetailsSheet } from "@/components/library/DetailsSheet";
+import { pickCovers } from "@/lib/library";
+import type { ContentDef } from "@/types/slot";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -112,7 +117,7 @@ function FrontDoor() {
 type Featured = { id: string; title: string; description: string | null; estimated_duration_mins: number; delivery?: string | null };
 
 /** Start a featured lesson with no sign-in, and say what went wrong in plain words. */
-async function beginFeatured(l: Featured): Promise<string> {
+async function beginFeatured(l: Featured, mode: "room" | "tablet"): Promise<string> {
   const { data: sess } = await supabase.auth.getSession();
   if (!sess.session) {
     const { error } = await supabase.auth.signInAnonymously();
@@ -131,7 +136,7 @@ async function beginFeatured(l: Featured): Promise<string> {
         ? "Begin isn't switched on yet: the admin team need to run 12-featured-begin.sql."
         : "No connection. Check the internet and try again.");
   }
-  const s = await startSession(l.id, "live", readStaffRoom() ?? null, l.delivery === "tablet" ? "tablet" : "room");
+  const s = await startSession(l.id, "live", readStaffRoom() ?? null, mode);
   return s.id;
 }
 
@@ -141,15 +146,18 @@ function FeaturedSticker() {
   const [lessons, setLessons] = useState<Featured[] | null>(null);
   const [starting, setStarting] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // The lesson whose details sheet is open (over the page, in place of the box).
+  const [sheet, setSheet] = useState<Featured | null>(null);
+  const [covers, setCovers] = useState<Record<string, ContentDef>>({});
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const navigate = useNavigate();
 
-  const begin = async (l: Featured) => {
+  const begin = async (l: Featured, mode: "room" | "tablet") => {
     if (starting) return;
     setStarting(l.id);
     setProblem(null);
     try {
-      const id = await beginFeatured(l);
+      const id = await beginFeatured(l, mode);
       navigate({ to: "/host", search: { session: id } as never });
     } catch (e) {
       setStarting(null);
@@ -157,15 +165,31 @@ function FeaturedSticker() {
     }
   };
 
+  // Closing the sheet goes back to the list of featured lessons.
+  const closeSheet = useCallback(() => {
+    setSheet(null);
+    setProblem(null);
+    setOpen(true);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    // The details sheet handles its own Escape (and marks it handled), which goes back to this list.
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented) setOpen(false); };
     window.addEventListener("keydown", onKey);
     if (lessons === null) {
       void supabase.from("lessons").select("id,title,description,estimated_duration_mins,delivery" as "id,title,description,estimated_duration_mins")
         .eq("featured", true).eq("archived", false).order("updated_at", { ascending: false }).limit(5)
-        .then(({ data }) => setLessons((data ?? []) as Featured[]));
+        .then(async ({ data }) => {
+          const list = (data ?? []) as Featured[];
+          setLessons(list);
+          if (!list.length) return;
+          // Each lesson's first slide, for the sheet's picture.
+          const { data: sl } = await supabase.from("slots").select("lesson_id, order_index, host_content")
+            .in("lesson_id", list.map((l) => l.id)).is("session_id", null).lte("order_index", 2);
+          setCovers(pickCovers((sl ?? []) as unknown as { lesson_id: string; order_index: number; host_content: ContentDef | null }[]));
+        });
     }
     return () => window.removeEventListener("keydown", onKey);
   }, [open, lessons]);
@@ -207,7 +231,8 @@ function FeaturedSticker() {
             )}
             <div className="grid gap-3">
               {(lessons ?? []).map((l, i) => (
-                <button key={l.id} type="button" onClick={() => void begin(l)} disabled={!!starting}
+                <button key={l.id} type="button" disabled={!!starting} aria-haspopup="dialog"
+                  onClick={() => { setProblem(null); setOpen(false); setSheet(l); }}
                   className="fd-door block w-full text-left disabled:cursor-wait" style={{ ["--tilt" as string]: `${i % 2 ? 0.8 : -0.8}deg`, background: "none", border: 0, padding: 0 }}>
                   <span className="fd-sticker flex items-center gap-4" style={{ background: [BRAND.blue, BRAND.orange, BRAND.magenta, BRAND.amber, BRAND.navy3][i % 5],
                     color: i % 5 === 3 ? BRAND.navy : "#ffffff", padding: "14px 18px", opacity: starting && starting !== l.id ? 0.55 : 1 }}>
@@ -220,15 +245,27 @@ function FeaturedSticker() {
                     </span>
                     <span className="shrink-0 rounded-full font-extrabold uppercase"
                       style={{ background: "rgba(255,255,255,.94)", color: BRAND.navy, padding: "10px 16px", fontSize: "0.9rem", letterSpacing: ".06em" }}>
-                      {starting === l.id ? "Starting…" : "Begin ▶"}
+                      Open ▸
                     </span>
                   </span>
                 </button>
               ))}
             </div>
-            {problem && <p role="alert" className="mt-4 font-bold" style={{ color: BRAND.orange }}>{problem}</p>}
           </div>
         </div>
+      )}
+
+      {sheet && (
+        <DetailsSheet
+          lessonId={sheet.id}
+          cover={covers[sheet.id]}
+          isAdmin={false}
+          launching={starting === sheet.id}
+          runWord="Begin"
+          problem={problem}
+          onRun={(mode) => void begin(sheet, mode)}
+          onClose={closeSheet}
+        />
       )}
     </>
   );
