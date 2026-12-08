@@ -22,7 +22,7 @@ export function CodeEntry({
       <div className="w-full max-w-xl text-center animate-slot-in">
         <div className="mb-4 flex justify-center"><ScreendLogo layout="inline" size="1.6rem" /></div>
         <h1 className="text-5xl md:text-6xl font-extrabold mb-2 text-glow">{screenLabel}</h1>
-        <p className="text-muted-foreground mb-10 text-lg">Enter the 6-character code shown on the Host display.</p>
+        <p className="text-muted-foreground mb-10 text-lg">Enter the 6-digit code shown on the big screen.</p>
 
         <form
           onSubmit={(e) => {
@@ -36,7 +36,9 @@ export function CodeEntry({
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase().replace(/\s/g, ""))}
             maxLength={6}
-            placeholder="ABC123"
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="123456"
             className="code-display text-center text-5xl h-24 bg-card/60 border-2 border-[color:var(--cyan)]/30 focus-visible:border-[color:var(--cyan)] focus-visible:ring-[color:var(--cyan)]"
           />
           {error && <div className="text-destructive uppercase tracking-widest text-sm">{error}</div>}

@@ -3,6 +3,7 @@
 // Goes fullscreen immediately on code entry. Shows "Host away" overlay if host hides the app.
 // Step 13: Blocks joining if session is already in one_screen_mode.
 
+import { codeParam } from "@/lib/codeParam";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/screen/1")({
     { name: "twitter:card", content: "summary" },
   ] }),
   validateSearch: (search: Record<string, unknown>) => ({
-    code: typeof search.code === "string" ? search.code : undefined,
+    code: codeParam(search.code),
   }),
   component: Screen1RouteComponent,
 });
@@ -110,7 +111,7 @@ export function ScreenJoin({ role, autoCode }: { role: "screen1" | "screen2"; au
     const { row, error: err } = await connect(code);
     if (err || !row) {
       setBusy(false);
-      setError(err ? "Could not connect — try again" : "Code not recognised");
+      setError(err ? (/too many/i.test(err.message) ? "Too many tries. Wait a few minutes." : "Could not connect — try again") : "Code not recognised");
       return;
     }
     // Step 13: block TS2 joining an active one_screen_mode session

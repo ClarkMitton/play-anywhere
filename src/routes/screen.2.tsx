@@ -1,4 +1,5 @@
 // Touch Screen 2 — /screen/2 — same join flow as Screen 1, role="screen2".
+import { codeParam } from "@/lib/codeParam";
 import { createFileRoute } from "@tanstack/react-router";
 import { ScreenJoin } from "./screen.1";
 
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/screen/2")({
     { name: "twitter:card", content: "summary" },
   ] }),
   validateSearch: (search: Record<string, unknown>) => ({
-    code: typeof search.code === "string" ? search.code : undefined,
+    code: codeParam(search.code),
   }),
   component: () => {
     const { code } = Route.useSearch();

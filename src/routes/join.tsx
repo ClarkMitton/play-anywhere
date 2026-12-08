@@ -1,7 +1,10 @@
-// Join a class — /join
-// A learner types the 6-digit code shown on the big screen and gets a friendly
-// name with a picture straight away. Then on to /play. A tablet that already
-// joined (refresh, app restart) goes straight back to its lesson.
+// Join — /join
+// Every code is a 6-digit number (docs/sql/phase2/11-one-join-code.sql), so
+// this one box takes them all. A class code: the learner gets a friendly name
+// with a picture straight away, then /play. A touch-screen code: this device
+// becomes Touch Screen 1 or 2 (/screen/N), so a phone can stand in for a side
+// screen. A tablet that already joined (refresh, app restart) goes straight
+// back to its lesson.
 
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -9,11 +12,12 @@ import { db } from "@/lib/account";
 import { deviceId, deviceLabel, engineTooOld, readToken, saveToken, type JoinToken } from "@/lib/tablet";
 import { PortalIntro, shouldPlayIntro } from "@/components/PortalIntro";
 import { ScreendLogo } from "@/components/ScreendLogo";
+import { codeParam } from "@/lib/codeParam";
 
 export const Route = createFileRoute("/join")({
   head: () => ({ meta: [{ title: "Join a class · SCREEN'D" }] }),
   // /join?code=123456 (from the big screen's QR code) fills the code in and joins.
-  validateSearch: (s: Record<string, unknown>) => ({ code: typeof s.code === "string" ? s.code : undefined }),
+  validateSearch: (s: Record<string, unknown>) => ({ code: codeParam(s.code) }),
   component: JoinPage,
 });
 
@@ -23,6 +27,7 @@ const REASONS: Record<string, string> = {
   full: "This class is full. Please speak to your tutor.",
   removed: "Please speak to your tutor.",
   off: "Joining is paused at the moment. Please speak to your tutor.",
+  slow: "Too many tries. Please wait a few minutes and try again.",
 };
 
 function JoinPage() {
@@ -57,6 +62,20 @@ function JoinPage() {
   const join = async (c: string) => {
     setBusy(true);
     setError(null);
+    // Which kind of code is it? Before script 11 there is no resolve_code:
+    // every code is then a class code, as before.
+    const { data: kind, error: kindErr } = await db().rpc("resolve_code", { p_code: c });
+    const k = kind as { kind?: string; error?: string } | null;
+    if (!kindErr && k?.kind && k.kind !== "class") {
+      window.location.replace(`/screen/${k.kind === "screen2" ? 2 : 1}?code=${encodeURIComponent(c)}`);
+      return;
+    }
+    if (!kindErr && k?.error) {
+      setBusy(false);
+      setCode("");
+      setError(REASONS[k.error] ?? "That didn't work. Please try again.");
+      return;
+    }
     const { data, error: err } = await db().rpc("join_session", {
       p_code: c,
       p_device: deviceId(),
@@ -94,7 +113,7 @@ function JoinPage() {
       {intro === "play" && <PortalIntro onDone={() => setIntro("off")} />}
       {intro === "pending" && <div className="fixed inset-0 z-[100]" style={{ background: "#031741" }} />}
       <div className="mb-3 flex justify-center"><ScreendLogo size="1.7rem" /></div>
-      <h1 className="text-3xl md:text-4xl font-extrabold text-glow mb-6">Enter your class code</h1>
+      <h1 className="text-3xl md:text-4xl font-extrabold text-glow mb-6">Enter your code</h1>
       <div className="flex justify-center gap-2 mb-4" aria-live="polite" aria-label={`Code ${code}`}>
         {Array.from({ length: 6 }, (_, i) => (
           <div

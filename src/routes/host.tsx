@@ -868,8 +868,10 @@ Cancel: keep this lesson running until then.`,
     // The college address (lib/siteAddress.ts), so codes and QR codes match what people type.
     setOrigin(publicOrigin());
   }, []);
-  const screen1Url = `${origin}/screen/1`;
-  const screen2Url = `${origin}/screen/2`;
+  // One box for every code (script 11): the touch screens, or a phone standing in
+  // for one, type their code at /join. Bookmarks of /screen/1 and /screen/2 still work.
+  const screen1Url = `${origin}/join`;
+  const screen2Url = `${origin}/join`;
   const bothConnected = !!session?.screen1_connected && !!session?.screen2_connected;
 
   if (session?.owner_id && session.owner_id !== me.account.id && !me.isAdmin) {

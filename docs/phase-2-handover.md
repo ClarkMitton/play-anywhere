@@ -407,6 +407,16 @@ Clark asked for this on 3 December 2026: learners must not be able to write swea
 
 ---
 
+### 6.12 One join code (8 December 2026)
+
+Clark asked for room touch-screen codes and class codes to be the same kind, so he could pick up a side screen on his phone. Script `docs/sql/phase2/11-one-join-code.sql` (+ rollback; mirrored in `supabase/migrations/20261208100000_one_join_code.sql`):
+
+- Every new code (host, Touch Screen 1 and 2, class) is a 6-digit number from one pool, picked by `new_join_code()`, which skips any code a session or live class already uses.
+- `/join` takes every code. `resolve_code()` says what it is: a class makes the device a learner; a touch-screen code opens `/screen/1` or `/screen/2` with that code. The Host's touch-screen cards now point at `/join`; bookmarks of `/screen/1` and `/screen/2` still work.
+- Sessions not ended when the script runs get number codes at once (Clark: "give old sessions new codes too"). A screen already connected with the old letter code keeps working: the old code is kept in `screen1_code_was` / `screen2_code_was`.
+- Numbers are easier to guess than letters, so wrong codes are counted per address (`code_guesses`): after 100 in 10 minutes, `/join`, `join_session` and `screen_connect` refuse that address for a while. A classroom shares one address, so the limit is generous.
+- Found while testing: the router turns `?code=482913` into a number, so the class QR link (`/join?code=`) and touch-screen links dropped number codes. Pages read the code with `lib/codeParam.ts`.
+
 ## 7. Work packages, in order
 
 Each package ships by itself and leaves the immersive room working. After each one, run the room regression check in section 7.11.
