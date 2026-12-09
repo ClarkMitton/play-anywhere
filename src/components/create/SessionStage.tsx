@@ -318,8 +318,9 @@ export function SessionView({
 }) {
   const [view, setView] = useState<View>("clock");
   const [bump, setBump] = useState(0);
-  // The step a "+" on the clock was pressed after: its card opens the add form.
-  const [addFor, setAddFor] = useState<string | null>(null);
+  // The gap a "+" on the clock was pressed in (the step before it): a new step
+  // of its own is drawn there and the panel becomes its blank form.
+  const [addAfter, setAddAfter] = useState<string | null>(null);
   const data = reply.data as { lesson?: { title?: string; description?: string }; slots?: Slot[] };
   const slots = data.slots ?? [];
   const planOf = (id: string) => reply.plan.find((p) => p.id === id);
@@ -329,7 +330,9 @@ export function SessionView({
     0,
     slots.findIndex((s) => s.step === selected),
   );
+  const adding = edits?.can && addAfter && slots.some((s) => String(s.step) === addAfter) ? addAfter : null;
   const go = (id: string) => {
+    setAddAfter(null);
     if (id === selected) return;
     setSelected(id);
     setBump((b) => b + 1);
@@ -469,13 +472,26 @@ export function SessionView({
             onAdd={
               edits?.can
                 ? (id) => {
-                  setAddFor(id);
-                  go(id);
+                  setAddAfter(id);
+                  playPop(5);
                 }
                 : undefined
             }
+            adding={adding}
           />
-          {slots[i] && (
+          {adding && edits && (
+            <NewStepCard
+              key={`new-${adding}`}
+              after={slots.findIndex((s) => String(s.step) === adding)}
+              count={slots.length}
+              onAdd={(c) => {
+                edits.addAfter(adding, c, ADD_MINUTES);
+                setAddAfter(null);
+              }}
+              onCancel={() => setAddAfter(null)}
+            />
+          )}
+          {!adding && slots[i] && (
             <StepCard
               key={`${slots[i].step}-${bump}`}
               slot={slots[i]}
@@ -491,15 +507,12 @@ export function SessionView({
               onTryPhoto={onTryPhoto ? () => onTryPhoto(String(slots[i].step)) : undefined}
               writing={writing}
               onRetryStep={onRetryStep ? () => onRetryStep(String(slots[i].step)) : undefined}
-              autoAdd={addFor === String(slots[i].step)}
-              onAutoAdded={() => setAddFor(null)}
               edits={
                 edits && {
                   can: edits.can,
                   step: String(slots[i].step),
                   minutes: planOf(String(slots[i].step))?.mins ?? 5,
                   ownLink: (c) => edits.ownLink(String(slots[i].step), c),
-                  addAfter: (c, m) => edits.addAfter(String(slots[i].step), c, m),
                   remove: () => edits.remove(String(slots[i].step)),
                   ownPhoto: (f) => edits.ownPhoto(String(slots[i].step), f),
                 }
@@ -557,7 +570,17 @@ type FaceStep = {
   name: string;
   /** Not planned yet: a thin grey slice that grows into place when it is. */
   waiting?: boolean;
+  /** The new step being added with a "+": a dashed slice, not a button. */
+  fresh?: boolean;
 };
+
+const NEW_STEP = "__new";
+
+/** A dashed line along an arc of this length, then nothing round the rest of the circle. */
+function dashes(len: number): string {
+  const n = Math.max(1, Math.floor(len / 11));
+  return `${Array(n).fill("6 5").join(" ")} 0 2000`;
+}
 
 /** The big clock: slices sized by minutes, coloured by kind, LEAD round the outside. Each slice is a button. */
 function ClockFace({
@@ -566,6 +589,7 @@ function ClockFace({
   onSelect,
   hint,
   onAdd,
+  adding = null,
 }: {
   steps: FaceStep[];
   selected: string;
@@ -573,7 +597,17 @@ function ClockFace({
   hint: string;
   /** A "+" in each gap between slices adds a step after that one (absent while the session is being written). */
   onAdd?: (afterId: string) => void;
+  /** A new step is being added after this one: a dashed slice of its own sits in that gap. */
+  adding?: string | null;
 }) {
+  const at = adding ? steps.findIndex((s) => s.id === adding) : -1;
+  if (at >= 0)
+    steps = [
+      ...steps.slice(0, at + 1),
+      { id: NEW_STEP, phase: steps[at].phase, mins: ADD_MINUTES, kind: steps[at].kind, name: "New step", fresh: true },
+      ...steps.slice(at + 1),
+    ];
+  if (at >= 0) selected = NEW_STEP;
   const total = steps.reduce((n, s) => n + s.mins, 0) || 1;
   const R = 150;
   const W = 54;
@@ -592,6 +626,47 @@ function ClockFace({
     const mid = ((t + s.mins / 2) / total) * 2 * Math.PI - Math.PI / 2;
     t += s.mins;
     const on = s.id === sel?.id;
+    if (s.fresh)
+      // The step being added: a dashed yellow slice in its gap, not a button.
+      return (
+        <g key={s.id} aria-hidden="true" style={{ transform: `translate(${Math.cos(mid) * 12}px, ${Math.sin(mid) * 12}px)` }}>
+          <circle
+            cx="200"
+            cy="200"
+            r={R}
+            fill="none"
+            stroke="#ffd30c"
+            strokeOpacity="0.22"
+            strokeWidth={W + 14}
+            strokeDasharray={`${len.toFixed(1)} 2000`}
+            transform={`rotate(${start.toFixed(1)} 200 200)`}
+          />
+          {[R - (W + 14) / 2, R + (W + 14) / 2].map((r) => (
+            <circle
+              key={r}
+              className="cr-pulse"
+              cx="200"
+              cy="200"
+              r={r}
+              fill="none"
+              stroke="#ffd30c"
+              strokeWidth="2"
+              strokeDasharray={dashes((len * r) / R)}
+              transform={`rotate(${start.toFixed(1)} 200 200)`}
+            />
+          ))}
+          <text
+            x={200 + R * Math.cos(mid)}
+            y={200 + R * Math.sin(mid) + 7}
+            textAnchor="middle"
+            fontSize="22"
+            fontWeight="800"
+            fill="#ffd30c"
+          >
+            +
+          </text>
+        </g>
+      );
     // The chosen slice pops out from the centre.
     const out = on ? 12 : 0;
     const dx = Math.cos(mid) * out;
@@ -685,6 +760,7 @@ function ClockFace({
   const pluses = onAdd
     ? steps.map((s, k) => {
       u += s.mins;
+      if (s.fresh || s.id === adding) return null;
       const a = (u / total) * 2 * Math.PI - Math.PI / 2;
       const x = 200 + R * Math.cos(a);
       const y = 200 + R * Math.sin(a);
@@ -693,7 +769,7 @@ function ClockFace({
           key={`add-${s.id}`}
           role="button"
           tabIndex={0}
-          aria-label={`Add a step of your own after step ${k + 1}`}
+          aria-label={`Add a new step after step ${k + 1}`}
           onClick={() => onAdd(s.id)}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
@@ -703,7 +779,7 @@ function ClockFace({
           }}
           className="cursor-copy opacity-45 outline-none transition-opacity hover:opacity-100 focus-visible:opacity-100"
         >
-          <title>{`Add a step after ${s.name}`}</title>
+          <title>Add a new step here</title>
           <circle cx={x} cy={y} r="11" fill="#021841" stroke="#f4f1ff" strokeWidth="2" />
           <path d={`M${x - 5} ${y}H${x + 5}M${x} ${y - 5}V${y + 5}`} stroke="#f4f1ff" strokeWidth="2.4" strokeLinecap="round" />
         </g>
@@ -772,8 +848,6 @@ function StepCard({
   writing = false,
   onRetryStep,
   edits,
-  autoAdd = false,
-  onAutoAdded,
 }: {
   slot: Slot;
   index: number;
@@ -793,9 +867,6 @@ function StepCard({
   /** Ask for this step's slide again (shown when it did not write). */
   onRetryStep?: () => void;
   edits?: StepEdits;
-  /** A "+" on the clock was pressed after this step: open the add form. */
-  autoAdd?: boolean;
-  onAutoAdded?: () => void;
 }) {
   const [toolsOpen, setToolsOpen] = useState(false);
   const list = choicesOf(slot);
@@ -935,7 +1006,7 @@ function StepCard({
           </div>
         )}
       </dl>
-      {edits && <StepTools edits={edits} onOpen={setToolsOpen} autoAdd={autoAdd} onAutoAdded={onAutoAdded} />}
+      {edits && <StepTools edits={edits} onOpen={setToolsOpen} />}
       {!toolsOpen && list.length <= 1 && swapsNote && (
         <p className="mt-auto flex items-center gap-2 rounded-xl border-2 border-dashed border-[#27407c] px-3 py-2 text-[12.5px] text-[#9fb0d6]">
           {swapsNote.startsWith("Getting") && <i className="cr-pulse inline-block h-2 w-2 rounded-full bg-[#ffd30c]" />}
@@ -989,7 +1060,6 @@ type StepEdits = {
   step: string;
   minutes: number;
   ownLink: (choice: Record<string, unknown>) => void;
-  addAfter: (choice: Record<string, unknown>, minutes: number) => void;
   remove: () => void;
   ownPhoto: (file: File) => Promise<void>;
 };
@@ -999,23 +1069,18 @@ const ADD_MINUTES = 5;
 
 /**
  * Small tools under a step: use your own YouTube clip, Edpuzzle or Wordwall here, put in
- * your own photo, or take the step out. A step of your own is added with the
- * "+" on the clock, which opens this card's form (only with a link, so never
- * an empty slide). The bookends cannot be replaced or
+ * your own photo, or take the step out. A new step of your own is added with the
+ * "+" on the clock (NewStepCard). The bookends cannot be replaced or
  * taken out (createEdits.ts PROTECTED_STEPS).
  */
 function StepTools({
   edits,
   onOpen,
-  autoAdd = false,
-  onAutoAdded,
 }: {
   edits: StepEdits;
   onOpen: (open: boolean) => void;
-  autoAdd?: boolean;
-  onAutoAdded?: () => void;
 }) {
-  const [mode, setModeState] = useState<null | "swap" | "add">(null);
+  const [mode, setModeState] = useState<null | "swap">(null);
   const [link, setLink] = useState("");
   const [title, setTitle] = useState("");
   const [start, setStart] = useState("");
@@ -1024,14 +1089,7 @@ function StepTools({
   const file = useRef<HTMLInputElement>(null);
   const keep = PROTECTED_STEPS.includes(edits.step);
   const parsed = readLink(link);
-  useEffect(() => {
-    if (!autoAdd) return;
-    setModeState("add");
-    onOpen(true);
-    onAutoAdded?.();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoAdd]);
-  const setMode = (m: null | "swap" | "add") => {
+  const setMode = (m: null | "swap") => {
     setModeState(m);
     onOpen(!!m);
     if (!m) {
@@ -1041,7 +1099,6 @@ function StepTools({
       setEnd("");
     }
   };
-  const field = "w-full rounded-lg border-2 border-[#27407c] bg-[#021841] px-2 py-1 text-[13px] text-[#f4f1ff] focus:border-[#ffd30c] focus:outline-none";
   const tool = "rounded-full px-2 py-0.5 text-[#9fb0d6] hover:bg-[#13306b] hover:text-[#f4f1ff] disabled:opacity-40 disabled:hover:bg-transparent";
 
   if (mode) {
@@ -1051,10 +1108,9 @@ function StepTools({
         title,
         start: readTime(start),
         end: readTime(end),
-        minutes: mode === "add" ? ADD_MINUTES : edits.minutes,
+        minutes: edits.minutes,
       });
-      if (mode === "add") edits.addAfter(choice, ADD_MINUTES);
-      else edits.ownLink(choice);
+      edits.ownLink(choice);
       setMode(null);
     };
     return (
@@ -1065,38 +1121,11 @@ function StepTools({
           go();
         }}
       >
-        <b className="text-[12.5px]">{mode === "add" ? "Add a step after this one" : "Use your own link here"}</b>
-        <input
-          autoFocus
-          className={field}
-          value={link}
-          onChange={(e) => setLink(e.target.value)}
-          placeholder="Paste a YouTube, Edpuzzle or Wordwall link"
-          aria-label="Link"
-        />
-        {link && (
-          <small className={parsed ? "text-[#9fb0d6]" : "text-[#ffb3c7]"}>
-            {!parsed
-              ? "That is not a web link (it should start https://)."
-              : parsed.kind === "youtube"
-                ? "A YouTube clip: it plays on the big screen."
-                : parsed.kind === "edpuzzle"
-                  ? "An Edpuzzle video: each learner watches and answers on their own screen, with the task and a timer on the big screen."
-                  : parsed.kind === "wordwall"
-                  ? "A Wordwall: it plays on the learners' screens, with the task on the big screen."
-                  : "A web page: it opens on the learners' screens. Check it loads there."}
-          </small>
-        )}
-        <input className={field} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What is it? (optional)" aria-label="Title" />
-        {parsed?.kind === "youtube" && (
-          <div className="grid grid-cols-2 gap-1.5">
-            <input className={field} value={start} onChange={(e) => setStart(e.target.value)} placeholder="Start, e.g. 1:20" aria-label="Start time" />
-            <input className={field} value={end} onChange={(e) => setEnd(e.target.value)} placeholder="End, e.g. 3:40" aria-label="End time" />
-          </div>
-        )}
+        <b className="text-[12.5px]">Use your own link here</b>
+        <LinkFields link={link} setLink={setLink} title={title} setTitle={setTitle} start={start} setStart={setStart} end={end} setEnd={setEnd} />
         <div className="flex gap-1.5">
           <button type="submit" disabled={!parsed} className="rounded-lg bg-[#f44614] px-3 py-1 text-[13px] font-bold text-white disabled:opacity-50">
-            {mode === "add" ? "Add it" : "Use it"}
+            Use it
           </button>
           <button type="button" onClick={() => setMode(null)} className="rounded-lg px-3 py-1 text-[13px] text-[#9fb0d6] hover:text-[#f4f1ff]">
             Cancel
@@ -1340,5 +1369,134 @@ function StoryView({
         })}
       </ol>
     </div>
+  );
+}
+
+const FIELD = "w-full rounded-lg border-2 border-[#27407c] bg-[#021841] px-2 py-1 text-[13px] text-[#f4f1ff] focus:border-[#ffd30c] focus:outline-none";
+
+/** The link, what it is, and (for YouTube) start and end: shared by "Use my own link" and a new step. */
+function LinkFields({
+  link,
+  setLink,
+  title,
+  setTitle,
+  start,
+  setStart,
+  end,
+  setEnd,
+}: {
+  link: string;
+  setLink: (v: string) => void;
+  title: string;
+  setTitle: (v: string) => void;
+  start: string;
+  setStart: (v: string) => void;
+  end: string;
+  setEnd: (v: string) => void;
+}) {
+  const field = FIELD;
+  const parsed = readLink(link);
+  return (
+    <>
+        <input
+          autoFocus
+          className={field}
+          value={link}
+          onChange={(e) => setLink(e.target.value)}
+          placeholder="Paste a YouTube, Edpuzzle or Wordwall link"
+          aria-label="Link"
+        />
+        {link && (
+          <small className={parsed ? "text-[#9fb0d6]" : "text-[#ffb3c7]"}>
+            {!parsed
+              ? "That is not a web link (it should start https://)."
+              : parsed.kind === "youtube"
+                ? "A YouTube clip: it plays on the big screen."
+                : parsed.kind === "edpuzzle"
+                  ? "An Edpuzzle video: each learner watches and answers on their own screen, with the task and a timer on the big screen."
+                  : parsed.kind === "wordwall"
+                  ? "A Wordwall: it plays on the learners' screens, with the task on the big screen."
+                  : "A web page: it opens on the learners' screens. Check it loads there."}
+          </small>
+        )}
+        <input className={field} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What is it? (optional)" aria-label="Title" />
+        {parsed?.kind === "youtube" && (
+          <div className="grid grid-cols-2 gap-1.5">
+            <input className={field} value={start} onChange={(e) => setStart(e.target.value)} placeholder="Start, e.g. 1:20" aria-label="Start time" />
+            <input className={field} value={end} onChange={(e) => setEnd(e.target.value)} placeholder="End, e.g. 3:40" aria-label="End time" />
+          </div>
+        )}
+    </>
+  );
+}
+
+/**
+ * The panel for a new step of your own, opened by a "+" on the clock: blank, with
+ * only a link (so there is never an empty slide) and an optional title. Adding it
+ * takes ADD_MINUTES from the longest tasks (createEdits.ts addOwnStep).
+ */
+function NewStepCard({
+  after,
+  count,
+  onAdd,
+  onCancel,
+}: {
+  /** Index of the step before the gap. */
+  after: number;
+  count: number;
+  onAdd: (choice: Record<string, unknown>) => void;
+  onCancel: () => void;
+}) {
+  const [link, setLink] = useState("");
+  const [title, setTitle] = useState("");
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
+  const parsed = readLink(link);
+  return (
+    <form
+      className="cr-squeeze flex min-h-0 flex-col gap-3 overflow-hidden rounded-[26px] border-2 border-t-[6px] border-dashed border-[#ffd30c] bg-[#0a2456] p-4"
+      style={{ transformOrigin: "left center" }}
+      aria-label="New step"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!parsed) return;
+        onAdd(ownChoice(parsed, { title, start: readTime(start), end: readTime(end), minutes: ADD_MINUTES }));
+      }}
+    >
+      <div className="flex items-center gap-2">
+        <b className="grid h-7 w-7 place-items-center rounded-[9px] bg-[#ffd30c] text-lg font-extrabold text-[#021841]">+</b>
+        <span className="text-[13px] text-[#9fb0d6]">
+          Step {after + 2} of {count + 1} · {ADD_MINUTES} min
+        </span>
+      </div>
+      <div>
+        <h2 style={DISPLAY} className="m-0 text-[clamp(20px,2.2vw,28px)] leading-[1.1]">
+          New step
+        </h2>
+        <p className="m-0 mt-1 text-[13px] text-[#9fb0d6]">
+          Paste a YouTube clip, an Edpuzzle video or a Wordwall. It takes {ADD_MINUTES} minutes from the longest tasks.
+        </p>
+      </div>
+      <div className="grid gap-1.5">
+        <LinkFields link={link} setLink={setLink} title={title} setTitle={setTitle} start={start} setStart={setStart} end={end} setEnd={setEnd} />
+      </div>
+      {parsed?.kind === "youtube" && (
+        // The clip's own thumbnail from YouTube's picture server, so staff can see it is the right one.
+        <img
+          key={parsed.id}
+          src={`https://i.ytimg.com/vi/${parsed.id}/hqdefault.jpg`}
+          alt={title.trim() || "The YouTube clip"}
+          className="cr-in mx-auto aspect-video w-full max-w-[min(100%,calc((100dvh-520px)*16/9))] min-w-[200px] rounded-2xl object-cover"
+        />
+      )}
+      <div className="mt-auto flex gap-1.5">
+        <button type="submit" disabled={!parsed} className="rounded-lg bg-[#f44614] px-4 py-1.5 text-[14px] font-bold text-white disabled:opacity-50">
+          Add
+        </button>
+        <button type="button" onClick={onCancel} className="rounded-lg px-3 py-1.5 text-[14px] text-[#9fb0d6] hover:text-[#f4f1ff]">
+          Cancel
+        </button>
+      </div>
+    </form>
   );
 }
