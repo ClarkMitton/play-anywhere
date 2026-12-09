@@ -543,9 +543,15 @@ export async function fillPhotos(
           if (!peek.ok) continue;
           look = peek.dataUrl;
         }
-        const verdict = look ? await checkPhoto(look, original) : { suitable: true };
+        // Judged against the words of the search that found it, not the
+        // full description: a photo found by "hair salon client" need not
+        // show the mood the first search asked for (9 Dec 2026: every salon
+        // photo was rejected for not showing an unhappy client).
+        const judgedOn = words.replace(/\s+UK$/i, "");
+        const verdict = look ? await checkPhoto(look, judgedOn) : { suitable: true, reason: "" };
         if (!verdict.suitable) {
           rejected++;
+          entry.rejected = [...(entry.rejected ?? []), { from: `${c.source}:${c.id}`, judgedOn, reason: verdict.reason || "no reason given" }];
           continue;
         }
         let next = await pickPhoto(c);
@@ -599,6 +605,8 @@ export type PhotoLogEntry = {
   from?: string;
   /** Every photo looked at, so "Try another photo" does not show the same one. */
   seen?: string[];
+  /** Photos the check turned down, with what it judged them on and why. */
+  rejected?: { from: string; judgedOn: string; reason: string }[];
 };
 
 export async function saveAgentLesson(draft: AgentDraft, delivery: "room" | "tablet" | "both" = "room"): Promise<string> {
@@ -719,7 +727,7 @@ export async function saveCreatedSession(opts: {
         alternatives,
         printables_wanted: opts.printables,
         // What was searched for and what was found, so a missing photo can be understood.
-        photos: log.map(({ wanted, searches, status, from }) => ({ wanted, searches, status, from })),
+        photos: log.map(({ wanted, searches, status, from, rejected }) => ({ wanted, searches, status, from, ...(rejected?.length ? { rejected } : {}) })),
         ...(opts.timings ? { timings: opts.timings } : {}),
         ...(opts.clipNote ? { clip_note: opts.clipNote } : {}),
       },

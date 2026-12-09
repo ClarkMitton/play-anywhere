@@ -115,7 +115,8 @@ Return ONLY this JSON:
 }
 One entry per step, in order. For an opinion topic "answer" is null.
 PHOTOS: give "photo" to as many steps as rule 7 asks for these learners, always L2 (the setting) and every
-activity whose task is on the photo, on steps whose slide can show one. Name the thing itself.`;
+activity whose task is on the photo, on steps whose slide can show one. Name the people, place or thing
+("hairdresser and client at mirror"), never a feeling or a moment ("unhappy client").`;
 }
 
 /** The plan, for the writers of the slides and of the swaps: they follow it exactly. */

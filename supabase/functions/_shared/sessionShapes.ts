@@ -178,8 +178,10 @@ export const SESSION_RULES = (band: Band = "l1") => `
    level E1, E3 and the task slides use split or question layouts` : ""}. Each photo is what the slide is about:
    the setting, the real object, the case. If nobody would miss it, leave it out. A photo goes on the
    learner screens too ONLY in an activity whose task is on the photo: ${LOOK_CLOSELY.join(", ")}.
-   Search words: two to five plain words naming the thing itself ("Anglo-Saxon helmet", "chef washing
-   hands", "micrometer"), never a long description: the libraries match every word.
+   Search words: two to five plain words naming the people, place or thing ("Anglo-Saxon helmet",
+   "chef washing hands", "hairdresser and client at mirror", "micrometer"), never a long description
+   (the libraries match every word) and never a feeling or a moment ("unhappy client", "tense
+   conversation"): stock photos rarely show a mood, so the slide's words and the tutor carry it.
 8. WHAT IS SAID MATCHES WHAT IS SHOWN. Anything a slide, a learner screen or the tutor note refers to
    is there: "line 3" needs the working as numbered points; "score out of 5" needs exactly 5
    criteria; peer scoring at D2 uses the same criteria as the task at D1.
