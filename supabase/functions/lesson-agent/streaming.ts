@@ -134,12 +134,15 @@ export type AgentEvent =
  * line was cut off, and the page treats it as a failure, never as a lesson.
  */
 export function streamEventsResponse(
-  work: (emit: (event: AgentEvent) => void) => Promise<Response>,
+  work: (emit: (event: AgentEvent) => void, stop: AbortSignal) => Promise<Response>,
   headers: HeadersInit,
   heartbeatMs = 5000,
 ): Response {
   let timer: ReturnType<typeof setInterval> | undefined;
   let cancelled = false;
+  // Fired when the page hangs up (it gave up on a silent call, or left), so
+  // the AI call stops too instead of running on, and being paid for, unseen.
+  const stop = new AbortController();
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
@@ -151,7 +154,7 @@ export function streamEventsResponse(
       timer = setInterval(() => send({ type: "ping" }), heartbeatMs);
       void (async () => {
         try {
-          const result = await work(send);
+          const result = await work(send, stop.signal);
           send({ type: "result", ...(await result.json()) });
         } catch (error) {
           send({ type: "result", ok: false, error: error instanceof Error ? error.message : "The agent stopped unexpectedly." });
@@ -161,15 +164,16 @@ export function streamEventsResponse(
         }
       })();
     },
-    cancel() { cancelled = true; clearInterval(timer); },
+    cancel() { cancelled = true; clearInterval(timer); stop.abort(); },
   });
   return new Response(stream, { headers: { ...Object.fromEntries(new Headers(headers)), "Content-Type": "application/x-ndjson", "Cache-Control": "no-cache, no-transform" } });
 }
 
 /** Whitespace is valid before JSON and keeps a waiting browser connected. */
-export function streamJsonResponse(work: () => Promise<Response>, headers: HeadersInit, heartbeatMs = 5000): Response {
+export function streamJsonResponse(work: (stop: AbortSignal) => Promise<Response>, headers: HeadersInit, heartbeatMs = 5000): Response {
   let timer: ReturnType<typeof setInterval> | undefined;
   let cancelled = false;
+  const stop = new AbortController();
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
@@ -177,7 +181,7 @@ export function streamJsonResponse(work: () => Promise<Response>, headers: Heade
       timer = setInterval(() => { if (!cancelled) controller.enqueue(encoder.encode("\n")); }, heartbeatMs);
       void (async () => {
         try {
-          const result = await work();
+          const result = await work(stop.signal);
           const body = await result.text();
           if (!cancelled) controller.enqueue(encoder.encode(body));
         } catch (error) {
@@ -188,7 +192,7 @@ export function streamJsonResponse(work: () => Promise<Response>, headers: Heade
         }
       })();
     },
-    cancel() { cancelled = true; clearInterval(timer); },
+    cancel() { cancelled = true; clearInterval(timer); stop.abort(); },
   });
   return new Response(stream, { headers: { ...Object.fromEntries(new Headers(headers)), "Content-Type": "application/json", "Cache-Control": "no-cache, no-transform" } });
 }

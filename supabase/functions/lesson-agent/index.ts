@@ -72,15 +72,18 @@ const MAX_MESSAGES = 40;
 
 type Usage = { prompt_tokens: number; completion_tokens: number };
 
-async function callModel(
+async function callModelWith(
   apiKey: string,
   // deno-lint-ignore no-explicit-any
   body: Record<string, any>,
   onDelta?: (piece: string) => void,
+  /** Stops the call when the page has hung up, so no more is written or paid for. */
+  signal?: AbortSignal,
 ): Promise<{ text: string; usage: Usage; toolCalls?: ToolCall[] }> {
   const claude = String(body.model).startsWith("anthropic/");
   const res = claude
     ? await fetch("https://ai.gateway.lovable.dev/v1/messages", {
+      signal,
       // Claude is served in Anthropic's own format: the system prompt is its
       // own field, and there is no JSON mode (the prompt asks for JSON only,
       // and the reply is parsed loosely).
@@ -101,6 +104,7 @@ async function callModel(
       }),
     })
     : await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      signal,
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ ...body, stream: true, stream_options: { include_usage: true } }),
@@ -329,12 +333,16 @@ serve(async (req) => {
     return json({ ok: false, error: "The request could not be read." }, 400);
   }
   // The page asks for a live reply; older pages still get one JSON object.
-  if (body?.stream === true) return streamEventsResponse((emit) => handle(req, body, emit), corsHeaders);
-  return streamJsonResponse(() => handle(req, body), corsHeaders);
+  if (body?.stream === true) return streamEventsResponse((emit, stop) => handle(req, body, emit, stop), corsHeaders);
+  return streamJsonResponse((stop) => handle(req, body, undefined, stop), corsHeaders);
 });
 
 // deno-lint-ignore no-explicit-any
-async function handle(req: Request, body: any, emit?: (event: AgentEvent) => void): Promise<Response> {
+async function handle(req: Request, body: any, emit?: (event: AgentEvent) => void, stop?: AbortSignal): Promise<Response> {
+  // Every AI call in this request stops when the page hangs up (9 Dec 2026:
+  // a call the page gave up on, or left, ran on and was paid for unseen).
+  // deno-lint-ignore no-explicit-any
+  const callModel = (key: string, b: Record<string, any>, onDelta?: (piece: string) => void) => callModelWith(key, b, onDelta, stop);
   try {
     const ip = getClientIp(req);
     // A college shares one address, and one lesson takes several calls.

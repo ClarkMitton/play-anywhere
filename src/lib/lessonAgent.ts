@@ -319,10 +319,13 @@ export function planShapedSession(request: CreateRequest, onEvent?: (event: Live
 
 /** After the session shows: two swaps for each swap step (and their printed pieces), in the background. */
 export function writeSwaps(request: CreateRequest, session: unknown, signal?: AbortSignal) {
+  // One resend at most (9 Dec 2026): the swaps are not worth paying for again
+  // and again; a session can be saved without them and built again for them.
   return streamAgent<{ alternatives: Record<string, unknown[]>; printables: unknown[] }>(
     { mode: "swaps", ...request, session },
     undefined,
     signal,
+    MAX_RESENDS - 1,
   );
 }
 

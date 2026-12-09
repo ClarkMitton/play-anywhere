@@ -300,7 +300,10 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       setWriting(false);
       return;
     }
+    // A new build stops the last one's calls (plan, slides, swaps), so they are not paid for unseen.
+    stop.current?.abort();
     stop.current = new AbortController();
+    const stopSignal = stop.current.signal;
     const base: CreateRequest = {
       input: { topic: input.topic.trim(), level, length: input.length, printed: input.printed },
       shape: mode,
@@ -358,8 +361,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       if (hasSwaps) {
         setSwaps("pending");
         void (async () => {
-          let got = await writeSwaps(withPlan, null).catch(() => null);
-          if (!got?.ok) got = await writeSwaps(withPlan, null).catch(() => null);
+          const got = await writeSwaps(withPlan, null, stopSignal).catch(() => null);
           if (buildNo.current !== thisBuild) return;
           if (!got?.ok) return setSwaps("failed");
           // Before the slides arrive, keep them; after, put them in.
@@ -412,8 +414,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     if (!res.plan.some((p) => p.swap)) return;
     setSwaps("pending");
     const session = res.data;
-    let got = await writeSwaps(request, session).catch(() => null);
-    if (!got?.ok) got = await writeSwaps(request, session).catch(() => null);
+    const got = await writeSwaps(request, session, stopSignal).catch(() => null);
     if (buildNo.current !== thisBuild) return;
     if (!got?.ok) return setSwaps("failed");
     const { alternatives, printables } = got;
