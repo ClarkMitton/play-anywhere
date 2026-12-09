@@ -99,6 +99,8 @@ Only if the brief said yes to the whiteboard tables. Printed packs only if it sa
 - **Give the tutor an answer sheet** as page one of the pack.
 - **Use the rotation timer for two rounds:** do the task, then move and check or challenge another table's work.
 - **Put the brief and the success criteria on the big screen** while tables work.
+- **Say "paper" on the slide.** A table-task slide whose words say "on your card", "worksheet", "write" or "sort the cards" gets a big "On paper" banner on every screen; one that says "talk to your partner", "discuss" or "in your group" gets "Talk it through". Without those words the app cannot tell, and learners on tablets wait for their screen to do something.
+- **No photos of tables' work.** Tablets do not photograph paper work for the big screen (built and taken out on 9 Dec 2026: a camera on a table catches faces and names). Share table work by talk, a gallery walk or the rotation timer.
 - **Keep a picture on screen during a table task** by leaving the slide up and starting a timer over it from the remote (Timer, Add Timer). The rotation timer hides the slide, so use it only when the task does not need a picture.
 - **A lesson can run with no printing.** Have the tutor write the model on the board, since a slide disappears when the timer starts, and swap picture cards for "draw it, your table says it".
 - **Tutors value the independent time.** Feedback from Shamim's tutor (November 2026): the best parts are when learners work on their own at the tables. In a two-hour session plan two table tasks of about 20 minutes each.
@@ -175,6 +177,7 @@ Nobody should be a passenger during a video. Decide which of two ways it is bein
 - **A Wordwall always goes on the touch screens, never the big screen.** It is an activity, so it belongs in learners' hands. The same goes for any embedded game learners tap. The big screen carries the instruction in a few large words.
 - **Count a Wordwall as a trip to the touch screens** when planning where learners stand. Put it next to another screen step, or straight after an activity where learners are already on their feet.
 - **Put the whiteboard on the big screen too,** or the drawings learners send have nowhere to appear.
+- **The same goes for every answer activity:** a vote, single question, true or false, question round, word cloud or message wall on the touch screens or tablets should be on the big screen too, so it shows the live count and the reveal. If the big screen must show a slide instead, the tutor has to press "Show answers" on the slide bar, so say so in the tutor note.
 - **Hotspot activities are set up once, on any screen.** The other two follow.
 - **Give text slides a title** when the text needs context. It sits in a box at the top.
 
@@ -185,6 +188,8 @@ Nobody should be a passenger during a video. Decide which of two ways it is bein
 - **Pick the tool for the job.** Word cloud for many short answers. Shared board when the exact wording matters. Vote for opinions. Question round for right answers. Buzzer for fast recall of things already taught.
 - **Use the word cloud to act things out.** "Finish this sentence" shows how a chatbot works better than any slide.
 - **Ask for real opinions as part of the lesson.** Votes, word clouds and shared boards save what learners say.
+- **Write the reveal into the tutor note.** Word clouds, single questions, true or false and tap-the-photo gather out of sight until the tutor reveals them: the word cloud shows only how many words are in, true or false only the count, tap-the-photo first a heat map of where the class tapped and then the real spots. Say what to ask at that moment ("Why is that the biggest word?", "Why did so many of you look there?").
+- **Ask the opening vote again at the end with exactly the same options, in the same order.** The big screen then shows "before → after" for each option by itself. The question's wording may change; the options may not.
 
 ## For the staff member
 
