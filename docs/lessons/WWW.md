@@ -12,6 +12,37 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 
 ---
 
+## Civil Service Careers: What It Is and Where You Fit
+
+- **Built:** 9 December 2026
+- **For:** the Civil Service Career Preparation Programme, Level 1/2, in the Immersive Learning Room (big screen and two touch screens). Printing yes. Whiteboard tables not asked: nothing is written on the tables.
+- **Length:** 90 minutes, 21 steps, LEAD. Two whole-class moves: to the touch screens for the two races (steps 10 and 11), back for the second clip. Runners only for the buzzer and the shared board.
+- **Source:** "Civil Service Careers Lesson.pdf" (11 slides: Launch, title, objectives, pathway, how it works, objectivity question, Apply x2, Demonstrate, plenary). Kept: the launch question and sort, the three objectives, the "How the Civil Service works" slide (shown as it is), the objectivity question, the six departments, the scenario cards with sentence starters, the vacancies-and-dilemmas check, exit question 3. Left out: the pathway slide, Edpuzzle and Microsoft Forms (replaced by two clips and a buzzer), the plenary tick slide.
+- **Lesson file:** [civil-service-careers.sql](civil-service-careers.sql). Six photos cut from the PDF's pages: `public/lessons/civil-service-careers/` and in storage. `printables.pdf` there is a preview copy of the pack.
+- **Printed resources:** stored as words in `ai_notes.create.printables_wanted`, so the library's Printed resources tab draws and prints them with the print kit (6 A4 pages): orange "Who runs it?" sort (3 piles, 15 cards, 2 traps), blue "Department wall" (6 departments, 18 cards, 2 to bin), amber value mat and a bronze-to-boss ladder of 10 case cards, and a take-away "My interview example" card. Step kinds are stored too, so the clock and the paper/talk banners work.
+- **Videos:** DWP, "A Day in the Life of a Jobcentre Work Coach" (tO4-XpbwCLY, 3:03) and "A Day in the Life of a Decision Maker" (PZDiBYqIQc8, 1:46). Both official, embeddable, transcripts read.
+- **Wordwall:** "Central or local government?" group sort by Taranoe (resource 65977457), the stretch for pairs who finish the launch sort.
+
+### WWW in the build
+
+- **One thread:** the teacher's launch question (why stay neutral whoever wins?) is opened over her counter photo and closed at the end with impartiality.
+- **The teacher's exit question 3 became the product:** a Success Profiles behaviour example from life, volunteering or college, modelled first (Amina's food bank rota), checked by a partner against four ticks, kept for the guaranteed interview, best ones on the shared board.
+- **Real people, real places:** two DWP staff on film (one started with "zero experience"), and departments tied to real Yorkshire offices (Quarry House, Wellington Place, Vulcan House, HMP Leeds, King's Pool, Bradford Law Courts).
+- **Traps on purpose:** police and free school meals in the sort; bins and a GP receptionist on the department wall; "civil servant or not?" catches police v prison officer.
+- **Checked:** every step passes `contentSchema` (the buzzer has six questions), the SQL runs in a test database (21 steps, 90 minutes), all six photos load from storage, the Wordwall plays, and the printed pages were drawn with the print kit and looked at.
+
+### Even better if (build)
+
+- The PDF's photos are AI pictures: no visible faith dress or disability across the six. Add one in Find photos or Canva if it matters for this group.
+- The department wall's second page is only half full.
+- Not clicked through in the app's preview (lessons are admin-write, so no throwaway copy could be made from here). Check the Yorkshire offices and current vacancies on Civil Service Jobs before teaching.
+
+### WWW in the room
+
+### Even better if (room)
+
+---
+
 ## ESOL Christmas in the UK
 
 - **Built:** 9 December 2026
