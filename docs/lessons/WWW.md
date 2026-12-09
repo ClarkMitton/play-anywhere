@@ -255,6 +255,32 @@ Clark's notes from playing version 1: the Canva-style activities were hidden at 
 
 ---
 
+## Christmas Chill Café: lunchtime wind-down
+
+- **Built:** 9 December 2026
+- **For:** Skills for Life Entry 1 and 2, lunchtime, Immersive Learning Room, two touch screens, whiteboard tables yes, printing no.
+- **Length:** 60 minutes, 10 steps, all "Next" by the tutor. Free choice, drop in and out, no scores.
+- **Lesson file:** [christmas-chill-cafe.sql](christmas-chill-cafe.sql). Pictures: `public/lessons/christmas-chill-cafe/` and in storage.
+- **Source:** Clark: "make a session exactly like this but based on christmas: find a jigsaw, any wordwalls, add some drawing activities to the whiteboard tables". Same shape as the Chill Café.
+
+### WWW in the build
+
+- **Same shape, Christmas content:** big screen plays Christmas café jazz ("A Christmas Cafe Ambience with Christmas Jazz Music", Calmed By Nature, zI_W7rz3eXE, about 8 hours); touch screens carry two Wordwalls (Kathryn43 "Christmas"; Emilybrysonelt "Christmas food vocabulary"), a tap-what-you-like menu, a Jigsaw Planet jigsaw ("Christmas Cafe", lbelmont14, 24 pieces), a Spot the Difference with five differences, and two drawing whiteboards.
+- **Drawing for the tables:** a touch-screen ideas slide with six prompts (snowman, perfect Christmas dinner, card, present, tree in five lines, pass it on) and more in the tutor notes; whiteboards with a tree outline and a jumper outline drawn in Pillow, so no Canva credits.
+- **Pictures:** menu board, Spot the Difference pair and whiteboard backgrounds drawn in code; two Canva AI stills (welcome and closing) with a deliberate mix of people (older Black man, woman in a hijab, East Asian man, woman using a wheelchair, young man; closing: young Black woman, older white woman, South Asian man). No Santa, no nativity imagery; framed as Christmas in the UK.
+- **Checked:** every slot passes `contentSchema` and `differenceSetupValid`; the SQL's JSON parses; pictures return 200 from storage; the jigsaw page loads.
+
+### Even better if (build)
+
+- The music was chosen from its title and has not been listened to. Check it is instrumental.
+- Not played through in Preview. Wordwall pages block scripted checks, so open both in Preview.
+
+### WWW in the room
+
+- _To be filled in after the session._
+
+---
+
 ## Chill Café: lunchtime wind-down
 
 - **Built:** 2 December 2026
