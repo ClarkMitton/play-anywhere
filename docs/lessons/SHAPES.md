@@ -38,7 +38,7 @@ task. So:
 |---|---|---|---|---|
 | L1 | Launch | Starter | 3 | Chosen, 3 choices |
 | L2 | Launch | Learning aims, with the setting's photo; learners say which aim they are least sure about | 2 | Fixed |
-| L3 | Launch | Opening question | 3 | Fixed: a vote, answer hidden |
+| L3 | Launch | Opening question | 3 | Fixed: a vote, answer hidden; D3 repeats its options exactly, in order |
 | E1 | Establish | The way in | 5 | Chosen: a clip, a worked example, a model dialogue, a case read aloud or a marketplace |
 | E2 | Establish | Talk about it | 4 | Fixed: the same questions as E1 |
 | E3 | Establish | The key ideas | 5 | Fixed |
@@ -48,7 +48,7 @@ task. So:
 | A3 | Apply | The hard case | 5 | Chosen, 3 choices. Dropped at 30 |
 | D1 | Demonstrate | Make it | 7 | Chosen, 3 choices |
 | D2 | Demonstrate | Check it | 3 | Chosen |
-| D3 | Demonstrate | Opening question again | 2 | Fixed: one question, with its answer |
+| D3 | Demonstrate | Opening question again | 2 | Fixed: one question, with its answer, and exactly L3's options in L3's order, so the big screen shows before and after ("20% → 60%") |
 | D4 | Demonstrate | Aims revisited | 2 | Fixed |
 
 At 90 minutes a break comes after Establish and a second Apply round (A4,
@@ -268,6 +268,27 @@ original is skipped and the next photo tried). Activities whose task is on the
 photo, so it goes to the learner screens too: What's going on here?, Mystery
 object, Circle it on the photo, A real case, and a Team whiteboard drawn on a
 photo. Picture story now keeps its photo to the big screen.
+
+
+### The big screen (9 December 2026)
+
+Rule 8 also covers what the big screen does during a step (the live Host
+features of 9 Dec 2026, see AGENTS.md "Answers and away-from-screen steps"):
+
+- **The big screen shows what the class sends.** When learners vote, answer,
+  send words or draw, the host runs the same activity. Only when a picture
+  must stay up does it keep a slide, and the tutor note says to press
+  "Show answers".
+- **Plan each reveal.** Word clouds, single questions, true or false and
+  tap-the-photo gather out of sight until the tutor reveals them (tap-the-photo
+  shows where the class tapped first). The tutor note gives the question to ask.
+- **Before and after.** D3 has exactly L3's options in L3's order. The check
+  puts the same options back in order (the right answer moves with them) and
+  fails different options.
+- **Kinds are honest.** A paper or talk step gets an "On paper" or "Talk it
+  through" banner on every screen from its kind.
+- **No photos of learners' work.** Table photos were built and removed (data
+  protection); never a camera step.
 
 ## When something is missing
 

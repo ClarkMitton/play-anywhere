@@ -8,6 +8,7 @@ import {
   SHAPES,
   SWAPS_PER_STEP,
   TOPIC_TYPES,
+  tidyCreated,
   type PlannedStep,
   type ShapeId,
   type SessionLength,
@@ -310,6 +311,30 @@ test("small slips are tidied, not failed", () => {
   assert.ok(r.notes.some((n) => n.includes("kept the one closing question (it had 2)")));
   assert.ok(r.notes.some((n) => n.includes('moved to "text"')));
   assert.ok(r.notes.some((n) => n.includes("E2: screen2 made the same")));
+});
+
+test("the closing question keeps the opening options in the same order, for before and after", () => {
+  const plan = planSession("make", 60);
+  const s = goodSession(plan);
+  const d3 = at(s, "D3");
+  // Same options, another order: put back in L3's order, the answer moving with them ("B" stays right).
+  d3.screen1 = d3.screen2 = d3.host = {
+    type: "question_round",
+    questions: [{ type: "multiple_choice", text: "Which is safest?", options: ["C", "B", "A"], correct: 1 }],
+  };
+  const r = checkShapedSession(s, plan, { videos: [CLIP] });
+  assert.deepEqual(r.problems, []);
+  assert.ok(r.notes.some((n) => n.includes("options put in the same order as L3")));
+  const tidied = tidyCreated(s).data as { slots: Slot[] };
+  const q = (at(tidied, "D3").screen1 as { questions: { options: string[]; correct: number }[] }).questions[0];
+  assert.deepEqual(q.options, ["A", "B", "C"]);
+  assert.equal(q.correct, 1);
+  // Different options cannot be compared.
+  at(s, "D3").screen1 = at(s, "D3").screen2 = at(s, "D3").host = {
+    type: "question_round",
+    questions: [{ type: "multiple_choice", text: "Which is safest?", options: ["A", "B", "D"], correct: 1 }],
+  };
+  assert.ok(checkShapedSession(s, plan, { videos: [CLIP] }).problems.some((p) => p.startsWith("D3 should have exactly the same options as L3")));
 });
 
 test("low reading level catches long titles and four options", () => {

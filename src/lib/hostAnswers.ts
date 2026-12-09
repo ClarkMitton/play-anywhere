@@ -101,7 +101,12 @@ type Ask = { type?: string; options?: unknown; question?: unknown; text?: unknow
 const ASK_TYPES = new Set(["voting", "multiple_choice"]);
 
 function askOf(slot: { host_content?: unknown; screen1_content?: unknown; screen2_content?: unknown }): Ask | null {
-  for (const c of [slot.screen1_content, slot.screen2_content, slot.host_content] as Ask[]) {
+  for (const raw of [slot.screen1_content, slot.screen2_content, slot.host_content] as (Ask & { questions?: unknown })[]) {
+    // A round of exactly one question is a single question: Create's closing
+    // question (D3) is written so, because a lone multiple choice is not
+    // allowed on screen 1 in the room.
+    const qs = raw?.type === "question_round" && Array.isArray(raw.questions) ? (raw.questions as Ask[]) : null;
+    const c = qs ? (qs.length === 1 ? qs[0] : null) : raw;
     if (c?.type && ASK_TYPES.has(c.type) && Array.isArray(c.options) && c.options.length > 1) return c;
   }
   return null;

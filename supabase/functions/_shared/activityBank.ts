@@ -132,7 +132,7 @@ export const BANK: Activity[] = [
     topics: ["knowledge", "judgement", "language"], lean: L(1, 1, 1),
     at: {"pre": false, "e1": "one runner per table types one word; the tutor reads the question aloud", "e23": "one word each; spelling does not matter"},
     seen: "Word clouds from Entry 2 up (Adjectives, Us vs AI); runners typing for a table at Pre-Entry and Entry 2",
-    what: `word_cloud on all three screens: "Name one ..." from the topic itself, in the setting (one thing in a kitchen that can spread germs; one thing a receptionist says to a caller), one or two words each; the cloud shows what the room already knows. Never a mood or feelings word unless feelings are the topic.`,
+    what: `word_cloud on all three screens: "Name one ..." from the topic itself, in the setting (one thing in a kitchen that can spread germs; one thing a receptionist says to a caller), one or two words each; the words gather hidden (a count only) until the tutor reveals the cloud, which then shows what the room already knows. teacher_says gives the question to ask when it appears ("Why is that the biggest word?"). Never a mood or feelings word unless feelings are the topic.`,
   },
   {
     id: "real_case", name: "A real case", kind: "talk", jobs: ["starter"], type: "designed_slide",

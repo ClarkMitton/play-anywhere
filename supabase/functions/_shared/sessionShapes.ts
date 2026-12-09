@@ -76,7 +76,7 @@ const FIXED: Record<string, StepForm> = {
   },
   L3: {
     kind: "activity",
-    what: `voting on all three screens (identical): a question whose answer the session teaches, 2 to 4 options, answer hidden (a prediction). Asked again at D3.`,
+    what: `voting on all three screens (identical): a question whose answer the session teaches, 2 to 4 options, answer hidden (a prediction). Asked again at D3 with EXACTLY these options in this order, so the big screen shows each option's share the first time and now ("20% → 60%").`,
   },
   E2: {
     kind: "talk",
@@ -96,7 +96,7 @@ const FIXED: Record<string, StepForm> = {
   },
   D3: {
     kind: "check",
-    what: `question_round with exactly ONE multiple_choice question on all three screens (identical): the SAME question and options as L3, now with "correct" set, so learners see how far they have come. This one is a single closing question, not a quiz.`,
+    what: `question_round with exactly ONE multiple_choice question on all three screens (identical): the SAME question and EXACTLY the same options in the same order as L3 (copy them; only the wording of the question may change), now with "correct" set, so learners see how far they have come and the big screen shows before and after. teacher_says asks the room which answer moved most, and why. This one is a single closing question, not a quiz.`,
   },
   D4: {
     kind: "talk",
@@ -197,6 +197,17 @@ export const SESSION_RULES = (band: Band = "l1") => `
    - Words for learners only: what learners see or hold reads as written for them, never a label
      ("Card 1:", "Role A:", "Item 3 -"), a note to the AI or a placeholder. A role card starts with
      who you are ("You are the receptionist...").
+   - The big screen shows what the class sends: when learners vote, answer, send words or draw,
+     the host runs the same activity (it shows the live count and the reveal). Only when a picture
+     must stay up does the host keep a slide; then teacher_says tells the tutor to press "Show
+     answers" to see the results.
+   - Plan each reveal: word clouds, single questions, true or false and tap-the-photo gather out of
+     sight (a count only) until the tutor reveals them, and tap-the-photo shows where the class
+     tapped before the real spots. teacher_says gives the question to ask when each one appears
+     ("Why is gloves the biggest word?").
+   - Paper and talk steps get a big "On paper" or "Talk it through" banner on every screen from
+     the step's kind, so a step's kind says honestly where the work happens. Never a step that
+     photographs learners' paper or tables.
 9. ONE THREAD. The key ideas taught at E3 run through the whole session: E1 shows them in the real
    setting, E2 checks exactly what E1 showed (never new facts), the Apply tasks practise them, D1
    uses them and D3 asks the opening question again. Nothing is checked that was not shown.
@@ -271,7 +282,7 @@ export function bandFor(flags: TopicFlags): Band {
 
 const OPINION: Record<string, StepForm> = {
   L3: { kind: "activity", what: `voting on all three screens: a strong statement about the topic, options "Agree", "Not sure", "Disagree".` },
-  D3: { kind: "activity", what: `voting on all three screens: the SAME statement and options as L3. Title it so the room sees who changed their mind.` },
+  D3: { kind: "activity", what: `voting on all three screens: the SAME statement and EXACTLY the same options in the same order as L3, so the big screen shows before and after. Title it so the room sees who changed their mind.` },
 };
 
 export type PlannedStep = {

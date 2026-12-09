@@ -284,6 +284,24 @@ export function tidyCreated(raw: unknown): { data: Raw; fixes: string[] } {
       if (k === "screen1") fixes.push(`D3: kept the one closing question (it had ${qs.length})`);
     }
   }
+  // Before and after: the big screen compares D3 with L3 only when the options
+  // are exactly the same and in the same order. Same options in another order
+  // are put back in L3's order, the right answer moving with them.
+  const openOpts = optionsOf(slots.find((x) => x.step === "L3")?.screen1);
+  for (const s of slots) {
+    if (s.step !== "D3" || !openOpts) continue;
+    for (const k of SCREENS) {
+      const q = askIn(s[k]);
+      const opts = optionsOf(q ?? undefined);
+      if (!q || !opts || opts.length !== openOpts.length) continue;
+      const order = openOpts.map((o) => opts.findIndex((x) => norm(x) === norm(o)));
+      if (order.some((i) => i < 0) || order.every((i, n) => i === n)) continue;
+      const right = typeof q.correct === "number" ? q.correct : null;
+      q.options = order.map((i) => opts[i]);
+      if (right !== null) q.correct = order.indexOf(right);
+      if (k === "screen1") fixes.push("D3: options put in the same order as L3 (so the big screen shows before and after)");
+    }
+  }
   for (const s of slots) {
     for (const holder of [s, ...altsOf(s)]) {
       const where = `${s.step}${holder === s ? "" : ` swap ${holder.activity ?? ""}`}`;
@@ -334,6 +352,18 @@ export function tidyCreated(raw: unknown): { data: Raw; fixes: string[] } {
 }
 
 /** The closing question: one multiple choice with its answer, on its own or as a one-question round. */
+/** The one vote or multiple choice on a screen (a round of one question counts). */
+function askIn(c: Screen | undefined): Screen | null {
+  if (!c) return null;
+  if (c.type === "voting" || c.type === "multiple_choice") return c;
+  return closingQuestion(c);
+}
+
+function optionsOf(c: Screen | undefined): string[] | null {
+  const q = askIn(c);
+  return q && Array.isArray(q.options) ? (q.options as unknown[]).map(String) : null;
+}
+
 function closingQuestion(c: Screen): Screen | null {
   if (c.type === "multiple_choice") return c;
   const qs = Array.isArray(c.questions) ? (c.questions as Screen[]) : [];
@@ -554,6 +584,10 @@ export function checkShapedSession(
   }
   if (open.type && close.type && norm(open.question) !== norm(close.type === "voting" ? close.question : closingQuestion(close)?.text))
     notes.push("D3 does not use exactly the same words as L3");
+  const openOptions = optionsOf(open);
+  const closeOptions = optionsOf(close);
+  if (openOptions && closeOptions && openOptions.map(norm).join("|") !== closeOptions.map(norm).join("|"))
+    problems.push("D3 should have exactly the same options as L3, in the same order (the big screen shows before and after)");
 
   // The quick check has every answer set.
   const check = learner(at("E4"));

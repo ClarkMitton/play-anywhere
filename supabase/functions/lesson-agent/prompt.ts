@@ -146,7 +146,10 @@ THE MUST-HAVES OF A TABLET LESSON (docs/tablet-lesson-guide.md; check the finish
 - A whole lesson, not an app tour: about half the time is thinking in pairs, discussion prompts,
   ranking, role play, taking a side or paper. Give these their own steps: the task as a
   designed_slide on both the big screen and the tablets, with timer_secs on the big screen.
-  Offer a printed worksheet as the final product when the teacher can print.
+  Offer a printed worksheet as the final product when the teacher can print. Every screen on such
+  a step carries a big "On paper" or "Talk it through" banner, found from the slide's words, so
+  write them plainly: "on your card", "worksheet", "write", "sort the cards" for paper; "talk to
+  your partner", "discuss", "in your group" for talk.
 - No duplicated activities: each app activity (voting, word_cloud, a Wordwall, wheel_spinner,
   question_round and so on) appears once, and talk tasks take a different shape each time. The one
   allowed pair is the opening vote and the same question as multiple_choice at the end.
@@ -168,6 +171,17 @@ THE MUST-HAVES OF A TABLET LESSON (docs/tablet-lesson-guide.md; check the finish
   Every other picture goes on the big screen only: 40 phones each download their own copy.
 - Start and end with the same question: a vote near the start (answer hidden), the same
   question as multiple_choice with its answer at the end, so learners see how far they have come.
+  Give the two EXACTLY the same options in the same order (only the question's wording may
+  change): the big screen then shows each option's share the first time and now ("20% → 60%").
+- The big screen shows what the class sent: on a step where learners vote, answer, send words or
+  draw, put the same activity on the big screen (host) too, so it shows the live count and the
+  reveal. If the big screen must show a slide instead (a picture to discuss), the tutor has to
+  press "Show answers" to see the results: say so in the teaching notes.
+- Plan the reveal: word clouds, single questions, true or false and tap-the-photo gather out of
+  sight (only a count shows) until the tutor reveals them; tap-the-photo first shows a heat map of
+  where the class tapped, then the real spots. Give each reveal a moment in the teaching notes:
+  the question to ask when it appears ("Why is gloves the biggest word?").
+- Never a step that photographs learners' paper work or tables: those photos are not taken.
 For "Both", follow these rules: they also work in the immersive room.
 ═══════════════════════════════════════════════════════════════`;
 

@@ -63,3 +63,12 @@ test("before and after: the nearest earlier step with the same options", () => {
   assert.equal(earlierAsk(slots, 2), null);
   assert.equal(earlierAsk(slots, 1), null);
 });
+
+test("before and after: a round of one question counts, a longer round does not", () => {
+  const opts = ["Keep clicking", "Ring the contact", "Wait"];
+  const vote = { type: "voting", question: "What do you do?", options: opts };
+  const one = { type: "question_round", questions: [{ type: "multiple_choice", text: "What do you do?", options: opts, correct: 1 }] };
+  const two = { type: "question_round", questions: [one.questions[0], one.questions[0]] };
+  assert.deepEqual(earlierAsk([{ screen1_content: vote }, { screen1_content: one }], 1), { content: vote, step: 1 });
+  assert.equal(earlierAsk([{ screen1_content: vote }, { screen1_content: two }], 1), null);
+});

@@ -1757,7 +1757,8 @@ function QuestionRoundHost({ question, qIndex, total, revealed, isLast, sessionI
 
   return (
     <div className="relative min-h-screen w-full">
-      <QuestionResults content={question as unknown as QuestionContent} responses={responses} />
+      {/* A round of one question (Create's closing question) shows before and after; longer rounds have no earlier ask. */}
+      <QuestionResults content={question as unknown as QuestionContent} responses={responses} sessionId={total === 1 ? sessionId : undefined} />
       {/* Sits above the slide bar at the bottom of the Host. */}
       <div className="absolute bottom-28 left-1/2 -translate-x-1/2">
         {isLast ? (
