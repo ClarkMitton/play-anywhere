@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { sounds } from "@/lib/audio";
 import { checkProfanity, PROFANITY_MESSAGE } from "@/lib/profanity";
@@ -289,10 +289,11 @@ export function SlotRenderer({
       return <HazardHotspotsRenderer content={content as HazardHotspotsContent} screen={screen} sessionId={sessionId} />;
 
     case "designed_slide":
-      // The room's touch screens are portrait, so they get the tall version.
-      // Tablets get whichever fits the way they are held.
-      return <DesignedSlide content={content as DesignedSlideContent}
-        tall={screen !== "host" && !(tablet && typeof window !== "undefined" && window.innerWidth > window.innerHeight)} />;
+      // Learner screens get whichever version fits the screen's own shape: a
+      // portrait touch screen or phone the tall one, a landscape side screen or
+      // a tablet held sideways the wide one (Clark, 9 Dec 2026: on big landscape
+      // side screens the tall slide sat in the middle like a phone).
+      return <LearnerDesignedSlide content={content as DesignedSlideContent} host={screen === "host"} />;
 
     case "spot_difference":
       if (perTablet) return <TabletSpotDifference content={content as SpotDifferenceContent} sessionId={sessionId} host={screen === "host"} />;
@@ -431,6 +432,24 @@ function EmbedFrame({ url, sessionId, screen }: { url: string; sessionId?: strin
       />
     </div>
   );
+}
+
+/** True when the window is wider than tall; portrait until the page has loaded (no hydration mismatch). */
+function subscribeShape(onChange: () => void) {
+  window.addEventListener("resize", onChange);
+  window.addEventListener("orientationchange", onChange);
+  return () => {
+    window.removeEventListener("resize", onChange);
+    window.removeEventListener("orientationchange", onChange);
+  };
+}
+export function useWideScreen(): boolean {
+  return useSyncExternalStore(subscribeShape, () => window.innerWidth > window.innerHeight, () => false);
+}
+
+function LearnerDesignedSlide({ content, host }: { content: DesignedSlideContent; host: boolean }) {
+  const wide = useWideScreen();
+  return <DesignedSlide content={content} tall={!host && !wide} />;
 }
 
 /** Turn ordinary share links (YouTube, Edpuzzle, Jigsaw Planet) into their embeddable form. */
