@@ -627,7 +627,9 @@ export const BANK: Activity[] = [
   },
   {
     id: "key_word_check", name: "Key word check", kind: "check", jobs: ["make"], type: "anagram",
-    topics: ["language", "knowledge"], lean: L(0, 1, 1),
+    // Never reached D1's four choices (the pretend sessions, 9 Dec 2026): it
+    // suits Entry 2 to Level 1 language and knowledge, where key words matter most.
+    topics: ["language", "knowledge"], lean: L(1, 1, 1), best: ["e23", "l1"],
     at: {
       pre: false, e1: false,
       e23: "4 words of 4 to 7 letters; clue1 a short meaning, clue2 the first letter",
