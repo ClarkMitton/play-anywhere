@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { choicesOf, chosenScreens, levelText, photoResults, planToData, printablesFor, withPhotos, withPicks, withSwaps, withWrittenSlot } from "./createSession";
+import { checkWithPicks, choicesOf, chosenScreens, isOfferedSwap, levelText, photoResults, planToData, printablesFor, withOfferedSwaps, withOneSwap, withPhotos, withPicks, withSwaps, withWrittenSlot } from "./createSession";
 import { tidyPlan } from "../../supabase/functions/_shared/sessionPlan";
 import { planSession } from "../../supabase/functions/_shared/sessionShapes";
 
@@ -167,4 +167,55 @@ test("the planned photo is asked for from the start, and a photo found meanwhile
     plan,
   );
   assert.equal(e1().image_url, "https://example.test/found.jpg");
+});
+
+test("swaps are offered from the plan and written one at a time when picked", () => {
+  const steps = planSession("talk", 60, { topicType: "judgement" });
+  const { plan } = tidyPlan(
+    { steps: steps.map((p) => ({ step: p.id, activity: p.menu?.[0].id ?? null, name: `Name ${p.id}`, what: `Line ${p.id}`, swaps: p.menu?.slice(1, 3).map((m) => m.id) })) },
+    steps,
+  );
+  const swapStep = steps.find((p) => p.swap)!;
+  const named = plan.steps.find((s) => s.step === swapStep.id)!.swaps!;
+  assert.equal(named.length, 2);
+  let data = withOfferedSwaps(planToData(plan, steps), plan, steps) as unknown;
+  const at = () => (data as { slots: Record<string, unknown>[] }).slots.find((s) => s.step === swapStep.id)!;
+  // Both offers show as choices, neither written yet.
+  const offers = choicesOf(at()).slice(1);
+  assert.equal(offers.length, 2);
+  assert.ok(offers.every((c) => isOfferedSwap(c)));
+  assert.deepEqual(offers.map((c) => c.activity), named);
+  // A written slide keeps its offers.
+  data = withWrittenSlot(data, { step: swapStep.id, host: { type: "designed_slide", title: "Real" }, screen1: { type: "designed_slide", title: "R" }, screen2: { type: "designed_slide", title: "R" } }, plan);
+  assert.equal(choicesOf(at()).length, 3);
+  // Picked: marked as writing, then the written one takes its place.
+  data = withOneSwap(data, swapStep.id, named[1], null, [], true);
+  assert.equal(choicesOf(at())[2].swap_writing, true);
+  const alt = { name: "Written swap", kind: "paper", host: { type: "designed_slide", title: "S" }, screen1: { type: "designed_slide", title: "S1" }, screen2: { type: "designed_slide", title: "S1" }, teacher_says: "t" };
+  data = withOneSwap(data, swapStep.id, named[1], alt, [{ step: swapStep.id, activity: named[1], title: "Cards", items: ["a"] }, { step: "OTHER", activity: "x", title: "No" }]);
+  const after = choicesOf(at());
+  assert.equal(isOfferedSwap(after[1]), true);
+  assert.equal(isOfferedSwap(after[2]), false);
+  assert.equal(after[2].name, "Written swap");
+  assert.equal(after[2].activity, named[1]);
+  const printed = (data as { printables: { title: string }[] }).printables.map((p) => p.title);
+  assert.deepEqual(printed, ["Cards"]);
+  // Failed: the offer stays to be picked again.
+  data = withOneSwap(data, swapStep.id, named[0], null, [], false);
+  assert.equal(isOfferedSwap(choicesOf(at())[1]), true);
+  assert.equal(choicesOf(at())[1].swap_writing, false);
+});
+
+test("a saved sample with its swaps only offered passes the swap check and saves no offer", async () => {
+  const all = (await import("../dev/createSamples.json")).default as unknown as Record<string, { data: { slots: Record<string, unknown>[] }; plan?: unknown }>;
+  const steps = planSession("talk", 60, { topicType: "judgement", noVideo: true, safetyCritical: true, printed: true });
+  const data = JSON.parse(JSON.stringify(all.talk.data)) as { slots: Record<string, unknown>[] };
+  for (const s of data.slots) {
+    if (!Array.isArray(s.alternatives)) continue;
+    s.alternatives = (s.alternatives as Record<string, unknown>[]).map((a) => ({ ...a, pending_swap: true }));
+  }
+  const reply = { data, plan: steps, flags: { topicType: "judgement" as const, noVideo: true, safetyCritical: true, printed: true }, videos: [] };
+  const check = checkWithPicks(reply, {});
+  assert.ok(!check.problems.some((p) => /swaps ready/.test(p)), check.problems.join("; "));
+  assert.ok(check.meta.every((m) => m.alts.length === 0));
 });

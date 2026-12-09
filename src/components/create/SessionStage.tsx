@@ -16,7 +16,8 @@ import {
   type StepKind,
   type TopicType,
 } from "@/lib/shapedSession";
-import { choicesOf, printablesFor, type Picks } from "@/lib/createSession";
+import { choicesOf, isOfferedSwap, printablesFor, type Picks } from "@/lib/createSession";
+import type { SessionPlan } from "../../../supabase/functions/_shared/sessionPlan";
 import { ownChoice, PROTECTED_STEPS, readLink, readTime } from "@/lib/createEdits";
 import type { checkWithPicks } from "@/lib/createSession";
 import { DISPLAY, KIND_COLOUR, KIND_NAME, MODES, PHASES } from "./CreateParts";
@@ -226,7 +227,7 @@ export function Building({
 // ── The session ───────────────────────────────────────────────────────────
 
 type Slot = Record<string, unknown>;
-type View = "clock" | "list" | "print";
+type View = "clock" | "list" | "print" | "story";
 
 const kindOf = (c: Slot): StepKind =>
   (c.kind as StepKind) in KIND_COLOUR ? (c.kind as StepKind) : "slide";
@@ -278,6 +279,8 @@ export function SessionView({
   clipNote = null,
   edits,
   onRetryStep,
+  story = null,
+  nowLine = null,
 }: {
   reply: CreateReply;
   shape: ShapeId;
@@ -308,6 +311,10 @@ export function SessionView({
   edits?: SessionEdits;
   /** Ask for one step's slide again (a step whose slide did not write). */
   onRetryStep?: (step: string) => void;
+  /** The plan: the case and its people, the key ideas, the opening question (shown as "The story"). */
+  story?: SessionPlan | null;
+  /** What is being written now, one line, while the slides are written. */
+  nowLine?: string | null;
 }) {
   const [view, setView] = useState<View>("clock");
   const [bump, setBump] = useState(0);
@@ -383,6 +390,7 @@ export function SessionView({
                 ["clock", "Clock"],
                 ["list", "List"],
                 ["print", `Printed resources${printables.length ? ` (${printables.length})` : ""}`],
+                ...(story ? [["story", "The story"]] : []),
               ] as [View, string][]
             ).map(([v, name]) => (
               <button
@@ -412,7 +420,19 @@ export function SessionView({
         </div>
       </header>
 
-      {check.problems.length > 0 && (
+      {nowLine && (
+        <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-[#0a2456] px-3 py-2 text-[13px]" aria-live="polite">
+          <i className="cr-pulse inline-block h-2 w-2 shrink-0 rounded-full bg-[#ffd30c]" />
+          <span className="min-w-0 flex-1 truncate text-[#f4f1ff]">{nowLine}</span>
+          {story && view !== "story" && (
+            <button type="button" onClick={() => setView("story")} className="rounded-full bg-[#1b4fb5] px-3 py-0.5 text-[12.5px] font-semibold text-white hover:bg-[#2a63d4]">
+              Read the story while you wait
+            </button>
+          )}
+        </div>
+      )}
+
+      {!nowLine && check.problems.length > 0 && (
         <details className="mb-3 rounded-xl border border-[#fd9404]/50 bg-[#2a1c05] px-3 py-1.5 text-[13px]">
           <summary className="cursor-pointer text-[#ffcf86]">
             {check.problems.length} thing{check.problems.length === 1 ? "" : "s"} to look at before
@@ -512,6 +532,8 @@ export function SessionView({
           />
         </div>
       )}
+
+      {view === "story" && story && <StoryView plan={story} slots={slots} planOf={planOf} onOpen={(id) => { go(id); setView("clock"); }} />}
 
       {view === "print" && (
         <div className="min-h-0 flex-1">
@@ -851,7 +873,12 @@ function StepCard({
             title={String(c.name ?? "")}
             className="rounded-2xl"
           />
-          {slot.failed ? (
+          {isOfferedSwap(c) ? (
+            <div className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded-full bg-[#021841]/90 px-2.5 py-1 text-[11.5px] font-semibold text-[#ffd30c]">
+              <i className="cr-pulse inline-block h-2 w-2 rounded-full bg-[#ffd30c]" />
+              {c.swap_writing ? "Writing this swap…" : "Written when you pick it"}
+            </div>
+          ) : slot.failed ? (
             <div className="absolute bottom-2 left-2 flex items-center gap-2 rounded-full bg-[#021841]/90 px-2.5 py-1 text-[11.5px] font-semibold text-[#ffb3c7]">
               This step did not write.
               {onRetryStep && (
@@ -1226,5 +1253,91 @@ function SavedActions({ id, isAdmin }: { id: string; isAdmin: boolean }) {
         </a>
       )}
     </>
+  );
+}
+
+/**
+ * The plan's story, readable as soon as the plan arrives (9 Dec 2026): the
+ * case and its people, the key ideas every task uses, the opening question,
+ * and what each step does and needs, so staff can check the thread and gather
+ * things while the slides are written.
+ */
+function StoryView({
+  plan,
+  slots,
+  planOf,
+  onOpen,
+}: {
+  plan: SessionPlan;
+  slots: Slot[];
+  planOf: (id: string) => { label?: string; mins?: number } | undefined;
+  onOpen: (id: string) => void;
+}) {
+  const q = plan.opening_question;
+  const bring = slots.filter((s) => String(s.bring ?? "").trim());
+  return (
+    <div className="grid min-h-0 flex-1 gap-4 overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+      <div className="flex min-h-0 flex-col gap-3 overflow-auto">
+        {plan.case && (
+          <section className="rounded-2xl bg-[#0a2456] p-4">
+            <h3 className="m-0 mb-1 text-[11px] tracking-[0.14em] text-[#9fb0d6] uppercase">The case running through it</h3>
+            <p className="m-0 text-[15px] leading-snug">{plan.case}</p>
+          </section>
+        )}
+        {plan.key_ideas.length > 0 && (
+          <section className="rounded-2xl bg-[#0a2456] p-4">
+            <h3 className="m-0 mb-1 text-[11px] tracking-[0.14em] text-[#9fb0d6] uppercase">Key ideas every task uses</h3>
+            <ul className="m-0 grid gap-1 pl-5 text-[14px]">
+              {plan.key_ideas.map((k) => (
+                <li key={k}>{k}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {q?.question && (
+          <section className="rounded-2xl bg-[#0a2456] p-4">
+            <h3 className="m-0 mb-1 text-[11px] tracking-[0.14em] text-[#9fb0d6] uppercase">Opening question (asked again at the end)</h3>
+            <p className="m-0 mb-2 text-[15px] font-semibold">{q.question}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {q.options.map((o, k) => (
+                <span key={o} className={`rounded-full px-2.5 py-0.5 text-[12.5px] ${k === q.answer ? "bg-[#ffd30c] text-[#021841]" : "bg-[#13306b]"}`}>
+                  {o}
+                </span>
+              ))}
+            </div>
+          </section>
+        )}
+        {bring.length > 0 && (
+          <section className="rounded-2xl bg-[#0a2456] p-4">
+            <h3 className="m-0 mb-1 text-[11px] tracking-[0.14em] text-[#9fb0d6] uppercase">Bring</h3>
+            <ul className="m-0 grid gap-1 pl-5 text-[14px]">
+              {bring.map((s) => (
+                <li key={String(s.step)}>{String(s.bring)}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+      <ol className="m-0 grid min-h-0 list-none content-start gap-1.5 overflow-auto p-0">
+        {plan.steps.map((st, n) => {
+          const slot = slots.find((x) => x.step === st.step);
+          const ready = !!slot && !slot.pending;
+          return (
+            <li key={st.step}>
+              <button type="button" onClick={() => onOpen(st.step)} className="flex w-full items-start gap-3 rounded-xl bg-[#0a2456] px-3 py-2 text-left hover:bg-[#13306b]">
+                <span className="mt-0.5 w-6 shrink-0 text-[12px] text-[#9fb0d6]">{n + 1}</span>
+                <span className="min-w-0 flex-1">
+                  <b className="block text-[14px] font-semibold">{st.name}</b>
+                  <span className="block text-[12.5px] leading-snug text-[#c9d4ef]">{st.what}</span>
+                </span>
+                <span className={`shrink-0 text-[11.5px] ${ready ? "text-[#f4f1ff]" : "text-[#ffd30c]"}`}>
+                  {ready ? "Slide ready" : "Writing…"} · {planOf(st.step)?.mins ?? ""} min
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }

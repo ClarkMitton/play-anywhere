@@ -413,3 +413,57 @@ export function levelText(level: CreateLevel, esol: boolean): string {
 export function lessonLevel(level: CreateLevel): string {
   return level;
 }
+
+/**
+ * Swaps written only when picked (9 Dec 2026): writing every swap up front was
+ * over a third of a build's cost, and most are never looked at. Each swap step
+ * gets the plan's two swaps as offers, `pending_swap`, a plain slide naming
+ * the activity, until the tutor picks one and it is written (withOneSwap).
+ * The checker counts an offer as a swap the step has; nothing saves one.
+ */
+export function withOfferedSwaps(data: unknown, plan: SessionPlan, steps: PlannedStep[]): Raw {
+  const d = JSON.parse(JSON.stringify(data ?? {})) as Raw;
+  d.slots = (d.slots ?? []).map((slot) => {
+    const p = steps.find((x) => x.id === slot.step);
+    const named = plan.steps.find((x) => x.step === slot.step)?.swaps ?? [];
+    const real = (Array.isArray(slot.alternatives) ? (slot.alternatives as Record<string, unknown>[]) : []).filter((a) => !a?.pending_swap);
+    if (!p?.swap || real.length || !named.length) return slot;
+    return {
+      ...slot,
+      alternatives: named.map((activity) => {
+        const item = p.menu?.find((m) => m.id === activity);
+        const name = item?.name ?? activity;
+        const slide = plainSlide(p.label, name, "Pick it and it is written for this session in a few seconds.");
+        return { activity, name, kind: kindOf(p, activity) ?? "slide", host: slide, screen1: slide, screen2: slide, teacher_says: "", watch_for: "", pending_swap: true };
+      }),
+    };
+  });
+  return d;
+}
+
+/** True when this choice is a swap the plan offers that has not been written yet. */
+export const isOfferedSwap = (c: Record<string, unknown> | undefined) => !!c?.pending_swap;
+
+/**
+ * One picked swap, written: it takes its offer's place (same position, so the
+ * tutor's pick still points at it), with its printed piece if it has one.
+ * `alt` null: the writing failed, and the offer stays to be picked again.
+ */
+export function withOneSwap(data: unknown, step: string, activity: string, alt: Record<string, unknown> | null, printables: unknown[] = [], writing = false): Raw {
+  const d = JSON.parse(JSON.stringify(data ?? {})) as Raw;
+  d.slots = (d.slots ?? []).map((slot) => {
+    if (slot.step !== step || !Array.isArray(slot.alternatives)) return slot;
+    const alternatives = (slot.alternatives as Record<string, unknown>[]).map((a) => {
+      if (!a?.pending_swap || a.activity !== activity) return a;
+      if (alt && alt.host && alt.screen1) return { ...alt, activity };
+      return { ...a, swap_writing: writing };
+    });
+    return { ...slot, alternatives };
+  });
+  if (alt) {
+    const listed = new Set((d.printables ?? []).map((p) => `${p.step}|${p.activity}`));
+    const more = (printables as Printable[]).filter((p) => p && typeof p === "object" && p.title && p.step === step && !listed.has(`${p.step}|${p.activity}`));
+    d.printables = [...(d.printables ?? []), ...more];
+  }
+  return d;
+}

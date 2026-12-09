@@ -242,7 +242,13 @@ function stripCardPictures(c: Screen): boolean {
 /** A step's swaps, from the current shape ("alternatives") or the first one ("alternative"). */
 function altsOf(s: RawStep): RawAlt[] {
   const list = Array.isArray(s.alternatives) ? s.alternatives : s.alternative ? [s.alternative] : [];
-  return list.filter((a) => a && typeof a === "object");
+  // A swap only offered (named by the plan, written when the tutor picks it) is not one yet.
+  return list.filter((a) => a && typeof a === "object" && !(a as { pending_swap?: boolean }).pending_swap);
+}
+
+/** Swaps the plan offers that are written only when the tutor picks one (9 Dec 2026). */
+function offeredOf(s: RawStep): number {
+  return (Array.isArray(s.alternatives) ? s.alternatives : []).filter((a) => (a as { pending_swap?: boolean } | null)?.pending_swap).length;
 }
 
 /**
@@ -683,7 +689,7 @@ export function checkShapedSession(
     const s = at(p.id);
     const alts = s ? altsOf(s) : [];
     const ready = alts.filter((a) => a.host && a.screen1);
-    if (ready.length < SWAPS_PER_STEP) {
+    if (ready.length + (s ? offeredOf(s) : 0) < SWAPS_PER_STEP) {
       problems.push(`${p.id}: ${ready.length} of ${SWAPS_PER_STEP} swaps ready`);
     }
     const ids = [s?.activity, ...ready.map((a) => a.activity)];

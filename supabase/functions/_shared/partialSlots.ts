@@ -21,7 +21,7 @@ export function onlyInstruction(ids: string[], withNotes: boolean): string {
   return `WRITE ONLY THESE STEPS NOW, in this order: ${ids.join(", ")}.
 The other steps of THE PLAN are written by other calls at the same time: do not write them. Every rule above and
 THE PLAN still hold for your steps, and they must fit the steps around them (the same case, people and ideas).
-This replaces the JSON shape above. Return ONLY: {${withNotes ? '"teaching_notes": {"rationale": "...", "verify_before_teaching": [], "safety_note": null}, ' : ""}"printables": [only the printed pieces for these steps], "slots": [one slot per step above, in that order, each with "step" set to its id]}. Leave out "lesson" and "aims"${withNotes ? "" : " and \"teaching_notes\""}.`;
+This replaces the JSON shape above. Return ONLY, in this order: {"printables": [only the printed pieces for these steps], "slots": [one slot per step above, in that order, each with "step" set to its id]${withNotes ? ', "teaching_notes": {"rationale": "...", "verify_before_teaching": [], "safety_note": null}' : ""}}. Leave out "lesson" and "aims"${withNotes ? "" : " and \"teaching_notes\""}.`;
 }
 
 // deno-lint-ignore no-explicit-any

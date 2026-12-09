@@ -836,22 +836,22 @@ const CREATE_RULES = `
 
 /** Call 2: the whole session in the chosen shape, with every swap ready. */
 export function createSystemPrompt(shape: ShapeId, steps: PlannedStep[], flags: TopicFlags): string {
+  // Fixed text first and this session's parts last (9 Dec 2026): providers
+  // charge less for an opening they have just seen, so every build, by anyone,
+  // shares the same opening instead of breaking off at the date and the shape.
   return `You write a complete classroom session for Bradford College in a fixed shape. The member of
 staff picked the topic, level, length and shape; you fill every step of the shape for this topic.
-${todayLine()}
 
 ${ROOM_BLOCK}
 ${CATALOGUE}
 ${TABLET_RULES}
 ${CREATE_RULES}
-${shapePromptBlock(shape, steps, flags)}
 ${CHECKLIST}
 ${TOOL_CARDS}
 ${LEAD_BLOCK}
 ${STYLE_BLOCK}
 ${SAFETY_BLOCK}
 ${INCLUSION_BLOCK}
-
 ═══ RETURN ONLY THIS JSON. NO PROSE, NO CODE FENCES. ═══
 {
   "lesson": {
@@ -860,11 +860,6 @@ ${INCLUSION_BLOCK}
     "level": "Pre-Entry|Entry 1|Entry 2|Entry 3|Level 1|Level 2|Level 3|HE/Foundation|GCSE|Functional Skills|Other"
   },
   "aims": ["the three learning aims, exactly as given"],
-  "teaching_notes": {
-    "rationale": "2 or 3 sentences on why the session is built this way for this topic",
-    "verify_before_teaching": ["what the tutor must check first: the clip, any fact that could have changed"],
-    "safety_note": null
-  },
   "printables": [
     { "step": "A1", "activity": "diamond_nine", "piece": "big cards (9)", "title": "short name",
       "per": "pair|table|learner", "items": ["💡 Light on your face", "📶 A strong connection"] }
@@ -889,11 +884,22 @@ ${INCLUSION_BLOCK}
         { "activity": "a third menu id", "...": "complete, the same fields" }
       ]
     }
-  ]
+  ],
+  "teaching_notes": {
+    "rationale": "2 or 3 sentences on why the session is built this way for this topic",
+    "verify_before_teaching": ["what the tutor must check first: the clip, any fact that could have changed"],
+    "safety_note": null
+  }
 }
+- Write "printables" first and "teaching_notes" last.
 - One slot per step, in the order given, with "step" set to its id. "alternatives" (exactly two) only on
   steps that CHOOSE 3; none on the others.
-- Do not output duration_mins, end_behaviour or order_index: the minutes are fixed by the shape.`;
+- Do not output duration_mins, end_behaviour or order_index: the minutes are fixed by the shape.
+
+═══ THIS SESSION ═══
+${todayLine()}
+
+${shapePromptBlock(shape, steps, flags)}`;
 }
 
 export function createUserMessage(i: CreateInput, aims: string[], videos: string, setting = "", mistakes: string[] = []): string {

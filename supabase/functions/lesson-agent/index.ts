@@ -73,7 +73,7 @@ const MODEL_ID = /^(anthropic|google|openai)\/[a-z0-9.-]{3,60}$/;
 const MAX_DOC_CHARS = 40_000;
 const MAX_MESSAGES = 40;
 
-type Usage = { prompt_tokens: number; completion_tokens: number };
+type Usage = { prompt_tokens: number; completion_tokens: number; cached_tokens?: number };
 
 async function callModelWith(
   apiKey: string,
@@ -737,7 +737,12 @@ ${onlyInstruction(only, withNotes)}` : user0;
       if (mode === "swaps") {
         // deno-lint-ignore no-explicit-any
         const session = body?.session as any;
-        const ids = steps.filter((p) => p.swap).map((p) => p.id);
+        // "only" + "activity": one swap, written when the tutor clicks it (9 Dec
+        // 2026: writing every swap up front was over a third of a build's cost,
+        // and most are never looked at).
+        const asked = onlyIds(body?.only, steps);
+        const ids = steps.filter((p) => p.swap && (!asked.length || asked.includes(p.id))).map((p) => p.id);
+        const one = typeof body?.activity === "string" && ids.length === 1 ? clip(body.activity, 60) : "";
         if ((!Array.isArray(session?.slots) && !givenPlan) || !ids.length) return json({ ok: false, error: "There is no session to write swaps for." }, 400);
         const reply = await callModel(apiKey, {
           model,
@@ -745,7 +750,7 @@ ${onlyInstruction(only, withNotes)}` : user0;
           response_format: { type: "json_object" },
           messages: [
             { role: "system", content: system },
-            { role: "user", content: swapsRequest(setup.user, Array.isArray(session?.slots) ? session : null, steps, ids, givenPlan) },
+            { role: "user", content: swapsRequest(setup.user, Array.isArray(session?.slots) ? session : null, steps, ids, givenPlan, one) },
           ],
         });
         usage = reply.usage;
@@ -755,7 +760,7 @@ ${onlyInstruction(only, withNotes)}` : user0;
         for (const id of ids) {
           // deno-lint-ignore no-explicit-any
           const fresh = (Array.isArray(parsed?.alternatives?.[id]) ? parsed.alternatives[id] : []).filter((a: any) => a?.host && a?.screen1);
-          if (fresh.length) alternatives[id] = fresh.slice(0, SWAPS_PER_STEP);
+          if (fresh.length) alternatives[id] = fresh.slice(0, one ? 1 : SWAPS_PER_STEP);
         }
         const printables = (Array.isArray(parsed?.printables) ? parsed.printables : []).slice(0, 30);
         result = { alternatives, printables };
@@ -763,6 +768,7 @@ ${onlyInstruction(only, withNotes)}` : user0;
       let written = "";
       let made = 0;
       let slotsFrom = 0;
+      let printFrom = 0;
       const onDelta = emit
         ? (piece: string) => {
           written += piece;
@@ -776,6 +782,17 @@ ${onlyInstruction(only, withNotes)}` : user0;
           // Each slide goes to the page the moment it is complete, so its card
           // turns into the real slide while the rest are still being written
           // (9 Dec 2026). Alternatives are left out: they arrive with the swaps.
+          // The printed pieces are written first, so each goes to the page as
+          // soon as it is complete and staff can read and print them while the
+          // slides are still being written (9 Dec 2026).
+          const print = completeItems(written, "printables", printFrom);
+          printFrom = print.end;
+          // deno-lint-ignore no-explicit-any
+          for (const one of print.items as any[]) {
+            if (typeof one?.step !== "string" || !one?.title) continue;
+            if (partial && !onlySet.has(one.step)) continue;
+            emit({ type: "activity", text: `print:${JSON.stringify(one)}` });
+          }
           const got = completeItems(written, "slots", slotsFrom);
           slotsFrom = got.end;
           // deno-lint-ignore no-explicit-any
@@ -996,7 +1013,18 @@ function cleanClips(raw: any): FoundVideo[] {
 
 /** Ask for the swaps of some steps, given the session already written. */
 // deno-lint-ignore no-explicit-any
-function swapsRequest(user: string, session: any, steps: PlannedStep[], ids: string[], plan: SessionPlan | null = null): string {
+function swapsRequest(user: string, session: any, steps: PlannedStep[], ids: string[], plan: SessionPlan | null = null, one = ""): string {
+  if (one) {
+    return `${user}
+
+${session ? `You wrote this session:
+${JSON.stringify(session).slice(0, 60_000)}` : "The slides of the session are written from THE PLAN; write this swap from the plan so it fits."}
+
+Step ${ids[0]} needs exactly ONE alternative: the activity "${one}" from its menu:
+${swapsForPrompt(steps, ids)}
+
+Write that one alternative complete (activity "${one}", name, kind, host, screen1, screen2 identical to screen1, teacher_says, watch_for, and bring where the tutor shows something). It follows every rule above, in the same setting and with the same people. If it is a printed activity, add its entry to "printables" (step, activity, piece, title, per, items) with the right number of items. Return ONLY JSON: {"alternatives": {"${ids[0]}": [{...}]}, "printables": [...]}`;
+  }
   const which = plan
     ? `These steps need exactly ${SWAPS_PER_STEP} "alternatives" each: the activities the plan names in [swaps], in that order:`
     : `These steps need exactly ${SWAPS_PER_STEP} "alternatives" each, chosen from their menus, different from the activity in the slot and from each other, and not an activity used in another slot:`;

@@ -1,4 +1,5 @@
-type Usage = { prompt_tokens: number; completion_tokens: number };
+/** cached_tokens: input the provider served from its cache (charged less), when it says so. */
+type Usage = { prompt_tokens: number; completion_tokens: number; cached_tokens?: number };
 
 /** A tool the model asked to use, with its arguments as the JSON text it wrote. */
 export type ToolCall = { id: string; name: string; arguments: string };
@@ -29,6 +30,8 @@ export async function readChatCompletion(
     if (payload.usage) {
       usage.prompt_tokens = Number(payload.usage.prompt_tokens) || 0;
       usage.completion_tokens = Number(payload.usage.completion_tokens) || 0;
+      const cached = Number(payload.usage.prompt_tokens_details?.cached_tokens ?? payload.usage.cached_tokens);
+      if (cached > 0) usage.cached_tokens = cached;
     }
     for (const choice of payload.choices ?? []) {
       if (choice.delta?.refusal || choice.finish_reason === "content_filter") throw new Error("The AI declined this request.");

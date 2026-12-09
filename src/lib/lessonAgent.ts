@@ -376,6 +376,16 @@ export function writeSwaps(request: CreateRequest, session: unknown, signal?: Ab
   );
 }
 
+/** One swap, written when the tutor picks it (lesson-agent "swaps" with only and activity). */
+export function writeOneSwap(request: CreateRequest, session: unknown, step: string, activity: string, signal?: AbortSignal) {
+  return streamAgent<{ alternatives: Record<string, unknown[]>; printables: unknown[] }>(
+    { mode: "swaps", ...request, session, only: [step], activity },
+    undefined,
+    signal,
+    MAX_RESENDS - 1,
+  );
+}
+
 /** Call 2: the whole session in the chosen shape, each swap ready. Check it with checkShapedSession. */
 export function createShapedSession(request: CreateRequest, onEvent?: (event: LiveEvent) => void, signal?: AbortSignal) {
   return streamAgent<CreateReply>({ mode: "create", ...request }, onEvent, signal);
@@ -403,7 +413,7 @@ export async function writeSlideBatch(
   ids: string[],
   onSlot: (slot: Record<string, unknown>) => void,
   signal?: AbortSignal,
-  limits: { hardMs?: number; quietMs?: number } = {},
+  limits: { hardMs?: number; quietMs?: number; onPrint?: (piece: Record<string, unknown>) => void } = {},
 ): Promise<BatchAnswer> {
   if (signal?.aborted) return { ok: false, error: "Stopped." };
   const own = new AbortController();
@@ -427,6 +437,14 @@ export async function writeSlideBatch(
           lastSign = Date.now();
           try {
             onSlot(JSON.parse(e.text.slice("slot:".length)));
+          } catch {
+            // It comes with the batch's finished reply.
+          }
+        } else if (e.type === "activity" && e.text.startsWith("print:")) {
+          // A printed piece, written before the slides: shown at once (9 Dec 2026).
+          lastSign ||= Date.now();
+          try {
+            limits.onPrint?.(JSON.parse(e.text.slice("print:".length)));
           } catch {
             // It comes with the batch's finished reply.
           }
