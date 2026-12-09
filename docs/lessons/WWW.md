@@ -12,6 +12,37 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 
 ---
 
+## ESOL Christmas in the UK
+
+- **Built:** 9 December 2026
+- **For:** an ESOL Entry 1 group in the Immersive Learning Room, two touch screens, whiteboard tables yes, printing no.
+- **Length:** 60 minutes, 15 steps. Two whole-class moves: to the touch screens after step 7, back after step 9.
+- **Source:** Clark's word list: Christmas tree, presents, Santa Claus, elf, reindeer, Christmas dinner, turkey, roast potatoes, Brussels sprouts, Christmas cake, Christmas pudding, mince pies, candy canes, crackers. Plus festive music on the big screen.
+- **Lesson file:** [esol-christmas-uk.sql](esol-christmas-uk.sql). Pictures: `public/lessons/esol-christmas-uk/` and in storage.
+- **Slides:** six Canva slides (design DAHdOdRh8uY; its page 1 is an empty page and is not used): title photo, Christmas things, the same photos numbered, Christmas dinner, a model plate with I like / I don't like, and a word bank of all 13 for the touch screens. The title photo shows friends pulling a cracker: a Black man, a South Asian woman in a hijab, an older white woman, an East Asian man and a woman using a wheelchair.
+- **Music and video:** "Upbeat Christmas Songs Instrumental 1 Hour 30 Minutes" (PnMFf5ikn5w, no words) on the big screen at the start and during the Wordwall; "We Wish You a Merry Christmas with Lyrics", Love to Sing (g-OF7KGyDis, 2 min) to finish. Both embeddable and family-safe.
+- **Wordwall:** "Christmas" Match up by Kathryn43 (resource 38875340, Adult Education): 12 words onto clear pictures.
+
+### WWW in the build
+
+- **One thread:** what do people in the UK eat and do at Christmas? Opened on the title photo, answered on the same photo at the end, with each table counting its words against the first minute.
+- **Music has a job:** it plays while learners arrive and write every Christmas word they already know, and covers the walk to the touch screens during the Wordwall, as the escape-room lessons did.
+- **Built with the app's newer pieces:** a designed slide on the touch screens while the music plays, a designed compare slide for I like / I don't like, a Screen 1 v Screen 2 quiz (six questions: odd one out, gap fill, riddles, a typed word, best answer), and a designed steps slide with its own timer, so the brief stays up during the plate task while the touch screens show the word bank.
+- **Two table tasks, no printing:** a picture dictation (tree, presents under, reindeer next to), then a dream Christmas plate drawn and labelled with one sentence each, visited and replied to by another table ("I like turkey too!").
+- **Inclusive:** framed as Christmas in the UK, not asking anyone to celebrate; learners' own festivals in step 2; food from their own country welcome on the dream plate; the notes say mince pies have no meat, and pudding and cake usually contain alcohol (and pudding often suet).
+- **Checked:** every step passes `contentSchema` (the quiz has at least five questions), the SQL runs in a test database (15 steps, 60 minutes), all six pictures load from storage, and the Wordwall was opened and its pictures checked.
+
+### Even better if (build)
+
+- YouTube on the big-screen PC was blocked in Daily Routines (a white screen with a red block). If it still is, the music and the song will not play there: test before the class.
+- Not clicked through in the app's preview.
+
+### WWW in the room
+
+### Even better if (room)
+
+---
+
 ## Camera On: Interviewing Online
 
 - **Built:** 8 December 2026
