@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { completeItems, completeSteps, planForWriters, tidyPlan } from "../../supabase/functions/_shared/sessionPlan";
+import { canCarryPhoto, completeItems, completeSteps, planForWriters, planRequest, tidyPlan } from "../../supabase/functions/_shared/sessionPlan";
 import { planSession, SWAPS_PER_STEP } from "../../supabase/functions/_shared/sessionShapes";
 import { planToData, withPlanPhotos } from "./createSession";
 import { checkShapedSession } from "./shapedSession";
@@ -136,4 +136,25 @@ test("slides are picked out of a session as each one is finished, without their 
     seen.push(...(got.items as { step: string }[]).map((s) => s.step));
   }
   assert.deepEqual(seen, ["L1", "L2"]);
+});
+
+test("a photo planned for a vote, a quiz or a step that cannot show one is dropped, and the AI is told which steps can", () => {
+  const raw = goodPlan();
+  for (const id of ["L3", "E4", "D3", "L2", "E3"]) (raw.steps.find((s) => s.step === id) as Record<string, unknown>).photo = `photo for ${id}`;
+  const { plan, fixes } = tidyPlan(raw, steps);
+  const photoOf = (id: string) => plan.steps.find((s) => s.step === id)!.photo;
+  assert.equal(photoOf("L2"), "photo for L2");
+  assert.equal(photoOf("E3"), "photo for E3");
+  for (const id of ["L3", "E4", "D3"]) assert.equal(photoOf(id), undefined, `${id} cannot show a photo`);
+  assert.ok(fixes.some((f) => f.startsWith("L3: photo")), fixes.join("\n"));
+  const carriers = steps.filter((p) => canCarryPhoto(p, null)).map((p) => p.id);
+  assert.ok(carriers.includes("L2") && carriers.includes("E3"));
+  assert.ok(!carriers.some((id) => ["L3", "E4", "D3", "BREAK"].includes(id)));
+  const ask = planRequest(steps, flags);
+  assert.match(ask, new RegExp(`only these steps can show a photo: ${carriers.join(", ")}`));
+  assert.match(ask, /Give "photo" to \d+ to \d+ of/);
+  // A wheel, a word cloud or a video cannot; a slide can.
+  const l1 = steps.find((p) => p.id === "L1")!;
+  assert.equal(canCarryPhoto(l1, "closest_guess"), false, "a word cloud starter");
+  assert.equal(canCarryPhoto(l1, "picture_puzzle"), true);
 });

@@ -56,9 +56,11 @@ test("using your own link keeps the AI's version as a swap, and the checks accep
     .slice(1, 3)
     .map((m) => ({ activity: m.id, name: m.name, kind: m.kind, host: slide(m.name), screen1: slide(m.name), screen2: slide(m.name), teacher_says: "Say.", watch_for: "Watch." }));
   const ww = ownChoice({ kind: "wordwall", url: "https://wordwall.net/resource/1/x" }, { minutes: 6 });
+  (r.data as { slots: Record<string, unknown>[] }).slots.find((x) => x.step === "A1")!.bring = "a red board and a green board";
   const done = ownOnStep(r, {}, "A1", ww)!;
   const a1 = (done.reply.data as { slots: Record<string, unknown>[] }).slots.find((s) => s.step === "A1")!;
   assert.equal(a1.own, true);
+  assert.equal(a1.bring, undefined, "the AI's bring list does not stay on the tutor's own step");
   assert.equal((a1.alternatives as { name: string }[])[0].name, "Name A1");
   const problems = checkWithPicks(done.reply, done.picks).problems;
   assert.ok(!problems.some((p) => p.startsWith("A1")), problems.join("\n"));

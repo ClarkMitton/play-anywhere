@@ -626,25 +626,49 @@ ${planForWriters(givenPlan)}`;
         let written = "";
         let counted = 0;
         let sentUpTo = 0;
-        const reply = await callModel(apiKey, {
+        const planMessages = [{ role: "system", content: system }, { role: "user", content: `${setup.user}
+
+${planRequest(steps, flags)}` }];
+        const onPlanDelta = emit
+          ? (piece: string) => {
+            written += piece;
+            // Each step goes to the page as soon as it is complete, so its slice
+            // on the clock fills in while the rest of the plan is written.
+            const got = completeSteps(written, sentUpTo);
+            sentUpTo = got.end;
+            for (const one of got.steps) {
+              emit({ type: "activity", text: `planstep:${JSON.stringify(one)}` });
+              counted++;
+              emit({ type: "progress", steps: counted });
+            }
+          }
+          : undefined;
+        // The model spent 15 s thinking before the first step (timed live, 9 Dec
+        // 2026) and the clock stayed grey; the plan only picks from menus, so
+        // its thinking is turned down. LESSON_AGENT_PLAN_REASONING: low (default),
+        // medium, high, or "off" to send nothing. A gateway that refuses the
+        // setting is asked again without it.
+        const effort = Deno.env.get("LESSON_AGENT_PLAN_REASONING") ?? "low";
+        let reasoning = effort === "off" ? "default" : effort;
+        const planBody = (extra: Record<string, unknown>) => ({
           model,
           temperature: 0.4,
           response_format: { type: "json_object" },
-          messages: [{ role: "system", content: system }, { role: "user", content: `${setup.user}
-
-${planRequest(steps)}` }],
-        }, emit ? (piece: string) => {
-          written += piece;
-          // Each step goes to the page as soon as it is complete, so its slice
-          // on the clock fills in while the rest of the plan is written.
-          const got = completeSteps(written, sentUpTo);
-          sentUpTo = got.end;
-          for (const one of got.steps) {
-            emit({ type: "activity", text: `planstep:${JSON.stringify(one)}` });
-            counted++;
-            emit({ type: "progress", steps: counted });
-          }
-        } : undefined);
+          messages: planMessages,
+          ...extra,
+        });
+        // deno-lint-ignore no-explicit-any
+        let reply: any;
+        try {
+          reply = await callModel(apiKey, planBody(effort === "off" ? {} : { reasoning_effort: effort }), onPlanDelta);
+        } catch (e) {
+          if (effort === "off" || !/400|reasoning|unsupported|unknown|invalid/i.test(e instanceof Error ? e.message : "")) throw e;
+          reasoning = "default";
+          written = "";
+          counted = 0;
+          sentUpTo = 0;
+          reply = await callModel(apiKey, planBody({}), onPlanDelta);
+        }
         usage = reply.usage;
         const parsed = parseLoosely(reply.text);
         if (!parsed) throw new Error("The plan did not come back in a usable form. Try again.");
@@ -654,9 +678,10 @@ ${planRequest(steps)}` }],
           fixes,
           steps,
           flags,
+          reasoning,
           videos: found.map(({ url, title, channel, seconds }) => ({ url, title, channel, seconds })),
         };
-        await recordUsage(supabase, ip, { mode, model, outcome: "ok", ...usage, ms: Date.now() - started, user_id: callerId }, EVENT);
+        await recordUsage(supabase, ip, { mode, model, outcome: "ok", ...usage, ms: Date.now() - started, user_id: callerId, reasoning }, EVENT);
         const today = await todayTotals(supabase);
         return json({ ok: true, ...result, usage: { ...usage, model }, today });
       }

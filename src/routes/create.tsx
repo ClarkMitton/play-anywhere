@@ -63,6 +63,8 @@ import {
   stepsFor,
   withPlannedStep,
   withWrittenSlot,
+  holdSlots,
+  releaseSlot,
   photoResults,
   withPhotos,
   withPicks,
@@ -385,12 +387,17 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
           }
         })();
       }
-      // Each slide turns its card into the real slide the moment it is written.
+      // Each slide turns its card into the real slide the moment it is written,
+      // and only then does its slice on the clock grow (Clark, 9 Dec 2026: "only
+      // pops up when the slide is created").
+      const shown = new Set<string>();
       const onSlide = (e: LiveEvent) => {
         if (e.type !== "activity" || !e.text.startsWith("slot:") || buildNo.current !== thisBuild) return;
         try {
           const slot = JSON.parse(e.text.slice("slot:".length));
+          shown.add(String(slot.step));
           setReply((r) => (r ? { ...r, data: withWrittenSlot(r.data, slot, planned.plan) } : r));
+          playPop(shown.size);
           mark("first_slide");
         } catch {
           // The whole session still arrives at the end.
@@ -413,13 +420,28 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
         setSwaps("ready");
             mark("swaps");
       }
+      // Slides that came only with the finished session (none were sent one by
+      // one, or the last few) still go round the clock one at a time, never
+      // all at once.
+      const order = ((data as { slots?: { step?: unknown }[] }).slots ?? []).map((x) => String(x.step));
+      const late = order.filter((id) => !shown.has(id));
       // Photos found while the slides were written go into the finished session.
       setReply((r) => ({
-        data: withPhotos(data, r ? photoResults(chosenScreens(r.data, {}) as Record<string, unknown>[]) : new Map()),
+        data: holdSlots(
+          withPhotos(data, r ? photoResults(chosenScreens(r.data, {}) as Record<string, unknown>[]) : new Map()),
+          late,
+        ),
         plan: made.plan,
         flags: made.flags,
         videos: made.videos,
       }));
+      for (const [k, id] of late.entries()) {
+        await new Promise((go) => setTimeout(go, late.length > 6 ? 280 : 420));
+        if (buildNo.current !== thisBuild) return;
+        setReply((r) => (r ? { ...r, data: releaseSlot(r.data, id) } : r));
+        setSelected(id);
+        playPop(shown.size + k);
+      }
       setWriting(false);
       return;
     }

@@ -234,9 +234,25 @@ export function withPlannedStep(data: unknown, steps: PlannedStep[], s: PlanStep
       screen1: slide,
       screen2: slide,
       teacher_says: s.what,
-      pending: false,
+      // Planned, but its slice stays thin until its real slide is written.
+      pending: true,
+      planned: true,
     };
   });
+  return d;
+}
+
+/** Hold these steps back (thin and grey on the clock) until each is released. */
+export function holdSlots(data: unknown, ids: string[]): Raw {
+  const d = JSON.parse(JSON.stringify(data ?? {})) as Raw;
+  d.slots = (d.slots ?? []).map((s) => (ids.includes(String(s.step)) ? { ...s, pending: true, planned: true } : s));
+  return d;
+}
+
+/** One held step shows its real slide: its slice grows into place. */
+export function releaseSlot(data: unknown, id: string): Raw {
+  const d = JSON.parse(JSON.stringify(data ?? {})) as Raw;
+  d.slots = (d.slots ?? []).map((s) => (s.step === id ? { ...s, pending: false, written: true } : s));
   return d;
 }
 
@@ -286,6 +302,9 @@ export function planToData(plan: SessionPlan, steps: PlannedStep[]): Raw {
         screen2: slide,
         teacher_says: s.what,
         watch_for: "",
+        // Every slice stays thin until its real slide is written (withWrittenSlot).
+        pending: true,
+        planned: true,
       };
     }),
   };

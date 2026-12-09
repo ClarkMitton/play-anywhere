@@ -10,7 +10,24 @@
 // Plain TypeScript, read by the lesson-agent function (Deno), the Create page
 // and its tests.
 
-import { SWAPS_PER_STEP, type PlannedStep } from "./sessionShapes.ts";
+import { bandFor, photoRange, SWAPS_PER_STEP, type PlannedStep, type TopicFlags } from "./sessionShapes.ts";
+
+/**
+ * Whether a step's big screen can show a photo: a designed slide or a
+ * whiteboard. A vote, a quiz, a wheel, a word cloud and a video cannot, so a
+ * photo planned for one would be searched for and never seen (9 Dec 2026: a
+ * plan put two of its five photos on the opening vote and the closing quiz).
+ * With no activity chosen yet, a step can if ANY of its menu can.
+ */
+export function canCarryPhoto(p: PlannedStep, activity?: string | null): boolean {
+  if (p.id === "BREAK") return false;
+  // Fixed steps: the aims, the talk and the key ideas are slides; the opening
+  // and closing question, the quiz and the look back are not worth a photo.
+  if (p.fixed) return ["L2", "E2", "E3"].includes(p.id);
+  const fits = (m: { type: string; hostType?: string }) => !m.hostType && (m.type === "designed_slide" || m.type === "whiteboard");
+  const item = activity ? p.menu?.find((m) => m.id === activity) : undefined;
+  return item ? fits(item) : !!p.menu?.some(fits);
+}
 
 export type PlanStep = {
   step: string;
@@ -53,7 +70,7 @@ export function tidyPlan(raw: unknown, steps: PlannedStep[]): { plan: SessionPla
   const used = new Set<string>();
   const planned: PlanStep[] = steps.map((p) => {
     const g = given.get(p.id);
-    const photo = text(g?.photo, 80);
+    let photo = text(g?.photo, 80);
     const base = { step: p.id, name: text(g?.name, 60) || p.label, what: text(g?.what, 240), ...(photo ? { photo } : {}) };
     if (!p.menu) return { ...base, activity: null };
     const ids = p.menu.map((m) => m.id);
@@ -63,8 +80,21 @@ export function tidyPlan(raw: unknown, steps: PlannedStep[]): { plan: SessionPla
       fixes.push(`${p.id}: activity "${g?.activity ?? "none"}" changed to ${activity}`);
     }
     used.add(activity);
+    if (photo && !canCarryPhoto(p, activity)) {
+      fixes.push(`${p.id}: photo "${photo}" dropped (${activity} cannot show a photo)`);
+      delete (base as { photo?: string }).photo;
+      photo = "";
+    }
     return { ...base, activity };
   });
+  // A fixed step that cannot show a photo keeps none either.
+  for (const s of planned) {
+    const p = steps.find((x) => x.id === s.step)!;
+    if (s.photo && p.fixed && !canCarryPhoto(p, null)) {
+      fixes.push(`${s.step}: photo "${s.photo}" dropped (this step cannot show a photo)`);
+      delete s.photo;
+    }
+  }
   // Swaps after every slot's activity is known, so none repeats another slot.
   for (const s of planned) {
     const p = steps.find((x) => x.id === s.step)!;
@@ -119,8 +149,10 @@ function planRoot(raw: unknown): Record<string, unknown> {
 }
 
 /** What the plan call is asked for, after the usual brief. */
-export function planRequest(steps: PlannedStep[]): string {
+export function planRequest(steps: PlannedStep[], flags: TopicFlags = {}): string {
   const swapIds = steps.filter((s) => s.swap).map((s) => s.id);
+  const carriers = steps.filter((p) => canCarryPhoto(p, null)).map((p) => p.id);
+  const range = photoRange(flags.level || flags.lowReading ? bandFor(flags) : "l1", carriers.length);
   return `PLAN THE SESSION FIRST. Do not write any slides yet: decide, for the steps above, everything the
 writers of the slides and of the swaps must agree on. Choose activities from each step's menu exactly
 as the rules say (the best fit for this subject and level; never the same activity in two steps).
@@ -137,8 +169,9 @@ Return ONLY this JSON:
   ]
 }
 One entry per step, in order. For an opinion topic "answer" is null.
-PHOTOS: give "photo" to as many steps as rule 7 asks for these learners, always L2 (the setting) and every
-activity whose task is on the photo, on steps whose slide can show one. Name the people, place or thing
+PHOTOS: only these steps can show a photo: ${carriers.join(", ")}. Give "photo" to ${range.min} to ${range.max} of
+them, always L2 (the setting) and every activity whose task is on the photo; never to any other step (a
+vote, a quiz, a wheel, a word cloud and a video cannot show one). Name the people, place or thing
 ("hairdresser and client at mirror"), never a feeling or a moment ("unhappy client").`;
 }
 

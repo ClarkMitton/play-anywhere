@@ -161,9 +161,10 @@ Not yet measured: run the shapes test before and after to see the real saving.
 Splitting the slides into four parts written at once is the next step if it is
 still slow.
 
-**Tutors' own changes (9 Dec 2026).** Under each step: Use my own link (a
-YouTube clip or a Wordwall), Add a step after (only with a link, so never an
-empty slide), My own photo, and Remove step (with Undo). The AI's version of a
+**Tutors' own changes (9 Dec 2026).** Under each step: Use my own link (a YouTube clip or a Wordwall), My own photo,
+and Remove step (with Undo). A step of your own is added with the small "+" in
+each gap of the clock: it opens a link box (only with a link, so never an empty
+slide; 5 minutes, no box to choose). The AI's version of a
 step stays as a swap. The session keeps its length: minutes for an added step
 come from the longest tasks, a removed step's minutes are spread over the
 shortest steps in that part, and the big-screen timers follow. The aims, the

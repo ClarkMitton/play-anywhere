@@ -114,6 +114,9 @@ export function ownOnStep(reply: CreateReply, picks: Picks, step: string, choice
   const current = list[picks[step] ?? 0] ?? list[0];
   const others = list.filter((c) => c !== current && !c.own);
   const keep = current.own ? [] : [current];
+  // Everything the step had is replaced, not merged: a "bring" list for the
+  // AI's demo must not stay on the tutor's own video (found live, 9 Dec 2026).
+  for (const k of ["activity", "name", "kind", "host", "screen1", "screen2", "teacher_says", "watch_for", "bring", "own"]) delete slot[k];
   for (const k of Object.keys(choice)) slot[k] = choice[k];
   slot.alternatives = [...keep, ...others].slice(0, 3);
   // A photo search for the old slide no longer applies.

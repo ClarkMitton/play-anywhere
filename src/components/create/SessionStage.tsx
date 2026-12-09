@@ -303,6 +303,8 @@ export function SessionView({
 }) {
   const [view, setView] = useState<View>("clock");
   const [bump, setBump] = useState(0);
+  // The step a "+" on the clock was pressed after: its card opens the add form.
+  const [addFor, setAddFor] = useState<string | null>(null);
   const data = reply.data as { lesson?: { title?: string; description?: string }; slots?: Slot[] };
   const slots = data.slots ?? [];
   const planOf = (id: string) => reply.plan.find((p) => p.id === id);
@@ -435,6 +437,14 @@ export function SessionView({
             selected={String(slots[i]?.step)}
             onSelect={go}
             hint={`${slots.length} steps · ${reply.plan.reduce((n, p) => n + p.mins, 0)} minutes`}
+            onAdd={
+              edits?.can
+                ? (id) => {
+                  setAddFor(id);
+                  go(id);
+                }
+                : undefined
+            }
           />
           {slots[i] && (
             <StepCard
@@ -451,6 +461,8 @@ export function SessionView({
               finding={finding}
               onTryPhoto={onTryPhoto ? () => onTryPhoto(String(slots[i].step)) : undefined}
               writing={writing}
+              autoAdd={addFor === String(slots[i].step)}
+              onAutoAdded={() => setAddFor(null)}
               edits={
                 edits && {
                   can: edits.can,
@@ -521,11 +533,14 @@ function ClockFace({
   selected,
   onSelect,
   hint,
+  onAdd,
 }: {
   steps: FaceStep[];
   selected: string;
   onSelect: (id: string) => void;
   hint: string;
+  /** A "+" in each gap between slices adds a step after that one (absent while the session is being written). */
+  onAdd?: (afterId: string) => void;
 }) {
   const total = steps.reduce((n, s) => n + s.mins, 0) || 1;
   const R = 150;
@@ -632,6 +647,37 @@ function ClockFace({
       </g>
     );
   });
+  // A "+" sits in the gap after each slice: one click, then the link box for a
+  // step of your own. Drawn over the slices, small and quiet until pointed at.
+  let u = 0;
+  const pluses = onAdd
+    ? steps.map((s, k) => {
+      u += s.mins;
+      const a = (u / total) * 2 * Math.PI - Math.PI / 2;
+      const x = 200 + R * Math.cos(a);
+      const y = 200 + R * Math.sin(a);
+      return (
+        <g
+          key={`add-${s.id}`}
+          role="button"
+          tabIndex={0}
+          aria-label={`Add a step of your own after step ${k + 1}`}
+          onClick={() => onAdd(s.id)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onAdd(s.id);
+            }
+          }}
+          className="cursor-copy opacity-45 outline-none transition-opacity hover:opacity-100 focus-visible:opacity-100"
+        >
+          <title>{`Add a step after ${s.name}`}</title>
+          <circle cx={x} cy={y} r="11" fill="#021841" stroke="#f4f1ff" strokeWidth="2" />
+          <path d={`M${x - 5} ${y}H${x + 5}M${x} ${y - 5}V${y + 5}`} stroke="#f4f1ff" strokeWidth="2.4" strokeLinecap="round" />
+        </g>
+      );
+    })
+    : null;
   const n = steps.findIndex((s) => s.id === sel?.id);
   return (
     <div className="flex min-h-0 flex-col items-center justify-center gap-2">
@@ -644,6 +690,7 @@ function ClockFace({
         >
           {lead}
           {slices}
+          {pluses}
         </svg>
         <div className="pointer-events-none absolute inset-[30%] flex flex-col items-center justify-center text-center">
           <small className="text-[11px] tracking-[0.14em] text-[#9fb0d6] uppercase">
@@ -659,7 +706,9 @@ function ClockFace({
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 text-xs text-[#9fb0d6]">
-        <span>{hint} · click a slice</span>
+        <span>
+          {hint} · click a slice{onAdd ? ", or + to add a step" : ""}
+        </span>
         {(Object.keys(KIND_NAME) as StepKind[]).map((k) => (
           <span key={k} className="inline-flex items-center gap-1.5">
             <i
@@ -690,6 +739,8 @@ function StepCard({
   swapsNote = null,
   writing = false,
   edits,
+  autoAdd = false,
+  onAutoAdded,
 }: {
   slot: Slot;
   index: number;
@@ -707,6 +758,9 @@ function StepCard({
   /** The slide is the plan's line for now; its real slides are being written. */
   writing?: boolean;
   edits?: StepEdits;
+  /** A "+" on the clock was pressed after this step: open the add form. */
+  autoAdd?: boolean;
+  onAutoAdded?: () => void;
 }) {
   const [toolsOpen, setToolsOpen] = useState(false);
   const list = choicesOf(slot);
@@ -788,7 +842,7 @@ function StepCard({
           {writing && !slot.written && (
             <div className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded-full bg-[#021841]/90 px-2.5 py-1 text-[11.5px] font-semibold text-[#ffd30c]">
               <i className="cr-pulse inline-block h-2 w-2 rounded-full bg-[#ffd30c]" />
-              {slot.pending ? "Planning this step…" : "Writing this step…"}
+              {slot.planned ? "Writing this step…" : "Planning this step…"}
             </div>
           )}
           {!!photo && (
@@ -830,7 +884,7 @@ function StepCard({
           </div>
         )}
       </dl>
-      {edits && <StepTools edits={edits} onOpen={setToolsOpen} />}
+      {edits && <StepTools edits={edits} onOpen={setToolsOpen} autoAdd={autoAdd} onAutoAdded={onAutoAdded} />}
       {!toolsOpen && list.length <= 1 && swapsNote && (
         <p className="mt-auto flex items-center gap-2 rounded-xl border-2 border-dashed border-[#27407c] px-3 py-2 text-[12.5px] text-[#9fb0d6]">
           {swapsNote.startsWith("Getting") && <i className="cr-pulse inline-block h-2 w-2 rounded-full bg-[#ffd30c]" />}
@@ -889,23 +943,43 @@ type StepEdits = {
   ownPhoto: (file: File) => Promise<void>;
 };
 
+/** Minutes an added step takes (no box to fill in; taken from the longest tasks). */
+const ADD_MINUTES = 5;
+
 /**
- * Small tools under a step: use your own YouTube clip or Wordwall here, add a
- * step of your own after it (only with a link, so never an empty slide), put
- * in your own photo, or take the step out. The bookends cannot be replaced or
+ * Small tools under a step: use your own YouTube clip or Wordwall here, put in
+ * your own photo, or take the step out. A step of your own is added with the
+ * "+" on the clock, which opens this card's form (only with a link, so never
+ * an empty slide). The bookends cannot be replaced or
  * taken out (createEdits.ts PROTECTED_STEPS).
  */
-function StepTools({ edits, onOpen }: { edits: StepEdits; onOpen: (open: boolean) => void }) {
+function StepTools({
+  edits,
+  onOpen,
+  autoAdd = false,
+  onAutoAdded,
+}: {
+  edits: StepEdits;
+  onOpen: (open: boolean) => void;
+  autoAdd?: boolean;
+  onAutoAdded?: () => void;
+}) {
   const [mode, setModeState] = useState<null | "swap" | "add">(null);
   const [link, setLink] = useState("");
   const [title, setTitle] = useState("");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
-  const [mins, setMins] = useState(5);
   const [busy, setBusy] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const keep = PROTECTED_STEPS.includes(edits.step);
   const parsed = readLink(link);
+  useEffect(() => {
+    if (!autoAdd) return;
+    setModeState("add");
+    onOpen(true);
+    onAutoAdded?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoAdd]);
   const setMode = (m: null | "swap" | "add") => {
     setModeState(m);
     onOpen(!!m);
@@ -926,9 +1000,9 @@ function StepTools({ edits, onOpen }: { edits: StepEdits; onOpen: (open: boolean
         title,
         start: readTime(start),
         end: readTime(end),
-        minutes: mode === "add" ? mins : edits.minutes,
+        minutes: mode === "add" ? ADD_MINUTES : edits.minutes,
       });
-      if (mode === "add") edits.addAfter(choice, mins);
+      if (mode === "add") edits.addAfter(choice, ADD_MINUTES);
       else edits.ownLink(choice);
       setMode(null);
     };
@@ -967,19 +1041,6 @@ function StepTools({ edits, onOpen }: { edits: StepEdits; onOpen: (open: boolean
             <input className={field} value={end} onChange={(e) => setEnd(e.target.value)} placeholder="End, e.g. 3:40" aria-label="End time" />
           </div>
         )}
-        {mode === "add" && (
-          <label className="flex items-center gap-2 text-[12.5px] text-[#9fb0d6]">
-            How long
-            <select className={`${field} w-auto`} value={mins} onChange={(e) => setMins(Number(e.target.value))}>
-              {[3, 5, 8, 10].map((m) => (
-                <option key={m} value={m}>
-                  {m} minutes
-                </option>
-              ))}
-            </select>
-            <span className="text-[11.5px]">taken from the longest tasks</span>
-          </label>
-        )}
         <div className="flex gap-1.5">
           <button type="submit" disabled={!parsed} className="rounded-lg bg-[#f44614] px-3 py-1 text-[13px] font-bold text-white disabled:opacity-50">
             {mode === "add" ? "Add it" : "Use it"}
@@ -999,9 +1060,6 @@ function StepTools({ edits, onOpen }: { edits: StepEdits; onOpen: (open: boolean
           Use my own link
         </button>
       )}
-      <button type="button" className={tool} disabled={!edits.can} onClick={() => setMode("add")}>
-        Add a step after
-      </button>
       <button type="button" className={tool} disabled={!edits.can || busy} onClick={() => file.current?.click()}>
         {busy ? "Adding photo…" : "My own photo"}
       </button>
