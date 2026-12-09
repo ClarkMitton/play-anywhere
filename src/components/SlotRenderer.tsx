@@ -2967,6 +2967,8 @@ function WordCloudHost({ content, sessionId, slotId }: {
 }) {
   // Each word keeps its answer id so the tutor can hide it from the big screen.
   const [wordRows, setWords] = useState<{ id: string; word: string }[]>([]);
+  // Which cloud has been revealed (by its key), so the next cloud starts hidden again.
+  const [revealedKey, setRevealedKey] = useState<string | null>(null);
   const words = useMemo(() => wordRows.map(w => w.word), [wordRows]);
   const key = cloudKey(content);
 
@@ -3039,31 +3041,66 @@ function WordCloudHost({ content, sessionId, slotId }: {
     [freq, box.w, box.h, fontsReady],
   );
 
+  // Held back (Clark, 9 Dec 2026): the words gather out of sight, with only
+  // the count showing, so nobody copies the first few; Reveal pops the whole
+  // cloud out at once, biggest first, and it stays live from then on.
+  const revealed = revealedKey === key;
+  const reveal = () => {
+    setRevealedKey(key);
+    sounds.questionReveal();
+  };
+
   return (
     <div className="h-screen w-full bg-stage flex flex-col items-center px-10 pt-[11vh] pb-28 gap-3 overflow-hidden animate-slot-in">
-      <ActivityTag kind="ideas">Word cloud · Live</ActivityTag>
+      <style>{`@keyframes cloud-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-8deg)}70%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(2deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}@media (prefers-reduced-motion:reduce){.cloud-word{animation:none!important}}`}</style>
+      <ActivityTag kind="ideas">{revealed ? "Word cloud · Live" : "Word cloud · Hidden until you reveal it"}</ActivityTag>
       {content.title && <div className="font-extrabold text-center max-w-5xl leading-tight shrink-0" style={{ fontSize: "clamp(1.6rem, 3.6vw, 3.6rem)", textWrap: "balance" }}>{content.title}</div>}
       {content.prompt && <div className="text-muted-foreground font-semibold text-center max-w-4xl whitespace-pre-line shrink-0" style={{ fontSize: "clamp(1rem, 1.8vw, 1.8rem)" }}>{content.prompt}</div>}
       <div ref={boxRef} className="relative flex-1 min-h-0 w-full">
-        {freq.length === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center text-2xl text-muted-foreground">Waiting for words…</div>
+        {!revealed ? (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-[3vh]">
+            <div className="flex items-center gap-[2vw]">
+              <BlobMark bg={BRAND.magenta} fg="#ffffff" size="clamp(5rem, 13vw, 11rem)" style={{ fontSize: "clamp(2.6rem, 6.4vw, 6rem)" }}>{words.length}</BlobMark>
+              <div className="font-bold text-muted-foreground" style={{ fontSize: "clamp(1rem, 2vw, 1.8rem)" }}>
+                word{words.length === 1 ? "" : "s"} in
+                <div className="flex gap-2 mt-2">
+                  <span className="w-2.5 h-2.5 rounded-full animate-pulse" style={{ background: BRAND.magenta }} />
+                  <span className="w-2.5 h-2.5 rounded-full animate-pulse [animation-delay:200ms]" style={{ background: BRAND.amber }} />
+                  <span className="w-2.5 h-2.5 rounded-full animate-pulse [animation-delay:400ms]" style={{ background: BRAND.blue }} />
+                </div>
+              </div>
+            </div>
+            <BrandButton onClick={reveal} disabled={freq.length === 0} tone={BRAND.magenta} fg="#ffffff">Reveal the cloud</BrandButton>
+          </div>
+        ) : (
+          <>
+            {freq.length === 0 && (
+              <div className="absolute inset-0 flex items-center justify-center text-2xl text-muted-foreground">Waiting for words…</div>
+            )}
+            {placed.map((f, i) => (
+              <span key={f.word}
+                title="Click to hide this word"
+                onClick={async () => {
+                  if (!window.confirm(`Hide "${f.word}" from the big screen?`)) return;
+                  const ids = wordRows.filter(w => w.word.toLowerCase() === f.word.toLowerCase()).map(w => w.id);
+                  if (await hideResponses(ids)) setWords(p => p.filter(w => !ids.includes(w.id)));
+                }}
+                className="cloud-word absolute font-extrabold leading-none whitespace-nowrap transition-[left,top,font-size] duration-700 ease-out cursor-pointer"
+                style={{ left: f.x, top: f.y, fontSize: f.size, color: f.color, transform: "translate(-50%, -50%)",
+                  animation: `cloud-pop .55s cubic-bezier(.2,1.4,.4,1) ${Math.min(i, 30) * 70}ms both` }}>
+                {f.word}
+              </span>
+            ))}
+          </>
         )}
-        {placed.map((f) => (
-          <span key={f.word}
-            title="Click to hide this word"
-            onClick={async () => {
-              if (!window.confirm(`Hide "${f.word}" from the big screen?`)) return;
-              const ids = wordRows.filter(w => w.word.toLowerCase() === f.word.toLowerCase()).map(w => w.id);
-              if (await hideResponses(ids)) setWords(p => p.filter(w => !ids.includes(w.id)));
-            }}
-            className="absolute font-extrabold leading-none whitespace-nowrap transition-all duration-700 ease-out cursor-pointer"
-            style={{ left: f.x, top: f.y, fontSize: f.size, color: f.color, transform: "translate(-50%, -50%)" }}>
-            {f.word}
-          </span>
-        ))}
       </div>
-      <div className="text-muted-foreground font-semibold shrink-0" style={{ fontSize: "clamp(0.9rem, 1.4vw, 1.3rem)" }}>
-        {words.length} word{words.length === 1 ? "" : "s"} sent
+      <div className="flex items-center gap-4 text-muted-foreground font-semibold shrink-0" style={{ fontSize: "clamp(0.9rem, 1.4vw, 1.3rem)" }}>
+        <span>{words.length} word{words.length === 1 ? "" : "s"} sent</span>
+        {revealed && (
+          <button type="button" onClick={() => setRevealedKey(null)} className="rounded-full border border-border px-3 py-1 text-sm hover:text-foreground">
+            Hide the cloud
+          </button>
+        )}
       </div>
     </div>
   );
