@@ -1489,6 +1489,18 @@ function NewStepCard({
           className="cr-in mx-auto aspect-video w-full max-w-[min(100%,calc((100dvh-520px)*16/9))] min-w-[200px] rounded-2xl object-cover"
         />
       )}
+      {parsed?.kind === "edpuzzle" && (
+        // Edpuzzle gives no picture address a page may read, so its own player is
+        // shown (the same embed the screens use): the video's cover and a play button.
+        <iframe
+          key={parsed.id}
+          src={`https://edpuzzle.com/embed/media/${parsed.id}`}
+          title={title.trim() || "The Edpuzzle video"}
+          loading="lazy"
+          allow="fullscreen"
+          className="cr-in mx-auto aspect-video w-full max-w-[min(100%,calc((100dvh-520px)*16/9))] min-w-[200px] rounded-2xl border-0 bg-[#021841]"
+        />
+      )}
       <div className="mt-auto flex gap-1.5">
         <button type="submit" disabled={!parsed} className="rounded-lg bg-[#f44614] px-4 py-1.5 text-[14px] font-bold text-white disabled:opacity-50">
           Add
