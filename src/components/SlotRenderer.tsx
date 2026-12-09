@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { sounds } from "@/lib/audio";
 import { checkProfanity, PROFANITY_MESSAGE } from "@/lib/profanity";
@@ -23,6 +23,7 @@ import { db } from "@/lib/account";
 import { cleanReport, isActivityPage } from "@/lib/activityReport";
 import { TabletHazardHotspots, TabletQuestionsAnswers, TabletQuestionsAnswersHost, TabletSpotDifference } from "@/components/TabletActivities";
 import { TrueFalseHost } from "@/components/TrueFalseHost";
+import { EarlierAskContext } from "@/components/EarlierAsk";
 import { latestPerLearner, sendMessage, submitResponse, TEAM, useHostClass, useTablet } from "@/lib/tablet";
 import { TabletThanks } from "@/components/TabletScreens";
 import { ScreendLogo } from "@/components/ScreendLogo";
@@ -1422,7 +1423,7 @@ function QuestionRendererHost({ content, sessionId }: { content: QuestionContent
   }
 
   // A single question is answered on Touch Screen 2 only.
-  return <QuestionResults content={content} responses={rows} screens={["screen2"]} />;
+  return <QuestionResults content={content} responses={rows} screens={["screen2"]} sessionId={sessionId} />;
 }
 
 const SCREEN_NAMES: Record<string, string> = { screen1: "Screen 1", screen2: "Screen 2" };
@@ -1432,12 +1433,14 @@ const SCREEN_NAMES: Record<string, string> = { screen1: "Screen 1", screen2: "Sc
  * right, rather than a bar chart of percentages: with two screens answering,
  * "50%" told the room nothing that "Screen 1 correct, Screen 2 incorrect" does not.
  */
-function QuestionResults({ content, responses, screens = ["screen1", "screen2"] }: {
-  content: QuestionContent; responses: ResponseRow[]; screens?: string[];
+function QuestionResults({ content, responses, screens = ["screen1", "screen2"], sessionId }: {
+  content: QuestionContent; responses: ResponseRow[]; screens?: string[]; sessionId?: string;
 }) {
   const c = content as { type: string; text?: string; options?: string[]; correct?: number; correct_tf?: boolean };
   const isTf = c.type === "true_or_false";
   const opts = c.options ?? [];
+  // The same choices asked earlier in the lesson: shown faint under each bar.
+  const before = useEarlierCounts(sessionId, isTf ? -1 : opts.length);
   const correct: number | string | null = isTf
     ? (typeof c.correct_tf === "boolean" ? (c.correct_tf ? "true" : "false") : null)
     : (typeof c.correct === "number" ? c.correct : null);
@@ -1451,6 +1454,7 @@ function QuestionResults({ content, responses, screens = ["screen1", "screen2"] 
     const count = (a: number | string) => latest.filter(r => String(r.response_data.answer) === String(a)).length;
     const most = Math.max(1, ...choices.map(count));
     const right = correct === null ? null : count(correct);
+    const pctNow = (n: number) => (latest.length ? Math.round((n / latest.length) * 100) : 0);
     return (
       <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center px-[7vw] pt-[12vh] pb-44 gap-[3.6vh] animate-slot-in">
         <ActivityTag kind="quiz">Quiz · {latest.length} answered</ActivityTag>
@@ -1466,11 +1470,18 @@ function QuestionResults({ content, responses, screens = ["screen1", "screen2"] 
                 style={{ gridTemplateColumns: "auto minmax(0, 0.9fr) minmax(0, 1fr) auto", fontSize: "clamp(1rem, 2vw, 2rem)", opacity: dim ? 0.55 : 1 }}>
                 <BlobMark bg={isRight ? BRAND.right : tone.bg} fg={isRight ? BRAND.navy : tone.fg}>{isRight ? "✓" : isTf ? (a === "true" ? "✓" : "✕") : letter(i)}</BlobMark>
                 <span className="font-bold leading-snug">{isTf ? label(a) : opts[i] ?? ""}</span>
-                <div className="rounded-full overflow-hidden" style={{ height: "clamp(18px, 3.6vh, 42px)", background: BRAND.navy2 }}>
-                  <div className="h-full rounded-full transition-all duration-700"
-                    style={{ width: `${(n / most) * 100}%`, background: isRight ? BRAND.right : tone.bg }} />
+                <div>
+                  <div className="rounded-full overflow-hidden" style={{ height: "clamp(18px, 3.6vh, 42px)", background: BRAND.navy2 }}>
+                    <div className="h-full rounded-full transition-all duration-700"
+                      style={{ width: `${before ? pctNow(n) : (n / most) * 100}%`, background: isRight ? BRAND.right : tone.bg }} />
+                  </div>
+                  {before && typeof a === "number" && <BeforeBar pct={Math.round((before.counts[a] / before.total) * 100)} tone={isRight ? BRAND.right : tone.bg} />}
                 </div>
-                <span className="font-extrabold tabular-nums text-right" style={{ minWidth: "2em" }}>{n}</span>
+                <span className="font-extrabold tabular-nums text-right" style={{ minWidth: before ? "4.2em" : "2em" }}>
+                  {before && typeof a === "number"
+                    ? <><span className="text-muted-foreground font-medium" style={{ fontSize: "0.7em" }}>{Math.round((before.counts[a] / before.total) * 100)}% → </span>{pctNow(n)}%</>
+                    : n}
+                </span>
               </div>
             );
           })}
@@ -1478,6 +1489,11 @@ function QuestionResults({ content, responses, screens = ["screen1", "screen2"] 
         {right !== null && latest.length > 0 && (
           <div className="font-extrabold rounded-full px-[2.4vw] py-[1vh]" style={{ background: BRAND.right, color: BRAND.navy, fontSize: "clamp(1.2rem, 2.6vw, 2.4rem)" }}>
             {Math.round((right / latest.length) * 100)}% got it right
+          </div>
+        )}
+        {before && (
+          <div className="font-semibold text-muted-foreground" style={{ fontSize: "clamp(0.9rem, 1.6vw, 1.4rem)" }}>
+            Faint bars: the first time, at step {before.step} ({before.total} answered)
           </div>
         )}
       </div>
@@ -2176,6 +2192,47 @@ function voteKey(question: string, options: string[]): string {
   return contentKey(`vote|${question}|${options.join("|")}`);
 }
 
+/**
+ * How the class answered the same choices earlier in the lesson (EarlierAsk,
+ * provided by the Host), one count per option. Null when there was no earlier
+ * ask, or it has a different number of options. Loaded once: that step is over.
+ */
+function useEarlierCounts(sessionId: string | undefined, n: number): { counts: number[]; total: number; step: number } | null {
+  const earlier = useContext(EarlierAskContext);
+  const [res, setRes] = useState<{ counts: number[]; total: number; step: number } | null>(null);
+  const c = earlier?.content;
+  const options = Array.isArray(c?.options) ? (c!.options as unknown[]).filter((o): o is string => typeof o === "string") : [];
+  const isVote = c?.type === "voting";
+  const key = !c ? "" : isVote ? voteKey(String(c.question ?? ""), options) : questionKey(c as QuestionContent);
+  useEffect(() => {
+    setRes(null);
+    if (!sessionId || !earlier || options.length !== n) return;
+    let live = true;
+    void (async () => {
+      const { data } = await supabase.from("responses").select("response_data,participant_id,created_at" as "response_data")
+        .eq("session_id", sessionId).eq("response_type", isVote ? "voting" : "question").order("created_at");
+      if (!live || !data) return;
+      const rows = (data as { response_data: { option?: number; answer?: number | string; key?: string }; participant_id?: string | null }[])
+        .filter((r) => r.response_data?.key === key);
+      const picks = latestPerLearner(rows).map((r) => Number(isVote ? r.response_data.option : r.response_data.answer));
+      const counts = Array.from({ length: n }, (_, i) => picks.filter((p) => p === i).length);
+      setRes({ counts, total: counts.reduce((a, b) => a + b, 0), step: earlier.step });
+    })();
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionId, key, n]);
+  return res && res.total > 0 ? res : null;
+}
+
+/** The thin "first time" bar under an option's bar, and its share. */
+function BeforeBar({ pct, tone }: { pct: number; tone: string }) {
+  return (
+    <div className="mt-[0.6vh] rounded-full overflow-hidden" style={{ height: "clamp(6px, 1.1vh, 14px)", background: BRAND.navy2 }} title={`First time: ${pct}%`}>
+      <div className="h-full rounded-full transition-all duration-700 ease-out" style={{ width: `${pct}%`, background: tone, opacity: 0.45 }} />
+    </div>
+  );
+}
+
 function VotingRenderer({ content, screen, sessionId, slotId }: {
   content: { question: string; options: string[] };
   screen: "host" | "screen1" | "screen2";
@@ -2298,6 +2355,8 @@ function VotingHost({ question, options, sessionId, slotId }: {
   const counts = options.map((_, i) => votes.filter(v => v === i).length);
   const total = votes.length;
   const maxCount = Math.max(...counts, 1);
+  // The same choices asked earlier: bars by share, with the first time faint underneath.
+  const before = useEarlierCounts(sessionId, options.length);
 
   return (
     <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center px-[7vw] pb-[8vh] pt-[12vh] gap-[4vh] animate-slot-in">
@@ -2309,23 +2368,31 @@ function VotingHost({ question, options, sessionId, slotId }: {
         {options.map((opt, i) => {
           const c = counts[i];
           const pct = total > 0 ? Math.round((c / total) * 100) : 0;
-          const w = (c / maxCount) * 100;
+          const w = before ? pct : (c / maxCount) * 100;
           const tone = optionTone(i);
+          const was = before ? Math.round((before.counts[i] / before.total) * 100) : 0;
           return (
             <div key={i} className="grid items-center gap-[1.6vw]" style={{ gridTemplateColumns: "auto minmax(0, 0.9fr) minmax(0, 1fr) auto", fontSize: "clamp(1rem, 2vw, 2rem)" }}>
               <BlobMark bg={tone.bg} fg={tone.fg}>{letter(i)}</BlobMark>
               <span className="font-bold leading-snug">{opt || `Option ${letter(i)}`}</span>
-              <div className="rounded-full overflow-hidden" style={{ height: "clamp(18px, 3.4vh, 40px)", background: BRAND.navy2 }}>
-                <div className="h-full rounded-full transition-all duration-700 ease-out" style={{ width: `${w}%`, background: tone.bg }} />
+              <div>
+                <div className="rounded-full overflow-hidden" style={{ height: "clamp(18px, 3.4vh, 40px)", background: BRAND.navy2 }}>
+                  <div className="h-full rounded-full transition-all duration-700 ease-out" style={{ width: `${w}%`, background: tone.bg }} />
+                </div>
+                {before && <BeforeBar pct={was} tone={tone.bg} />}
               </div>
               <span className="font-extrabold tabular-nums text-right" style={{ minWidth: "4.2em" }}>
-                {c} <span className="text-muted-foreground font-medium" style={{ fontSize: "0.7em" }}>{pct}%</span>
+                {before
+                  ? <><span className="text-muted-foreground font-medium" style={{ fontSize: "0.7em" }}>{was}% → </span>{pct}%</>
+                  : <>{c} <span className="text-muted-foreground font-medium" style={{ fontSize: "0.7em" }}>{pct}%</span></>}
               </span>
             </div>
           );
         })}
       </div>
-      <div className="font-semibold text-muted-foreground" style={{ fontSize: "clamp(0.9rem, 1.6vw, 1.4rem)" }}>{total} vote{total === 1 ? "" : "s"} so far</div>
+      <div className="font-semibold text-muted-foreground" style={{ fontSize: "clamp(0.9rem, 1.6vw, 1.4rem)" }}>
+        {total} vote{total === 1 ? "" : "s"} so far{before && ` · faint bars: the first time, at step ${before.step} (${before.total} answered)`}
+      </div>
     </div>
   );
 }

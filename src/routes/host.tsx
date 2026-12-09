@@ -30,7 +30,8 @@ import { QRCodeSVG } from "qrcode.react";
 
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { ScreendCorner, ScreendLogo } from "@/components/ScreendLogo";
-import { answersToShow, offScreen } from "@/lib/hostAnswers";
+import { answersToShow, earlierAsk, offScreen } from "@/lib/hostAnswers";
+import { EarlierAskContext } from "@/components/EarlierAsk";
 import { OffScreenBanner } from "@/components/OffScreenBanner";
 
 export const Route = createFileRoute("/host")({
@@ -1013,9 +1014,12 @@ Cancel: keep this lesson running until then.`,
     const content = showAnswers && learnerAnswers ? (learnerAnswers as SlotContent) : own;
     // Paper or talk: say so in big letters.
     const away = offScreen(session.state?.slot, lessonMeta?.kinds?.[session.current_slot_index]);
+    // The same choices asked earlier in the lesson: results show before and after.
+    const before = earlierAsk(slots, session.current_slot_index);
     return (
       <div className="relative">
         <AmbientMusic url={lessonMeta?.ambient_url} hostType={(content as { type?: string }).type} />
+        <EarlierAskContext.Provider value={before}>
         <HostClassContext.Provider
           value={{
             mode: session.mode === "tablet" ? "tablet" : "room",
@@ -1032,6 +1036,7 @@ Cancel: keep this lesson running until then.`,
             onMediaEnded={advanceAfterVideo}
           />
         </HostClassContext.Provider>
+        </EarlierAskContext.Provider>
         {!isCoverSlide(content) && <ScreendCorner />}
         {away && !showAnswers && <OffScreenBanner kind={away} />}
         {/* Floating slot navigation bar */}

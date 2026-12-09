@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { answersToShow, offScreen, trueFalseSplit } from "./hostAnswers";
+import { answersToShow, earlierAsk, offScreen, trueFalseSplit } from "./hostAnswers";
 
 const slide = { type: "designed_slide", title: "9:55. The link won't open." };
 const mc = { type: "multiple_choice", text: "What do you do?", options: ["a", "b"] };
@@ -46,4 +46,20 @@ test("true or false: each learner or screen counts once, their last answer", () 
     ]),
     { yes: 0, no: 1, total: 1 },
   );
+});
+
+test("before and after: the nearest earlier step with the same options", () => {
+  const opts = ["Keep clicking", "Ring the contact", "Wait", "Give up"];
+  const vote = { type: "voting", question: "9:55. What do you do?", options: opts };
+  const mcq = { type: "multiple_choice", text: "9:55 again. What do you do?", options: [" keep clicking", "Ring the  contact", "Wait", "Give up"], correct: 1 };
+  const slots = [
+    { host_content: slide, screen1_content: vote },
+    { host_content: slide, screen1_content: slide },
+    { host_content: slide, screen1_content: { type: "voting", options: ["a", "b"] } },
+    { host_content: slide, screen1_content: mcq },
+  ];
+  assert.deepEqual(earlierAsk(slots, 3), { content: vote, step: 1 });
+  assert.equal(earlierAsk(slots, 0), null);
+  assert.equal(earlierAsk(slots, 2), null);
+  assert.equal(earlierAsk(slots, 1), null);
 });

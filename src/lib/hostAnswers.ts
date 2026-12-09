@@ -94,3 +94,37 @@ export function trueFalseSplit(rows: TfRow[]): { yes: number; no: number; total:
   }
   return { yes, no, total: yes + no };
 }
+
+// ── Before and after ───────────────────────────────────────────────────────
+
+type Ask = { type?: string; options?: unknown; question?: unknown; text?: unknown };
+const ASK_TYPES = new Set(["voting", "multiple_choice"]);
+
+function askOf(slot: { host_content?: unknown; screen1_content?: unknown; screen2_content?: unknown }): Ask | null {
+  for (const c of [slot.screen1_content, slot.screen2_content, slot.host_content] as Ask[]) {
+    if (c?.type && ASK_TYPES.has(c.type) && Array.isArray(c.options) && c.options.length > 1) return c;
+  }
+  return null;
+}
+
+const norm = (o: unknown) => String(o ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+
+/**
+ * The same choices asked earlier in the lesson (Clark, 9 Dec 2026: "votes
+ * before and after"). For the step at `index`, the nearest earlier step whose
+ * vote or multiple choice has the same options in the same order, so the big
+ * screen can show how the class's answers moved. Null when there is none.
+ */
+export function earlierAsk<S extends { host_content?: unknown; screen1_content?: unknown; screen2_content?: unknown }>(
+  slots: S[],
+  index: number,
+): { content: Ask; step: number } | null {
+  const now = slots[index] ? askOf(slots[index]) : null;
+  if (!now) return null;
+  const want = (now.options as unknown[]).map(norm).join("|");
+  for (let i = index - 1; i >= 0; i--) {
+    const then = askOf(slots[i]);
+    if (then && (then.options as unknown[]).map(norm).join("|") === want) return { content: then, step: i + 1 };
+  }
+  return null;
+}
