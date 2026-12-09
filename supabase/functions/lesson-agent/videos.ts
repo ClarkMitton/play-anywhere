@@ -4,9 +4,19 @@
 // transcript can be read, so the agent chooses the part to play, and its
 // start and end, from the words rather than from the title. Search uses the
 // YouTube Data API (YOUTUBE_API_KEY, already set for fetch-image).
-// Transcripts come from Supadata (SUPADATA_API_KEY) in "native" mode: only
-// captions that exist on YouTube, never a generated guess. YouTube blocks
-// transcript requests from cloud servers, which is why a service is used.
+// Transcripts come from a chain of services with free monthly allowances
+// (transcripts.ts: Supadata, SocialKit, TranscriptAPI), only captions that exist
+// on YouTube, never a generated guess; each one read is kept (video_transcripts)
+// so a video is never paid for twice. YouTube blocks transcript requests from
+// cloud servers, which is why services are used.
+
+import { describeChain, keyFor, newChain, PROVIDERS, readTranscriptChain, TranscriptServiceRefused, type ChainState } from "./transcripts.ts";
+
+/** Transcripts already read, so no video is paid for twice. A null transcript means "no captions". */
+export type TranscriptCache = {
+  get(id: string): Promise<{ transcript: string | null } | null>;
+  set(id: string, transcript: string | null): Promise<void>;
+};
 
 export type FoundVideo = {
   url: string;
@@ -69,47 +79,21 @@ export function formatTranscript(segments: { text: string; offset: number }[], m
   return out.trim();
 }
 
-/**
- * The Supadata key. SUPADATA_API_KEY is the expected name, but secrets added
- * through a chat are easily saved as "SUPADATA_KEY" or "Supadata API Key", so
- * any setting with SUPADATA in its name is accepted.
- */
-function supadataKey(): string | null {
-  const exact = Deno.env.get("SUPADATA_API_KEY");
-  if (exact?.trim()) return exact.trim();
-  try {
-    for (const [name, value] of Object.entries(Deno.env.toObject())) {
-      if (/supadata/i.test(name) && value.trim()) return value.trim();
-    }
-  } catch {
-    // reading all settings is not allowed here; only the exact name works
-  }
-  return null;
-}
-
 async function youtube(path: string, params: Record<string, string>, key: string) {
   const res = await fetch(`https://www.googleapis.com/youtube/v3/${path}?${new URLSearchParams({ ...params, key })}`);
   if (!res.ok) throw new Error(`YouTube search failed (${res.status})`);
   return await res.json();
 }
 
-/** Supadata refused the key itself (out of credit, rate limited, or the key is wrong): stop reading. */
-class TranscriptServiceRefused extends Error {}
+/** The keys saved for each transcript service (null: none saved). */
+function transcriptKeys(): Record<string, string | null> {
+  return Object.fromEntries(PROVIDERS.map((p) => [p.name, keyFor(p, Deno.env)]));
+}
 
-async function readTranscript(url: string, key: string): Promise<string | null> {
-  const res = await fetch(
-    `https://api.supadata.ai/v1/transcript?${new URLSearchParams({ url, lang: "en", text: "false", mode: "native" })}`,
-    { headers: { "x-api-key": key } },
-  );
-  // Seen 8 Dec 2026: when the credit ran out every video looked like "no
-  // captions", so nobody could tell. These answers are about the account, not the video.
-  if (res.status === 401 || res.status === 402 || res.status === 403 || res.status === 429) {
-    throw new TranscriptServiceRefused(`Supadata answered ${res.status}`);
-  }
-  if (res.status !== 200) return null; // 206: no captions; 202: a long job; 404: private or removed
-  const data = await res.json();
-  if (!Array.isArray(data?.content) || data.content.length === 0) return null;
-  const text = formatTranscript(data.content);
+async function readTranscript(url: string, keys: Record<string, string | null>, state: ChainState): Promise<string | null> {
+  const segments = await readTranscriptChain(url, { keys, state });
+  if (!segments) return null;
+  const text = formatTranscript(segments);
   return text.length > 80 ? text : null;
 }
 
@@ -125,15 +109,21 @@ export function youTubeId(url: string): string | null {
  * A clip the teacher gave: its title, length and transcript, read directly
  * (no search). Null when it has no readable captions.
  */
-export async function readGivenVideo(url: string): Promise<FoundVideo | null> {
+export async function readGivenVideo(url: string, cache?: TranscriptCache): Promise<FoundVideo | null> {
   const id = youTubeId(url);
   const ytKey = Deno.env.get("YOUTUBE_API_KEY");
-  const transcriptKey = supadataKey();
-  if (!id || !ytKey || !transcriptKey) return null;
+  const keys = transcriptKeys();
+  if (!id || !ytKey || !Object.values(keys).some(Boolean)) return null;
   const watch = `https://www.youtube.com/watch?v=${id}`;
+  const cached = await cache?.get(id).catch(() => null);
   const [details, transcript] = await Promise.all([
     youtube("videos", { part: "snippet,contentDetails", id }, ytKey).catch(() => null),
-    readTranscript(watch, transcriptKey).catch(() => null),
+    cached
+      ? Promise.resolve(cached.transcript)
+      : readTranscript(watch, keys, newChain()).then(async (t) => {
+        await cache?.set(id, t).catch(() => {});
+        return t;
+      }).catch(() => null),
   ]);
   if (!transcript) return null;
   const v = details?.items?.[0];
@@ -154,7 +144,7 @@ type Candidate = { url: string; title: string; channel: string; seconds: number;
 /**
  * Which videos are worth paying to read first: ones with proper captions,
  * from a trusted channel, watched widely, and short enough to use. Every
- * transcript read costs a Supadata credit, so the likely ones go first.
+ * transcript read costs a credit with a service, so the likely ones go first.
  */
 export function rankCandidates<T extends Candidate>(list: T[]): T[] {
   const score = (v: Candidate) =>
@@ -174,16 +164,17 @@ export function rankCandidates<T extends Candidate>(list: T[]): T[] {
  */
 export async function findVideos(
   query: string,
-  opts: { want?: number; maxReads?: number } = {},
+  opts: { want?: number; maxReads?: number; cache?: TranscriptCache } = {},
 ): Promise<{ videos: FoundVideo[]; note: string }> {
   const want = opts.want ?? READ_AT_MOST;
   const maxReads = opts.maxReads ?? want + 1;
   const ytKey = Deno.env.get("YOUTUBE_API_KEY");
   if (!ytKey) return { videos: [], note: "Video search is not set up (YOUTUBE_API_KEY is missing)." };
-  const transcriptKey = supadataKey();
-  if (!transcriptKey) {
-    return { videos: [], note: "Transcripts are not set up (no Supadata key is saved on the project), so no clip can be checked and none may be suggested." };
+  const keys = transcriptKeys();
+  if (!Object.values(keys).some(Boolean)) {
+    return { videos: [], note: describeChain(newChain(), keys) };
   }
+  const chain = newChain();
 
   const search = await youtube("search", {
     part: "snippet",
@@ -221,18 +212,24 @@ export async function findVideos(
   const videos: FoundVideo[] = [];
   let unreadable = 0;
   let reads = 0;
+  let saved = 0;
   for (const v of candidates) {
-    if (videos.length >= want || reads >= maxReads) break;
-    reads++;
+    if (videos.length >= want) break;
+    const id = youTubeId(v.url) ?? "";
+    // A transcript already read costs nothing and does not count against the budget.
+    const cached = id ? await opts.cache?.get(id).catch(() => null) : null;
     let transcript: string | null = null;
-    try {
-      transcript = await readTranscript(v.url, transcriptKey);
-    } catch (e) {
-      if (e instanceof TranscriptServiceRefused) {
-        return {
-          videos,
-          note: `The transcript service (Supadata) refused the request (${e.message}): it has most likely run out of credit. No clip could be checked, so none is suggested. Top it up, or carry on without clips`,
-        };
+    if (cached) {
+      transcript = cached.transcript;
+      saved++;
+    } else {
+      if (reads >= maxReads) break;
+      reads++;
+      try {
+        transcript = await readTranscript(v.url, keys, chain);
+        if (id) await opts.cache?.set(id, transcript).catch(() => {});
+      } catch (e) {
+        if (e instanceof TranscriptServiceRefused) return { videos, note: describeChain(chain, keys) };
       }
     }
     const { url, title, channel, seconds } = v;
@@ -240,6 +237,8 @@ export async function findVideos(
     else unreadable++;
   }
   const note = `Searched YouTube for "${query}": read ${videos.length} transcript${videos.length === 1 ? "" : "s"}` +
+    (chain.used.length ? ` (${[...new Set(chain.used)].join(", ")})` : "") +
+    (saved ? `, ${saved} already saved` : "") +
     (unreadable ? `, left out ${unreadable} video${unreadable === 1 ? "" : "s"} with no captions` : "");
   return { videos, note };
 }

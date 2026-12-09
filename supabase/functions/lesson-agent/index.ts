@@ -23,7 +23,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { preflight, json, corsHeaders } from "../_shared/cors.ts";
 import { requireAdmin, requireStaff } from "../_shared/requireAdmin.ts";
-import { findVideos, type FoundVideo, readGivenVideo, videosForModel, youTubeId } from "./videos.ts";
+import { findVideos, type FoundVideo, readGivenVideo, type TranscriptCache, videosForModel, youTubeId } from "./videos.ts";
 import { readAnthropicStream, readChatCompletion, streamEventsResponse, type ToolCall, streamJsonResponse, type AgentEvent } from "./streaming.ts";
 import {
   getClientIp,
@@ -208,6 +208,27 @@ function shapeIssues(data: unknown): string[] {
     }
   });
   return issues;
+}
+
+/**
+ * Transcripts already read (video_transcripts, docs/sql/phase2/17-transcript-cache.sql),
+ * through the service key. Without the table everything still works, with no saving.
+ */
+function transcriptCache(): TranscriptCache | undefined {
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) return undefined;
+  const db = createClient(url, key);
+  return {
+    async get(id) {
+      const { data, error } = await db.from("video_transcripts").select("transcript, has_captions").eq("video_id", id).maybeSingle();
+      if (error || !data) return null;
+      return { transcript: data.has_captions ? (data.transcript as string | null) : null };
+    },
+    async set(id, transcript) {
+      await db.from("video_transcripts").upsert({ video_id: id, transcript, has_captions: transcript !== null });
+    },
+  };
 }
 
 const clip = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -435,7 +456,7 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
         }
       }
       for (const url of [...linked].slice(0, 3)) {
-        const v = await readGivenVideo(url).catch(() => null);
+        const v = await readGivenVideo(url, transcriptCache()).catch(() => null);
         emit?.({ type: "activity", text: v ? `Read the transcript of your clip "${v.title}"` : `Could not read captions for ${url}, so it is used without them` });
         if (!v) continue;
         given.push(v);
@@ -483,7 +504,7 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
           }
           emit?.({ type: "activity", text: `Searching YouTube for "${query}"…` });
           const searched = query
-            ? await findVideos(query).catch((e) => ({ videos: [] as FoundVideo[], note: `The search failed: ${e instanceof Error ? e.message : "unknown error"}` }))
+            ? await findVideos(query, { cache: transcriptCache() }).catch((e) => ({ videos: [] as FoundVideo[], note: `The search failed: ${e instanceof Error ? e.message : "unknown error"}` }))
             : { videos: [] as FoundVideo[], note: "No search words were given" };
           found.push(...searched.videos.filter((v) => !found.some((f) => f.url === v.url)));
           emit?.({ type: "activity", text: searched.note });
@@ -584,7 +605,7 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
       usage = { prompt_tokens: 0, completion_tokens: 0 };
       const query = clip(body?.video_search, 120);
       const searched = query
-        ? await findVideos(query, { want: 2, maxReads: 2 }).catch((e) => ({ videos: [] as FoundVideo[], note: `The search failed: ${e instanceof Error ? e.message : "unknown error"}` }))
+        ? await findVideos(query, { want: 2, maxReads: 2, cache: transcriptCache() }).catch((e) => ({ videos: [] as FoundVideo[], note: `The search failed: ${e instanceof Error ? e.message : "unknown error"}` }))
         : { videos: [] as FoundVideo[], note: "No clip search for this topic" };
       result = { clips: searched.videos, note: searched.note };
     } else if (mode === "create" || mode === "swaps" || mode === "plan") {
@@ -865,7 +886,7 @@ async function createSetup(body: any, emit?: (event: AgentEvent) => void) {
   if (!Array.isArray(body?.clips) && body?.videos !== false && query) {
     emit?.({ type: "activity", text: `Looking for a clip: "${query}"` });
     // Two paid transcript reads at most per session (Clark, 8 Dec 2026).
-    const searched = await findVideos(query, { want: 2, maxReads: 2 }).catch((e) => ({ videos: [] as FoundVideo[], note: `The search failed: ${e instanceof Error ? e.message : "unknown error"}` }));
+    const searched = await findVideos(query, { want: 2, maxReads: 2, cache: transcriptCache() }).catch((e) => ({ videos: [] as FoundVideo[], note: `The search failed: ${e instanceof Error ? e.message : "unknown error"}` }));
     found = searched.videos;
     videoNote = searched.note;
     emit?.({ type: "activity", text: searched.note });

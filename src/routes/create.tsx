@@ -409,7 +409,13 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
         setSwaps("ready");
             mark("swaps");
       }
-      setReply({ data, plan: made.plan, flags: made.flags, videos: made.videos });
+      // Photos found while the slides were written go into the finished session.
+      setReply((r) => ({
+        data: withPhotos(data, r ? photoResults(chosenScreens(r.data, {}) as Record<string, unknown>[]) : new Map()),
+        plan: made.plan,
+        flags: made.flags,
+        videos: made.videos,
+      }));
       setWriting(false);
       return;
     }

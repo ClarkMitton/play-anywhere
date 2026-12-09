@@ -204,6 +204,13 @@ export function withWrittenSlot(data: unknown, slot: Record<string, unknown>, pl
     const host = tidy.host as Record<string, unknown> | undefined;
     if (planned?.photo && host && (host.type === "designed_slide" || host.type === "whiteboard") && !host.image_url && !String(host.image_search ?? "").trim())
       host.image_search = planned.photo;
+    // A photo already found (or searched for and missed) while the slides were being
+    // written stays when the real slide arrives, if it asks for the same photo.
+    const before = existing.host as Record<string, unknown> | undefined;
+    const now = tidy.host as Record<string, unknown> | undefined;
+    if (before && now && searchKey(before) && searchKey(before) === searchKey(now)) {
+      for (const f of PHOTO_FIELDS) if (before[f] !== undefined && now[f] === undefined) now[f] = before[f];
+    }
     return { ...existing, ...tidy, name: existing.name ?? tidy.name, pending: false, written: true };
   });
   return d;
@@ -264,13 +271,16 @@ export function planToData(plan: SessionPlan, steps: PlannedStep[]): Raw {
     slots: plan.steps.map((s) => {
       const p = steps.find((x) => x.id === s.step);
       const slide = { type: "designed_slide", layout: "statement", look: "clean", kicker: p?.label ?? "", title: s.name, text: s.what };
+      // The big screen asks for the planned photo now, so the card says "Finding a
+      // photo…" and the search runs while the slides are still being written.
+      const host = s.photo ? { ...slide, image_search: s.photo } : slide;
       return {
         step: s.step,
         activity: s.activity ?? undefined,
         name: s.name,
         lead_phase: p?.phase,
         kind: (p && kindOf(p, s.activity ?? undefined)) ?? "slide",
-        host: slide,
+        host,
         screen1: slide,
         screen2: slide,
         teacher_says: s.what,

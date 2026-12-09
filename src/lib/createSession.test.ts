@@ -149,3 +149,22 @@ test("a written slide turns its planned step into the real slide, keeping the pl
   assert.equal(other.written, undefined);
   assert.equal(((withWrittenSlot(data, { step: "ZZ", host: {} }, plan) as { slots: unknown[] }).slots).length, steps.length);
 });
+
+test("the planned photo is asked for from the start, and a photo found meanwhile survives the real slide", () => {
+  const steps = planSession("talk", 60, { topicType: "judgement", printed: true, noVideo: true, level: "Entry 2" });
+  const { plan } = tidyPlan(
+    { steps: steps.map((p) => ({ step: p.id, activity: p.menu?.[0].id ?? null, name: `Name ${p.id}`, what: `Line ${p.id}`, ...(p.id === "E1" ? { photo: "student alone with phone" } : {}) })) },
+    steps,
+  );
+  let data = planToData(plan, steps) as unknown;
+  const e1 = () => ((data as { slots: Record<string, unknown>[] }).slots.find((s) => s.step === "E1")!.host as Record<string, unknown>);
+  assert.equal(e1().image_search, "student alone with phone", "the card can say a photo is coming");
+  // The search finds it while the slides are written.
+  e1().image_url = "https://example.test/found.jpg";
+  data = withWrittenSlot(
+    data,
+    { step: "E1", host: { type: "designed_slide", layout: "split", title: "Sam", points: ["a"], image_search: "student alone with phone" }, screen1: { type: "designed_slide", layout: "question", title: "q" }, teacher_says: "x", watch_for: "y" },
+    plan,
+  );
+  assert.equal(e1().image_url, "https://example.test/found.jpg");
+});
