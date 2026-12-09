@@ -22,15 +22,29 @@ const MIN_STEP = 2;
 
 export type OwnLink =
   | { kind: "youtube"; url: string; id: string }
+  | { kind: "edpuzzle"; url: string; id: string }
   | { kind: "wordwall"; url: string }
   | { kind: "page"; url: string };
 
-/** What a pasted link is: a YouTube clip, a Wordwall, another web page, or nothing usable. */
+/** An Edpuzzle video's id from a share link (edpuzzle.com/media/<id> or /embed/media/<id>); assignment links need a sign-in and do not embed. */
+export function edpuzzleId(url: string): string | null {
+  try {
+    const u = new URL(url);
+    if (!/(^|\.)edpuzzle\.com$/i.test(u.hostname)) return null;
+    return /^\/(?:embed\/)?media\/([a-z0-9]+)/i.exec(u.pathname)?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** What a pasted link is: a YouTube clip, an Edpuzzle video, a Wordwall, another web page, or nothing usable. */
 export function readLink(raw: string): OwnLink | null {
   const url = raw.trim();
   if (!/^https:\/\/[^\s]+$/i.test(url)) return null;
   const id = youTubeId(url);
   if (id) return { kind: "youtube", url, id };
+  const ed = edpuzzleId(url);
+  if (ed) return { kind: "edpuzzle", url, id: ed };
   if (/^https:\/\/(www\.)?wordwall\.net\//i.test(url)) return { kind: "wordwall", url };
   return { kind: "page", url };
 }
@@ -47,7 +61,9 @@ export function readTime(raw: string): number | undefined {
 
 /**
  * The tutor's link as a step: a YouTube clip plays on the big screen with a
- * "watch for" job on the learner screens; a Wordwall (or another page) plays
+ * "watch for" job on the learner screens; an Edpuzzle video is a video step that
+ * each learner watches and answers on their own screen (its questions are theirs),
+ * with the task and a timer on the big screen; a Wordwall (or another page) plays
  * on the learner screens, with the task and a timer on the big screen in the
  * brand kit (a Wordwall never goes on the big screen).
  */
@@ -76,6 +92,27 @@ export function ownChoice(
       screen2: learner,
       teacher_says: `Play your clip${opts.start || opts.end ? " (it starts and stops where you set it)" : ""}. Then ask two or three pairs what they noticed.`,
       watch_for: "Your own clip: watch it through before the class, so you know where it starts and stops and that it suits the level.",
+    };
+  }
+  if (link.kind === "edpuzzle") {
+    const embed = { type: "embed", url: `https://edpuzzle.com/embed/media/${link.id}`, ...(title ? { description: title } : {}) };
+    return {
+      activity: "own_edpuzzle",
+      name: title || "Your Edpuzzle",
+      kind: "video",
+      own: true,
+      host: {
+        type: "designed_slide",
+        layout: "statement",
+        kicker: "Edpuzzle",
+        title: title || "Watch and answer on your screen",
+        text: opts.prompt?.trim() || "Watch the video and answer its questions.",
+        timer_secs: Math.max(1, opts.minutes) * 60,
+      },
+      screen1: embed,
+      screen2: embed,
+      teacher_says: "Learners watch the video and answer its questions on their own screens until the timer ends. Walk round, then ask what surprised them.",
+      watch_for: "Your own Edpuzzle: open it before the class, check it plays on the screens and that its questions suit the level.",
     };
   }
   const embed = { type: "embed", url: link.url, ...(title ? { description: title } : {}) };

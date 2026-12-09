@@ -29,6 +29,10 @@ test("a pasted link is read as a YouTube clip, a Wordwall or another page", () =
   assert.deepEqual(readLink("https://youtu.be/abcdefghijk"), { kind: "youtube", url: "https://youtu.be/abcdefghijk", id: "abcdefghijk" });
   assert.equal(readLink("https://wordwall.net/resource/12345/fire")?.kind, "wordwall");
   assert.equal(readLink("https://example.org/game")?.kind, "page");
+  assert.deepEqual(readLink("https://edpuzzle.com/media/5f8a9b1c2d3e4f5a6b7c8d9e"), { kind: "edpuzzle", url: "https://edpuzzle.com/media/5f8a9b1c2d3e4f5a6b7c8d9e", id: "5f8a9b1c2d3e4f5a6b7c8d9e" });
+  assert.equal(readLink("https://edpuzzle.com/embed/media/abc123")?.kind, "edpuzzle");
+  // An assignment link needs a sign-in and does not embed: kept as a plain page.
+  assert.equal(readLink("https://edpuzzle.com/assignments/abc123/watch")?.kind, "page");
   assert.equal(readLink("not a link"), null);
   assert.equal(readLink("http://insecure.example"), null);
   assert.equal(readTime("1:20"), 80);
@@ -120,4 +124,14 @@ test("timers follow the minutes when they move, and a removed step's minutes are
   assert.ok(grew.length >= 2, "spread over more than one step");
   assert.ok(grew.every((p) => p.phase === "Apply"));
   assert.equal(minutes(removed), 60);
+});
+
+test("an Edpuzzle link is a video step watched on the learners' screens, with the task and timer on the big screen", () => {
+  const c = ownChoice({ kind: "edpuzzle", url: "https://edpuzzle.com/media/abc123", id: "abc123" }, { title: "Fraction video", minutes: 6 });
+  assert.equal(c.kind, "video");
+  assert.equal(c.own, true);
+  assert.equal((c.host as { type: string }).type, "designed_slide");
+  assert.equal((c.host as { timer_secs: number }).timer_secs, 360);
+  assert.deepEqual(c.screen1, { type: "embed", url: "https://edpuzzle.com/embed/media/abc123", description: "Fraction video" });
+  assert.deepEqual(c.screen2, c.screen1);
 });

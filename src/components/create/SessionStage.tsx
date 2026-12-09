@@ -970,7 +970,7 @@ type StepEdits = {
 const ADD_MINUTES = 5;
 
 /**
- * Small tools under a step: use your own YouTube clip or Wordwall here, put in
+ * Small tools under a step: use your own YouTube clip, Edpuzzle or Wordwall here, put in
  * your own photo, or take the step out. A step of your own is added with the
  * "+" on the clock, which opens this card's form (only with a link, so never
  * an empty slide). The bookends cannot be replaced or
@@ -1043,7 +1043,7 @@ function StepTools({
           className={field}
           value={link}
           onChange={(e) => setLink(e.target.value)}
-          placeholder="Paste a YouTube or Wordwall link"
+          placeholder="Paste a YouTube, Edpuzzle or Wordwall link"
           aria-label="Link"
         />
         {link && (
@@ -1052,7 +1052,9 @@ function StepTools({
               ? "That is not a web link (it should start https://)."
               : parsed.kind === "youtube"
                 ? "A YouTube clip: it plays on the big screen."
-                : parsed.kind === "wordwall"
+                : parsed.kind === "edpuzzle"
+                  ? "An Edpuzzle video: each learner watches and answers on their own screen, with the task and a timer on the big screen."
+                  : parsed.kind === "wordwall"
                   ? "A Wordwall: it plays on the learners' screens, with the task on the big screen."
                   : "A web page: it opens on the learners' screens. Check it loads there."}
           </small>

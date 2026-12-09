@@ -136,7 +136,6 @@ A session is built from the first three activities on each step's list (one, on 
 steps). These are on lists but never in those places, at any level, so they are only used when the
 AI decides they fit the topic better:
 
-- Read and find
 - Mark it against the scheme
 - Gallery walk
 - Sort what you know

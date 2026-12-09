@@ -545,7 +545,7 @@ export const BANK: Activity[] = [
   },
   {
     id: "sort_screen", name: "Drag into groups", kind: "activity", jobs: ["main", "second"], type: "match_sort",
-    topics: ALL, lean: L(0, 1, 1),
+    topics: ALL, lean: L(1, 1, 1), best: ["pre", "e1"],
     at: {
       pre: "2 groups, 6 cards, each an emoji and one word, the tutor naming each card aloud; no tricky cards",
       e1: "2 groups, 8 cards of one to three words with an emoji",
@@ -704,7 +704,12 @@ export function menuFor(
     // Level 2 hairdressing session ended on six-mark essay questions).
     (opts.assessment === "exam" && EXAM_WORK.includes(a.id) && (band === "l1" || band === "l23") ? 3 : 0) +
     // A conversation skill is learned by doing the conversation.
-    (opts.conversation && CONVERSATION_WORK.includes(a.id) ? 5 : 0);
+    (opts.conversation && CONVERSATION_WORK.includes(a.id) ? 5 : 0) +
+    // Below Level 1 the time away from the screen is the hardest to keep to the
+    // 30% rule (the pretend sessions, 9 Dec 2026): talk and paper lead a little.
+    (LOW_BANDS.includes(band) && (a.kind === "talk" || a.kind === "paper") ? 1 : 0) +
+    // Printing is on: something to handle is worth the trouble of printing.
+    (opts.printed && a.print ? 1 : 0);
   const fits = usable.filter((a) => a.topics.includes(topic));
   const pool = fits.length >= min ? fits : usable;
   // What an earlier step already offers goes to the back, so A2's three

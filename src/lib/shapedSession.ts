@@ -614,6 +614,9 @@ export function checkShapedSession(
     if (NOT_IN_CREATE.includes(String(c.type))) problems.push(`${where}: ${c.type} is not used in Create`);
     if (c.image_url) notes.push(`${where}: wrote an image address; it becomes a photo search`);
   }
+  // A clip was found and checked for this topic: some step (or swap) should play it.
+  if (allowed.size && !everyScreen.some(([, c, own]) => !own && c.type === "youtube"))
+    problems.push("a clip was found for this topic but no step or swap plays it (use it where learners first meet the idea)");
   // Clark (8 Dec 2026): every quiz has at least 5 questions. Checked once per step and swap.
   const quizChecked = new Set<string>();
   for (const [where, c] of everyScreen) {
@@ -702,6 +705,9 @@ export function checkShapedSession(
   // Printed resources: listed for every printed activity used, none when nothing is printed.
   const printables = Array.isArray(d.printables) ? d.printables.filter((x) => x && typeof x === "object") : [];
   if (flags.printed === false && printables.length) problems.push(`nothing is printed, but ${printables.length} printed resources are listed`);
+  // Printing is on, so something should be on paper: only when the menus offered a printed activity at all.
+  if (flags.printed !== false && !printables.length && plan.some((p) => p.menu?.some((m) => m.printed)))
+    problems.push("printing is on but nothing is printed: use at least one printed activity (something for learners to handle)");
   if (flags.printed !== false) {
     for (const s of slots) {
       const item = planOf(s.step)?.menu?.find((m) => m.id === s.activity);
@@ -768,9 +774,10 @@ export function checkShapedSession(
   // marks of exam questions set for 7 minutes).
   for (const s of slots) {
     const mins = planOf(s.step)?.mins;
-    const printed = printables.find((x) => x.step === s.step && (!x.activity || x.activity === s.activity));
-    if (!mins || !printed) continue;
-    const marks = (printed.items ?? []).reduce((n, x) => n + Number(/\((\d+)\s*marks?\)/i.exec(String(x))?.[1] ?? 0), 0);
+    // Every piece printed for the step counts (a step can have more than one).
+    const printed = printables.filter((x) => x.step === s.step && (!x.activity || x.activity === s.activity));
+    if (!mins || !printed.length) continue;
+    const marks = printed.flatMap((x) => x.items ?? []).reduce((n, x) => n + Number(/\((\d+)\s*marks?\)/i.exec(String(x))?.[1] ?? 0), 0);
     if (marks > mins + 1)
       problems.push(`${s.step}: ${marks} marks for ${mins} minutes; about a mark a minute, so ${mins} at most (rule 3)`);
   }
