@@ -182,6 +182,8 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
   // The clip search starts on the mode screen (null: it failed, so the build searches).
   const clips = useRef<Promise<FoundClip[] | null> | null>(null);
   const clipsStop = useRef<AbortController | null>(null);
+  // The setting's photo is looked for on the mode screen too, so the session opens with one (9 Dec 2026).
+  const earlyPhoto = useRef<Promise<{ found: ReturnType<typeof photoResults>; log: PhotoLogEntry[]; ok: boolean } | null> | null>(null);
   // The swaps are written after the session shows; "pending" until they arrive.
   const [swaps, setSwaps] = useState<"pending" | "ready" | "failed" | null>(null);
   // The clock is drawn from the plan while the slides are still being written.
@@ -267,6 +269,14 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
             return null;
           })
       : Promise.resolve([]);
+    const words = (res.outline.photo ?? "").trim();
+    earlyPhoto.current = words
+      ? (async () => {
+          const slide = { type: "designed_slide", image_search: words } as PhotoSlide;
+          const run = await fillPhotos([slide], undefined, { keepMissed: true });
+          return { found: photoResults([slide as Record<string, unknown>]), log: run.log, ok: !!slide.image_url };
+        })().catch(() => null)
+      : null;
     setStage("pick");
   };
 
@@ -363,6 +373,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       setting: setting.trim(),
       mistakes: mistakes.map((m) => m.trim()).filter(Boolean),
       video_search: outline.video_search,
+      ...(outline.photo?.trim() ? { setting_photo: outline.photo.trim() } : {}),
     };
     // Straight to the clock (Clark, 9 Dec 2026: "go around the clock so we can
     // click as it goes"): every step at its size, thin and grey, each growing
@@ -395,14 +406,24 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     // 1. The plan, each step popping into the clock as it is written. 2. The
     // slides and the swaps, written at the same time from the same plan, so
     // they fit together.
-    const planned = await planShapedSession(request, onEvent, stop.current.signal);
+    // The setting photo has had the whole mode screen to be found; it is not waited for beyond the plan.
+    const settled = earlyPhoto.current
+      ? Promise.race([earlyPhoto.current, new Promise<null>((go) => setTimeout(() => go(null), 3000))])
+      : Promise.resolve(null);
+    const [planned, settingPhoto] = await Promise.all([planShapedSession(request, onEvent, stop.current.signal), settled]);
     mark("plan");
     if (buildNo.current !== thisBuild) return;
     if (planned.ok) {
       const steps = planned.steps;
       // Each swap step offers the plan's two swaps; one is written only when
       // the tutor picks it (writeSwapNow), not all of them up front.
-      setReply({ data: withOfferedSwaps(planToData(planned.plan, steps), planned.plan, steps), plan: steps, flags: planned.flags, videos: planned.videos });
+      // The setting photo found early goes straight onto the step the plan gave it to.
+      const first = withOfferedSwaps(planToData(planned.plan, steps), planned.plan, steps);
+      setReply({ data: settingPhoto?.ok ? withPhotos(first, settingPhoto.found) : first, plan: steps, flags: planned.flags, videos: planned.videos });
+      if (settingPhoto?.ok) {
+        setPhotoLog((l) => [...l, ...settingPhoto.log]);
+        mark("photos", true);
+      }
       setStory(planned.plan);
       const withPlan: CreateRequest = { ...request, plan: planned.plan };
       swapCtx.current = { request: withPlan, build: thisBuild, signal: stopSignal, steps };

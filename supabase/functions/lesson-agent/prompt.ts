@@ -793,9 +793,13 @@ an opinion topic, three common misunderstandings of the facts.
 VIDEO: plain words a teacher would type into YouTube to find a short clip that opens this topic up
 (a real case, a demonstration, a myth to bust), with "UK" where practice differs by country.
 
+PHOTO: two to five plain words for a stock photo of the setting itself, a place or thing, never a
+feeling ("joinery workshop bench", "nursery lunch table"). It is looked for while the teacher chooses
+the kind of session, so the session opens with a real photo.
+
 British English. No em dashes.
 Return ONLY JSON:
-{"title":"...","aims":["...","...","..."],"setting":"...","mistakes":["...","...","..."],"video_search":"...","topic_type":"method|language|judgement|knowledge",
+{"title":"...","aims":["...","...","..."],"setting":"...","mistakes":["...","...","..."],"video_search":"...","photo":"...","topic_type":"method|language|judgement|knowledge",
  "assessment":"exam|practical|mixed",
  "flags":{"sensitive":false,"safety_critical":false,"opinion":false,"nothing_to_argue":false,"conversation":false},
  "shapes":{"race":{"line":"...","fit":"good","why":"..."},"talk":{...},"make":{...}}}`;
@@ -903,13 +907,14 @@ ${todayLine()}
 ${shapePromptBlock(shape, steps, flags)}`;
 }
 
-export function createUserMessage(i: CreateInput, aims: string[], videos: string, setting = "", mistakes: string[] = []): string {
+export function createUserMessage(i: CreateInput, aims: string[], videos: string, setting = "", mistakes: string[] = [], settingPhoto = ""): string {
   return `${inputBlock(i)}
 LEARNING AIMS (use exactly these):
 ${aims.map((a, n) => `${n + 1}. ${a}`).join("\n")}
 
 SETTING (rule 1): ${setting || "choose one real place where these learners will use this, and keep to it."}
-
+${settingPhoto ? `A PHOTO OF THE SETTING is already found, searched for as "${settingPhoto}". Give exactly these words as the photo (the plan's "photo", the slide's image_search) of the first step that can show a photo and that it suits; it counts as one of the session's photos.
+` : ""}
 MISTAKES (rule 4):
 ${mistakes.length ? mistakes.map((m) => `- ${m}`).join("\n") : "- the common mistakes learners at this level make with this topic"}
 

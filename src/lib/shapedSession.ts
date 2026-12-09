@@ -61,6 +61,8 @@ export type SessionOutline = {
   /** The common mistakes or myths at this level (rule 4). */
   mistakes?: string[];
   video_search: string;
+  /** Words for a photo of the setting, looked for while the kind of session is chosen. */
+  photo?: string;
   topic_type: TopicType;
   flags: {
     sensitive: boolean;
@@ -85,6 +87,8 @@ export type CreateRequest = {
   setting?: string;
   mistakes?: string[];
   video_search: string;
+  /** The setting photo's search words, already looked for by the page (outline.photo). */
+  setting_photo?: string;
   /** Clips already found ("clips", started on the mode screen); absent means search now. */
   clips?: FoundClip[];
   /** "later": write no swaps now; the page asks for them with "swaps" once the session shows. */

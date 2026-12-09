@@ -264,6 +264,7 @@ function cleanOutline(d: any) {
     setting: clip(d?.setting, 160),
     mistakes: (Array.isArray(d?.mistakes) ? d.mistakes : []).map((m: unknown) => clip(m, 160)).filter(Boolean).slice(0, 3),
     video_search: clip(d?.video_search, 120),
+    photo: clip(d?.photo, 60),
     topic_type: TOPIC_TYPES.includes(d?.topic_type) ? (d.topic_type as TopicType) : "judgement",
     flags: {
       sensitive: f.sensitive === true,
@@ -989,6 +990,8 @@ async function createSetup(body: any, emit?: (event: AgentEvent) => void) {
     found.length ? videosForModel({ videos: found, note: videoNote }) : "None: no clip was found. E1 uses an activity that needs no clip, and there is no youtube anywhere.",
     setting,
     mistakes,
+    // The setting's photo, found by the page while the kind of session was chosen.
+    clip(body?.setting_photo, 60),
   );
   return { input, shape, flags, steps, system, user, found };
 }
