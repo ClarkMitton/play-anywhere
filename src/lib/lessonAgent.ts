@@ -309,13 +309,59 @@ export function findClips(videoSearch: string, signal?: AbortSignal) {
   return streamAgent<{ clips: FoundClip[]; note: string }>({ mode: "clips", video_search: videoSearch }, undefined, signal);
 }
 
-/** Create, first: the plan (activities, names, swaps, case, ideas), drawn as the clock at once. */
-export function planShapedSession(request: CreateRequest, onEvent?: (event: LiveEvent) => void, signal?: AbortSignal) {
-  return streamAgent<{ plan: SessionPlan; fixes: string[]; steps: CreateReply["plan"]; flags: CreateReply["flags"]; videos: CreateReply["videos"] }>(
-    { mode: "plan", ...request },
-    onEvent,
-    signal,
-  );
+/** The plan's first step normally shows within a few seconds; this long with none means it is stuck. */
+export const PLAN_FIRST_STEP_MS = 25_000;
+/** ...and this long between steps. */
+export const PLAN_QUIET_MS = 20_000;
+/** Plan calls stopped for going quiet before the last one is left to run to the end. */
+export const PLAN_RESTARTS = 2;
+
+type PlanReply = { plan: SessionPlan; fixes: string[]; steps: CreateReply["plan"]; flags: CreateReply["flags"]; videos: CreateReply["videos"] };
+
+/**
+ * Create, first: the plan (activities, names, swaps, case, ideas), drawn as the
+ * clock at once. A plan that sends no step for PLAN_FIRST_STEP_MS (or goes
+ * quiet between steps) is stopped and asked again (9 Dec 2026: a live build sat
+ * 82 s on "Planning this step…" where 8 s is usual; the function's pings hid
+ * the stuck provider). The plan is short and on the cheap model, so a fresh
+ * ask costs little; the last ask is left to finish, so it is never worse than
+ * waiting. Steps already shown stay: the page puts each step in by its id.
+ */
+export async function planShapedSession(
+  request: CreateRequest,
+  onEvent?: (event: LiveEvent) => void,
+  signal?: AbortSignal,
+  limits: { firstMs?: number; quietMs?: number; restarts?: number; call?: typeof streamAgent } = {},
+): Promise<AgentReply<PlanReply>> {
+  const call = limits.call ?? streamAgent;
+  const restarts = limits.restarts ?? PLAN_RESTARTS;
+  for (let attempt = 0; ; attempt++) {
+    if (signal?.aborted) return { ok: false, error: "Stopped." };
+    const last = attempt >= restarts;
+    const own = new AbortController();
+    const stopOnUser = () => own.abort();
+    signal?.addEventListener("abort", stopOnUser);
+    let stuck = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const watch = (ms: number) => {
+      if (last) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => { stuck = true; own.abort(); }, ms);
+    };
+    watch(limits.firstMs ?? PLAN_FIRST_STEP_MS);
+    const heard = (e: LiveEvent) => {
+      if (e.type === "activity" && e.text.startsWith("planstep:")) watch(limits.quietMs ?? PLAN_QUIET_MS);
+      onEvent?.(e);
+    };
+    try {
+      const reply = await call<PlanReply>({ mode: "plan", ...request }, heard, own.signal);
+      if (!stuck) return reply;
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", stopOnUser);
+    }
+    onEvent?.({ type: "retry" });
+  }
 }
 
 /** After the session shows: two swaps for each swap step (and their printed pieces), in the background. */
