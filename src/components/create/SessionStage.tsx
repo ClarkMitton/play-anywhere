@@ -378,8 +378,9 @@ export function SessionView({
             {data.lesson?.title}
           </h1>
           {clipNote && (
-            <p className="m-0 mt-0.5 truncate text-[12px] text-[#ffcf86]" title={clipNote}>
-              No clip in this session: {clipNote}
+            // Staff get plain words; the search's own reason stays on hover and in ai_notes.create.clip_note.
+            <p className="m-0 mt-0.5 text-[12px] text-[#ffcf86]" title={`Why: ${clipNote}`}>
+              I couldn't find a clip that suits this session. If you have one, pick a step and press "Use my own link".
             </p>
           )}
         </div>
