@@ -321,11 +321,12 @@ export function printablesFor(raw: unknown, picks: Picks): Printable[] {
 }
 
 /** Check the session with the tutor's choices in place. */
-export function checkWithPicks(reply: CreateReply, picks: Picks, topic?: string): ShapeCheck {
+export function checkWithPicks(reply: CreateReply, picks: Picks, topic?: string, mistakes?: string[]): ShapeCheck {
   return checkShapedSession(withPicks(reply.data, picks), reply.plan, {
     videos: reply.videos.map((v) => v.url),
     flags: reply.flags,
     topic,
+    mistakes,
   });
 }
 

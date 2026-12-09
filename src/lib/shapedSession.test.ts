@@ -548,3 +548,25 @@ test("observed practice prints its case cards", () => {
   assert.equal(item!.printed, true);
   assert.equal(item!.print, "role cards");
 });
+
+test("rule 4: a wrong option that uses words the session never uses is flagged, a real mistake is not", () => {
+  const flags = { topicType: "knowledge" as const, printed: true, noVideo: true };
+  const plan = planSession("talk", 60, flags);
+  const s = goodSession(plan, flags);
+  const e4 = at(s, "E4");
+  const round = (options: string[]) => ({
+    type: "question_round",
+    questions: [
+      { type: "multiple_choice", text: "What is the main hazard of a walking frame with worn rubber feet?", options, correct: 0 },
+      { type: "multiple_choice", text: "Why is prolonged bed rest risky?", options: ["Muscles weaken and balance gets worse", "It cannot happen in a care home", "Residents will refuse to drink their prescribed fluids"], correct: 0 },
+    ],
+  });
+  e4.screen1 = round(["It slips on smooth floors", "It becomes too heavy to lift", "It makes loud scraping noises that confuse staff"]);
+  const check = (mistakes?: string[]) => checkShapedSession(s, plan, { videos: [], flags, mistakes }).problems.filter((p) => p.includes("(rule 4)"));
+  const got = check();
+  assert.ok(got.some((p) => p.includes("loud scraping noises")), got.join("\n"));
+  assert.ok(got.some((p) => p.includes("refuse to drink")), got.join("\n"));
+  assert.ok(!got.some((p) => p.includes("too heavy")), "a plausible wrong option is not flagged: " + got.join("\n"));
+  // A real misconception that the outline named is never flagged.
+  assert.ok(!check(["people think residents refuse fluids when they rest"]).some((p) => p.includes("refuse to drink")));
+});

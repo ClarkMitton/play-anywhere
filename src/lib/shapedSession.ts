@@ -427,10 +427,23 @@ const TIME_IN_WORDS = /\b(you have|you've got|you get|for|take|spend|in the next
 const LABEL = /^\s*(card|role card|role|item|strip|statement|case card)\s*([A-Z]|\d{1,2})\s*[:\-–—.)]/i;
 const AI_NOTE = /\b(note to (the )?ai|placeholder|lorem ipsum|todo|insert (name|text|here)|\[[a-z ]+\])/i;
 
+/** Every multiple choice question on a screen, with the index of the right option when it is set. */
+function questionsOf(c?: Screen | null): { text: string; options: string[]; correct?: number }[] {
+  if (!c) return [];
+  const one = (q: Screen) => {
+    const options = Array.isArray(q.options) ? (q.options as unknown[]).map((x) => String(x ?? "")) : [];
+    const n = typeof q.correct === "number" ? q.correct : typeof q.correct_index === "number" ? q.correct_index : undefined;
+    return options.length >= 2 && String(q.type ?? c.type) !== "voting"
+      ? [{ text: String(q.text ?? q.question ?? ""), options, correct: n !== undefined && n >= 0 && n < options.length ? n : undefined }]
+      : [];
+  };
+  return Array.isArray(c.questions) ? (c.questions as Screen[]).flatMap(one) : one(c);
+}
+
 export function checkShapedSession(
   raw: unknown,
   plan: PlannedStep[],
-  opts: { videos?: string[]; flags?: TopicFlags; topic?: string } = {},
+  opts: { videos?: string[]; flags?: TopicFlags; topic?: string; mistakes?: string[] } = {},
 ): ShapeCheck {
   const problems: string[] = [];
   const tidied = tidyCreated(raw);
@@ -735,6 +748,44 @@ export function checkShapedSession(
     if (label) problems.push(`${s.step}: "${label.slice(0, 40)}" starts with a label; learners' words start with who or what (rule 8)`);
     const note = [...screens, ...printedWords].find((x) => AI_NOTE.test(x));
     if (note) problems.push(`${s.step}: "${note.slice(0, 40)}" is a note or placeholder, not words for learners (rule 8)`);
+  }
+  // Rule 4: a wrong option is a mistake someone really makes, so it speaks in
+  // the session's own words, or the outline's mistakes. One that is mostly
+  // words the session never uses anywhere, and shares none with its question,
+  // the right answer or those mistakes, is probably nonsense ("residents will refuse to drink their prescribed fluids" for a
+  // walking frame). Word overlap alone flagged real mistakes ("a loose blanket
+  // for warmth", "the first jab never works"), so it takes both.
+  const everything = (skip: string) =>
+    contentWords(
+      [
+        ...slots.flatMap((x) => [x.host, x.screen1, x.screen2, x.teacher_says, x.watch_for, x.bring]),
+        ...printables.flatMap((x) => [x.title, ...(x.items ?? [])]),
+        d.lesson,
+      ]
+        .flatMap(wordsIn)
+        .filter((t) => t !== skip)
+        .join(" "),
+    );
+  const mistakeWords = contentWords((opts.mistakes ?? []).join(" "));
+  const flaggedOptions = new Set<string>();
+  for (const s of slots) {
+    if (s.own || s.step === "BREAK") continue;
+    for (const c of [s.host, s.screen1, s.screen2]) {
+      for (const q of questionsOf(c)) {
+        if (q.correct === undefined) continue;
+        const near = contentWords(`${q.text} ${q.options[q.correct] ?? ""}`);
+        q.options.forEach((o, i) => {
+          const own = [...contentWords(o)];
+          if (i === q.correct || own.length < 3 || flaggedOptions.has(o) || own.some((w) => near.has(w) || mistakeWords.has(w))) return;
+          const seen = everything(o);
+          const unseen = own.filter((w) => !seen.has(w));
+          if (unseen.length / own.length >= 0.6) {
+            flaggedOptions.add(o);
+            problems.push(`${s.step}: wrong option "${o.slice(0, 50)}" uses words the session never uses; check it is a mistake learners really make, not a nonsense option (rule 4)`);
+          }
+        });
+      }
+    }
   }
   if (timed.length)
     problems.push(`${timed.join(", ")}: the words say how long the step lasts ("you have 9 minutes"); the timer shows it, and tutors move minutes (rule 8)`);

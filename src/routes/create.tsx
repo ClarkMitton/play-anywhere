@@ -603,12 +603,12 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
 
   const check = useMemo(() => {
     if (!reply) return null;
-    const c = checkWithPicks(reply, picks, sample ? undefined : input.topic);
+    const c = checkWithPicks(reply, picks, sample ? undefined : input.topic, mistakes);
     // While the slides are written from the plan, nothing is checked yet; while
     // the swaps are on their way, their absence is not a problem yet.
     if (writing) return { ...c, problems: [] };
     return swaps === "pending" ? { ...c, problems: c.problems.filter((p) => !/swaps? (ready|repeat)/.test(p)) } : c;
-  }, [reply, picks, swaps, writing]);
+  }, [reply, picks, swaps, writing, input.topic, mistakes, sample]);
   const chosen = useMemo(() => (reply ? withPicks(reply.data, picks) : null), [reply, picks]);
 
   const save = async () => {
