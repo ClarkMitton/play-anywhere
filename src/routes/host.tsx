@@ -30,7 +30,7 @@ import { QRCodeSVG } from "qrcode.react";
 
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { ScreendCorner, ScreendLogo } from "@/components/ScreendLogo";
-import { answersToShow, earlierAsk, offScreen } from "@/lib/hostAnswers";
+import { answersToShow, earlierAsk, offScreen, tablePhotoBoard } from "@/lib/hostAnswers";
 import { EarlierAskContext } from "@/components/EarlierAsk";
 import { OffScreenBanner } from "@/components/OffScreenBanner";
 
@@ -164,7 +164,7 @@ function SlotNavBar({
   onNext: () => void;
   onEnd: () => void;
   /** When learners answer on a step whose big screen is a slide: swap between the slide and their answers. */
-  answers?: { shown: boolean; onToggle: () => void };
+  answers?: { shown: boolean; onToggle: () => void; label?: string };
 }) {
   // Solid and large on purpose: the tutor has to find and hit this from across
   // the room, on a projected screen. Next is the one filled button because it
@@ -194,7 +194,7 @@ function SlotNavBar({
           className="h-11 px-5 text-sm font-extrabold rounded-full"
           style={answers.shown ? { background: "#f4f1ff", color: "#021841" } : { background: "#fd9404", color: "#021841" }}
         >
-          {answers.shown ? "◀ Back to the slide" : "Show answers ▶"}
+          {answers.shown ? "◀ Back to the slide" : (answers.label ?? "Show answers ▶")}
         </Button>
       )}
       {/* On the last slide Next becomes End, so ending is the natural last press
@@ -1009,11 +1009,13 @@ Cancel: keep this lesson running until then.`,
 
   if (session?.status === "active") {
     const own = session.state?.slot?.host ?? { type: "waiting" };
-    // A slide on the big screen while learners answer: the tutor can swap in their answers.
-    const learnerAnswers = answersToShow(session.state?.slot);
-    const content = showAnswers && learnerAnswers ? (learnerAnswers as SlotContent) : own;
     // Paper or talk: say so in big letters.
     const away = offScreen(session.state?.slot, lessonMeta?.kinds?.[session.current_slot_index]);
+    // A slide on the big screen while learners answer: the tutor can swap in their answers.
+    // On paper in a tablet class: the photos tables took of their work.
+    const tablePhotos = away === "paper" && session.mode === "tablet";
+    const learnerAnswers = answersToShow(session.state?.slot) ?? (tablePhotos ? tablePhotoBoard(session.current_slot_index) : null);
+    const content = showAnswers && learnerAnswers ? (learnerAnswers as SlotContent) : own;
     // The same choices asked earlier in the lesson: results show before and after.
     const before = earlierAsk(slots, session.current_slot_index);
     return (
@@ -1048,7 +1050,7 @@ Cancel: keep this lesson running until then.`,
             onPrev={() => pushSlot(session.current_slot_index - 1)}
             onNext={() => pushSlot(session.current_slot_index + 1)}
             onEnd={endSession}
-            answers={learnerAnswers ? { shown: showAnswers, onToggle: () => setShowAnswers((v) => !v) } : undefined}
+            answers={learnerAnswers ? { shown: showAnswers, onToggle: () => setShowAnswers((v) => !v), label: tablePhotos && !answersToShow(session.state?.slot) ? "Show table photos ▶" : undefined } : undefined}
           />
         </div>
         <HostTimerOverlay channel={channelRef.current} slotIndex={session.current_slot_index} autoSeconds={(session.state?.slot?.host as { timer_secs?: number } | undefined)?.timer_secs} />

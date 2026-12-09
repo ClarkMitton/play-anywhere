@@ -128,3 +128,15 @@ export function earlierAsk<S extends { host_content?: unknown; screen1_content?:
   }
   return null;
 }
+
+// ── Table photos ───────────────────────────────────────────────────────────
+
+/**
+ * On a paper step in a tablet class, one tablet per table photographs the
+ * table's work (Clark, 9 Dec 2026: "paper tasks table photos"). The photos are
+ * whiteboard answers on a board named after the step, so the big screen shows
+ * them with the whiteboard's gallery: held until the tutor shows each one.
+ */
+export function tablePhotoBoard(stepIndex: number): { type: "whiteboard"; title: string } {
+  return { type: "whiteboard", title: `Your table's work · step ${stepIndex + 1}` };
+}

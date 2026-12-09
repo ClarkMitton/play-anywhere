@@ -15,6 +15,7 @@ import { fetchSessionRev } from "@/lib/sessionSync";
 import { SlotRenderer, type SlotContent } from "@/components/SlotRenderer";
 import { offScreen } from "@/lib/hostAnswers";
 import { OffScreenBanner } from "@/components/OffScreenBanner";
+import { TablePhotoButton } from "@/components/TablePhoto";
 import {
   engineTooOld,
   iconFor,
@@ -296,6 +297,8 @@ function PlayPage() {
               <SlotRenderer key={state.current_slot_index} content={content} screen={side} sessionId={state.session_id} />
             )}
             {away && <OffScreenBanner kind={away} learner />}
+            {/* Paper: one tablet per table can photograph the table's work for the big screen. */}
+            {away === "paper" && <TablePhotoButton key={state.current_slot_index} sessionId={state.session_id} stepIndex={state.current_slot_index} />}
           </div>
         </div>
         {/* The learner's name, unless the step is a page of ours that needs the whole screen (it has its own controls at the bottom). */}

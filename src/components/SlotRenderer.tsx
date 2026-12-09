@@ -3279,9 +3279,9 @@ function PadletHost({ content, sessionId, slotId }: {
 // response_type="whiteboard", response_data={url,key}.
 // ─────────────────────────────────────────────
 
-type WhiteboardContent = { title?: string; image_url?: string };
+export type WhiteboardContent = { title?: string; image_url?: string };
 
-function boardKey(content: WhiteboardContent): string {
+export function boardKey(content: WhiteboardContent): string {
   return contentKey(`board|${content.title ?? ""}|${content.image_url ?? ""}`);
 }
 
@@ -3434,7 +3434,9 @@ function WhiteboardHost({ content, sessionId }: { content: WhiteboardContent; se
             </div>
           )}
           <div className="text-lg md:text-2xl text-muted-foreground text-center shrink-0">
-            Press “Send to big screen” on a touch screen to show your drawing here.
+            {(content.title ?? "").startsWith("Your table's work")
+              ? "Waiting for photos. One tablet at each table: press “📷 Photo of your table's work”."
+              : "Press “Send to big screen” on a touch screen to show your drawing here."}
           </div>
         </div>
       ) : (

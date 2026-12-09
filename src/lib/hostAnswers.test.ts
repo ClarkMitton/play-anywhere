@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { answersToShow, earlierAsk, offScreen, trueFalseSplit } from "./hostAnswers";
+import { answersToShow, earlierAsk, offScreen, tablePhotoBoard, trueFalseSplit } from "./hostAnswers";
 
 const slide = { type: "designed_slide", title: "9:55. The link won't open." };
 const mc = { type: "multiple_choice", text: "What do you do?", options: ["a", "b"] };
@@ -62,4 +62,9 @@ test("before and after: the nearest earlier step with the same options", () => {
   assert.equal(earlierAsk(slots, 0), null);
   assert.equal(earlierAsk(slots, 2), null);
   assert.equal(earlierAsk(slots, 1), null);
+});
+
+test("table photos: one board per step, the same on tablet and big screen", () => {
+  assert.deepEqual(tablePhotoBoard(4), { type: "whiteboard", title: "Your table's work · step 5" });
+  assert.notDeepEqual(tablePhotoBoard(4), tablePhotoBoard(5));
 });
