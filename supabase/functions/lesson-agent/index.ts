@@ -237,7 +237,14 @@ function cleanOutline(d: any) {
     mistakes: (Array.isArray(d?.mistakes) ? d.mistakes : []).map((m: unknown) => clip(m, 160)).filter(Boolean).slice(0, 3),
     video_search: clip(d?.video_search, 120),
     topic_type: TOPIC_TYPES.includes(d?.topic_type) ? (d.topic_type as TopicType) : "judgement",
-    flags: { sensitive: f.sensitive === true, safety_critical: f.safety_critical === true, opinion: f.opinion === true, nothing_to_argue: f.nothing_to_argue === true },
+    flags: {
+      sensitive: f.sensitive === true,
+      safety_critical: f.safety_critical === true,
+      opinion: f.opinion === true,
+      nothing_to_argue: f.nothing_to_argue === true,
+      conversation: f.conversation === true,
+      assessment: ["exam", "practical", "mixed"].includes(d?.assessment) ? d.assessment : "mixed",
+    },
     shapes,
   };
 }
@@ -817,6 +824,8 @@ async function createSetup(body: any, emit?: (event: AgentEvent) => void) {
     safetyCritical: given.safety_critical === true,
     opinion: given.opinion === true,
     nothingToArgue: given.nothing_to_argue === true,
+    conversation: given.conversation === true,
+    assessment: ["exam", "practical", "mixed"].includes(given.assessment) ? given.assessment : undefined,
     printed: input.printed,
     lowReading: LOW_READING.test(input.level),
     esol: /esol/i.test(input.level),

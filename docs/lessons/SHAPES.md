@@ -116,6 +116,25 @@ session is shown.
 
 Bold: printed pieces.
 
+## How the course is assessed, and conversation skills
+
+Added 9 December 2026 after "Dealing with Customer Complaints in
+Hairdressing" (Level 2): twelve cards to read, an eight-question case study
+and eight silent exam questions worth 20 marks in 7 minutes, with the role
+play squeezed into 5 minutes. The core skill, talking to an upset client,
+was barely practised, and hairdressing is not assessed by essays.
+
+- **The outline says how the course assesses the topic:** exam (written
+  exams and tests), practical (observed or signed off) or mixed. A practical
+  course is never offered exam-style questions; an examined course at Level 1
+  and above has them near the top of the last step.
+- **The outline says whether the skill is a conversation** (a complaint, a
+  consultation, an interview). Then role play leads the main task and the
+  session ends with "Do it, partner observes": each learner does the
+  conversation with a new case card while a partner ticks the criteria.
+- **About a mark a minute:** a printed piece's marks may not exceed its
+  step's minutes (checked).
+
 ## The learners' level changes the menus
 
 Added 8 December 2026. Before this, level changed only the wording: a

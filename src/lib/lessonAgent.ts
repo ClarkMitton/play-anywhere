@@ -518,7 +518,7 @@ export async function fillPhotos(
     // Museums' open-access objects too, for an object or a piece of history.
     const museums = !board && wantsMuseum(original);
     for (const words of searchLadder(original)) {
-      if (res.ok || checks >= 6) break;
+      if (res.ok || checks >= 9) break;
       let hits = await searchPhotos(words, "landscape", { museums });
       if (!hits.ok && busy(hits.error)) {
         await new Promise((r) => setTimeout(r, 15_000));
@@ -528,10 +528,11 @@ export async function fillPhotos(
         ? rankPhotos(hits.candidates.filter((c) => (!board || !c.credit) && !avoid.has(`${c.source}:${c.id}`)), original)
         : [];
       entry.searches.push({ words, results: ranked.length });
-      // The best few, each judged from the library's small copy before
-      // anything is stored. One the library serves too big is skipped.
-      for (const c of ranked.slice(0, 3)) {
-        if (checks >= 6) break;
+      // The best two of each search, each judged from the library's small
+      // copy before anything is stored, so every search length gets a turn
+      // (9 Dec 2026: six judged on the two longest searches, then it gave up).
+      for (const c of ranked.slice(0, 2)) {
+        if (checks >= 9) break;
         checks++;
         avoid.add(`${c.source}:${c.id}`);
         // A museum's picture server refuses the browser, so fetch-image passes
@@ -666,6 +667,10 @@ export async function saveCreatedSession(opts: {
   onPhotos?: (done: number, total: number) => void;
   /** What the Create page already searched for (kept in ai_notes.create.photos). */
   photoLog?: PhotoLogEntry[];
+  /** Seconds from Build to each part arriving (ai_notes.create.timings). */
+  timings?: Record<string, number>;
+  /** Why no clip was used, when none was (ai_notes.create.clip_note). */
+  clipNote?: string;
 }): Promise<{ id: string; photos: { found: number; missed: string[] } }> {
   const { draft } = opts;
   const session = draft.session;
@@ -715,6 +720,8 @@ export async function saveCreatedSession(opts: {
         printables_wanted: opts.printables,
         // What was searched for and what was found, so a missing photo can be understood.
         photos: log.map(({ wanted, searches, status, from }) => ({ wanted, searches, status, from })),
+        ...(opts.timings ? { timings: opts.timings } : {}),
+        ...(opts.clipNote ? { clip_note: opts.clipNote } : {}),
       },
     },
   };

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { completeSteps, planForWriters, tidyPlan } from "../../supabase/functions/_shared/sessionPlan";
 import { planSession, SWAPS_PER_STEP } from "../../supabase/functions/_shared/sessionShapes";
-import { planToData } from "./createSession";
+import { planToData, withPlanPhotos } from "./createSession";
 import { checkShapedSession } from "./shapedSession";
 
 const flags = { topicType: "method" as const, printed: true, noVideo: true, level: "Level 1" };
@@ -83,4 +83,15 @@ test("planned steps are picked out as they finish arriving, braces in their word
   }
   assert.deepEqual(seen, ["L1", "L2", "A1"]);
   assert.equal(completeSteps(text).steps[0].what, 'Guess the {number} of "germs"');
+});
+
+test("the plan's photos reach the slides even when the writer leaves them out", () => {
+  const raw = goodPlan();
+  (raw.steps.find((s) => s.step === "L2") as Record<string, unknown>).photo = "bricklayer mixing mortar";
+  const { plan } = tidyPlan(raw, steps);
+  assert.equal(plan.steps.find((s) => s.step === "L2")!.photo, "bricklayer mixing mortar");
+  const data = planToData(plan, steps);
+  const filled = withPlanPhotos(data, plan);
+  assert.equal((filled.slots!.find((s) => s.step === "L2")!.host as { image_search?: string }).image_search, "bricklayer mixing mortar");
+  assert.match(planForWriters(plan), /\[photo: bricklayer mixing mortar\]/);
 });

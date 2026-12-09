@@ -87,6 +87,8 @@ function goodSession(plan: PlannedStep[], flags: TopicFlags = {}) {
     usedIds.add(pick.id);
     if (INTERACTIVE.includes(pick.type)) usedTypes.add(pick.type);
     const screen = screenFor(pick.type, `${p.label}: ${pick.name}`);
+    // A picture activity comes with its photo, as a good model writes it.
+    if (["picture_puzzle", "mystery_object", "photo_markup", "real_case"].includes(pick.id)) screen.image_search = `photo for ${pick.name}`;
     const host = pick.hostType === "youtube" ? { type: "youtube", url: CLIP } : screen;
     if (pick.printed)
       printables.push({ step: p.id, activity: pick.id, piece: pick.print, title: pick.name, per: "pair", items: Array.from({ length: 12 }, (_, i) => `💡 Item ${i + 1}`) });
@@ -444,11 +446,46 @@ test("photos by level: Pre-Entry wants a photo on nearly every slide, Level 3 th
     const plan = planSession("make", 60, flags);
     return checkShapedSession(goodSession(plan, flags), plan, { videos: [], flags }).problems;
   };
-  // The sample session has three photos: enough for Level 3, not for Pre-Entry or Entry 1.
+  // The sample session has three or four photos: enough for Level 3, not for Pre-Entry or Entry 1.
   assert.ok(!check("Level 3").some((p) => p.includes("rule 7")), check("Level 3").join("\n"));
-  assert.ok(check("Pre-Entry").some((p) => /^only 3 photos on the big screen; for these learners, at least \d+/.test(p)), check("Pre-Entry").join("\n"));
-  assert.ok(check("Entry 1").some((p) => p.startsWith("only 3 photos")));
+  assert.ok(check("Pre-Entry").some((p) => /^only \d photos on the big screen; for these learners, at least \d+/.test(p)), check("Pre-Entry").join("\n"));
+  assert.ok(check("Entry 1").some((p) => /^only \d photos/.test(p)));
   assert.deepEqual(photoRange("pre", 10), { min: 8, max: 12 });
   assert.deepEqual(photoRange("e23", 10), { min: 4, max: 8 });
   assert.deepEqual(photoRange("l23", 10), { min: 3, max: 6 });
+});
+
+test("exam work only for examined courses, the conversation first for a conversation skill", () => {
+  const menu = (flags: TopicFlags, step: string) =>
+    planSession("talk", 60, { topicType: "judgement", printed: true, noVideo: true, level: "Level 2", ...flags })
+      .find((s) => s.id === step)!
+      .menu!.map((m) => m.id);
+  for (const step of ["D1"]) {
+    assert.ok(!menu({ assessment: "practical" }, step).some((id) => id.startsWith("exam_question")), "exam work offered to a practical course");
+    assert.ok(menu({ assessment: "exam" }, step).includes("exam_questions"));
+  }
+  assert.equal(menu({ assessment: "practical", conversation: true }, "A1")[0], "role_play");
+  assert.equal(menu({ assessment: "practical", conversation: true }, "D1")[0], "observed_practice");
+});
+
+test("too many marks for the minutes, and a picture activity with no photo, are caught", () => {
+  const flags = { topicType: "judgement" as const, printed: true, noVideo: true, level: "Level 2" };
+  const plan = planSession("talk", 60, flags);
+  const s = goodSession(plan, flags);
+  const d1 = at(s, "D1");
+  const mins = plan.find((p) => p.id === "D1")!.mins;
+  (s.printables as Record<string, unknown>[]).push({
+    step: "D1",
+    activity: d1.activity,
+    piece: "worksheet",
+    title: "Exam questions",
+    per: "learner",
+    items: Array.from({ length: 8 }, (_, i) => `Question ${i + 1} (3 marks)`),
+  });
+  const l1 = at(s, "L1");
+  l1.activity = "picture_puzzle";
+  l1.host = l1.screen1 = l1.screen2 = slide("What's going on here?", { image_search: "client unhappy", photo_missed: true });
+  const problems = checkShapedSession(s, plan, { videos: [], flags }).problems;
+  assert.ok(problems.includes(`D1: 24 marks for ${mins} minutes; about a mark a minute, so ${mins} at most (rule 3)`), problems.join("\n"));
+  assert.ok(problems.some((p) => p.startsWith("L1: What's going on here? needs its photo")), problems.join("\n"));
 });

@@ -37,6 +37,10 @@ export const BAND_NAMES: Record<Band, string> = {
 };
 
 const LOW_BANDS: Band[] = ["pre", "e1", "e23"];
+/** Written exam practice: only for courses assessed by written exams. */
+const EXAM_WORK = ["exam_question", "exam_questions"];
+/** Doing the conversation itself, first choice for a conversation skill. */
+const CONVERSATION_WORK = ["role_play", "observed_practice", "ask_three", "dialogue_make"];
 
 /** The band for a level as the Create page sends it ("ESOL Entry 2", "Level 1", "Pre-Entry"). */
 export function bandOf(level?: string): Band {
@@ -471,9 +475,15 @@ export const BANK: Activity[] = [
     topics: ["method", "knowledge", "judgement", "language"], lean: L(1, 1, 2), print: "worksheet",
     paperless: `The questions on the big screen with their marks; learners answer alone in their books.`,
     at: {"pre": false, "e1": false, "e23": false},
-    best: ["l23"],
     seen: "A peer-marked exam question at Level 2 dental (Patient Zero); an exam answer at GCSE (Santa's Data Lab)",
     what: `Exam-style questions (LEAD Demonstrate): a worksheet of 6 to 8 questions as the course's assessment asks them, each with its marks in brackets ("(2 marks)"), from a 1-mark recall question to a 4 to 6-mark explain or evaluate question. Learners answer alone, so the tutor sees what each can do. designed_slide layout "steps" on all three screens: answer alone, show your working, timer_secs on the host. The mark scheme is NOT printed: it goes on the big screen at D2.`,
+  },
+  {
+    id: "observed_practice", name: "Do it, partner observes", kind: "talk", jobs: ["make"], type: "designed_slide",
+    topics: ALL, lean: L(1, 2, 2),
+    at: { pre: "two or three picture checks; the tutor does it first", e1: "three checks, read aloud; the tutor does it first" },
+    seen: "Acting the client's visit at reception, planned first, at Level 1 hairdressing (Customer Service)",
+    what: `designed_slide layout "steps" on all three screens: each learner does it for real (the conversation with a new made-up client or customer, the technique, the check) while a partner observes and ticks each criterion (points, 3 to 5, the same ones D2 uses), then they swap; the observer says one thing done well and one to improve. A new case card per pair, so it is not the one practised. timer_secs on the host.`,
   },
   {
     id: "team_product", name: "Team product", kind: "paper", jobs: ["make"], type: "designed_slide",
@@ -544,7 +554,18 @@ export function menuFor(
   stepId: string,
   shape: ShapeId,
   topic: TopicType,
-  opts: { printed: boolean; video: boolean; min?: number; max?: number; avoid?: string[]; band?: Band },
+  opts: {
+    printed: boolean;
+    video: boolean;
+    min?: number;
+    max?: number;
+    avoid?: string[];
+    band?: Band;
+    /** How the course assesses it: no exam-style work for a practical course. */
+    assessment?: "exam" | "practical" | "mixed";
+    /** The skill is a conversation: practising it comes first. */
+    conversation?: boolean;
+  },
 ): MenuItem[] {
   const jobs = STEP_JOBS[stepId];
   if (!jobs) return [];
@@ -554,6 +575,7 @@ export function menuFor(
   const usable = BANK.filter(
     (a) =>
       a.at?.[band] !== false &&
+      !(opts.assessment === "practical" && EXAM_WORK.includes(a.id)) &&
       (a.jobsAt?.[band] ?? a.jobs).some((j) => jobs.includes(j)) &&
       (!a.needsVideo || opts.video) &&
       (opts.printed || !a.print || a.paperless),
@@ -567,7 +589,12 @@ export function menuFor(
     (a.topics.includes(topic) ? 3 + (4 - a.topics.length) : 0) +
     (a.needsVideo ? 3 : 0) +
     (LOW_BANDS.includes(band) && typeof a.at?.[band] === "string" ? 2 : 0) +
-    (a.best?.includes(band) ? 3 : 0);
+    (a.best?.includes(band) ? 3 : 0) +
+    // Exam-style work where the course is examined (Clark, 9 Dec 2026: a
+    // Level 2 hairdressing session ended on six-mark essay questions).
+    (opts.assessment === "exam" && EXAM_WORK.includes(a.id) && (band === "l1" || band === "l23") ? 3 : 0) +
+    // A conversation skill is learned by doing the conversation.
+    (opts.conversation && CONVERSATION_WORK.includes(a.id) ? 5 : 0);
   const fits = usable.filter((a) => a.topics.includes(topic));
   const pool = fits.length >= min ? fits : usable;
   // What an earlier step already offers goes to the back, so A2's three

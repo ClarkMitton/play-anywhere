@@ -144,6 +144,8 @@ export function stepsFor(request: CreateRequest): PlannedStep[] {
     safetyCritical: request.flags.safety_critical,
     opinion: request.flags.opinion,
     nothingToArgue: request.flags.nothing_to_argue,
+    conversation: request.flags.conversation === true,
+    assessment: request.flags.assessment,
     printed: request.input.printed,
     lowReading: /pre-?entry|entry/i.test(level),
     esol: /esol/i.test(level),
@@ -204,6 +206,25 @@ export function withPlannedStep(data: unknown, steps: PlannedStep[], s: PlanStep
       pending: false,
     };
   });
+  return d;
+}
+
+/**
+ * The plan's photos, made sure of: a step the plan gave a photo whose
+ * big-screen slide came back without one asks for it (tidyCreated then makes a
+ * short list slide a split, so it can show). The writer of the slides
+ * sometimes leaves photos out (Clark, 9 Dec 2026: two asked for, one found).
+ */
+export function withPlanPhotos(data: unknown, plan: SessionPlan): Raw {
+  const d = JSON.parse(JSON.stringify(data ?? {})) as Raw;
+  for (const s of plan.steps) {
+    if (!s.photo) continue;
+    const slot = (d.slots ?? []).find((x) => x.step === s.step);
+    const host = slot?.host as Record<string, unknown> | undefined;
+    if (!host || (host.type !== "designed_slide" && host.type !== "whiteboard")) continue;
+    if (host.image_url || String(host.image_search ?? "").trim()) continue;
+    host.image_search = s.photo;
+  }
   return d;
 }
 

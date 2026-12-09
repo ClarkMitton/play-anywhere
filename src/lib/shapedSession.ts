@@ -66,6 +66,10 @@ export type SessionOutline = {
     safety_critical: boolean;
     opinion: boolean;
     nothing_to_argue: boolean;
+    /** The skill is a conversation (a complaint, a consultation): practising it is the main task. */
+    conversation?: boolean;
+    /** How the course assesses this topic: exam-style work only where it is "exam" or "mixed". */
+    assessment?: "exam" | "practical" | "mixed";
   };
   shapes: Record<ShapeId, { line: string; fit: ShapeFit; why: string }>;
 };
@@ -188,7 +192,8 @@ const youTubeId = (url: unknown) =>
 
 const PHOTO_KEYS = ["image_search", "image_url", "image_credit", "image_frame"];
 /** A screen that asks for, or has, a photo. */
-export const hasPhoto = (c?: Screen | null) => !!c && (!!String(c.image_search ?? "").trim() || !!c.image_url);
+export const hasPhoto = (c?: Screen | null) =>
+  !!c && !c.photo_missed && (!!String(c.image_search ?? "").trim() || !!c.image_url);
 const DOING =
   /\b(tell|talk|discuss|decide|choose|pick|find|spot|sort|rank|order|match|put|write|draw|circle|label|explain|predict|guess|say|ask|agree|score|tick|check|swap|make|build|plan|list|name|read|listen|watch|work|solve|complete|show|vote|answer|share|compare|bin|try|fold|measure|act)\b/i;
 /** A slide that gives the learner something to do: it asks a question, or says what to do. */
@@ -602,6 +607,24 @@ export function checkShapedSession(
     if (have !== null && have < want)
       problems.push(`${s.step}: ${have} practice items for ${p.mins} minutes; about one a minute, so at least ${want} (rule 3)`);
   }
+  // Rule 3, for written work: about a mark a minute (Clark, 9 Dec 2026: 20
+  // marks of exam questions set for 7 minutes).
+  for (const s of slots) {
+    const mins = planOf(s.step)?.mins;
+    const printed = printables.find((x) => x.step === s.step && (!x.activity || x.activity === s.activity));
+    if (!mins || !printed) continue;
+    const marks = (printed.items ?? []).reduce((n, x) => n + Number(/\((\d+)\s*marks?\)/i.exec(String(x))?.[1] ?? 0), 0);
+    if (marks > mins + 1)
+      problems.push(`${s.step}: ${marks} marks for ${mins} minutes; about a mark a minute, so ${mins} at most (rule 3)`);
+  }
+  // Rule 7: an activity whose task is on the photo cannot run without it.
+  for (const s of slots) {
+    // Team whiteboard uses a photo only when it needs one to draw on.
+    if (!LOOK_CLOSELY.includes(String(s.activity ?? "")) || s.activity === "team_whiteboard") continue;
+    if (!hasPhoto(s.host) && !hasPhoto(s.screen1))
+      problems.push(`${s.step}: ${activityById(String(s.activity))?.name ?? s.activity} needs its photo, and none was found: try another photo, or swap the activity (rule 7)`);
+  }
+
   // Rule 6: the learner screens have a job. Repeating the big screen is only a
   // fault when the slide gives learners nothing to do (the aims copied across):
   // a slide that asks a question or tells them what to do is a job on any screen.

@@ -21,6 +21,8 @@ export type PlanStep = {
   what: string;
   /** The activities to swap to, on a swap step. */
   swaps?: string[];
+  /** A photo for this step's big screen: two to five plain words (rule 7 says how many by level). */
+  photo?: string;
 };
 
 export type SessionPlan = {
@@ -51,7 +53,8 @@ export function tidyPlan(raw: unknown, steps: PlannedStep[]): { plan: SessionPla
   const used = new Set<string>();
   const planned: PlanStep[] = steps.map((p) => {
     const g = given.get(p.id);
-    const base = { step: p.id, name: text(g?.name, 60) || p.label, what: text(g?.what, 240) };
+    const photo = text(g?.photo, 80);
+    const base = { step: p.id, name: text(g?.name, 60) || p.label, what: text(g?.what, 240), ...(photo ? { photo } : {}) };
     if (!p.menu) return { ...base, activity: null };
     const ids = p.menu.map((m) => m.id);
     let activity = typeof g?.activity === "string" && ids.includes(g.activity) && !used.has(g.activity) ? g.activity : "";
@@ -105,11 +108,14 @@ Return ONLY this JSON:
   "key_ideas": ["the two to four ideas E3 teaches, in the words the slides will use"],
   "opening_question": {"question": "the L3 question, asked again at D3", "options": ["2 to 4 options, the wrong ones from the MISTAKES"], "answer": 0},
   "steps": [
-    {"step": "L1", "activity": "menu id (null on a FIXED step)", "name": "short label", "what": "one line: what happens and what learners do"${swapIds.length ? `,
+    {"step": "L1", "activity": "menu id (null on a FIXED step)", "name": "short label", "what": "one line: what happens and what learners do",
+     "photo": "two to five plain words for a real photo, on the steps that carry one (leave it out on the others)"${swapIds.length ? `,
      "swaps": ["two more menu ids, on ${swapIds.join(", ")} only"]` : ""}}
   ]
 }
-One entry per step, in order. For an opinion topic "answer" is null.`;
+One entry per step, in order. For an opinion topic "answer" is null.
+PHOTOS: give "photo" to as many steps as rule 7 asks for these learners, always L2 (the setting) and every
+activity whose task is on the photo, on steps whose slide can show one. Name the thing itself.`;
 }
 
 /** The plan, for the writers of the slides and of the swaps: they follow it exactly. */
@@ -122,7 +128,9 @@ CASE AND PEOPLE: ${plan.case}
 KEY IDEAS TAUGHT AT E3 (every task uses only these): ${plan.key_ideas.map((k) => `\n- ${k}`).join("")}
 OPENING QUESTION (L3, and D3 with its answer): ${q.question} Options: ${q.options.join(" / ")}${q.answer === null ? "" : ` (answer: ${q.options[q.answer]})`}
 STEPS:
-${plan.steps.map((s) => `${s.step}: ${s.activity ?? "FIXED"} "${s.name}": ${s.what}${s.swaps?.length ? ` [swaps: ${s.swaps.join(", ")}]` : ""}`).join("\n")}`;
+${plan.steps.map((s) => `${s.step}: ${s.activity ?? "FIXED"} "${s.name}": ${s.what}${s.swaps?.length ? ` [swaps: ${s.swaps.join(", ")}]` : ""}${s.photo ? ` [photo: ${s.photo}]` : ""}`).join("\n")}
+A step with [photo: ...] has exactly that image_search on its big-screen slide, in a split, question or
+cover layout (a whiteboard keeps its own).`;
 }
 
 /**

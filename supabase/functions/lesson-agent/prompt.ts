@@ -722,6 +722,19 @@ FLAGS (true or false):
   procedure, a spelling or grammar pattern, a formula). Anything about people, care, safety, work
   practice, choices or behaviour always has something to weigh up ("what would you do first, and
   why?"), so it is false. When unsure, false.
+- conversation: the skill being learned is talking with someone face to face or on the phone (a
+  client, customer, patient, child, parent, colleague, interviewer): handling a complaint, a
+  consultation, an interview, reassuring someone, asking for something. Learners must practise
+  saying it, so the session centres on doing the conversation.
+
+ASSESSMENT: how learners on this course, at this level, are usually assessed on this topic:
+- "exam": written exams or tests with marked questions (GCSE, A level, Functional Skills, BTEC or
+  T Level exam units, science and theory units).
+- "practical": doing it and being observed or signed off (most vocational Entry to Level 2 courses:
+  hairdressing, construction, catering, care practice, employability), with at most short online
+  tests.
+- "mixed": both matter (for example a Level 3 vocational course with written assignments).
+When unsure, "mixed".
 
 For each shape write one line (at most 20 words) saying what THIS topic would look like in it, a
 fit of "good", "ok" or "not_recommended", and why in a few words. A sensitive topic is
@@ -750,7 +763,8 @@ VIDEO: plain words a teacher would type into YouTube to find a short clip that o
 British English. No em dashes.
 Return ONLY JSON:
 {"title":"...","aims":["...","...","..."],"setting":"...","mistakes":["...","...","..."],"video_search":"...","topic_type":"method|language|judgement|knowledge",
- "flags":{"sensitive":false,"safety_critical":false,"opinion":false,"nothing_to_argue":false},
+ "assessment":"exam|practical|mixed",
+ "flags":{"sensitive":false,"safety_critical":false,"opinion":false,"nothing_to_argue":false,"conversation":false},
  "shapes":{"race":{"line":"...","fit":"good","why":"..."},"talk":{...},"make":{...}}}`;
 }
 

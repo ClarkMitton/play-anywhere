@@ -269,6 +269,7 @@ export function SessionView({
   swapsPending = false,
   swapsFailed = false,
   writing = false,
+  clipNote = null,
 }: {
   reply: CreateReply;
   shape: ShapeId;
@@ -293,6 +294,8 @@ export function SessionView({
   swapsFailed?: boolean;
   /** The clock is drawn from the plan; the slides are still being written. */
   writing?: boolean;
+  /** Why the session has no clip (the clip search's own words). */
+  clipNote?: string | null;
 }) {
   const [view, setView] = useState<View>("clock");
   const [bump, setBump] = useState(0);
@@ -353,6 +356,11 @@ export function SessionView({
           >
             {data.lesson?.title}
           </h1>
+          {clipNote && (
+            <p className="m-0 mt-0.5 truncate text-[12px] text-[#ffcf86]" title={clipNote}>
+              No clip in this session: {clipNote}
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <div role="tablist" aria-label="Show" className="flex rounded-full bg-[#0a2456] p-1">

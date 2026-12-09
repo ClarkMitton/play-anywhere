@@ -53,6 +53,7 @@ import {
   ESOL_LEVELS,
   levelText,
   planToData,
+  withPlanPhotos,
   printablesFor,
   skeletonData,
   stepsFor,
@@ -168,6 +169,14 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
   const [swaps, setSwaps] = useState<"pending" | "ready" | "failed" | null>(null);
   // The clock is drawn from the plan while the slides are still being written.
   const [writing, setWriting] = useState(false);
+  // What the clip search said when it found nothing, and when each part of a build arrived.
+  const [clipNote, setClipNote] = useState<string | null>(null);
+  const timing = useRef<{ start: number; marks: Record<string, number> }>({ start: 0, marks: {} });
+  const mark = (name: string, again = false) => {
+    const t = timing.current;
+    if (!t.start || (!again && t.marks[name] !== undefined)) return;
+    t.marks[name] = Math.round((performance.now() - t.start) / 100) / 10;
+  };
   const buildNo = useRef(0);
   useEffect(() => {
     return () => {
@@ -217,10 +226,18 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     // does not wait for it.
     clipsStop.current?.abort();
     clipsStop.current = new AbortController();
+    setClipNote(null);
     clips.current = res.outline.video_search
       ? findClips(res.outline.video_search, clipsStop.current.signal)
-          .then((r) => (r.ok ? r.clips : null))
-          .catch(() => null)
+          .then((r) => {
+            // Why there is no clip, kept and shown (9 Dec 2026: none came, and nobody could tell why).
+            setClipNote(r.ok ? (r.clips.length ? null : r.note || "No clip was found for this topic.") : `The clip search failed: ${r.error}`);
+            return r.ok ? r.clips : null;
+          })
+          .catch((e) => {
+            setClipNote(`The clip search failed: ${e instanceof Error ? e.message : "unknown error"}`);
+            return null;
+          })
       : Promise.resolve([]);
     setStage("pick");
   };
@@ -233,6 +250,8 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     setSwaps(null);
     setWriting(false);
     const thisBuild = ++buildNo.current;
+    // When each part arrived, in seconds from Build (kept in ai_notes.create.timings).
+    timing.current = { start: performance.now(), marks: {} };
     setSaved(null);
     setReply(null);
     setError(null);
@@ -307,6 +326,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     setStage("session");
     // The clip search started on the mode screen; usually it is done by now.
     const found = clips.current ? await clips.current : null;
+    mark("clips");
     if (buildNo.current !== thisBuild) return;
     const request: CreateRequest = { ...base, ...(found ? { clips: found } : {}) };
     const liveSteps = stepsFor(request);
@@ -316,6 +336,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       try {
         const one = JSON.parse(e.text.slice("planstep:".length));
         setReply((r) => (r ? { ...r, data: withPlannedStep(r.data, liveSteps, one) } : r));
+        mark("first_planned_step");
         playPop(popped++);
       } catch {
         // The whole plan still arrives at the end.
@@ -325,6 +346,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     // slides and the swaps, written at the same time from the same plan, so
     // they fit together.
     const planned = await planShapedSession(request, onEvent, stop.current.signal);
+    mark("plan");
     if (buildNo.current !== thisBuild) return;
     if (planned.ok) {
       const steps = planned.steps;
@@ -346,6 +368,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
             const { alternatives, printables } = got;
             setReply((r) => (r ? { ...r, data: tidyCreated(withSwaps(r.data, alternatives, printables)).data } : r));
             setSwaps("ready");
+            mark("swaps");
           }
         })();
       }
@@ -358,11 +381,13 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
         return setStage("pick");
       }
       written = made.data;
-      let data = tidyCreated(made.data).data;
+      mark("slides");
+      let data = tidyCreated(withPlanPhotos(made.data, planned.plan)).data;
       const ready = early as { alternatives: Record<string, unknown[]>; printables: unknown[] } | null;
       if (ready) {
         data = tidyCreated(withSwaps(data, ready.alternatives, ready.printables)).data;
         setSwaps("ready");
+            mark("swaps");
       }
       setReply({ data, plan: made.plan, flags: made.flags, videos: made.videos });
       setWriting(false);
@@ -394,6 +419,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     const { alternatives, printables } = got;
     setReply((r) => (r ? { ...r, data: tidyCreated(withSwaps(r.data, alternatives, printables)).data } : r));
     setSwaps("ready");
+            mark("swaps");
   };
 
   // Photos are found as soon as the session is drawn (and again after a swap
@@ -414,6 +440,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
         (res) => {
           findingPhotos.current = false;
           setPhotoLog((l) => [...l, ...res.log]);
+          mark("photos", true);
           // Put what was found into the session as it is now: the swaps may
           // have arrived in the meantime, and must not be lost.
           if (buildNo.current !== build) return;
@@ -480,6 +507,8 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
         isAdmin: who.isAdmin,
         onPhotos: (done, total) => setSaving(`Finding photos ${done} of ${total}…`),
         photoLog,
+        timings: timing.current.marks,
+        clipNote: clipNote ?? undefined,
       });
       setSaved(res.id);
       toast.success(
@@ -588,6 +617,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
             finding={!!photos}
             onTryPhoto={sample ? undefined : tryPhoto}
             saved={saved}
+            clipNote={reply && !reply.videos.length ? clipNote : null}
             isAdmin={who.isAdmin}
             onSave={save}
             onRetry={() => build(shape)}
@@ -936,7 +966,14 @@ const SAMPLE_OUTLINE: SessionOutline = {
   ],
   video_search: "",
   topic_type: "judgement",
-  flags: { sensitive: false, safety_critical: true, opinion: false, nothing_to_argue: false },
+  flags: {
+    sensitive: false,
+    safety_critical: true,
+    opinion: false,
+    nothing_to_argue: false,
+    conversation: false,
+    assessment: "practical",
+  },
   shapes: {
     race: {
       line: "Blue Kitchen v Red Kitchen: spot, order and defend your way to a clean service.",

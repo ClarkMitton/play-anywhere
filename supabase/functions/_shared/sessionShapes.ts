@@ -161,7 +161,8 @@ export const SESSION_RULES = (band: Band = "l1") => `
    bottle, a head block).
 3. ENOUGH PRACTICE FOR THE TIME. Apply tasks give about one item per minute of the step (a 9 minute
    ladder or worksheet: at least 9 items; a 6 minute quiz: at least 6 questions; never more than
-   ${PRACTICE_CAP}), getting harder as they go. This is for ladders, worksheets and quizzes. Every other table
+   ${PRACTICE_CAP}), getting harder as they go. Written questions with marks: no more marks than the
+   step has minutes (20 marks need 20 minutes), and a step's writing fits its time. This is for ladders, worksheets and quizzes. Every other table
    task (a sort, strips, a match, a case file) has a stretch for pairs who finish, said in
    teacher_says and shown as "Stretch: ..." on the learner screen; strips or a match alone never fill
    a step of more than 7 minutes.
@@ -240,6 +241,10 @@ export type TopicFlags = {
   esol?: boolean;
   /** The level as chosen on the Create page ("ESOL Entry 2", "Level 1"): it picks the band of activities. */
   level?: string;
+  /** The skill is a conversation: the main task is practising it, and the ending is doing it. */
+  conversation?: boolean;
+  /** How the course assesses it: exam-style questions only for "exam" or "mixed". */
+  assessment?: "exam" | "practical" | "mixed";
 };
 
 /** The band of activities for these flags: from the level, or low reading when only that is known. */
@@ -297,6 +302,8 @@ export function planSession(shapeId: ShapeId, length: SessionLength, flags: Topi
       max: s.id === "D1" ? 4 : undefined,
       avoid,
       band: bandFor(flags),
+      assessment: flags.assessment,
+      conversation: flags.conversation,
     });
     if (hardAsMethod)
       menu = [...menu.filter((m) => m.id === "spot_the_mistake"), ...menu.filter((m) => m.id !== "spot_the_mistake" && m.id !== "take_a_side")];
@@ -362,7 +369,7 @@ const BAND_NOTES: Record<Band, string> = {
   e1: 'ENTRY 1 LEARNERS: picture-led, and everything is read aloud. Lines of six words at most and three lines at most on any screen; cards of two short sentences at most; three options at most; plain everyday names instead of technical words. The three-line limit is for running text: a list of points may have four short items. Teach the sentence frame, with an example, before any task that needs sentences.',
   e23: 'ENTRY 2 AND 3 LEARNERS: lines of six words at most and three lines at most on any screen; cards of two short sentences at most; three options at most. The three-line limit is for running text: a list of points may have four or five short items. Teach the sentence frame, with an example, before any speaking or writing task. A clip is three minutes at most.',
   l1: 'LEVEL 1 LEARNERS: real teaching between the activities, starting from what they have already seen or done (at work, on placement, at home). Short lines, never paragraphs.',
-  l23: 'LEVEL 2 AND 3 LEARNERS: pitch the content at the level, with the subject\'s proper terms and the depth the course\'s assessment expects (at Level 3 the mechanism and its technical vocabulary, never the simplified school version); where you are unsure what the specification asks, say so in verify_before_teaching. "Why?" or "which is best, and why?" at least twice. Demonstrate in the way the course is assessed where it can be: exam-style questions marked against a scheme, a case study, a briefing.',
+  l23: 'LEVEL 2 AND 3 LEARNERS: pitch the content at the level, with the subject\'s proper terms and the depth the course\'s assessment expects (at Level 3 the mechanism and its technical vocabulary, never the simplified school version); where you are unsure what the specification asks, say so in verify_before_teaching. "Why?" or "which is best, and why?" at least twice.',
 };
 
 const TOPIC_NOTES: Record<TopicType, string> = {
@@ -377,6 +384,12 @@ export function flagsForPrompt(flags: TopicFlags, shapeId: ShapeId): string {
   const lines: string[] = [];
   if (flags.topicType) lines.push(`TOPIC TYPE: ${TOPIC_NOTES[flags.topicType]}`);
   if (flags.level || flags.lowReading) lines.push(`${BAND_NOTES[bandFor(flags)]} Where an activity says "WITH ... LEARNERS", do it that way.`);
+  if (flags.assessment === "exam")
+    lines.push("ASSESSED BY WRITTEN EXAMS: Demonstrate the way the exam asks (questions with marks, marked against a scheme), at about a mark a minute.");
+  if (flags.assessment === "practical")
+    lines.push("ASSESSED BY DOING IT: learners are observed or signed off, not examined in writing. Keep writing short (a line, a tick, a card); Demonstrate by doing it against criteria. No exam-style questions.");
+  if (flags.conversation)
+    lines.push("A CONVERSATION SKILL: learners get better by saying it. The main task (A1) is practising the conversation in pairs with a case card, and the session ends with doing it again, observed against criteria. Reading and writing support the talking; they never replace it.");
   if (flags.sensitive)
     lines.push(
       "SENSITIVE TOPIC: the case is about one made-up person throughout (other made-up names may appear only in practice items), never ask about learners' own experiences, and put a step-out rule and where to get help in the tutor note for L2." +
