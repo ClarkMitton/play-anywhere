@@ -58,6 +58,7 @@ import {
   skeletonData,
   stepsFor,
   withPlannedStep,
+  withWrittenSlot,
   photoResults,
   withPhotos,
   withPicks,
@@ -294,7 +295,13 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
         await wait(450);
       }
       setReply({ data: planToData(samplePlan, plan), plan, flags, videos: [] });
-      await wait(4000);
+      await wait(700);
+      // Then the slides, one by one, each turning its card into the real slide.
+      for (const slot of sampleSlots) {
+        if (buildNo.current !== thisBuild) return;
+        setReply((r) => (r ? { ...r, data: withWrittenSlot(r.data, slot, samplePlan) } : r));
+        await wait(500);
+      }
       if (buildNo.current !== thisBuild) return;
       setReply({ data: all[mode].data, plan, flags, videos: [] });
       setWriting(false);
@@ -374,7 +381,18 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
           }
         })();
       }
-      const made = await createShapedSession({ ...withPlan, swaps: "later" }, undefined, stop.current.signal);
+      // Each slide turns its card into the real slide the moment it is written.
+      const onSlide = (e: LiveEvent) => {
+        if (e.type !== "activity" || !e.text.startsWith("slot:") || buildNo.current !== thisBuild) return;
+        try {
+          const slot = JSON.parse(e.text.slice("slot:".length));
+          setReply((r) => (r ? { ...r, data: withWrittenSlot(r.data, slot, planned.plan) } : r));
+          mark("first_slide");
+        } catch {
+          // The whole session still arrives at the end.
+        }
+      };
+      const made = await createShapedSession({ ...withPlan, swaps: "later" }, onSlide, stop.current.signal);
       if (buildNo.current !== thisBuild) return;
       if (!made.ok) {
         setWriting(false);

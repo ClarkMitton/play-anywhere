@@ -767,13 +767,13 @@ function StepCard({
             title={String(c.name ?? "")}
             className="rounded-2xl"
           />
-          {writing && (
+          {writing && !slot.written && (
             <div className="absolute right-2 bottom-2 flex items-center gap-1.5 rounded-full bg-[#021841]/90 px-2.5 py-1 text-[11.5px] font-semibold text-[#ffd30c]">
               <i className="cr-pulse inline-block h-2 w-2 rounded-full bg-[#ffd30c]" />
               {slot.pending ? "Planning this step…" : "Writing this step…"}
             </div>
           )}
-          {!writing && photo && (
+          {(!writing || !!slot.written) && !!photo && (
             <div className="absolute right-2 bottom-2 flex items-center gap-1.5 rounded-full bg-[#021841]/90 px-2.5 py-1 text-[11.5px] font-semibold">
               {photo === "finding" && (
                 <span className="flex items-center gap-1.5 text-[#ffd30c]">

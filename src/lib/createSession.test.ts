@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { choicesOf, chosenScreens, levelText, photoResults, printablesFor, withPhotos, withPicks, withSwaps } from "./createSession";
+import { choicesOf, chosenScreens, levelText, photoResults, planToData, printablesFor, withPhotos, withPicks, withSwaps, withWrittenSlot } from "./createSession";
+import { tidyPlan } from "../../supabase/functions/_shared/sessionPlan";
+import { planSession } from "../../supabase/functions/_shared/sessionShapes";
 
 const slot = (step: string, activity: string, alts: string[]) => ({
   step,
@@ -117,4 +119,33 @@ test("a photo found while the swaps arrived lands on every screen that asked for
   const merged = withPhotos(withSwaps(data, {}), found);
   assert.equal((merged.slots![1].host as { image_url?: string }).image_url, "https://example.test/brooch.jpg");
   assert.equal((merged.slots![1].alternatives as { host: { image_url?: string } }[])[0].host.image_url, "https://example.test/brooch.jpg");
+});
+
+test("a written slide turns its planned step into the real slide, keeping the plan's name", () => {
+  const steps = planSession("talk", 60, { topicType: "judgement", printed: true, noVideo: true, level: "Level 2" });
+  const { plan } = tidyPlan(
+    { steps: steps.map((p) => ({ step: p.id, activity: p.menu?.[0].id ?? null, name: `Name ${p.id}`, what: `Line ${p.id}`, ...(p.id === "L2" ? { photo: "hair salon interior" } : {}) })) },
+    steps,
+  );
+  let data = planToData(plan, steps) as unknown;
+  const slot = {
+    step: "L2",
+    name: "Written name",
+    host: { type: "designed_slide", layout: "split", title: "By the end you can", points: ["a", "b", "c"] },
+    screen1: { type: "designed_slide", layout: "question", title: "Which is hardest?", text: "Tell your partner." },
+    screen2: { type: "designed_slide", layout: "question", title: "Different", text: "x" },
+    teacher_says: "Read the aims.",
+    watch_for: "Who hesitates.",
+  };
+  data = withWrittenSlot(data, slot, plan);
+  const got = (data as { slots: Record<string, unknown>[] }).slots.find((s) => s.step === "L2")!;
+  assert.equal(got.written, true);
+  assert.equal(got.pending, false);
+  assert.equal((got.host as { title: string }).title, "By the end you can");
+  assert.equal((got.host as { image_search: string }).image_search, "hair salon interior");
+  assert.deepEqual(got.screen2, got.screen1, "learner screen 2 is made the same as 1");
+  // The other steps are untouched, and a slide for a step that is not there is ignored.
+  const other = (data as { slots: Record<string, unknown>[] }).slots.find((s) => s.step === "L1")!;
+  assert.equal(other.written, undefined);
+  assert.equal(((withWrittenSlot(data, { step: "ZZ", host: {} }, plan) as { slots: unknown[] }).slots).length, steps.length);
 });

@@ -46,7 +46,7 @@ const text = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s
  */
 export function tidyPlan(raw: unknown, steps: PlannedStep[]): { plan: SessionPlan; fixes: string[] } {
   // deno-lint-ignore no-explicit-any
-  const r = (raw ?? {}) as any;
+  const r = planRoot(raw) as any;
   const fixes: string[] = [];
   // deno-lint-ignore no-explicit-any
   const given = new Map<string, any>((Array.isArray(r.steps) ? r.steps : []).map((s: any) => [String(s?.step ?? ""), s]));
@@ -95,6 +95,29 @@ export function tidyPlan(raw: unknown, steps: PlannedStep[]): { plan: SessionPla
   };
 }
 
+/**
+ * The object that holds the plan's "steps", wherever the model put it: at the
+ * top, or one or two levels down ({"plan": {...}}), as the faster model did
+ * (9 Dec 2026). Fields it left at the top (title, case) are still read.
+ */
+function planRoot(raw: unknown): Record<string, unknown> {
+  // deno-lint-ignore no-explicit-any
+  const top = (raw && typeof raw === "object" ? raw : {}) as any;
+  if (Array.isArray(top.steps)) return top;
+  // deno-lint-ignore no-explicit-any
+  const look = (o: any, depth: number): any => {
+    if (!o || typeof o !== "object" || depth > 2) return null;
+    if (Array.isArray(o.steps)) return o;
+    for (const v of Object.values(o)) {
+      const found = look(v, depth + 1);
+      if (found) return found;
+    }
+    return null;
+  };
+  const inner = look(top, 0);
+  return inner ? { ...top, ...inner } : top;
+}
+
 /** What the plan call is asked for, after the usual brief. */
 export function planRequest(steps: PlannedStep[]): string {
   const swapIds = steps.filter((s) => s.swap).map((s) => s.id);
@@ -135,43 +158,57 @@ cover layout (a whiteboard keeps its own).`;
 }
 
 /**
- * The plan's steps that are complete so far in a reply still being written,
- * from `from` on: each {"step": ...} object whose closing brace has arrived
- * (braces inside quoted text are skipped over). `end` is where the next look
- * should start. Used to fill the clock in step by step.
+ * The items of a JSON list that are complete so far in a reply still being
+ * written: the list under `key` ("steps" in a plan, "slots" in a session),
+ * each item whose closing brace has arrived (braces inside quoted text are
+ * skipped over). Only items of that list count: a model may write
+ * step-like objects before it (9 Dec 2026: six nameless swap choices filled
+ * the clock with empty slices before any real step arrived). `end` is where
+ * the next look should start; pass it back as `from`.
  */
-export function completeSteps(text: string, from = 0): { steps: PlanStep[]; end: number } {
-  const steps: PlanStep[] = [];
-  let end = from;
-  const start = /\{\s*"step"\s*:/g;
-  start.lastIndex = from;
-  for (let m = start.exec(text); m; m = start.exec(text)) {
+export function completeItems(text: string, key: string, from = 0): { items: unknown[]; end: number } {
+  const items: unknown[] = [];
+  const list = new RegExp(`"${key}"\\s*:\\s*\\[`).exec(text);
+  if (!list) return { items, end: from };
+  let i = Math.max(from, list.index + list[0].length);
+  let end = i;
+  for (;;) {
+    while (i < text.length && /[\s,]/.test(text[i])) i++;
+    if (i >= text.length || text[i] !== "{") break; // The list ended, or the next item has not started.
     let depth = 0;
     let inString = false;
     let close = -1;
-    for (let i = m.index; i < text.length; i++) {
-      const ch = text[i];
+    for (let j = i; j < text.length; j++) {
+      const ch = text[j];
       if (inString) {
-        if (ch === "\\") i++;
+        if (ch === "\\") j++;
         else if (ch === '"') inString = false;
       } else if (ch === '"') inString = true;
       else if (ch === "{") depth++;
       else if (ch === "}" && --depth === 0) {
-        close = i;
+        close = j;
         break;
       }
     }
     if (close < 0) break; // Not finished yet.
     try {
-      // deno-lint-ignore no-explicit-any
-      const one = JSON.parse(text.slice(m.index, close + 1)) as any;
-      if (typeof one?.step === "string")
-        steps.push({ step: one.step, activity: typeof one.activity === "string" ? one.activity : null, name: String(one.name ?? ""), what: String(one.what ?? "") });
+      items.push(JSON.parse(text.slice(i, close + 1)));
     } catch {
-      // Not a step after all: skip it.
+      // Not readable on its own: it comes with the whole reply.
     }
-    end = close + 1;
-    start.lastIndex = end;
+    i = end = close + 1;
   }
-  return { steps, end };
+  return { items, end };
+}
+
+/** The plan's steps complete so far (completeItems on "steps"), each with a name or a line. */
+export function completeSteps(text: string, from = 0): { steps: PlanStep[]; end: number } {
+  const got = completeItems(text, "steps", from);
+  const steps: PlanStep[] = [];
+  // deno-lint-ignore no-explicit-any
+  for (const one of got.items as any[]) {
+    if (typeof one?.step === "string" && (String(one.name ?? "").trim() || String(one.what ?? "").trim()))
+      steps.push({ step: one.step, activity: typeof one.activity === "string" ? one.activity : null, name: String(one.name ?? ""), what: String(one.what ?? "") });
+  }
+  return { steps, end: got.end };
 }

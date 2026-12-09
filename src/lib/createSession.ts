@@ -12,6 +12,7 @@ import {
 } from "../../supabase/functions/_shared/sessionShapes";
 import {
   checkShapedSession,
+  tidyCreated,
   type CreateReply,
   type CreateRequest,
   type Printable,
@@ -184,6 +185,28 @@ export function skeletonData(steps: PlannedStep[]): Raw {
       pending: true,
     })),
   };
+}
+
+/**
+ * One finished slide, as it arrives from the slides call, put into its step.
+ * The slide is tidied on its own (a question written under "question", a
+ * learner screen 2 made the same as 1) and keeps the plan's name, activity
+ * and swaps-to-come; it is marked `written` so its card shows the real slide.
+ * A slide for a step the page does not have is ignored.
+ */
+export function withWrittenSlot(data: unknown, slot: Record<string, unknown>, plan?: SessionPlan | null): Raw {
+  const d = JSON.parse(JSON.stringify(data ?? {})) as Raw;
+  d.slots = (d.slots ?? []).map((existing) => {
+    if (existing.step !== slot.step) return existing;
+    const tidy = (tidyCreated({ slots: [slot] }).data.slots?.[0] ?? slot) as Record<string, unknown>;
+    const planned = plan?.steps.find((x) => x.step === slot.step);
+    // A step the plan gave a photo to asks for it, the same as at the end.
+    const host = tidy.host as Record<string, unknown> | undefined;
+    if (planned?.photo && host && (host.type === "designed_slide" || host.type === "whiteboard") && !host.image_url && !String(host.image_search ?? "").trim())
+      host.image_search = planned.photo;
+    return { ...existing, ...tidy, name: existing.name ?? tidy.name, pending: false, written: true };
+  });
+  return d;
 }
 
 /** One step of the plan, as it arrives, put into the clock. */

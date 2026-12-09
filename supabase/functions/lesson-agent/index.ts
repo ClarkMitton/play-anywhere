@@ -47,7 +47,7 @@ import {
   type Resource,
 } from "./prompt.ts";
 import { TOPIC_TYPES, type TopicType } from "../_shared/activityBank.ts";
-import { completeSteps, planForWriters, planRequest, tidyPlan, type SessionPlan } from "../_shared/sessionPlan.ts";
+import { completeItems, completeSteps, planForWriters, planRequest, tidyPlan, type SessionPlan } from "../_shared/sessionPlan.ts";
 import { LENGTHS, planSession, SHAPES, SWAPS_PER_STEP, swapsForPrompt, type PlannedStep, type SessionLength, type ShapeId, type TopicFlags } from "../_shared/sessionShapes.ts";
 
 const EVENT = "lesson_agent";
@@ -63,6 +63,7 @@ const MODEL = Deno.env.get("LESSON_AGENT_MODEL") ?? "google/gemini-2.5-pro";
 // LESSON_AGENT_BUILD_MODEL to try another model for builds only.
 const BUILD_MODEL = Deno.env.get("LESSON_AGENT_BUILD_MODEL") ?? MODEL;
 const DESCRIBE_MODEL = Deno.env.get("LESSON_AGENT_DESCRIBE_MODEL") ?? "google/gemini-2.5-flash";
+const PLAN_MODEL = Deno.env.get("LESSON_AGENT_PLAN_MODEL") ?? "google/gemini-2.5-flash";
 const MAX_IMAGES_PER_DESCRIBE = 8;
 // The page may name a model (it is only used by us). Anything that does not
 // look like a gateway model id falls back to the default above.
@@ -597,6 +598,10 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
 
 ${planForWriters(givenPlan)}`;
       if (mode === "plan") {
+        // The plan is short and picks from menus: the faster model writes it
+        // in about 12 seconds where the build model took 85 (timed live, 9 Dec
+        // 2026), with the same activities. LESSON_AGENT_PLAN_MODEL overrides.
+        model = chosen ?? PLAN_MODEL;
         let written = "";
         let counted = 0;
         let sentUpTo = 0;
@@ -669,6 +674,7 @@ ${planRequest(steps)}` }],
       } else {
       let written = "";
       let made = 0;
+      let slotsFrom = 0;
       const onDelta = emit
         ? (piece: string) => {
           written += piece;
@@ -678,6 +684,17 @@ ${planRequest(steps)}` }],
           if (now > made) {
             made = now;
             emit({ type: "progress", steps: made });
+          }
+          // Each slide goes to the page the moment it is complete, so its card
+          // turns into the real slide while the rest are still being written
+          // (9 Dec 2026). Alternatives are left out: they arrive with the swaps.
+          const got = completeItems(written, "slots", slotsFrom);
+          slotsFrom = got.end;
+          // deno-lint-ignore no-explicit-any
+          for (const slot of got.items as any[]) {
+            if (typeof slot?.step !== "string" || !slot?.host) continue;
+            const { alternatives: _swaps, ...one } = slot;
+            emit({ type: "activity", text: `slot:${JSON.stringify(one)}` });
           }
         }
         : undefined;

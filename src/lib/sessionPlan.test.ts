@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { completeSteps, planForWriters, tidyPlan } from "../../supabase/functions/_shared/sessionPlan";
+import { completeItems, completeSteps, planForWriters, tidyPlan } from "../../supabase/functions/_shared/sessionPlan";
 import { planSession, SWAPS_PER_STEP } from "../../supabase/functions/_shared/sessionShapes";
 import { planToData, withPlanPhotos } from "./createSession";
 import { checkShapedSession } from "./shapedSession";
@@ -94,4 +94,46 @@ test("the plan's photos reach the slides even when the writer leaves them out", 
   const filled = withPlanPhotos(data, plan);
   assert.equal((filled.slots!.find((s) => s.step === "L2")!.host as { image_search?: string }).image_search, "bricklayer mixing mortar");
   assert.match(planForWriters(plan), /\[photo: bricklayer mixing mortar\]/);
+});
+
+test("a plan wrapped one level down is still read, as the faster model writes it", () => {
+  const raw = goodPlan();
+  const { plan, fixes } = tidyPlan({ plan: raw }, steps);
+  assert.equal(plan.case, raw.case);
+  assert.deepEqual(plan.key_ideas, raw.key_ideas);
+  assert.deepEqual(plan.steps.map((s) => s.activity), raw.steps.map((s) => s.activity));
+  assert.ok(!fixes.some((f) => f.includes('activity "none"')), fixes.join("\n"));
+});
+
+test("step-like objects written before the steps list are not sent to the clock", () => {
+  const text = JSON.stringify({
+    choices: [
+      { step: "A1", activity: "role_play", name: "", what: "" },
+      { step: "A1", activity: "diamond_nine", name: "", what: "" },
+    ],
+    steps: [{ step: "L1", activity: "odd_one_out", name: "Odd one out", what: "Pick one" }],
+  });
+  assert.deepEqual(completeSteps(text).steps.map((s) => s.step), ["L1"]);
+});
+
+test("slides are picked out of a session as each one is finished, without their swaps", () => {
+  const session = {
+    lesson: { title: "T" },
+    printables: [{ step: "A1", title: "x", items: ["a"] }],
+    slots: [
+      { step: "L1", name: "Odd", host: { type: "designed_slide", title: "Which {one}?" }, screen1: { type: "designed_slide", title: "Which?" }, alternatives: [{ activity: "real_case" }] },
+      { step: "L2", name: "Aims", host: { type: "designed_slide", title: "Aims" }, screen1: { type: "designed_slide", title: "Aims" } },
+    ],
+  };
+  const text = JSON.stringify(session);
+  const seen: string[] = [];
+  let from = 0;
+  let written = "";
+  for (let i = 0; i < text.length; i += 11) {
+    written += text.slice(i, i + 11);
+    const got = completeItems(written, "slots", from);
+    from = got.end;
+    seen.push(...(got.items as { step: string }[]).map((s) => s.step));
+  }
+  assert.deepEqual(seen, ["L1", "L2"]);
 });
