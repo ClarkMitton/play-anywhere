@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { answersToShow, earlierAsk, offScreen, trueFalseSplit } from "./hostAnswers";
+import { answersToShow, earlierAsk, HANDS_ON_ACTIVITIES, offScreen, trueFalseSplit, WRITTEN_ACTIVITIES } from "./hostAnswers";
+import { BANK } from "../../supabase/functions/_shared/activityBank";
 
 const slide = { type: "designed_slide", title: "9:55. The link won't open." };
 const mc = { type: "multiple_choice", text: "What do you do?", options: ["a", "b"] };
@@ -21,7 +22,24 @@ test("away from the screens: what Create stored wins", () => {
   assert.equal(offScreen({ host: slide, screen1: slide }, "slide"), null);
 });
 
+test("away from the screens: printed, written and hands-on Create steps get their own banner", () => {
+  assert.equal(offScreen({ host: slide }, "paper", "diamond_nine"), "paper");
+  assert.equal(offScreen({ host: slide }, "paper", "write_rules"), "write");
+  assert.equal(offScreen({ host: slide }, "paper", "have_a_go"), "hands");
+  assert.equal(offScreen({ host: slide }, "talk", "role_play"), "talk");
+  // A tutor's own paper step: its words decide.
+  const rules = { type: "designed_slide", title: "Write three rules on paper or a whiteboard" };
+  assert.equal(offScreen({ host: rules }, "paper", null), "write");
+});
+
+test("the written and hands-on lists match the bank's unprinted paper activities", () => {
+  const unprinted = BANK.filter((a) => a.kind === "paper" && !a.print).map((a) => a.id).sort();
+  assert.deepEqual([...WRITTEN_ACTIVITIES, ...HANDS_ON_ACTIVITIES].sort(), unprinted);
+});
+
 test("away from the screens: read from the slides' words", () => {
+  const write = { type: "designed_slide", title: "Write three rules", text: "On paper or a mini whiteboard." };
+  assert.equal(offScreen({ host: write, screen1: write, screen2: write }), "write");
   const cards = { type: "designed_slide", kicker: "Write your rescue line on your card", title: "It goes wrong" };
   const talk = { type: "designed_slide", title: "Talk to your partner", text: "Which matters most?" };
   assert.equal(offScreen({ host: cards, screen1: cards, screen2: cards }), "paper");

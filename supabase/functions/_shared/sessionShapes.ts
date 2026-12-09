@@ -205,8 +205,10 @@ export const SESSION_RULES = (band: Band = "l1") => `
      sight (a count only) until the tutor reveals them, and tap-the-photo shows where the class
      tapped before the real spots. teacher_says gives the question to ask when each one appears
      ("Why is gloves the biggest word?").
-   - Paper and talk steps get a big "On paper" or "Talk it through" banner on every screen from
-     the step's kind, so a step's kind says honestly where the work happens. Never a step that
+   - Paper and talk steps get a big banner on every screen from the step's kind: "On paper" for
+     printed pieces, "Write it down" (paper or a mini whiteboard) for writing with nothing
+     printed, "Have a go" for trying it at the tables, "Talk it through" for talk. A step's kind
+     says honestly where the work happens; never promise printed sheets that are not printed. Never a step that
      photographs learners' paper or tables.
 9. ONE THREAD. The key ideas taught at E3 run through the whole session: E1 shows them in the real
    setting, E2 checks exactly what E1 showed (never new facts), the Apply tasks practise them, D1

@@ -133,6 +133,8 @@ type LessonMeta = {
   ambient_url?: string;
   /** Each step's kind, for a session made on Create (ai_notes.create.steps): paper and talk steps get a banner. */
   kinds?: (string | null)[];
+  /** Each step's activity, so the banner tells printed paper from writing (ai_notes.create.steps). */
+  activities?: (string | null)[];
 };
 
 type SlotDef = {
@@ -379,6 +381,7 @@ function HostScreen() {
           slot_count: loadedSlots.length,
           ambient_url: ambientUrlOf((lesson as { ai_notes?: unknown }).ai_notes),
           kinds: ((lesson as { ai_notes?: { create?: { steps?: { kind?: string | null }[] } } }).ai_notes?.create?.steps ?? []).map((x) => x?.kind ?? null),
+          activities: ((lesson as { ai_notes?: { create?: { steps?: { activity?: string | null }[] } } }).ai_notes?.create?.steps ?? []).map((x) => x?.activity ?? null),
         });
       }
     })();
@@ -1013,7 +1016,7 @@ Cancel: keep this lesson running until then.`,
     const learnerAnswers = answersToShow(session.state?.slot);
     const content = showAnswers && learnerAnswers ? (learnerAnswers as SlotContent) : own;
     // Paper or talk: say so in big letters.
-    const away = offScreen(session.state?.slot, lessonMeta?.kinds?.[session.current_slot_index]);
+    const away = offScreen(session.state?.slot, lessonMeta?.kinds?.[session.current_slot_index], lessonMeta?.activities?.[session.current_slot_index]);
     // The same choices asked earlier in the lesson: results show before and after.
     const before = earlierAsk(slots, session.current_slot_index);
     return (

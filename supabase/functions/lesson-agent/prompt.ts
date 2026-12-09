@@ -147,9 +147,10 @@ THE MUST-HAVES OF A TABLET LESSON (docs/tablet-lesson-guide.md; check the finish
   ranking, role play, taking a side or paper. Give these their own steps: the task as a
   designed_slide on both the big screen and the tablets, with timer_secs on the big screen.
   Offer a printed worksheet as the final product when the teacher can print. Every screen on such
-  a step carries a big "On paper" or "Talk it through" banner, found from the slide's words, so
-  write them plainly: "on your card", "worksheet", "write", "sort the cards" for paper; "talk to
-  your partner", "discuss", "in your group" for talk.
+  a step carries a big "On paper", "Write it down" or "Talk it through" banner, found from the
+  slide's words, so write them plainly: "on your card", "worksheet", "sort the cards" for printed
+  paper; "write it on paper or a whiteboard" when nothing is printed; "talk to your partner",
+  "discuss", "in your group" for talk.
 - No duplicated activities: each app activity (voting, word_cloud, a Wordwall, wheel_spinner,
   question_round and so on) appears once, and talk tasks take a different shape each time. The one
   allowed pair is the opening vote and the same question as multiple_choice at the end.

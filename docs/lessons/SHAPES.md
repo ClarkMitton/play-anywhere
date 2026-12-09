@@ -285,8 +285,11 @@ features of 9 Dec 2026, see AGENTS.md "Answers and away-from-screen steps"):
 - **Before and after.** D3 has exactly L3's options in L3's order. The check
   puts the same options back in order (the right answer moves with them) and
   fails different options.
-- **Kinds are honest.** A paper or talk step gets an "On paper" or "Talk it
-  through" banner on every screen from its kind.
+- **Kinds are honest.** A paper or talk step gets a banner on every screen from
+  its kind and activity: "On paper" for printed pieces, "Write it down" (paper or
+  a mini whiteboard) when nothing is printed (Three rules, Write the exam
+  question, Team product), "Have a go" for Have a go first, "Talk it through"
+  for talk.
 - **No photos of learners' work.** Table photos were built and removed (data
   protection); never a camera step.
 

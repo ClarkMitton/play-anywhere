@@ -38,9 +38,24 @@ export function answersToShow(slot: { host?: unknown; screen1?: unknown; screen2
 
 // ── Steps away from the screens ───────────────────────────────────────────
 
-export type OffScreen = "paper" | "talk";
+/**
+ * paper: printed pieces to handle (cards, worksheets); write: written at the
+ * tables on paper or a mini whiteboard, nothing printed; hands: trying it
+ * with what is on the table; talk: talking (Clark, 9 Dec 2026: rooms with
+ * mini whiteboards were told "the printed sheets" when nothing was printed).
+ */
+export type OffScreen = "paper" | "write" | "hands" | "talk";
 
-const PAPER = /\b(card|cards|paper|sheet|worksheet|print|printed|cut|sort|stick|write|written|draw|pen|table task|diamond|strip|plate|poster|booklet|case file)\b/i;
+/**
+ * The Create activities done at the tables with nothing printed (written on
+ * paper or a whiteboard), and the one done with real things. Every other
+ * paper activity is printed. hostAnswers.test.ts checks these against the bank.
+ */
+export const WRITTEN_ACTIVITIES = new Set(["write_rules", "exam_question", "team_product"]);
+export const HANDS_ON_ACTIVITIES = new Set(["have_a_go"]);
+
+const PRINTED = /\b(card|cards|sheet|worksheet|print|printed|cut|sort|stick|diamond|strip|strips|booklet|case file|envelope|mat)\b/i;
+const WRITE = /\b(paper|write|written|draw|pen|whiteboard|whiteboards|table task|plate|poster|list)\b/i;
 const TALK = /\b(talk|discuss|discussion|partner|pair|pairs|group|tell|share|explain to|ask your|debate|argue|role ?play|interview each other)\b/i;
 const SLIDES = new Set(["designed_slide", "text_slide", "image", "waiting"]);
 
@@ -51,22 +66,36 @@ function words(c: Content): string {
 }
 
 /**
- * Whether a step happens away from the screens: on paper at the tables, or
- * talking. A session made on Create says so (`stored`, its step kind);
- * otherwise only when every screen shows a plain slide and the slide's words
- * say what to do (cards, worksheet, write... or talk, discuss, partner...).
+ * Whether a step happens away from the screens, and how. A session made on
+ * Create says so (`stored`, its step kind, with `activity` telling printed
+ * from written from hands-on); otherwise only when every screen shows a plain
+ * slide and the slide's words say what to do (cards, worksheet... for
+ * printed; write, paper, whiteboard... for written; talk, discuss... for talk).
  */
 export function offScreen(
   slot: { host?: unknown; screen1?: unknown; screen2?: unknown } | null | undefined,
   stored?: string | null,
+  activity?: string | null,
 ): OffScreen | null {
-  if (stored === "paper" || stored === "talk") return stored;
+  if (stored === "talk") return "talk";
+  if (stored === "paper") {
+    if (activity && HANDS_ON_ACTIVITIES.has(activity)) return "hands";
+    if (activity && WRITTEN_ACTIVITIES.has(activity)) return "write";
+    if (activity) return "paper";
+    // A step of the tutor's own, or saved before activities were kept: its words decide.
+    return wordsKind(slot) === "write" ? "write" : "paper";
+  }
   if (stored) return null;
+  return wordsKind(slot);
+}
+
+function wordsKind(slot: { host?: unknown; screen1?: unknown; screen2?: unknown } | null | undefined): OffScreen | null {
   if (!slot) return null;
   const sides = [slot.host, slot.screen1, slot.screen2] as Content[];
   if (!sides.every((c) => !c?.type || SLIDES.has(c.type))) return null;
   const text = sides.map(words).join(" ");
-  if (PAPER.test(text)) return "paper";
+  if (PRINTED.test(text)) return "paper";
+  if (WRITE.test(text)) return "write";
   if (TALK.test(text)) return "talk";
   return null;
 }

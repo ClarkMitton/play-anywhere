@@ -193,7 +193,7 @@ export const BANK: Activity[] = [
     id: "have_a_go", name: "Have a go first", kind: "paper", jobs: ["input"], type: "designed_slide",
     topics: ["method", "language", "knowledge"], lean: L(1, 1, 2),
     at: {"pre": "a practical try with real objects, no paper; the tutor watches and names what went well", "e1": "a practical try, or one line on the table"},
-    what: `Practical activity (LEAD Establish; "do it before being told"): learners try the task before anyone shows them how, in pairs on plain paper or the table, then compare attempts; the teaching at E3 follows from what they tried. designed_slide layout "question" on all three screens with the task in one line and "No help yet: what would you try?", timer_secs on the host.`,
+    what: `Practical activity (LEAD Establish; "do it before being told"): learners try the task before anyone shows them how, in pairs on paper, a mini whiteboard or with the real things on the table, then compare attempts; the teaching at E3 follows from what they tried. designed_slide layout "question" on all three screens with the task in one line and "No help yet: what would you try?", timer_secs on the host.`,
   },
   {
     id: "guided_research", name: "Guided research", kind: "activity", jobs: ["input"], type: "padlet",
@@ -449,7 +449,7 @@ export const BANK: Activity[] = [
     id: "write_rules", name: "Three rules", kind: "paper", jobs: ["make"], type: "designed_slide",
     topics: ["judgement", "knowledge"], lean: L(0, 2, 1),
     at: {"pre": false, "e1": "three rules as three drawings with one word each", "e23": "three rules of six words at most"},
-    what: `designed_slide layout "steps" on all three screens: "Write three rules for someone new", with what good rules look like (the criteria), timer_secs on the host. Written on plain paper.`,
+    what: `designed_slide layout "steps" on all three screens: "Write three rules for someone new", with what good rules look like (the criteria), timer_secs on the host. Written on paper or a mini whiteboard (say "paper or a whiteboard" on the screens; nothing is printed).`,
   },
   {
     id: "briefing", name: "30-second briefing", kind: "talk", jobs: ["make"], type: "designed_slide",
@@ -461,7 +461,7 @@ export const BANK: Activity[] = [
     id: "exam_question", name: "Write the exam question", kind: "paper", jobs: ["make"], type: "designed_slide",
     topics: ["method", "knowledge"], lean: L(1, 1, 1),
     at: {"pre": false, "e1": false, "e23": false},
-    what: `designed_slide layout "steps" on all three screens: pairs write one exam-style question with its answer and how many marks, then swap and answer another pair's. The criteria for a good question, timer_secs on the host.`,
+    what: `designed_slide layout "steps" on all three screens: pairs write one exam-style question with its answer and how many marks, then swap and answer another pair's. The criteria for a good question, timer_secs on the host. Written on paper or a mini whiteboard (say "paper or a whiteboard" on the screens; nothing is printed).`,
   },
   {
     id: "mini_boards", name: "Mini whiteboards quiz", kind: "check", jobs: ["make"], type: "whiteboard",
@@ -490,7 +490,7 @@ export const BANK: Activity[] = [
     id: "team_product", name: "Team product", kind: "paper", jobs: ["make"], type: "designed_slide",
     topics: ALL, lean: L(2, 0, 1),
     at: {"pre": false, "e1": false, "e23": "a poster with three pictures and labels; three checks to tick"},
-    what: `designed_slide layout "steps" on all three screens: each team makes the product (a plan, a guide, a checklist) on paper against 4 or 5 criteria (points), a point each; the other team scores it at D2 with the same criteria. timer_secs on the host.`,
+    what: `designed_slide layout "steps" on all three screens: each team makes the product (a plan, a guide, a checklist) on paper or a whiteboard against 4 or 5 criteria (points), a point each; the other team scores it at D2 with the same criteria. timer_secs on the host.`,
   },
   {
     id: "dialogue_make", name: "Write and perform", kind: "talk", jobs: ["make"], type: "designed_slide",

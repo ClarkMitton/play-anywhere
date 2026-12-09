@@ -12,6 +12,8 @@ import { ChoosePartner, Centre, EndCheck, Finished, GroupBanner, TabletStage, Th
 import { HostClassContext, TabletContext, type Me } from "@/lib/tablet";
 import { EndCheckHost, TabletLobby } from "@/components/TabletRoster";
 import { ActivityProgressView } from "@/components/ActivityProgress";
+import { OffScreenBanner } from "@/components/OffScreenBanner";
+import type { OffScreen } from "@/lib/hostAnswers";
 
 export const Route = createFileRoute("/tablet-demo")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -112,7 +114,7 @@ function Demo() {
       </Centre>
     );
 
-  const names = ["waiting", "conf", "g-star", "g-tot", "g-snake", "g-dino", "g-flappy", "endcheck3", "hostlobby-tot", "hostlobby-snake", "endcheck", "thanks", "finished", "hostlobby", "hostend", "findpartner", "fb-right", "fb-wrong", "teamslide", "pairslide", "hostqa", "hosthotspots", "hostactivity", "hostgame-match", "hostgame-closest", "roomgame-pairs", "revgame-sort", "revgame-rank", ...Object.keys(SLIDES)];
+  const names = ["waiting", "conf", "g-star", "g-tot", "g-snake", "g-dino", "g-flappy", "endcheck3", "hostlobby-tot", "hostlobby-snake", "endcheck", "thanks", "finished", "hostlobby", "hostend", "findpartner", "fb-right", "fb-wrong", "teamslide", "pairslide", "hostqa", "hosthotspots", "hostactivity", "hostgame-match", "hostgame-closest", "roomgame-pairs", "revgame-sort", "revgame-rank", "away-paper", "away-write", "away-hands", "away-talk", "awayl-write", ...Object.keys(SLIDES)];
   const size = audit?.match(/^(\d+)x(\d+)$/);
   if (size)
     return (
@@ -199,6 +201,16 @@ function Demo() {
         </div>
       </TabletStage>
     );
+  // The away-from-screen banners: away-* on the big screen, awayl-* on a learner's screen.
+  else if (s.startsWith("away-") || s.startsWith("awayl-")) {
+    const kind = s.split("-")[1] as OffScreen;
+    body = (
+      <div className="fixed inset-0 bg-stage">
+        <SlotRenderer content={SLIDES.designed} screen={s.startsWith("away-") ? "host" : "screen1"} />
+        <OffScreenBanner kind={kind} learner={s.startsWith("awayl-")} />
+      </div>
+    );
+  }
   else if (s === "roomonly")
     body = (
       <Centre>

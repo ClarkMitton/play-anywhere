@@ -1,4 +1,4 @@
-// A step that happens away from the screens (paper at the tables, or talk)
+// A step that happens away from the screens (printed paper, writing, trying it, or talk)
 // says so in big letters on every screen, so the room knows what to do at a
 // glance (Clark, 9 Dec 2026: "it needs to be more visible so they know what
 // they are doing instantly"). lib/hostAnswers.ts offScreen decides when.
@@ -12,6 +12,22 @@ const LOOK: Record<OffScreen, { icon: string; title: string; host: string; learn
     title: "On paper",
     host: "At your tables, with the printed sheets",
     learner: "Put the screen down and use the paper on your table",
+    bg: BRAND.amber,
+    fg: BRAND.navy,
+  },
+  write: {
+    icon: "✏️",
+    title: "Write it down",
+    host: "At your tables: paper or a mini whiteboard",
+    learner: "Put the screen down and write it on paper or a whiteboard",
+    bg: BRAND.amber,
+    fg: BRAND.navy,
+  },
+  hands: {
+    icon: "🙌",
+    title: "Have a go",
+    host: "At your tables, with paper or the real things",
+    learner: "Put the screen down and try it at your table",
     bg: BRAND.amber,
     fg: BRAND.navy,
   },
