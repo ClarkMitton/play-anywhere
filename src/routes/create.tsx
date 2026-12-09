@@ -15,6 +15,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { addOwnStep, removeStep, ownOnStep, withOwnPhoto } from "@/lib/createEdits";
+import { shrinkPicture } from "@/lib/pictures";
 import { RequireAccess, useSignedIn } from "@/components/RequireAccess";
 import { ScreendHome, ScreendLogo } from "@/components/ScreendLogo";
 import { CreateStyles, DISPLAY, MODES, ModeArt, Seg } from "@/components/create/CreateParts";
@@ -22,6 +24,8 @@ import { Building, readActivity, SessionView, SoundToggle, playPop, type BuildPr
 import {
   createShapedSession,
   fillPhotos,
+  newFolder,
+  uploadToLessonMedia,
   findClips,
   planShapedSession,
   writeSwaps,
@@ -484,6 +488,79 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
   // "Try another photo" (or "Try again" after a miss) for one step's big
   // screen: the same search, skipping every photo already looked at. The
   // effect above then finds it, as for any photo still wanted.
+  // The tutor's own changes (createEdits.ts): only once the slides and swaps
+  // are in, because those arrive into the same steps.
+  const canEdit = !!reply && !writing && swaps !== "pending" && !saving;
+  const edits = {
+    can: canEdit,
+    ownLink: (step: string, choice: Record<string, unknown>) => {
+      if (!reply) return;
+      const done = ownOnStep(reply, picks, step, choice);
+      if (!done) return toast.error("That step stays as it is: it is one of the session's bookends.");
+      setReply(done.reply);
+      setPicks(done.picks);
+      toast.success("Your link is in. The AI's version is kept as a swap.");
+    },
+    addAfter: (step: string, choice: Record<string, unknown>, minutes: number) => {
+      if (!reply) return;
+      const done = addOwnStep(reply, step, choice, minutes);
+      if (!done) return toast.error("There is no time left to take from the other steps. Remove a step first.");
+      setReply(done.reply);
+      setSelected(done.id);
+      playPop(5);
+      toast.success(`Added, ${done.reply.plan.find((p) => p.id === done.id)?.mins ?? minutes} minutes taken from the longest tasks.`);
+    },
+    remove: (step: string) => {
+      if (!reply) return;
+      const before = reply;
+      const beforePicks = picks;
+      const done = removeStep(reply, step);
+      if (!done) return toast.error("That step stays: it is one of the session's bookends.");
+      const i = reply.plan.findIndex((p) => p.id === step);
+      setReply(done);
+      setSelected(done.plan[Math.min(i, done.plan.length - 1)]?.id ?? "A1");
+      toast("Step removed. Its minutes went to the other steps in that part.", {
+        duration: 10_000,
+        action: {
+          label: "Undo",
+          onClick: () => {
+            setReply(before);
+            setPicks(beforePicks);
+            setSelected(step);
+          },
+        },
+      });
+    },
+    ownPhoto: async (step: string, file: File) => {
+      if (!reply) return;
+      if (!file.type.startsWith("image/")) {
+        toast.error("That is not a picture.");
+        return;
+      }
+      // Can this step show a photo at all? Asked before anything is uploaded.
+      const fits = withOwnPhoto(reply, picks, step, "about:blank");
+      if ("error" in fits) {
+        toast.error(fits.error);
+        return;
+      }
+      try {
+        // Sized for the big screen first, as every lesson picture is (lib/pictures.ts).
+        const small = await shrinkPicture(file, "host");
+        const url = sample
+          ? URL.createObjectURL(small)
+          : await uploadToLessonMedia(newFolder(), file.name || "photo.jpg", small, small.type || "image/jpeg");
+        setReply((r) => {
+          if (!r) return r;
+          const done = withOwnPhoto(r, picks, step, url);
+          return "error" in done ? r : done.reply;
+        });
+        toast.success("Your photo is in.");
+      } catch (e) {
+        toast.error(`The photo could not be added: ${e instanceof Error ? e.message : "unknown error"}`);
+      }
+    },
+  };
+
   const tryPhoto = (step: string) => {
     if (!reply || photos) return;
     const data = JSON.parse(JSON.stringify(reply.data)) as { slots?: Record<string, unknown>[] };
@@ -643,6 +720,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
             onTryPhoto={sample ? undefined : tryPhoto}
             saved={saved}
             clipNote={reply && !reply.videos.length ? clipNote : null}
+            edits={edits}
             isAdmin={who.isAdmin}
             onSave={save}
             onRetry={() => build(shape)}

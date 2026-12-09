@@ -17,6 +17,7 @@ import {
   type TopicType,
 } from "@/lib/shapedSession";
 import { choicesOf, printablesFor, type Picks } from "@/lib/createSession";
+import { ownChoice, PROTECTED_STEPS, readLink, readTime } from "@/lib/createEdits";
 import type { checkWithPicks } from "@/lib/createSession";
 import { DISPLAY, KIND_COLOUR, KIND_NAME, MODES, PHASES } from "./CreateParts";
 import { MadePages } from "./MadePages";
@@ -270,6 +271,7 @@ export function SessionView({
   swapsFailed = false,
   writing = false,
   clipNote = null,
+  edits,
 }: {
   reply: CreateReply;
   shape: ShapeId;
@@ -296,6 +298,8 @@ export function SessionView({
   writing?: boolean;
   /** Why the session has no clip (the clip search's own words). */
   clipNote?: string | null;
+  /** The tutor's own changes to a step (createEdits.ts); absent in sample mode. */
+  edits?: SessionEdits;
 }) {
   const [view, setView] = useState<View>("clock");
   const [bump, setBump] = useState(0);
@@ -447,6 +451,17 @@ export function SessionView({
               finding={finding}
               onTryPhoto={onTryPhoto ? () => onTryPhoto(String(slots[i].step)) : undefined}
               writing={writing}
+              edits={
+                edits && {
+                  can: edits.can,
+                  step: String(slots[i].step),
+                  minutes: planOf(String(slots[i].step))?.mins ?? 5,
+                  ownLink: (c) => edits.ownLink(String(slots[i].step), c),
+                  addAfter: (c, m) => edits.addAfter(String(slots[i].step), c, m),
+                  remove: () => edits.remove(String(slots[i].step)),
+                  ownPhoto: (f) => edits.ownPhoto(String(slots[i].step), f),
+                }
+              }
               swapsNote={
                 planOf(String(slots[i].step))?.swap
                   ? swapsPending
@@ -674,6 +689,7 @@ function StepCard({
   onTryPhoto,
   swapsNote = null,
   writing = false,
+  edits,
 }: {
   slot: Slot;
   index: number;
@@ -690,7 +706,9 @@ function StepCard({
   swapsNote?: string | null;
   /** The slide is the plan's line for now; its real slides are being written. */
   writing?: boolean;
+  edits?: StepEdits;
 }) {
+  const [toolsOpen, setToolsOpen] = useState(false);
   const list = choicesOf(slot);
   const c = list[pick] ?? list[0];
   const big = (c.host ?? {}) as Record<string, unknown>;
@@ -812,17 +830,19 @@ function StepCard({
           </div>
         )}
       </dl>
-      {list.length <= 1 && swapsNote && (
+      {edits && <StepTools edits={edits} onOpen={setToolsOpen} />}
+      {!toolsOpen && list.length <= 1 && swapsNote && (
         <p className="mt-auto flex items-center gap-2 rounded-xl border-2 border-dashed border-[#27407c] px-3 py-2 text-[12.5px] text-[#9fb0d6]">
           {swapsNote.startsWith("Getting") && <i className="cr-pulse inline-block h-2 w-2 rounded-full bg-[#ffd30c]" />}
           {swapsNote}
         </p>
       )}
-      {list.length > 1 && (
+      {!toolsOpen && list.length > 1 && (
         <div
           role="group"
-          aria-label="Three ways to run this step"
-          className="mt-auto grid grid-cols-3 gap-1.5"
+          aria-label="Ways to run this step"
+          className="mt-auto grid gap-1.5"
+          style={{ gridTemplateColumns: `repeat(${Math.min(list.length, 4)}, minmax(0, 1fr))` }}
         >
           {list.map((a, k) => (
             <button
@@ -847,6 +867,167 @@ function StepCard({
         </div>
       )}
     </article>
+  );
+}
+
+/** The tutor's changes to the session, by step (create.tsx). */
+export type SessionEdits = {
+  /** False while the slides or swaps are still being written. */
+  can: boolean;
+  ownLink: (step: string, choice: Record<string, unknown>) => void;
+  addAfter: (step: string, choice: Record<string, unknown>, minutes: number) => void;
+  remove: (step: string) => void;
+  ownPhoto: (step: string, file: File) => Promise<void>;
+};
+type StepEdits = {
+  can: boolean;
+  step: string;
+  minutes: number;
+  ownLink: (choice: Record<string, unknown>) => void;
+  addAfter: (choice: Record<string, unknown>, minutes: number) => void;
+  remove: () => void;
+  ownPhoto: (file: File) => Promise<void>;
+};
+
+/**
+ * Small tools under a step: use your own YouTube clip or Wordwall here, add a
+ * step of your own after it (only with a link, so never an empty slide), put
+ * in your own photo, or take the step out. The bookends cannot be replaced or
+ * taken out (createEdits.ts PROTECTED_STEPS).
+ */
+function StepTools({ edits, onOpen }: { edits: StepEdits; onOpen: (open: boolean) => void }) {
+  const [mode, setModeState] = useState<null | "swap" | "add">(null);
+  const [link, setLink] = useState("");
+  const [title, setTitle] = useState("");
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
+  const [mins, setMins] = useState(5);
+  const [busy, setBusy] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
+  const keep = PROTECTED_STEPS.includes(edits.step);
+  const parsed = readLink(link);
+  const setMode = (m: null | "swap" | "add") => {
+    setModeState(m);
+    onOpen(!!m);
+    if (!m) {
+      setLink("");
+      setTitle("");
+      setStart("");
+      setEnd("");
+    }
+  };
+  const field = "w-full rounded-lg border-2 border-[#27407c] bg-[#021841] px-2 py-1 text-[13px] text-[#f4f1ff] focus:border-[#ffd30c] focus:outline-none";
+  const tool = "rounded-full px-2 py-0.5 text-[#9fb0d6] hover:bg-[#13306b] hover:text-[#f4f1ff] disabled:opacity-40 disabled:hover:bg-transparent";
+
+  if (mode) {
+    const go = () => {
+      if (!parsed) return;
+      const choice = ownChoice(parsed, {
+        title,
+        start: readTime(start),
+        end: readTime(end),
+        minutes: mode === "add" ? mins : edits.minutes,
+      });
+      if (mode === "add") edits.addAfter(choice, mins);
+      else edits.ownLink(choice);
+      setMode(null);
+    };
+    return (
+      <form
+        className="mt-auto grid gap-1.5 rounded-xl bg-[#021841] p-2.5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          go();
+        }}
+      >
+        <b className="text-[12.5px]">{mode === "add" ? "Add a step after this one" : "Use your own link here"}</b>
+        <input
+          autoFocus
+          className={field}
+          value={link}
+          onChange={(e) => setLink(e.target.value)}
+          placeholder="Paste a YouTube or Wordwall link"
+          aria-label="Link"
+        />
+        {link && (
+          <small className={parsed ? "text-[#9fb0d6]" : "text-[#ffb3c7]"}>
+            {!parsed
+              ? "That is not a web link (it should start https://)."
+              : parsed.kind === "youtube"
+                ? "A YouTube clip: it plays on the big screen."
+                : parsed.kind === "wordwall"
+                  ? "A Wordwall: it plays on the learners' screens, with the task on the big screen."
+                  : "A web page: it opens on the learners' screens. Check it loads there."}
+          </small>
+        )}
+        <input className={field} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What is it? (optional)" aria-label="Title" />
+        {parsed?.kind === "youtube" && (
+          <div className="grid grid-cols-2 gap-1.5">
+            <input className={field} value={start} onChange={(e) => setStart(e.target.value)} placeholder="Start, e.g. 1:20" aria-label="Start time" />
+            <input className={field} value={end} onChange={(e) => setEnd(e.target.value)} placeholder="End, e.g. 3:40" aria-label="End time" />
+          </div>
+        )}
+        {mode === "add" && (
+          <label className="flex items-center gap-2 text-[12.5px] text-[#9fb0d6]">
+            How long
+            <select className={`${field} w-auto`} value={mins} onChange={(e) => setMins(Number(e.target.value))}>
+              {[3, 5, 8, 10].map((m) => (
+                <option key={m} value={m}>
+                  {m} minutes
+                </option>
+              ))}
+            </select>
+            <span className="text-[11.5px]">taken from the longest tasks</span>
+          </label>
+        )}
+        <div className="flex gap-1.5">
+          <button type="submit" disabled={!parsed} className="rounded-lg bg-[#f44614] px-3 py-1 text-[13px] font-bold text-white disabled:opacity-50">
+            {mode === "add" ? "Add it" : "Use it"}
+          </button>
+          <button type="button" onClick={() => setMode(null)} className="rounded-lg px-3 py-1 text-[13px] text-[#9fb0d6] hover:text-[#f4f1ff]">
+            Cancel
+          </button>
+        </div>
+      </form>
+    );
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[12px]" title={edits.can ? undefined : "Ready once the session is written"}>
+      {!keep && (
+        <button type="button" className={tool} disabled={!edits.can} onClick={() => setMode("swap")}>
+          Use my own link
+        </button>
+      )}
+      <button type="button" className={tool} disabled={!edits.can} onClick={() => setMode("add")}>
+        Add a step after
+      </button>
+      <button type="button" className={tool} disabled={!edits.can || busy} onClick={() => file.current?.click()}>
+        {busy ? "Adding photo…" : "My own photo"}
+      </button>
+      <input
+        ref={file}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={async (e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (!f) return;
+          setBusy(true);
+          try {
+            await edits.ownPhoto(f);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
+      {!keep && (
+        <button type="button" className={`${tool} ml-auto hover:!text-[#ffb3c7]`} disabled={!edits.can} onClick={edits.remove}>
+          Remove step
+        </button>
+      )}
+    </div>
   );
 }
 

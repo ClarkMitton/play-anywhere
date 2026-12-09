@@ -38,6 +38,7 @@ const SWAPPED = [
   "teacher_says",
   "watch_for",
   "bring",
+  "own",
 ] as const;
 
 /** A step's choices in order: what is in the slot, then its alternatives. */

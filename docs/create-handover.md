@@ -161,6 +161,15 @@ Not yet measured: run the shapes test before and after to see the real saving.
 Splitting the slides into four parts written at once is the next step if it is
 still slow.
 
+**Tutors' own changes (9 Dec 2026).** Under each step: Use my own link (a
+YouTube clip or a Wordwall), Add a step after (only with a link, so never an
+empty slide), My own photo, and Remove step (with Undo). The AI's version of a
+step stays as a swap. The session keeps its length: minutes for an added step
+come from the longest tasks, a removed step's minutes are spread over the
+shortest steps in that part, and the big-screen timers follow. The aims, the
+opening question, the same question at the end and the look back are never
+removed or replaced.
+
 Two calls per session, plus one small picture check per photo. Going longer after the build (45 to 60) is the only change that needs another call.
 
 Both modes go in `supabase/functions/lesson-agent` beside the existing ones, keep the NDJSON reply shape (one `result` line; no `result` means failure), and are allowed for staff as well as admins with the per-person daily limit.

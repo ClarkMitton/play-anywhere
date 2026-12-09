@@ -117,6 +117,8 @@ type RawAlt = {
   watch_for?: string;
   /** What the tutor brings to show (rule 2). */
   bring?: string;
+  /** The tutor's own link (a YouTube clip or a Wordwall), put in on the Create page: not held to the menus. */
+  own?: boolean;
 };
 type RawStep = RawAlt & {
   step?: string;
@@ -185,7 +187,7 @@ const norm = (s: unknown) =>
     .replace(/[^a-z0-9 ]/g, "")
     .replace(/\s+/g, " ")
     .trim();
-const youTubeId = (url: unknown) =>
+export const youTubeId = (url: unknown) =>
   /(?:youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(
     String(url ?? ""),
   )?.[1] ?? null;
@@ -415,6 +417,8 @@ export function checkShapedSession(
 
   // Each chosen activity comes from the step's menu and is done as it says.
   const doneAs = (where: string, a: RawAlt, p: PlannedStep) => {
+    // The tutor's own clip or Wordwall is theirs to choose, not the menu's.
+    if (a.own) return;
     const item = p.menu?.find((m) => m.id === a.activity);
     if (!item) {
       problems.push(`${where}: activity "${a.activity ?? "none"}" is not on this step's menu (${p.menu?.map((m) => m.id).join(", ")})`);
@@ -458,7 +462,7 @@ export function checkShapedSession(
 
   // The quick check has every answer set.
   const check = learner(at("E4"));
-  if (at("E4")) {
+  if (at("E4") && !at("E4")?.own) {
     const qs = Array.isArray(check.questions) ? (check.questions as Screen[]) : [];
     if (check.type !== "question_round") problems.push(`E4 should be a question round, not ${check.type}`);
     else if (qs.some((q) => (q.type === "multiple_choice" ? typeof q.correct !== "number" : typeof q.correct_tf !== "boolean")))
@@ -466,14 +470,16 @@ export function checkShapedSession(
   }
 
   // Every screen, in the slots and in the swaps.
-  const everyScreen: [string, Screen][] = [];
+  const everyScreen: [string, Screen, boolean][] = [];
   slots.forEach((s) => {
-    for (const k of SCREENS) if (s[k]) everyScreen.push([`${s.step} ${k}`, s[k]!]);
+    for (const k of SCREENS) if (s[k]) everyScreen.push([`${s.step} ${k}`, s[k]!, !!s.own]);
     altsOf(s).forEach((a, n) => {
-      for (const k of SCREENS) if (a[k]) everyScreen.push([`${s.step} swap${n + 1} ${k}`, a[k]!]);
+      for (const k of SCREENS) if (a[k]) everyScreen.push([`${s.step} swap${n + 1} ${k}`, a[k]!, !!a.own]);
     });
   });
-  for (const [where, c] of everyScreen) {
+  for (const [where, c, own] of everyScreen) {
+    // A tutor's own clip or Wordwall is theirs to vouch for.
+    if (own) continue;
     if (c.type === "youtube" && !allowed.has(youTubeId(c.url)))
       problems.push(`${where}: a YouTube clip that the search did not find (${c.url})`);
     if (NOT_IN_CREATE.includes(String(c.type))) problems.push(`${where}: ${c.type} is not used in Create`);
