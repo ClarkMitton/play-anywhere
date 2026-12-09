@@ -605,7 +605,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
   // effect above then finds it, as for any photo still wanted.
   // The tutor's own changes (createEdits.ts): only once the slides and swaps
   // are in, because those arrive into the same steps.
-  const canEdit = !!reply && !writing && swaps !== "pending" && !saving;
+  const canEdit = !!reply && !writing && swaps !== "pending" && !saving && !swapWriting;
   const edits = {
     can: canEdit,
     ownLink: (step: string, choice: Record<string, unknown>) => {

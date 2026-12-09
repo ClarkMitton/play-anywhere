@@ -836,7 +836,11 @@ export async function saveCreatedSession(opts: {
     // No photos is not a reason to lose the session.
   }
   const alternatives = Object.fromEntries(
-    (opts.chosen.slots ?? []).filter((s) => Array.isArray(s.alternatives)).map((s) => [String(s.step), s.alternatives]),
+    (opts.chosen.slots ?? [])
+      .filter((s) => Array.isArray(s.alternatives))
+      // Swaps only offered (never picked, so never written) are not kept: they are placeholders.
+      .map((s) => [String(s.step), (s.alternatives as Record<string, unknown>[]).filter((a) => a && !a.pending_swap)] as const)
+      .filter(([, list]) => list.length),
   );
   const row: Record<string, unknown> = {
     title: session.lesson.title,
