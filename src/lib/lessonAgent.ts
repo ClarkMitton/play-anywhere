@@ -11,6 +11,7 @@ import type { GeneratedSession } from "./sessionSchema";
 import type { AgentDraft } from "./agentValidate";
 import type { CreateReply, CreateRequest, FoundClip, SessionOutline } from "./shapedSession";
 import type { SessionPlan } from "../../supabase/functions/_shared/sessionPlan";
+import type { BatchAnswer } from "./slideBatches";
 // The checks have no database import, so scripts can use them too.
 export { fixRoomRules, validateAgentBuild, type AgentDraft } from "./agentValidate";
 import { fetchImage, peekPhoto, pickPhoto, rankPhotos, searchPhotos } from "./fetchImage";
@@ -332,6 +333,71 @@ export function writeSwaps(request: CreateRequest, session: unknown, signal?: Ab
 /** Call 2: the whole session in the chosen shape, each swap ready. Check it with checkShapedSession. */
 export function createShapedSession(request: CreateRequest, onEvent?: (event: LiveEvent) => void, signal?: AbortSignal) {
   return streamAgent<CreateReply>({ mode: "create", ...request }, onEvent, signal);
+}
+
+/**
+ * A call is stopped after this long in all, because pings hide a stuck
+ * provider: 25 s plus 12 s a step (a whole 14-step session: about 3 minutes;
+ * timed live at about 70 s when it is working).
+ */
+export const BATCH_HARD_MS = 75_000;
+export const hardLimitFor = (steps: number) => Math.max(BATCH_HARD_MS, 25_000 + steps * 12_000);
+/** ...and when no slide has come this long after the call's first words (or the last slide). */
+export const BATCH_QUIET_MS = 40_000;
+
+/**
+ * Create, slides: write only these steps (a batch, clock order), each slide
+ * handed to onSlot as it is finished. The call is never resent here (the
+ * resend of the whole call would repeat the steps already written): it is
+ * stopped when stuck and the caller asks again for the missing steps only
+ * (slideBatches.ts writeSlides).
+ */
+export async function writeSlideBatch(
+  request: CreateRequest,
+  ids: string[],
+  onSlot: (slot: Record<string, unknown>) => void,
+  signal?: AbortSignal,
+  limits: { hardMs?: number; quietMs?: number } = {},
+): Promise<BatchAnswer> {
+  if (signal?.aborted) return { ok: false, error: "Stopped." };
+  const own = new AbortController();
+  const stopOnUser = () => own.abort();
+  signal?.addEventListener("abort", stopOnUser);
+  const started = Date.now();
+  let lastSign = 0;
+  let stuck = "";
+  const watcher = setInterval(() => {
+    const now = Date.now();
+    if (now - started > (limits.hardMs ?? hardLimitFor(ids.length))) stuck = "The slides took too long.";
+    else if (lastSign && now - lastSign > (limits.quietMs ?? BATCH_QUIET_MS)) stuck = "The slides stopped coming.";
+    if (stuck) own.abort();
+  }, 1000);
+  try {
+    const res = await streamAgent<CreateReply>(
+      { mode: "create", ...request, swaps: "later", only: ids },
+      (e) => {
+        // The first words of the answer start the quiet watch; each slide restarts it.
+        if (e.type === "activity" && e.text.startsWith("slot:")) {
+          lastSign = Date.now();
+          try {
+            onSlot(JSON.parse(e.text.slice("slot:".length)));
+          } catch {
+            // It comes with the batch's finished reply.
+          }
+        } else if (!lastSign && (e.type === "delta" || e.type === "progress")) lastSign = Date.now();
+      },
+      own.signal,
+      MAX_RESENDS,
+    );
+    if (stuck) return { ok: false, error: stuck };
+    if (!res.ok) return { ok: false, error: res.error };
+    const d = (res.data ?? {}) as { slots?: Record<string, unknown>[] } & Record<string, unknown>;
+    const { slots, ...fields } = d;
+    return { ok: true, slots: Array.isArray(slots) ? slots : [], fields };
+  } finally {
+    clearInterval(watcher);
+    signal?.removeEventListener("abort", stopOnUser);
+  }
 }
 
 // ─── Files ──────────────────────────────────────────────────

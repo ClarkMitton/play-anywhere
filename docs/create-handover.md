@@ -157,9 +157,34 @@ page the moment it is complete and its slice grows into place in its colour,
 like a bar on a chart; staff can click any slice while it fills. There is no
 separate building screen in a live build.
 
-Not yet measured: run the shapes test before and after to see the real saving.
-Splitting the slides into four parts written at once is the next step if it is
-still slow.
+**One call, rescued by step (9 Dec 2026).** Clark could not afford the extra input of parallel batches, so the page sends one batch holding every step (`batches: [order]`, `inFlight: 1`); the time limit grows with the steps (hardLimitFor). A call that stalls (40 s with no slide) or comes back short is asked again for only the missing steps. The batch machinery below stays for later.
+
+**Slides in batches (9 Dec 2026).** One "create" call for every slide took over a
+minute (often much longer), the slides came in the model's order, and a stuck
+provider (the function's pings hid it) restarted everything. Now, once the plan
+is in, the page splits the plan's steps in clock order (`src/lib/slideBatches.ts`
+splitBatches: the first 2, then about 3 each) and sends "create" with
+`only: [step ids]` plus the plan, at most 4 calls at once. The function
+(`_shared/partialSlots.ts`) writes only those steps, checks only that each is
+present with three screens (never the whole-session checks), streams each
+`slot:` line as before, and the batch holding the first step (L1) also returns
+the tutor notes (`teaching_notes`); the page fills the lesson title, aims and
+level from the plan and request (`withBatchFields`), so a saved session has the
+same shape as before. Each batch is its own call and never resent whole:
+`writeSlideBatch` stops it after 75 s in all, or 40 s with no slide after its
+first words, and `writeSlides` asks again (3 calls in all) for only the steps
+still missing. A slide is held until every earlier step's is shown
+(`revealable`), then shown with the pop and selected, so slides appear round the
+clock. A step that never writes says "This step did not write" with Try again
+(that step only, `retryStep`), Save is blocked until every step is in, and the
+header says "Writing slides: 5 of 14". Staff limit: only the batch with L1 is
+recorded as mode "create"; the rest are "create_part" (capped at 20 a day per
+allowed session), so one build still counts once. The timings key `slides` is
+now when the last slide was written. Redeploy lesson-agent for this to work; an
+older function ignores `only` and writes the whole session in each call, which
+the page would accept but pay for several times.
+
+Not yet measured live: time a build before and after.
 
 **Tutors' own changes (9 Dec 2026).** Under each step: Use my own link (a YouTube clip or a Wordwall), My own photo,
 and Remove step (with Undo). A step of your own is added with the small "+" in

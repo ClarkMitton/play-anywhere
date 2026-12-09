@@ -277,6 +277,7 @@ export function SessionView({
   writing = false,
   clipNote = null,
   edits,
+  onRetryStep,
 }: {
   reply: CreateReply;
   shape: ShapeId;
@@ -305,6 +306,8 @@ export function SessionView({
   clipNote?: string | null;
   /** The tutor's own changes to a step (createEdits.ts); absent in sample mode. */
   edits?: SessionEdits;
+  /** Ask for one step's slide again (a step whose slide did not write). */
+  onRetryStep?: (step: string) => void;
 }) {
   const [view, setView] = useState<View>("clock");
   const [bump, setBump] = useState(0);
@@ -466,6 +469,7 @@ export function SessionView({
               finding={finding}
               onTryPhoto={onTryPhoto ? () => onTryPhoto(String(slots[i].step)) : undefined}
               writing={writing}
+              onRetryStep={onRetryStep ? () => onRetryStep(String(slots[i].step)) : undefined}
               autoAdd={addFor === String(slots[i].step)}
               onAutoAdded={() => setAddFor(null)}
               edits={
@@ -743,6 +747,7 @@ function StepCard({
   onTryPhoto,
   swapsNote = null,
   writing = false,
+  onRetryStep,
   edits,
   autoAdd = false,
   onAutoAdded,
@@ -762,6 +767,8 @@ function StepCard({
   swapsNote?: string | null;
   /** The slide is the plan's line for now; its real slides are being written. */
   writing?: boolean;
+  /** Ask for this step's slide again (shown when it did not write). */
+  onRetryStep?: () => void;
   edits?: StepEdits;
   /** A "+" on the clock was pressed after this step: open the add form. */
   autoAdd?: boolean;
@@ -844,11 +851,22 @@ function StepCard({
             title={String(c.name ?? "")}
             className="rounded-2xl"
           />
-          {writing && !slot.written && (
-            <div className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded-full bg-[#021841]/90 px-2.5 py-1 text-[11.5px] font-semibold text-[#ffd30c]">
-              <i className="cr-pulse inline-block h-2 w-2 rounded-full bg-[#ffd30c]" />
-              {slot.planned ? "Writing this step…" : "Planning this step…"}
+          {slot.failed ? (
+            <div className="absolute bottom-2 left-2 flex items-center gap-2 rounded-full bg-[#021841]/90 px-2.5 py-1 text-[11.5px] font-semibold text-[#ffb3c7]">
+              This step did not write.
+              {onRetryStep && (
+                <button type="button" onClick={onRetryStep} className="rounded-full bg-[#f44614] px-2 py-0.5 text-white hover:bg-[#ff5a2a]">
+                  Try again
+                </button>
+              )}
             </div>
+          ) : (
+            (slot.retrying || (writing && !slot.written)) && (
+              <div className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded-full bg-[#021841]/90 px-2.5 py-1 text-[11.5px] font-semibold text-[#ffd30c]">
+                <i className="cr-pulse inline-block h-2 w-2 rounded-full bg-[#ffd30c]" />
+                {slot.planned || slot.retrying ? "Writing this step…" : "Planning this step…"}
+              </div>
+            )
           )}
           {!!photo && (
             <div className="absolute right-2 bottom-2 flex items-center gap-1.5 rounded-full bg-[#021841]/90 px-2.5 py-1 text-[11.5px] font-semibold">

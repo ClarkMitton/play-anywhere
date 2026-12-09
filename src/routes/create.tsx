@@ -23,6 +23,7 @@ import { CreateStyles, DISPLAY, MODES, ModeArt, Seg } from "@/components/create/
 import { Building, readActivity, SessionView, SoundToggle, playPop, type BuildProgress } from "@/components/create/SessionStage";
 import {
   createShapedSession,
+  writeSlideBatch,
   fillPhotos,
   newFolder,
   uploadToLessonMedia,
@@ -63,8 +64,10 @@ import {
   stepsFor,
   withPlannedStep,
   withWrittenSlot,
-  holdSlots,
-  releaseSlot,
+  withBatchFields,
+  failSlot,
+  retryingSlot,
+  unfinishedSteps,
   photoResults,
   withPhotos,
   withPicks,
@@ -72,6 +75,7 @@ import {
   type CreateLevel,
   type Picks,
 } from "@/lib/createSession";
+import { revealable, writeSlides } from "@/lib/slideBatches";
 
 export const Route = createFileRoute("/create")({
   head: () => ({ meta: [{ title: "Create a session · SCREEN'D" }] }),
@@ -176,6 +180,10 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
   const [swaps, setSwaps] = useState<"pending" | "ready" | "failed" | null>(null);
   // The clock is drawn from the plan while the slides are still being written.
   const [writing, setWriting] = useState(false);
+  // "Writing slides: 5 of 14" while the batches come in; null otherwise.
+  const [slideCount, setSlideCount] = useState<{ done: number; total: number } | null>(null);
+  // Asks for one step again (set by a live build once its slides are in).
+  const retryStep = useRef<((id: string) => void) | null>(null);
   // What the clip search said when it found nothing, and when each part of a build arrived.
   const [clipNote, setClipNote] = useState<string | null>(null);
   const timing = useRef<{ start: number; marks: Record<string, number> }>({ start: 0, marks: {} });
@@ -256,6 +264,8 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     setPhotoLog([]);
     setSwaps(null);
     setWriting(false);
+    setSlideCount(null);
+    retryStep.current = null;
     const thisBuild = ++buildNo.current;
     // When each part arrived, in seconds from Build (kept in ai_notes.create.timings).
     timing.current = { start: performance.now(), marks: {} };
@@ -387,62 +397,112 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
           }
         })();
       }
-      // Each slide turns its card into the real slide the moment it is written,
-      // and only then does its slice on the clock grow (Clark, 9 Dec 2026: "only
-      // pops up when the slide is created").
+      // The slides are written in batches in clock order (slideBatches.ts): a
+      // small first batch so something real shows in seconds, then about three
+      // steps a call, four calls at a time. Each slide waits until every
+      // earlier step's slide is shown, so they appear round the clock (Clark,
+      // 9 Dec 2026), each turning its card into the real slide (and only then
+      // does its slice grow).
+      const order = planned.plan.steps.map((x) => x.step);
+      const arrived = new Map<string, Record<string, unknown>>();
+      const ready = new Set<string>();
       const shown = new Set<string>();
-      const onSlide = (e: LiveEvent) => {
-        if (e.type !== "activity" || !e.text.startsWith("slot:") || buildNo.current !== thisBuild) return;
+      const known = { aims: base.aims, level, title: planned.plan.lesson.title || outline.title };
+      const pause = (ms: number) => new Promise((go) => setTimeout(go, ms));
+      let showing = false;
+      setSlideCount({ done: 0, total: order.length });
+      const reveal = async () => {
+        if (showing) return;
+        showing = true;
         try {
-          const slot = JSON.parse(e.text.slice("slot:".length));
-          shown.add(String(slot.step));
-          setReply((r) => (r ? { ...r, data: withWrittenSlot(r.data, slot, planned.plan) } : r));
-          playPop(shown.size);
-          mark("first_slide");
-        } catch {
-          // The whole session still arrives at the end.
+          for (let next = revealable(order, shown, ready)[0]; next; next = revealable(order, shown, ready)[0]) {
+            if (buildNo.current !== thisBuild) return;
+            shown.add(next);
+            const slot = arrived.get(next);
+            if (slot) {
+              setReply((r) => (r ? { ...r, data: withWrittenSlot(r.data, slot, planned.plan) } : r));
+              playPop(shown.size);
+            }
+            setSelected(next);
+            await pause(300);
+          }
+        } finally {
+          showing = false;
         }
       };
-      const made = await createShapedSession({ ...withPlan, swaps: "later" }, onSlide, stop.current.signal);
+      const call = (ids: string[], on: (slot: Record<string, unknown>) => void, sig?: AbortSignal) => writeSlideBatch(withPlan, ids, on, sig);
+      // One call writes every slide (9 Dec 2026, Clark: no extra cost). Only a
+      // call that stalls or comes back short is asked again, for the missing
+      // steps alone; the page still shows the slides strictly in clock order.
+      const { failed } = await writeSlides({
+        ids: order,
+        batches: [order],
+        inFlight: 1,
+        call,
+        signal: stopSignal,
+        onSlot: (slot) => {
+          const id = String(slot.step);
+          arrived.set(id, slot);
+          ready.add(id);
+          mark("first_slide");
+          setSlideCount({ done: arrived.size, total: order.length });
+          void reveal();
+        },
+        onFields: (fields, ids) => setReply((r) => (r ? { ...r, data: withBatchFields(r.data, fields, ids, known) } : r)),
+        onFailed: (ids) => {
+          for (const id of ids) {
+            ready.add(id);
+            setReply((r) => (r ? { ...r, data: failSlot(r.data, id) } : r));
+          }
+          void reveal();
+        },
+      });
       if (buildNo.current !== thisBuild) return;
-      if (!made.ok) {
-        setWriting(false);
-        setSwaps(null);
-        setError(made.error);
-        return setStage("pick");
-      }
-      written = made.data;
       mark("slides");
-      let data = tidyCreated(withPlanPhotos(made.data, planned.plan)).data;
-      const ready = early as { alternatives: Record<string, unknown[]>; printables: unknown[] } | null;
-      if (ready) {
-        data = tidyCreated(withSwaps(data, ready.alternatives, ready.printables)).data;
-        setSwaps("ready");
-            mark("swaps");
-      }
-      // Slides that came only with the finished session (none were sent one by
-      // one, or the last few) still go round the clock one at a time, never
-      // all at once.
-      const order = ((data as { slots?: { step?: unknown }[] }).slots ?? []).map((x) => String(x.step));
-      const late = order.filter((id) => !shown.has(id));
-      // Photos found while the slides were written go into the finished session.
-      setReply((r) => ({
-        data: holdSlots(
-          withPhotos(data, r ? photoResults(chosenScreens(r.data, {}) as Record<string, unknown>[]) : new Map()),
-          late,
-        ),
-        plan: made.plan,
-        flags: made.flags,
-        videos: made.videos,
-      }));
-      for (const [k, id] of late.entries()) {
-        await new Promise((go) => setTimeout(go, late.length > 6 ? 280 : 420));
+      while (showing || revealable(order, shown, ready).length) {
+        await pause(100);
         if (buildNo.current !== thisBuild) return;
-        setReply((r) => (r ? { ...r, data: releaseSlot(r.data, id) } : r));
-        setSelected(id);
-        playPop(shown.size + k);
       }
+      // Every step is in (or marked as not written): the finished session,
+      // with the plan's photos made sure of and any swaps that came first.
+      written = true;
+      const swapsFirst = early as { alternatives: Record<string, unknown[]>; printables: unknown[] } | null;
+      setReply((r) => {
+        if (!r) return r;
+        let data = tidyCreated(withPlanPhotos(r.data, planned.plan)).data;
+        if (swapsFirst) data = tidyCreated(withSwaps(data, swapsFirst.alternatives, swapsFirst.printables)).data;
+        return { ...r, data };
+      });
+      if (swapsFirst) {
+        setSwaps("ready");
+        mark("swaps");
+      }
+      setSlideCount(null);
       setWriting(false);
+      if (failed.length) {
+        setSelected(failed[0]);
+        toast.error(`${failed.length === 1 ? "One step" : `${failed.length} steps`} did not write. Press Try again on ${failed.length === 1 ? "it" : "each"}; the rest is finished.`);
+      }
+      // Try again on one step: asks for only that step, the rest is left alone.
+      retryStep.current = async (id: string) => {
+        if (buildNo.current !== thisBuild) return;
+        setReply((r) => (r ? { ...r, data: retryingSlot(r.data, id) } : r));
+        const again = await writeSlides({
+          ids: [id],
+          batches: [[id]],
+          call,
+          signal: stopSignal,
+          onSlot: (slot) => {
+            if (buildNo.current !== thisBuild) return;
+            setReply((r) => (r ? { ...r, data: tidyCreated(withPlanPhotos(withWrittenSlot(r.data, slot, planned.plan), planned.plan)).data } : r));
+            setSelected(id);
+            playPop(0);
+          },
+          onFields: (fields, ids) => setReply((r) => (r ? { ...r, data: withBatchFields(r.data, fields, ids, known) } : r)),
+          onFailed: () => setReply((r) => (r ? { ...r, data: failSlot(r.data, id) } : r)),
+        });
+        if (buildNo.current === thisBuild && again.failed.length) toast.error("That step still did not write. Try again in a moment.");
+      };
       return;
     }
     // No plan (it failed): the session in one call, swaps after, as before.
@@ -607,12 +667,20 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     // While the slides are written from the plan, nothing is checked yet; while
     // the swaps are on their way, their absence is not a problem yet.
     if (writing) return { ...c, problems: [] };
+    // A step that did not write (or is being written again) stops the save.
+    const left = unfinishedSteps(reply.data);
+    if (left.length) {
+      const names = left.map((id) => reply.plan.find((p) => p.id === id)?.label ?? id).join(", ");
+      return { ...c, draft: null, problems: [`${left.length === 1 ? "One step has" : `${left.length} steps have`} no slide yet (${names}). Press Try again on ${left.length === 1 ? "it" : "each"}.`] };
+    }
     return swaps === "pending" ? { ...c, problems: c.problems.filter((p) => !/swaps? (ready|repeat)/.test(p)) } : c;
   }, [reply, picks, swaps, writing, input.topic, mistakes, sample]);
   const chosen = useMemo(() => (reply ? withPicks(reply.data, picks) : null), [reply, picks]);
 
   const save = async () => {
-    if (!reply || !check?.draft || !chosen) return;
+    if (!reply) return;
+    if (unfinishedSteps(reply.data).length) return void toast.error("Some steps have no slide yet. Press Try again on each before saving.");
+    if (!check?.draft || !chosen) return;
     if (sample) {
       toast.success("Saved (sample: nothing was written).");
       return setSaved("sample");
@@ -728,7 +796,9 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
             saving={
               saving ??
               (writing
-                ? "Writing the slides…"
+                ? slideCount
+                  ? `Writing slides: ${slideCount.done} of ${slideCount.total}`
+                  : "Writing the slides…"
                 : photos
                 ? `Finding photos${photos.total ? ` ${photos.done} of ${photos.total}` : ""}…`
                 : swaps === "pending"
@@ -746,6 +816,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
             isAdmin={who.isAdmin}
             onSave={save}
             onRetry={() => build(shape)}
+            onRetryStep={(id) => retryStep.current?.(id)}
           />
         )}
       </div>

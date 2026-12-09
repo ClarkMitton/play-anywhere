@@ -91,6 +91,8 @@ export type CreateRequest = {
   swaps?: "later";
   /** The plan from "plan": the slides and the swaps are written from it at the same time. */
   plan?: SessionPlan;
+  /** With a plan: write only these steps (clock order), as one batch of the slides. */
+  only?: string[];
   /** False switches the clip search off (the shapes test uses it). */
   videos?: boolean;
 };

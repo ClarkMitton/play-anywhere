@@ -47,12 +47,14 @@ import {
   type Resource,
 } from "./prompt.ts";
 import { TOPIC_TYPES, type TopicType } from "../_shared/activityBank.ts";
+import { includesFirst, keepOnly, onlyIds, onlyInstruction, partialIssues } from "../_shared/partialSlots.ts";
 import { completeItems, completeSteps, planForWriters, planRequest, tidyPlan, type SessionPlan } from "../_shared/sessionPlan.ts";
 import { LENGTHS, planSession, SHAPES, SWAPS_PER_STEP, swapsForPrompt, type PlannedStep, type SessionLength, type ShapeId, type TopicFlags } from "../_shared/sessionShapes.ts";
 
 const EVENT = "lesson_agent";
 const DAILY_CALLS = 400;
-const BURST_PER_MINUTE = 40;
+// A Create build now sends about five slide calls at once (9 Dec 2026), and a college shares one address.
+const BURST_PER_MINUTE = 80;
 // The planning and building model can be changed without a code change.
 const MODEL = Deno.env.get("LESSON_AGENT_MODEL") ?? "google/gemini-2.5-pro";
 // Lessons are made in numbers, so every job runs on the cheapest model that
@@ -309,6 +311,23 @@ async function createsPerDay(supabase: any): Promise<number> {
   return !error && Number.isFinite(n) && n > 0 ? n : CREATES_PER_DAY;
 }
 
+/** Slide batches (and resends of them) allowed per session a person may make in a day. */
+const PARTS_PER_SESSION = 20;
+
+/** Slide batches this person has had written today ("create_part" calls that worked). */
+// deno-lint-ignore no-explicit-any
+async function createPartsToday(supabase: any, userId: string): Promise<number> {
+  const today = new Date().toISOString().split("T")[0];
+  const { count } = await supabase
+    .from("usage_events")
+    .select("id", { count: "exact", head: true })
+    .eq("event_type", EVENT)
+    .eq("meta->>user_id", userId)
+    .eq("meta->>mode", "create_part")
+    .gte("created_at", `${today}T00:00:00.000Z`);
+  return count ?? 0;
+}
+
 /** Sessions this person has made today (successful "create" calls). */
 // deno-lint-ignore no-explicit-any
 async function createsToday(supabase: any, userId: string): Promise<number> {
@@ -397,13 +416,27 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
 
     // Staff (not admins) make a limited number of sessions a day each
     // (app_settings.creates_per_day, default 5). Only "create" counts.
+    // A build writes its slides in batches ("only": some steps per call); the
+    // batch with the first step counts as the build, the others ("create_part")
+    // do not, or one build would use up five of a day's sessions. Those are
+    // capped per person too, so "only" cannot be used to dodge the limit.
+    const askedOnly = mode === "create" && Array.isArray(body?.only) && body.only.length > 0;
+    const isPart = askedOnly && !body.only.includes("L1");
     if (mode === "create" && !callerIsAdmin) {
       const limit = await createsPerDay(supabase);
-      const used = await createsToday(supabase, callerId);
-      if (used >= limit) {
-        return json({ ok: false, error: `You have made ${used} sessions today, the most for one day. Try again tomorrow, or ask an admin.` }, 429);
+      if (isPart) {
+        const parts = await createPartsToday(supabase, callerId);
+        if (parts >= limit * PARTS_PER_SESSION) {
+          return json({ ok: false, error: "You have made the most sessions for one day. Try again tomorrow, or ask an admin." }, 429);
+        }
+      } else {
+        const used = await createsToday(supabase, callerId);
+        if (used >= limit) {
+          return json({ ok: false, error: `You have made ${used} sessions today, the most for one day. Try again tomorrow, or ask an admin.` }, 429);
+        }
       }
     }
+    const usageMode = isPart ? "create_part" : mode;
     const started = Date.now();
     // deno-lint-ignore no-explicit-any
     let result: Record<string, any>;
@@ -688,10 +721,19 @@ ${planRequest(steps, flags)}` }];
       // "later": the page shows the session first and asks for the swaps in a
       // second call ("swaps") while the tutor looks at it (about a third of
       // what the model writes, so the session appears that much sooner).
-      const swapsLater = mode === "create" && body?.swaps === "later";
-      const user = swapsLater
+      // "only": the page asks for a few steps at a time, in clock order, each
+      // its own call, so one stuck call never restarts the rest.
+      const only = mode === "create" && givenPlan ? onlyIds(body?.only, steps) : [];
+      const partial = only.length > 0;
+      const withNotes = partial && includesFirst(only, steps);
+      const onlySet = new Set(only);
+      const swapsLater = mode === "create" && (body?.swaps === "later" || partial);
+      const user0 = swapsLater
         ? `${setup.user}\n\nLEAVE OUT "alternatives" on every step: the swaps are written in a second call. Every other rule stands, and "printables" lists only the activities in the slots.`
         : setup.user;
+      const user = partial ? `${user0}
+
+${onlyInstruction(only, withNotes)}` : user0;
       if (mode === "swaps") {
         // deno-lint-ignore no-explicit-any
         const session = body?.session as any;
@@ -739,6 +781,7 @@ ${planRequest(steps, flags)}` }];
           // deno-lint-ignore no-explicit-any
           for (const slot of got.items as any[]) {
             if (typeof slot?.step !== "string" || !slot?.host) continue;
+            if (partial && !onlySet.has(slot.step)) continue;
             const { alternatives: _swaps, ...one } = slot;
             emit({ type: "activity", text: `slot:${JSON.stringify(one)}` });
           }
@@ -752,7 +795,8 @@ ${planRequest(steps, flags)}` }];
       }, onDelta);
       usage = { ...reply.usage };
       let data = parseLoosely(reply.text);
-      let issues = data ? shapeIssues(data) : ["the reply could not be read as JSON"];
+      const issuesOf = (d: unknown) => (!d ? ["the reply could not be read as JSON"] : partial ? partialIssues(d, only) : shapeIssues(d));
+      let issues = issuesOf(data);
       if (issues.length && !emit) {
         reply = await callModel(apiKey, {
           model,
@@ -766,10 +810,10 @@ ${planRequest(steps, flags)}` }];
         usage.prompt_tokens += reply.usage.prompt_tokens;
         usage.completion_tokens += reply.usage.completion_tokens;
         data = parseLoosely(reply.text);
-        issues = data ? shapeIssues(data) : ["the reply could not be read as JSON"];
+        issues = issuesOf(data);
       }
       if (!data || issues.length) {
-        await recordUsage(supabase, ip, { mode, model, outcome: "failed", ...usage, ms: Date.now() - started }, EVENT);
+        await recordUsage(supabase, ip, { mode: usageMode, model, outcome: "failed", ...usage, ms: Date.now() - started }, EVENT);
         return json({ ok: false, error: "The session was not usable. Try again.", issues }, 422);
       }
       // The model now and then leaves out swaps (the first shapes test: 32
@@ -812,7 +856,7 @@ ${planRequest(steps, flags)}` }];
       // The plan and the clips go back with the session, so the page (and the
       // shapes test) can check the result against exactly what was asked.
       result = {
-        data,
+        data: partial ? keepOnly(data, only, withNotes) : data,
         plan: steps,
         flags,
         videos: found.map(({ url, title, channel, seconds }) => ({ url, title, channel, seconds })),
@@ -868,7 +912,7 @@ Otherwise accept it. Return ONLY JSON: {"ok": true or false, "reason": "a few wo
       return json({ ok: false, error: `Unknown mode "${mode}".` }, 400);
     }
 
-    await recordUsage(supabase, ip, { mode, model, outcome: "ok", ...usage, ms: Date.now() - started, user_id: callerId }, EVENT);
+    await recordUsage(supabase, ip, { mode: usageMode, model, outcome: "ok", ...usage, ms: Date.now() - started, user_id: callerId }, EVENT);
     const today = await todayTotals(supabase);
     return json({ ok: true, ...result, usage: { ...usage, model }, today });
   } catch (err) {

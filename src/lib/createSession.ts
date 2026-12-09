@@ -212,9 +212,70 @@ export function withWrittenSlot(data: unknown, slot: Record<string, unknown>, pl
     if (before && now && searchKey(before) && searchKey(before) === searchKey(now)) {
       for (const f of PHOTO_FIELDS) if (before[f] !== undefined && now[f] === undefined) now[f] = before[f];
     }
-    return { ...existing, ...tidy, name: existing.name ?? tidy.name, pending: false, written: true };
+    const { failed: _failed, retrying: _retrying, ...kept } = existing;
+    return { ...kept, ...tidy, name: existing.name ?? tidy.name, pending: false, written: true };
   });
   return d;
+}
+
+/**
+ * What a batch of slides sends besides the slides, put into the session: the
+ * tutor notes (from the batch with the first step), the printed pieces for
+ * its steps (replacing any a resend wrote before), and the fixed session
+ * fields the page already knows (the aims, the level). A session built from
+ * batches has the same shape as one written in a single reply.
+ */
+export function withBatchFields(
+  data: unknown,
+  fields: Record<string, unknown>,
+  ids: string[],
+  known: { aims: string[]; level: string; title?: string },
+): Raw {
+  const d = JSON.parse(JSON.stringify(data ?? {})) as Raw;
+  const lesson = (d.lesson ?? {}) as Record<string, unknown>;
+  d.lesson = { ...lesson, title: lesson.title || known.title || "", level: known.level };
+  d.aims = known.aims;
+  const notes = fields.teaching_notes;
+  if (notes && typeof notes === "object" && !d.teaching_notes) d.teaching_notes = notes as Record<string, unknown>;
+  const mine = (Array.isArray(fields.printables) ? fields.printables : []) as Printable[];
+  const wanted = new Set(ids.map(String));
+  d.printables = [
+    ...(d.printables ?? []).filter((p) => !(p && wanted.has(String(p.step)) && mine.some((m) => m?.step === p.step && m?.activity === p.activity))),
+    ...mine.filter((p) => p && typeof p === "object" && p.title && wanted.has(String(p.step))),
+  ];
+  return d;
+}
+
+/** A step whose batch gave up: its card says so and offers Try again (cleared with `retryingSlot`). */
+export function failSlot(data: unknown, id: string): Raw {
+  const d = JSON.parse(JSON.stringify(data ?? {})) as Raw;
+  d.slots = (d.slots ?? []).map((s) => {
+    if (s.step !== id) return s;
+    const { retrying: _retrying, ...rest } = s;
+    return { ...rest, failed: true, pending: true };
+  });
+  return d;
+}
+
+/** Try again pressed: the step is being written once more (its card says so). */
+export function retryingSlot(data: unknown, id: string): Raw {
+  const d = JSON.parse(JSON.stringify(data ?? {})) as Raw;
+  d.slots = (d.slots ?? []).map((s) => {
+    if (s.step !== id) return s;
+    const { failed: _failed, ...rest } = s;
+    return { ...rest, retrying: true };
+  });
+  return d;
+}
+
+/** The ids of steps that did not write, in clock order. */
+export function failedSteps(data: unknown): string[] {
+  return (((data ?? {}) as Raw).slots ?? []).filter((s) => s.failed).map((s) => String(s.step));
+}
+
+/** Steps whose slide is not in yet because they failed or are being written again: the session cannot be saved. */
+export function unfinishedSteps(data: unknown): string[] {
+  return (((data ?? {}) as Raw).slots ?? []).filter((s) => s.failed || s.retrying).map((s) => String(s.step));
 }
 
 /** One step of the plan, as it arrives, put into the clock. */
