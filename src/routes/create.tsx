@@ -603,7 +603,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
 
   const check = useMemo(() => {
     if (!reply) return null;
-    const c = checkWithPicks(reply, picks);
+    const c = checkWithPicks(reply, picks, sample ? undefined : input.topic);
     // While the slides are written from the plan, nothing is checked yet; while
     // the swaps are on their way, their absence is not a problem yet.
     if (writing) return { ...c, problems: [] };

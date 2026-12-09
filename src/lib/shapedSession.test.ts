@@ -489,3 +489,62 @@ test("too many marks for the minutes, and a picture activity with no photo, are 
   assert.ok(problems.includes(`D1: 24 marks for ${mins} minutes; about a mark a minute, so ${mins} at most (rule 3)`), problems.join("\n"));
   assert.ok(problems.some((p) => p.startsWith("L1: What's going on here? needs its photo")), problems.join("\n"));
 });
+
+test("rules 8 and 9: the topic is named, nothing local is made up, no times or labels in the words, the check tests what was shown", () => {
+  const flags = { topicType: "judgement" as const, printed: true, noVideo: true };
+  const plan = planSession("talk", 60, flags);
+  const good = () => goodSession(plan, flags);
+  const check = (s: unknown, topic?: string) => checkShapedSession(s, plan, { videos: [], flags, topic }).problems;
+  const has = (ps: string[], bit: string) => assert.ok(ps.some((p) => p.includes(bit)), `${bit}\n---\n${ps.join("\n")}`);
+  const hasNot = (ps: string[], bit: string) => assert.ok(!ps.some((p) => p.includes(bit)), `${bit}\n---\n${ps.join("\n")}`);
+
+  // The topic's own name: by stem ("Preventing" finds "Prevent") or by initials ("GP").
+  const s = good();
+  (at(s, "L2").host as Record<string, unknown>).title = "By the end you can spot the signs";
+  (at(s, "E3").host as Record<string, unknown>).title = "Three things to remember";
+  has(check(s, "Prevent duty"), "is not named");
+  (at(s, "E3").host as Record<string, unknown>).title = "What preventing harm means";
+  hasNot(check(s, "Prevent duty"), "is not named");
+  (at(s, "E3").host as Record<string, unknown>).title = "Ringing the GP";
+  hasNot(check(s, "Phoning the GP"), "is not named");
+
+  // Nothing local made up; a time that is the step's own length; a label; a placeholder.
+  const t = good();
+  const a1 = at(t, "A1");
+  const mins = plan.find((p) => p.id === "A1")!.mins;
+  a1.teacher_says = `Send them to Room B12. You have ${mins} minutes.`;
+  (a1.screen1 as Record<string, unknown>).text = "Card 1: You are the receptionist.";
+  (at(t, "E1").host as Record<string, unknown>).text = "Insert name here";
+  const ps = check(t);
+  has(ps, 'A1: "Room B12" is a made-up local detail');
+  has(ps, "A1: the words say how long the step lasts");
+  has(ps, 'A1: "Card 1: You are the receptionist." starts with a label');
+  has(ps, 'E1: "Insert name here" is a note or placeholder');
+  // A shorter time inside a step is an instruction, not the step's length.
+  const u = good();
+  at(u, "A1").teacher_says = "Talk for one minute, then swap.";
+  hasNot(check(u), "how long the step lasts");
+
+  // Rule 9: E2 asks about what E1 and E3 showed.
+  const v = good();
+  (at(v, "E1").host as Record<string, unknown>).text = "Sam leaves raw chicken above the salad in the fridge.";
+  (at(v, "E3").host as Record<string, unknown>).points = ["Raw meat goes below cooked food", "Separate chopping boards"];
+  at(v, "E2").screen1 = {
+    type: "question_round",
+    questions: [
+      { question: "Which planet is largest?", options: ["Jupiter", "Mars"], answer: 0 },
+      { question: "Who painted the ceiling?", options: ["Michelangelo", "Turner"], answer: 0 },
+      { question: "Where does raw chicken go in the fridge?", options: ["Bottom", "Top"], answer: 0 },
+    ],
+  };
+  has(check(v), "E2: 2 of 3 check questions ask about things E1 and E3 never showed");
+});
+
+test("observed practice prints its case cards", () => {
+  const item = planSession("make", 60, { topicType: "judgement", printed: true, conversation: true })
+    .flatMap((p) => p.menu ?? [])
+    .find((m) => m.id === "observed_practice");
+  assert.ok(item, "observed practice is on a menu");
+  assert.equal(item!.printed, true);
+  assert.equal(item!.print, "role cards");
+});

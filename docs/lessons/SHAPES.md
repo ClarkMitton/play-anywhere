@@ -167,7 +167,7 @@ ESOL Entry 1 session a 150-word case study.
 | Feel | Blue v Red all session, the tutor keeps score | Pairs and the room talking | One realistic case runs through it; learners make something |
 | Leans to | Closest guess, card match race, buzzer, spot the fakes, team huddle, team product, score the other team | Picture talk, odd one out, diamond nine, role play, the wheel, take a side, three rules, briefing | A real case, case file, challenge ladder, circle it on the photo, what next, take-away card, partner ticks it |
 
-## Eight rules for every session, whatever the subject
+## Nine rules for every session, whatever the subject
 
 Added 8 December 2026 after reviewing a saved "Adding and Subtracting
 Fractions" session: every sum was right and the LEAD order held, but it was
@@ -183,12 +183,20 @@ at before you teach it".
 |---|---|---|---|---|---|
 | 1 | **One real setting** runs through the session: the aims photo, the example, the main task and the thing made | a joiner cutting skirting board | one job sheet in a workshop | one morning in a nursery room | The aims slide has the setting's photo |
 | 2 | **Show it before you explain it:** a photo of the real thing, the clip, something the tutor brings (the slot's `bring`), or a printed piece to handle, by E3 | fold paper strips into thirds and quarters | the real component | real nursery items to sort | Yes |
-| 3 | **Enough practice for the time:** about one item a minute in Apply, getting harder | 9 minutes, 9 or 10 sums | 8 readings | 8 scenarios | Yes, for ladders, worksheets and quizzes |
+| 3 | **Enough practice for the time:** about one item a minute in Apply, getting harder; every task done on paper has its paper (a case, roles, cards) | 9 minutes, 9 or 10 sums | 8 readings | 8 scenarios | Yes, for ladders, worksheets and quizzes; every printed activity needs its printed piece ("Do it, partner observes" now prints its case cards) |
 | 4 | **Every wrong answer is a real mistake** learners at this level make | adds the bottom numbers | misreads the scale | "babies sleep best on their front" | No: the outline gives three mistakes and the AI is told to use them |
 | 5 | **The starter uses the topic itself**, in the mode's feel | closest guess | mystery object | a real case | "Name one" (was "One word") is off the method menu and asks for a thing from the topic |
 | 6 | **Learner screens never just repeat the big screen** with nothing to do | "Which aim are you least sure about?" | | | Yes |
 | 7 | **Photos earn their place**, on the big screen; on learner screens only when the task is on the photo. How many depends on the level (below) | | | | Yes; photos elsewhere are taken off automatically |
-| 8 | **What is said matches what is shown** | "line 3" needs numbered lines | | "score out of 5" needs 5 criteria | Yes, for "line N", "out of N" and D1 against D2 |
+| 8 | **What is said matches what is shown**; the topic is named on the aims or key ideas slide; nothing local is made up (no room numbers, staff or college policies); no step lengths in the words (the timer shows them); learners' words carry no labels ("Card 1:") or placeholders | "line 3" needs numbered lines | | "score out of 5" needs 5 criteria | Yes, for "line N", "out of N", D1 against D2, the topic's name (by its stem or initials, e.g. GP), room and block numbers, "you have 9 minutes" when that is the step's length, "Card 1:"-style labels and placeholders |
+| 9 | **One thread:** E1 shows the key ideas, E2 checks exactly what E1 showed, Apply practises them, D1 uses them | | | | Yes: most of E2's questions must share a word of substance with E1 and E3 |
+
+Rules 3 (paper), 8 (the four additions) and 9 were added on 9 December 2026
+from the Prevent and cross-contamination test builds: "Prevent" was never
+said, a room number was invented, the check asked about things never shown,
+role cards began "Card 1:", the watch-and-score task had no case card, and
+tutor notes said "you have nine minutes", which goes wrong once a tutor moves
+the minutes.
 
 The outline (call 1) now also returns the **setting** and three **mistakes**;
 staff can change both on the mode screen before building.

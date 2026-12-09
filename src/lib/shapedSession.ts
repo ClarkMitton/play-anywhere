@@ -387,10 +387,50 @@ export type ShapeCheck = {
  * printed resources listed, reading load. Then the same repair and
  * validation as every other AI-written lesson.
  */
+/** Every piece of words in a screen (titles, text, points, options, questions), not addresses. */
+function wordsIn(x: unknown): string[] {
+  if (typeof x === "string") return [x];
+  if (Array.isArray(x)) return x.flatMap(wordsIn);
+  if (x && typeof x === "object")
+    return Object.entries(x as Record<string, unknown>)
+      .filter(([k]) => !/url|image|search|credit|type|layout|look|frame|^id$/i.test(k))
+      .flatMap(([, v]) => wordsIn(v));
+  return [];
+}
+
+/** The words that carry meaning: five letters or more, not the everyday ones. */
+const COMMON = new Set(["about", "after", "again", "their", "there", "these", "those", "which", "where", "while", "would", "could", "should", "every", "other", "think", "learners", "partner", "screen", "answer", "write", "people"]);
+const contentWords = (s: string) =>
+  new Set((s.toLowerCase().match(/[a-z][a-z'-]{4,}/g) ?? []).map((w) => w.slice(0, 6)).filter((w) => !COMMON.has(w)));
+
+/** A topic's key words, cut to a stem so "phoning" finds "phone" and "preventing" finds "Prevent". */
+const topicStems = (s: string) =>
+  new Set(
+    (s.toLowerCase().match(/[a-z][a-z'-]{3,}/g) ?? [])
+      .filter((w) => !COMMON.has(w) && !["with", "from", "into", "your", "what", "when", "before", "using", "making", "doing", "working"].includes(w))
+      .map((w) => w.replace(/(ing|ed|es|s)$/, "").slice(0, 6))
+      .filter((w) => w.length >= 4),
+  );
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const numberOf = (x: string) => {
+  const n = Number(/\d+/.exec(x)?.[0]);
+  if (!Number.isNaN(n)) return n;
+  const w = x.toLowerCase();
+  return w === "fifteen" ? 15 : w === "twenty" ? 20 : Math.max(0, NUMBER_WORDS.indexOf(w));
+};
+
+/** A made-up local detail: a room, block or extension number the AI cannot know. */
+const INVENTED_PLACE = /\b(room|rm\.?|block|wing|building|lab|classroom|ext\.?|extension)\s+[A-Z]?\d{1,4}[A-Z]?\b/i;
+/** A time written into the words ("you have 9 minutes", "for 5 minutes", "a 10-minute task"). */
+const TIME_IN_WORDS = /\b(you have|you've got|you get|for|take|spend|in the next|within)\s+(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty)\s+minutes?\b|\b\d{1,2}[- ]minute (task|activity|step|challenge|round)\b/i;
+/** A label left in front of learners' words ("Card 1:", "Role A -", "Item 3:"). */
+const LABEL = /^\s*(card|role card|role|item|strip|statement|case card)\s*([A-Z]|\d{1,2})\s*[:\-–—.)]/i;
+const AI_NOTE = /\b(note to (the )?ai|placeholder|lorem ipsum|todo|insert (name|text|here)|\[[a-z ]+\])/i;
+
 export function checkShapedSession(
   raw: unknown,
   plan: PlannedStep[],
-  opts: { videos?: string[]; flags?: TopicFlags } = {},
+  opts: { videos?: string[]; flags?: TopicFlags; topic?: string } = {},
 ): ShapeCheck {
   const problems: string[] = [];
   const tidied = tidyCreated(raw);
@@ -574,7 +614,7 @@ export function checkShapedSession(
     }
   }
 
-  // ── The eight rules (sessionShapes.ts SESSION_RULES) ──
+  // ── The nine rules (sessionShapes.ts SESSION_RULES) ──
   // Rule 1 and 7: the aims slide carries the setting's photo.
   if (at("L2") && !hasPhoto(at("L2")?.host)) problems.push("L2: no photo of the real setting on the aims slide (rules 1 and 7)");
   // Rule 7: three to six photos on the big screen.
@@ -660,6 +700,57 @@ export function checkShapedSession(
     if (line && points < Number(line[1]))
       problems.push(`${s.step}: refers to line ${line[1]} but the big screen does not show numbered lines (rule 8)`);
   }
+  // Rule 8: the topic's own name is on the aims or the key ideas slide (a
+  // Prevent session never said "Prevent", 9 Dec 2026).
+  const topicText = String(opts.topic ?? "");
+  const shownText = [at("L2")?.host, at("E3")?.host].flatMap(wordsIn).join(" ");
+  const topicKeys = [...topicStems(topicText)];
+  const acronyms = topicText.match(/\b[A-Z]{2,5}\b/g) ?? [];
+  if (topicKeys.length || acronyms.length) {
+    const shown = [...topicStems(shownText)];
+    const named =
+      topicKeys.some((t) => shown.some((w) => w.startsWith(t) || t.startsWith(w))) ||
+      acronyms.some((a) => new RegExp(`\\b${a}\\b`).test(shownText));
+    if (!named) problems.push(`the topic ("${topicText.trim()}") is not named on the aims slide or the key ideas slide (rule 8)`);
+  }
+  const timed: string[] = [];
+  // Rule 8: nothing local invented, no times in the words, no labels or AI notes for learners.
+  for (const s of slots) {
+    if (s.own || s.step === "BREAK") continue;
+    const screens = [s.host, s.screen1, s.screen2].flatMap(wordsIn);
+    const tutor = [s.teacher_says, s.watch_for, s.bring].map((x) => String(x ?? ""));
+    const printed = printables.filter((x) => x.step === s.step && (!x.activity || x.activity === s.activity));
+    const printedWords = printed.flatMap((x) => [x.title, ...(x.items ?? [])].map((y) => String(y ?? "")));
+    const place = [...screens, ...tutor, ...printedWords].map((x) => INVENTED_PLACE.exec(x)?.[0]).find(Boolean);
+    if (place) problems.push(`${s.step}: "${place}" is a made-up local detail; say "your classroom" or "reception" (rule 8)`);
+    // A time that is the step's own length goes stale when minutes move; a
+    // shorter one inside it ("talk for one minute, then swap") is an instruction.
+    const mins = planOf(s.step)?.mins;
+    const time = [...screens, ...tutor]
+      .map((x) => TIME_IN_WORDS.exec(x))
+      .find((m) => m && (!mins || numberOf(m[2] ?? m[0]) >= mins - 1));
+    if (time) timed.push(s.step === undefined ? "?" : String(s.step));
+    const learnerWords = [s.screen1, s.screen2].flatMap(wordsIn).concat(printedWords);
+    const label = learnerWords.find((x) => LABEL.test(x));
+    if (label) problems.push(`${s.step}: "${label.slice(0, 40)}" starts with a label; learners' words start with who or what (rule 8)`);
+    const note = [...screens, ...printedWords].find((x) => AI_NOTE.test(x));
+    if (note) problems.push(`${s.step}: "${note.slice(0, 40)}" is a note or placeholder, not words for learners (rule 8)`);
+  }
+  if (timed.length)
+    problems.push(`${timed.join(", ")}: the words say how long the step lasts ("you have 9 minutes"); the timer shows it, and tutors move minutes (rule 8)`);
+  // Rule 9: E2 checks what E1 and E3 showed. Most of its questions share a
+  // word of substance with them (a Prevent check asked about things never shown).
+  const e2 = at("E2");
+  if (e2 && !e2.own) {
+    const taught = contentWords([at("E1"), at("E3")].flatMap((s) => (s ? [s.host, s.screen1, s.teacher_says] : [])).flatMap(wordsIn).join(" "));
+    const qs = (Array.isArray(e2.screen1?.questions) ? (e2.screen1!.questions as Screen[]) : [e2.screen1 ?? {}])
+      .map((q) => [q.question, q.title, q.text, q.statement].map((x) => String(x ?? "")).join(" "))
+      .filter((q) => q.trim());
+    const off = qs.filter((q) => ![...contentWords(q)].some((w) => taught.has(w)));
+    if (qs.length && taught.size && off.length > qs.length / 2)
+      problems.push(`E2: ${off.length} of ${qs.length} check questions ask about things E1 and E3 never showed (rule 9)`);
+  }
+
   const made = at("D1")?.host?.points;
   const scored = at("D2");
   if (scored?.activity === "score_other_team" && Array.isArray(made) && Array.isArray(scored.host?.points) && made.length !== scored.host.points.length)

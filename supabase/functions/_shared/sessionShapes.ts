@@ -104,7 +104,7 @@ const FIXED: Record<string, StepForm> = {
   },
 };
 
-// ── The eight rules every Create session follows, whatever the subject ──
+// ── The nine rules every Create session follows, whatever the subject ──
 // (Clark, 8 Dec 2026, after reviewing a fractions session: right maths, but
 // abstract, too little practice, no photos.) The checks in
 // src/lib/shapedSession.ts use the same numbers; docs/lessons/SHAPES.md
@@ -146,7 +146,7 @@ export const SHOWS_IT = ["watch_with_task", "tutor_demo", "demo_hook", "have_a_g
 export const PRACTICE_CAP = 12;
 
 export const SESSION_RULES = (band: Band = "l1") => `
-═══ EIGHT RULES FOR EVERY SESSION, WHATEVER THE SUBJECT ═══
+═══ NINE RULES FOR EVERY SESSION, WHATEVER THE SUBJECT ═══
 1. ONE REAL SETTING. The session happens in the SETTING given with the topic: where these learners
    will really use this. The L2 photo, the example or case at E1, the main task at A1 and the thing
    made at D1 are all set there, with made-up people. For a method, about half the practice items
@@ -162,7 +162,9 @@ export const SESSION_RULES = (band: Band = "l1") => `
 3. ENOUGH PRACTICE FOR THE TIME. Apply tasks give about one item per minute of the step (a 9 minute
    ladder or worksheet: at least 9 items; a 6 minute quiz: at least 6 questions; never more than
    ${PRACTICE_CAP}), getting harder as they go. Written questions with marks: no more marks than the
-   step has minutes (20 marks need 20 minutes), and a step's writing fits its time. This is for ladders, worksheets and quizzes. Every other table
+   step has minutes (20 marks need 20 minutes), and a step's writing fits its time. This is for ladders, worksheets and quizzes. Every task
+   done on paper has its paper: a case, roles, cards or a score sheet that learners are told to use is
+   listed in printables (with printing on), never only mentioned. Every other table
    task (a sort, strips, a match, a case file) has a stretch for pairs who finish, said in
    teacher_says and shown as "Stretch: ..." on the learner screen; strips or a match alone never fill
    a step of more than 7 minutes.
@@ -184,7 +186,20 @@ export const SESSION_RULES = (band: Band = "l1") => `
    conversation"): stock photos rarely show a mood, so the slide's words and the tutor carry it.
 8. WHAT IS SAID MATCHES WHAT IS SHOWN. Anything a slide, a learner screen or the tutor note refers to
    is there: "line 3" needs the working as numbered points; "score out of 5" needs exactly 5
-   criteria; peer scoring at D2 uses the same criteria as the task at D1.
+   criteria; peer scoring at D2 uses the same criteria as the task at D1. And:
+   - Say the topic's own name: the words learners will be asked about (the topic as given, e.g.
+     "Prevent", "cross-contamination") are on the aims slide (L2) and the key ideas slide (E3).
+   - Invent nothing local: you do not know this college, so never a room number, a building, a
+     member of staff, a college policy or a phone extension. Say "your classroom", "reception", "your
+     tutor", "the college's policy".
+   - No times in the words: the timer on the big screen shows how long a step lasts, and tutors move
+     minutes, so teacher_says and the screens never say "you have 9 minutes" or "for 5 minutes".
+   - Words for learners only: what learners see or hold reads as written for them, never a label
+     ("Card 1:", "Role A:", "Item 3 -"), a note to the AI or a placeholder. A role card starts with
+     who you are ("You are the receptionist...").
+9. ONE THREAD. The key ideas taught at E3 run through the whole session: E1 shows them in the real
+   setting, E2 checks exactly what E1 showed (never new facts), the Apply tasks practise them, D1
+   uses them and D3 asks the opening question again. Nothing is checked that was not shown.
 ═══════════════════════════════════════════════════════════════`;
 
 export type Shape = {

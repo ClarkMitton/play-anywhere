@@ -480,10 +480,11 @@ export const BANK: Activity[] = [
   },
   {
     id: "observed_practice", name: "Do it, partner observes", kind: "talk", jobs: ["make"], type: "designed_slide",
-    topics: ALL, lean: L(1, 2, 2),
+    topics: ALL, lean: L(1, 2, 2), print: "role cards",
+    paperless: `The new case on the big screen and the observer's ticks on the learner screens; pairs swap and the tutor gives a second case aloud.`,
     at: { pre: "two or three picture checks; the tutor does it first", e1: "three checks, read aloud; the tutor does it first" },
     seen: "Acting the client's visit at reception, planned first, at Level 1 hairdressing (Customer Service)",
-    what: `designed_slide layout "steps" on all three screens: each learner does it for real (the conversation with a new made-up client or customer, the technique, the check) while a partner observes and ticks each criterion (points, 3 to 5, the same ones D2 uses), then they swap; the observer says one thing done well and one to improve. A new case card per pair, so it is not the one practised. timer_secs on the host.`,
+    what: `designed_slide layout "steps" on all three screens: each learner does it for real (the conversation with a new made-up client or customer, the technique, the check) while a partner observes and ticks each criterion (points, 3 to 5, the same ones D2 uses), then they swap; the observer says one thing done well and one to improve. A new case card per pair, so it is not the one practised: list the case cards (who the made-up person is and what they need) in printables. timer_secs on the host.`,
   },
   {
     id: "team_product", name: "Team product", kind: "paper", jobs: ["make"], type: "designed_slide",

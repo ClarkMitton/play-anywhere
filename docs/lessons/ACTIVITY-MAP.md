@@ -102,7 +102,7 @@ taken away from Level 2 and 3 except three speaking games only ever used at Entr
 | **Write the exam question** | — | — | — | As written | As written |  |
 | **Mini whiteboards quiz** | Answers are a drawing, a tick or a cross, or a number; the tutor reads every question | Answers are one word or a number | As written | As written | As written | Number and picture dictation at ESOL Pre-Entry (This Is Me, Daily Routines) |
 | **Exam-style questions**<br>*printed* | — | — | — | As written | As written | A peer-marked exam question at Level 2 dental (Patient Zero); an exam answer at GCSE (Santa's Data Lab) |
-| **Do it, partner observes** | Two or three picture checks; the tutor does it first | Three checks, read aloud; the tutor does it first | As written | As written | As written | Acting the client's visit at reception, planned first, at Level 1 hairdressing (Customer Service) |
+| **Do it, partner observes**<br>*printed* | Two or three picture checks; the tutor does it first | Three checks, read aloud; the tutor does it first | As written | As written | As written | Acting the client's visit at reception, planned first, at Level 1 hairdressing (Customer Service) |
 | **Team product** | — | — | A poster with three pictures and labels; three checks to tick | As written | As written |  |
 | **Write and perform** | No writing: pairs say the model with their own word in it, then perform it | Pairs change two words in the model and perform it; writing is optional | As written | As written | As written |  |
 
