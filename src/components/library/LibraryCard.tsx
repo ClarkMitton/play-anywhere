@@ -38,12 +38,43 @@ export function LessonThumb({ content, title, className = "" }: { content?: Cont
   );
 }
 
-export function LessonCard({ lesson, cover, onOpen }: { lesson: LibraryLesson; cover?: ContentDef; onOpen: (el: HTMLElement) => void }) {
+/** How many sessions may be featured at once (the front page shows five). */
+export const FEATURE_LIMIT = 5;
+
+export function LessonCard({
+  lesson,
+  cover,
+  onOpen,
+  onToggleFeatured,
+}: {
+  lesson: LibraryLesson;
+  cover?: ContentDef;
+  onOpen: (el: HTMLElement) => void;
+  /** Admins only: a star at the card's top right that features or unfeatures it. */
+  onToggleFeatured?: (l: LibraryLesson) => void;
+}) {
   return (
+    <div className="relative min-w-0 snap-start">
+      {onToggleFeatured && (
+        <button
+          type="button"
+          onClick={() => onToggleFeatured(lesson)}
+          aria-pressed={lesson.featured}
+          aria-label={lesson.featured ? `Unfeature ${lesson.title}` : `Feature ${lesson.title}`}
+          title={lesson.featured ? "Featured: press to unfeature" : "Press to feature"}
+          className={`absolute top-1.5 right-1.5 z-10 grid h-8 w-8 place-items-center rounded-full border-2 text-[17px] leading-none shadow-md transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd30c] ${
+            lesson.featured
+              ? "border-[#ffd30c] bg-[#ffd30c] text-[#021841]"
+              : "border-[#f4f1ff]/70 bg-[#021841]/80 text-[#f4f1ff]/80 hover:border-[#ffd30c] hover:text-[#ffd30c]"
+          }`}
+        >
+          {lesson.featured ? "★" : "☆"}
+        </button>
+      )}
     <button
       type="button"
       onClick={(e) => onOpen(e.currentTarget)}
-      className="group flex min-w-0 flex-col gap-2 text-left outline-none snap-start"
+      className="group flex min-w-0 flex-col gap-2 text-left outline-none"
       aria-label={`${lesson.title}. ${quietLine(lesson)}. Open details`}
     >
       <div className="rounded-xl outline outline-2 outline-offset-[3px] outline-transparent transition-[transform,outline-color] duration-150 group-hover:-translate-y-[3px] group-hover:outline-[#ffd30c] group-focus-visible:-translate-y-[3px] group-focus-visible:outline-[#ffd30c] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
@@ -55,6 +86,7 @@ export function LessonCard({ lesson, cover, onOpen }: { lesson: LibraryLesson; c
         <small className="w-fit rounded-full bg-[#2a1c05] px-2 py-0.5 text-[11px] font-semibold text-[#ffcf86]">Not published yet</small>
       )}
     </button>
+    </div>
   );
 }
 
@@ -70,6 +102,7 @@ export function Shelf({
   grid = false,
   empty,
   extra,
+  onToggleFeatured,
 }: {
   title: string;
   lessons: LibraryLesson[];
@@ -78,6 +111,8 @@ export function Shelf({
   grid?: boolean;
   empty?: string;
   extra?: ReactNode;
+  /** Admins: puts a feature star on every card. */
+  onToggleFeatured?: (l: LibraryLesson) => void;
 }) {
   const [all, setAll] = useState(false);
   const asGrid = grid || all;
@@ -111,7 +146,7 @@ export function Shelf({
           }
         >
           {lessons.map((l) => (
-            <LessonCard key={l.id} lesson={l} cover={covers[l.id]} onOpen={(el) => onOpen(l, el)} />
+            <LessonCard key={l.id} lesson={l} cover={covers[l.id]} onOpen={(el) => onOpen(l, el)} onToggleFeatured={onToggleFeatured} />
           ))}
         </div>
       )}

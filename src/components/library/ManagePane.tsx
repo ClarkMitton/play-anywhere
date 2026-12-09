@@ -13,6 +13,7 @@ import { LESSON_MEDIA_CACHE } from "@/lib/pictures";
 import { printedKind, printedPath, type PrintedResource } from "@/lib/printedResources";
 import { countPages } from "./pdfPages";
 import type { SheetLesson } from "./DetailsSheet";
+import { FEATURE_LIMIT } from "./LibraryCard";
 
 const ghost =
   "inline-flex items-center rounded-xl border border-[#27407c] px-4 py-2.5 font-semibold text-[#f4f1ff] hover:border-[#f4f1ff] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#ffd30c] disabled:opacity-50";
@@ -100,8 +101,8 @@ export function ManagePane({
   };
 
   const toggleFeatured = () => {
-    if (!lesson.featured && featuredCount >= 5) {
-      toast.error("You can feature up to 5 sessions. Unfeature one first.");
+    if (!lesson.featured && featuredCount >= FEATURE_LIMIT) {
+      toast.error(`You can feature up to ${FEATURE_LIMIT} sessions. Unfeature one first.`);
       return;
     }
     void save("feature", { featured: !lesson.featured }, lesson.featured ? "No longer featured." : "Featured.");

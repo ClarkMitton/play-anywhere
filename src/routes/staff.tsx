@@ -34,7 +34,7 @@ import {
   termStart,
   type LibraryLesson,
 } from "@/lib/library";
-import { Shelf } from "@/components/library/LibraryCard";
+import { FEATURE_LIMIT, Shelf } from "@/components/library/LibraryCard";
 import { DetailsSheet } from "@/components/library/DetailsSheet";
 import { BlankSessionDialog } from "@/components/library/BlankSessionDialog";
 
@@ -204,6 +204,25 @@ Run with tablets anyway?`)
   const featured = useMemo(() => live.filter((l) => l.featured).sort(byTitle), [live]);
   const popular = useMemo(() => (runs ? mostRun(live, runs) : []), [live, runs]);
   const az = useMemo(() => [...live].sort(byTitle), [live]);
+  // The star on each card (admins): features or unfeatures at once, the card
+  // changes before the database answers, and goes back if it refuses.
+  const toggleFeatured = async (l: Lesson) => {
+    const next = !l.featured;
+    if (next && lessons.filter((x) => x.featured && !x.archived).length >= FEATURE_LIMIT) {
+      toast.error(`You can feature up to ${FEATURE_LIMIT} sessions. Unfeature one first.`);
+      return;
+    }
+    const set = (featured: boolean) => setLessons((all) => all.map((x) => (x.id === l.id ? { ...x, featured } : x)));
+    set(next);
+    const { error } = await db().from("lessons").update({ featured: next }).eq("id", l.id);
+    if (error) {
+      set(!next);
+      toast.error(error.message);
+      return;
+    }
+    toast.success(next ? `"${l.title}" is featured.` : `"${l.title}" is no longer featured.`);
+  };
+  const star = isAdmin ? toggleFeatured : undefined;
   const openLesson = (l: Lesson, el: HTMLElement) => {
     opener.current = el;
     setOpen(l.id);
@@ -313,6 +332,7 @@ Run with tablets anyway?`)
             lessons={results}
             covers={covers}
             onOpen={openLesson}
+            onToggleFeatured={star}
             grid
             empty="Nothing matches. Try fewer words, or another subject or length."
             extra={
@@ -331,9 +351,9 @@ Run with tablets anyway?`)
           />
         ) : (
           <>
-            {featured.length > 0 && <Shelf title="Featured" lessons={featured} covers={covers} onOpen={openLesson} />}
-            {popular.length > 0 && <Shelf title="Most run this term" lessons={popular} covers={covers} onOpen={openLesson} />}
-            <Shelf title="All sessions A to Z" lessons={az} covers={covers} onOpen={openLesson} grid />
+            {featured.length > 0 && <Shelf title="Featured" lessons={featured} covers={covers} onOpen={openLesson} onToggleFeatured={star} />}
+            {popular.length > 0 && <Shelf title="Most run this term" lessons={popular} covers={covers} onOpen={openLesson} onToggleFeatured={star} />}
+            <Shelf title="All sessions A to Z" lessons={az} covers={covers} onOpen={openLesson} onToggleFeatured={star} grid />
             {isAdmin && archived.length > 0 && (
               <Shelf title="Archived (admins only)" lessons={archived} covers={covers} onOpen={openLesson} />
             )}
