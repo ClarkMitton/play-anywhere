@@ -62,6 +62,12 @@ export async function writeSlides(opts: {
   ids: string[];
   call: BatchCall;
   onSlot: (slot: Record<string, unknown>) => void;
+  /**
+   * False for a slide the screens could not show (the model wrote a broken
+   * one): it is treated as not written, so only that step is asked for again
+   * and one bad slide never spoils the session (9 Dec 2026).
+   */
+  accept?: (slot: Record<string, unknown>) => boolean;
   /** Whatever a finished batch sends besides slides (tutor notes, printed pieces). */
   onFields?: (fields: Record<string, unknown>, ids: string[]) => void;
   /** A batch gave up on these steps. */
@@ -79,6 +85,7 @@ export async function writeSlides(opts: {
   const take = (slot: Record<string, unknown>) => {
     const id = String(slot?.step ?? "");
     if (!id || got.has(id) || !ids.includes(id)) return;
+    if (opts.accept && !opts.accept(slot)) return;
     got.add(id);
     onSlot(slot);
   };

@@ -12,6 +12,7 @@ import {
 } from "../../supabase/functions/_shared/sessionShapes";
 import {
   checkShapedSession,
+  slideIssues,
   tidyCreated,
   type CreateReply,
   type CreateRequest,
@@ -466,4 +467,26 @@ export function withOneSwap(data: unknown, step: string, activity: string, alt: 
     d.printables = [...(d.printables ?? []), ...more];
   }
   return d;
+}
+
+/**
+ * The last net, for a session that arrived whole (no plan, so no step can be
+ * asked for again): a slide the screens could not show becomes a plain slide
+ * with the step's name and what the tutor says, and a broken swap is dropped,
+ * so the session always opens. Returns the steps it had to change.
+ */
+export function withBrokenSlidesPlain(data: unknown, steps: PlannedStep[]): { data: Raw; fixed: string[] } {
+  const d = JSON.parse(JSON.stringify(data ?? {})) as Raw;
+  const fixed: string[] = [];
+  d.slots = (d.slots ?? []).map((slot) => {
+    const next = { ...slot } as Record<string, unknown>;
+    if (Array.isArray(next.alternatives))
+      next.alternatives = (next.alternatives as Record<string, unknown>[]).filter((a) => a?.pending_swap || !slideIssues({ ...a, step: slot.step }, steps).length);
+    if (!slideIssues(next, steps).length) return next;
+    const p = steps.find((x) => x.id === slot.step);
+    const slide = plainSlide(p?.label ?? "", String(slot.name ?? p?.label ?? ""), String(slot.teacher_says ?? "").slice(0, 200));
+    fixed.push(String(slot.step));
+    return { ...next, host: slide, screen1: slide, screen2: slide, kind: "slide" };
+  });
+  return { data: d, fixed };
 }

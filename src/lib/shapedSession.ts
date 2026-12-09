@@ -437,6 +437,25 @@ export function toBuild(raw: unknown, plan: PlannedStep[]): { build: Record<stri
   return { build, meta };
 }
 
+/**
+ * What stops one written slide (or swap) from being shown: empty when the
+ * screens can draw it. One broken slide used to fail the whole session's
+ * validation ("This one did not come out right", the only way out a full
+ * rebuild); now each is checked as it arrives and only that step is re-asked.
+ */
+export function slideIssues(slot: unknown, plan: PlannedStep[]): string[] {
+  const s = slot as RawStep | null;
+  if (!s || typeof s !== "object" || !s.host || !s.screen1) return ["a screen is missing"];
+  const { alternatives: _a, alternative: _b, ...own } = s;
+  // A session needs three steps to validate: two plain slides stand beside the one being checked.
+  const plain = { type: "designed_slide", layout: "statement", look: "clean", title: "Check" };
+  const filler = (n: number) => ({ step: `_${n}`, name: "Check", host: plain, screen1: plain, screen2: plain });
+  const { build } = toBuild({ lesson: { title: "Check", description: "" }, slots: [own, filler(1), filler(2)] }, plan.filter((p) => p.id === s.step));
+  const v = validateAgentBuild(build);
+  if (!v.ok) return v.issues;
+  return v.draft.session.slots.length === 3 ? [] : ["the slide could not be repaired"];
+}
+
 export type ShapeCheck = {
   /** Rule breaks: each one means the session is not as the shape asked. */
   problems: string[];

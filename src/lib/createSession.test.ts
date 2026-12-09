@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkWithPicks, choicesOf, chosenScreens, isOfferedSwap, levelText, photoResults, planToData, printablesFor, withOfferedSwaps, withOneSwap, withPhotos, withPicks, withSwaps, withWrittenSlot } from "./createSession";
+import { checkWithPicks, choicesOf, chosenScreens, isOfferedSwap, levelText, photoResults, planToData, printablesFor, withBrokenSlidesPlain, withOfferedSwaps, withOneSwap, withPhotos, withPicks, withSwaps, withWrittenSlot } from "./createSession";
 import { tidyPlan } from "../../supabase/functions/_shared/sessionPlan";
 import { planSession } from "../../supabase/functions/_shared/sessionShapes";
 
@@ -218,4 +218,36 @@ test("a saved sample with its swaps only offered passes the swap check and saves
   const check = checkWithPicks(reply, {});
   assert.ok(!check.problems.some((p) => /swaps ready/.test(p)), check.problems.join("; "));
   assert.ok(check.meta.every((m) => m.alts.length === 0));
+});
+
+test("one broken slide is caught on its own, and every good sample slide passes", async () => {
+  const { slideIssues } = await import("./shapedSession");
+  const all = (await import("../dev/createSamples.json")).default as unknown as Record<string, { data: { slots: Record<string, unknown>[] } }>;
+  for (const shape of ["race", "talk", "make"] as const) {
+    const steps = planSession(shape, 60, { topicType: "judgement", noVideo: true, safetyCritical: true, printed: true });
+    for (const s of all[shape].data.slots) {
+      assert.deepEqual(slideIssues(s, steps), [], `${shape} ${String(s.step)}`);
+      for (const a of (s.alternatives as Record<string, unknown>[] | undefined) ?? []) assert.deepEqual(slideIssues({ ...a, step: s.step }, steps), [], `${shape} ${String(s.step)} swap`);
+    }
+  }
+  const steps = planSession("talk", 60, { topicType: "judgement" });
+  const good = all.talk.data.slots[5];
+  assert.ok(slideIssues({ ...good, screen1: { type: "made_up" } }, steps).length);
+  assert.ok(slideIssues({ ...good, host: { type: "voting", question: "Q" } }, steps).length);
+  assert.ok(slideIssues({ ...good, host: { type: "match_sort", mode: "match", pairs: [] } }, steps).length);
+  assert.ok(slideIssues({ step: "E3" }, steps).length);
+});
+
+test("a whole session with a broken slide and a broken swap still opens", async () => {
+  const all = (await import("../dev/createSamples.json")).default as unknown as Record<string, { data: { slots: Record<string, unknown>[] } }>;
+  const steps = planSession("talk", 60, { topicType: "judgement", noVideo: true, safetyCritical: true, printed: true });
+  const data = JSON.parse(JSON.stringify(all.talk.data)) as { slots: Record<string, unknown>[] };
+  data.slots[5].host = { type: "voting", question: "Q" };
+  const swapStep = data.slots.find((s) => Array.isArray(s.alternatives) && (s.alternatives as unknown[]).length)!;
+  (swapStep.alternatives as Record<string, unknown>[])[0].screen1 = { type: "made_up" };
+  const reply = { data, plan: steps, flags: { topicType: "judgement" as const, noVideo: true, printed: true }, videos: [] };
+  assert.equal(checkWithPicks(reply, {}).draft, null);
+  const safe = withBrokenSlidesPlain(data, steps);
+  assert.deepEqual(safe.fixed, [String(data.slots[5].step)]);
+  assert.ok(checkWithPicks({ ...reply, data: safe.data }, {}).draft);
 });

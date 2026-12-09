@@ -50,12 +50,14 @@ import {
   type ShapeId,
   type StepKind,
   tidyCreated,
+  slideIssues,
 } from "@/lib/shapedSession";
 import {
   checkWithPicks,
   chosenScreens,
   choicesOf,
   isOfferedSwap,
+  withBrokenSlidesPlain,
   withOfferedSwaps,
   withOneSwap,
   CREATE_LEVELS,
@@ -191,7 +193,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
   const [story, setStory] = useState<SessionPlan | null>(null);
   const [nowLine, setNowLine] = useState<string | null>(null);
   // Swaps written when picked: what the call needs, and how many are being written.
-  const swapCtx = useRef<{ request: CreateRequest; build: number; signal: AbortSignal } | null>(null);
+  const swapCtx = useRef<{ request: CreateRequest; build: number; signal: AbortSignal; steps: CreateReply["plan"] } | null>(null);
   const [swapWriting, setSwapWriting] = useState(0);
   // Asks for one step again (set by a live build once its slides are in).
   const retryStep = useRef<((id: string) => void) | null>(null);
@@ -403,7 +405,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       setReply({ data: withOfferedSwaps(planToData(planned.plan, steps), planned.plan, steps), plan: steps, flags: planned.flags, videos: planned.videos });
       setStory(planned.plan);
       const withPlan: CreateRequest = { ...request, plan: planned.plan };
-      swapCtx.current = { request: withPlan, build: thisBuild, signal: stopSignal };
+      swapCtx.current = { request: withPlan, build: thisBuild, signal: stopSignal, steps };
       const nameOf = (id: string) => planned.plan.steps.find((x) => x.step === id)?.name || id;
       let written: unknown = null;
       const early: { alternatives: Record<string, unknown[]>; printables: unknown[] } | null = null;
@@ -458,6 +460,12 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
         inFlight: 1,
         call,
         signal: stopSignal,
+        // A slide the screens could not show is asked for again, alone.
+        accept: (slot) => {
+          const issues = slideIssues(slot, steps);
+          if (issues.length) console.warn(`Create: step ${String(slot.step)} came back broken and is asked for again:`, issues);
+          return !issues.length;
+        },
         onSlot: (slot) => {
           const id = String(slot.step);
           arrived.set(id, slot);
@@ -513,6 +521,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
           batches: [[id]],
           call,
           signal: stopSignal,
+          accept: (slot) => !slideIssues(slot, steps).length,
           onSlot: (slot) => {
             if (buildNo.current !== thisBuild) return;
             setReply((r) => (r ? { ...r, data: tidyCreated(withPlanPhotos(withWrittenSlot(r.data, slot, planned.plan), planned.plan)).data } : r));
@@ -537,7 +546,10 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     setProgress((p) => ({ ...p, phase: "finishing" }));
     // Tidied once here (photos kept to the big screen, none on slides that
     // cannot show one), so only the photos that will be seen are looked for.
-    setReply({ data: tidyCreated(res.data).data, plan: res.plan, flags: res.flags, videos: res.videos });
+    // A slide the screens could not show becomes a plain slide, so the session always opens.
+    const safe = withBrokenSlidesPlain(tidyCreated(res.data).data, res.plan);
+    if (safe.fixed.length) toast.error(`${safe.fixed.length === 1 ? "One step" : `${safe.fixed.length} steps`} came back broken and ${safe.fixed.length === 1 ? "is" : "are"} now a plain slide (${safe.fixed.join(", ")}). Swap or edit ${safe.fixed.length === 1 ? "it" : "them"} before teaching.`);
+    setReply({ data: safe.data, plan: res.plan, flags: res.flags, videos: res.videos });
     setSelected("A1");
     playPop(12);
     setStage("session");
@@ -549,7 +561,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     if (buildNo.current !== thisBuild) return;
     if (!got?.ok) return setSwaps("failed");
     const { alternatives, printables } = got;
-    setReply((r) => (r ? { ...r, data: tidyCreated(withSwaps(r.data, alternatives, printables)).data } : r));
+    setReply((r) => (r ? { ...r, data: withBrokenSlidesPlain(tidyCreated(withSwaps(r.data, alternatives, printables)).data, r.plan).data } : r));
     setSwaps("ready");
             mark("swaps");
   };
@@ -708,7 +720,9 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     const got = await writeOneSwap(ctx.request, null, step, activity, ctx.signal).catch(() => null);
     setSwapWriting((n) => Math.max(0, n - 1));
     if (buildNo.current !== ctx.build) return;
-    const alt = got?.ok ? ((got.alternatives?.[step]?.[0] as Record<string, unknown> | undefined) ?? null) : null;
+    const first = got?.ok ? ((got.alternatives?.[step]?.[0] as Record<string, unknown> | undefined) ?? null) : null;
+    // A swap the screens could not show is not put in (it would fail the whole session).
+    const alt = first && !slideIssues({ ...first, step }, ctx.steps).length ? first : null;
     setReply((r) => (r ? { ...r, data: tidyCreated(withOneSwap(r.data, step, activity, alt, got?.ok ? got.printables : [], false)).data } : r));
     if (!alt) {
       setPicks((p) => ({ ...p, [step]: 0 }));

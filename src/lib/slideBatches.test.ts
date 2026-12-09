@@ -162,3 +162,20 @@ test("server: a partial reply is checked only for the steps asked for", () => {
   assert.equal("teaching_notes" in kept, false);
   assert.equal("teaching_notes" in keepOnly({ teaching_notes: { rationale: "r" }, slots: [] }, [], true), true);
 });
+
+test("a slide that is not accepted is asked for again alone, and fails only that step if it never comes right", async () => {
+  const asked: string[][] = [];
+  const call = async (want: string[], on: (s: Record<string, unknown>) => void) => {
+    asked.push(want);
+    for (const id of want) on({ step: id, bad: id === "S3" || (id === "S5" && asked.length === 1) });
+    return { ok: true as const, slots: [], fields: {} };
+  };
+  const got: string[] = [];
+  const lost: string[] = [];
+  const all = ["S1", "S2", "S3", "S4", "S5", "S6"];
+  const { failed } = await writeSlides({ ids: all, batches: [all], inFlight: 1, call, accept: (s) => !s.bad, onSlot: (s) => got.push(String(s.step)), onFailed: (x) => lost.push(...x) });
+  assert.deepEqual(asked, [all, ["S3", "S5"], ["S3"]]);
+  assert.deepEqual(got.sort(), ["S1", "S2", "S4", "S5", "S6"]);
+  assert.deepEqual(failed, ["S3"]);
+  assert.deepEqual(lost, ["S3"]);
+});
