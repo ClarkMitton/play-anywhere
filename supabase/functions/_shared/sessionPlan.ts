@@ -124,3 +124,45 @@ OPENING QUESTION (L3, and D3 with its answer): ${q.question} Options: ${q.option
 STEPS:
 ${plan.steps.map((s) => `${s.step}: ${s.activity ?? "FIXED"} "${s.name}": ${s.what}${s.swaps?.length ? ` [swaps: ${s.swaps.join(", ")}]` : ""}`).join("\n")}`;
 }
+
+/**
+ * The plan's steps that are complete so far in a reply still being written,
+ * from `from` on: each {"step": ...} object whose closing brace has arrived
+ * (braces inside quoted text are skipped over). `end` is where the next look
+ * should start. Used to fill the clock in step by step.
+ */
+export function completeSteps(text: string, from = 0): { steps: PlanStep[]; end: number } {
+  const steps: PlanStep[] = [];
+  let end = from;
+  const start = /\{\s*"step"\s*:/g;
+  start.lastIndex = from;
+  for (let m = start.exec(text); m; m = start.exec(text)) {
+    let depth = 0;
+    let inString = false;
+    let close = -1;
+    for (let i = m.index; i < text.length; i++) {
+      const ch = text[i];
+      if (inString) {
+        if (ch === "\\") i++;
+        else if (ch === '"') inString = false;
+      } else if (ch === '"') inString = true;
+      else if (ch === "{") depth++;
+      else if (ch === "}" && --depth === 0) {
+        close = i;
+        break;
+      }
+    }
+    if (close < 0) break; // Not finished yet.
+    try {
+      // deno-lint-ignore no-explicit-any
+      const one = JSON.parse(text.slice(m.index, close + 1)) as any;
+      if (typeof one?.step === "string")
+        steps.push({ step: one.step, activity: typeof one.activity === "string" ? one.activity : null, name: String(one.name ?? ""), what: String(one.what ?? "") });
+    } catch {
+      // Not a step after all: skip it.
+    }
+    end = close + 1;
+    start.lastIndex = end;
+  }
+  return { steps, end };
+}

@@ -417,6 +417,7 @@ export function SessionView({
                 mins: p?.mins ?? 3,
                 kind: kindOf(c),
                 name: String(c.name ?? ""),
+                waiting: !!s.pending,
               };
             })}
             selected={String(slots[i]?.step)}
@@ -481,7 +482,15 @@ export function SessionView({
   );
 }
 
-type FaceStep = { id: string; phase: string; mins: number; kind: StepKind; name: string };
+type FaceStep = {
+  id: string;
+  phase: string;
+  mins: number;
+  kind: StepKind;
+  name: string;
+  /** Not planned yet: a thin grey slice that grows into place when it is. */
+  waiting?: boolean;
+};
 
 /** The big clock: slices sized by minutes, coloured by kind, LEAD round the outside. Each slice is a button. */
 function ClockFace({
@@ -541,11 +550,16 @@ function ClockFace({
           cy="200"
           r={R}
           fill="none"
-          stroke={KIND_COLOUR[s.kind]}
-          strokeWidth={on ? W + 14 : W}
+          stroke={s.waiting ? "#13306b" : KIND_COLOUR[s.kind]}
+          strokeWidth={s.waiting ? W * 0.4 : on ? W + 14 : W}
           strokeDasharray={`${len.toFixed(1)} 2000`}
           transform={`rotate(${start.toFixed(1)} 200 200)`}
-          style={{ animationDelay: `${n * 55}ms`, opacity: on ? 1 : 0.9 }}
+          style={{
+            animationDelay: `${n * 55}ms`,
+            opacity: on ? 1 : 0.9,
+            // A slice grows out like a bar when its step is planned.
+            transition: "stroke-width .6s cubic-bezier(.2,1.8,.4,1), stroke .45s",
+          }}
         />
         {len > 18 && (
           <text
@@ -554,7 +568,7 @@ function ClockFace({
             textAnchor="middle"
             fontSize="14"
             fontWeight="800"
-            fill="#021841"
+            fill={s.waiting ? "#9fb0d6" : "#021841"}
             style={{ pointerEvents: "none" }}
           >
             {n + 1}
@@ -748,7 +762,7 @@ function StepCard({
           {writing && (
             <div className="absolute right-2 bottom-2 flex items-center gap-1.5 rounded-full bg-[#021841]/90 px-2.5 py-1 text-[11.5px] font-semibold text-[#ffd30c]">
               <i className="cr-pulse inline-block h-2 w-2 rounded-full bg-[#ffd30c]" />
-              Writing this step…
+              {slot.pending ? "Planning this step…" : "Writing this step…"}
             </div>
           )}
           {!writing && photo && (

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { planForWriters, tidyPlan } from "../../supabase/functions/_shared/sessionPlan";
+import { completeSteps, planForWriters, tidyPlan } from "../../supabase/functions/_shared/sessionPlan";
 import { planSession, SWAPS_PER_STEP } from "../../supabase/functions/_shared/sessionShapes";
 import { planToData } from "./createSession";
 import { checkShapedSession } from "./shapedSession";
@@ -64,4 +64,23 @@ test("the clock is drawn from the plan before any slide is written, and passes v
   const r = checkShapedSession(data, steps, { videos: [], flags });
   assert.ok(r.draft, "the planned clock does not validate");
   assert.match(planForWriters(plan), /KEY IDEAS TAUGHT AT E3/);
+});
+
+test("planned steps are picked out as they finish arriving, braces in their words and all", () => {
+  const text = JSON.stringify({ lesson: { title: "T" }, steps: [
+    { step: "L1", activity: "closest_guess", name: "Guess", what: "Guess the {number} of \"germs\"", swaps: ["a", "b"] },
+    { step: "L2", activity: null, name: "Aims", what: "Read them" },
+    { step: "A1", activity: "sort_piles", name: "Sort", what: "Sort cards" },
+  ] }, null, 1);
+  const seen: string[] = [];
+  let written = "";
+  let end = 0;
+  for (let i = 0; i < text.length; i += 7) {
+    written += text.slice(i, i + 7);
+    const got = completeSteps(written, end);
+    seen.push(...got.steps.map((s) => s.step));
+    end = got.end;
+  }
+  assert.deepEqual(seen, ["L1", "L2", "A1"]);
+  assert.equal(completeSteps(text).steps[0].what, 'Guess the {number} of "germs"');
 });

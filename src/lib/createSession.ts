@@ -2,11 +2,18 @@
 // createSession.test.ts): which of the three activities each step uses, the
 // session with those choices in place, and what to print for them.
 
-import type { SessionPlan } from "../../supabase/functions/_shared/sessionPlan";
-import { kindOf, type PlannedStep } from "../../supabase/functions/_shared/sessionShapes";
+import type { PlanStep, SessionPlan } from "../../supabase/functions/_shared/sessionPlan";
+import {
+  kindOf,
+  planSession,
+  type PlannedStep,
+  type SessionLength,
+  type TopicFlags,
+} from "../../supabase/functions/_shared/sessionShapes";
 import {
   checkShapedSession,
   type CreateReply,
+  type CreateRequest,
   type Printable,
   type ShapeCheck,
 } from "./shapedSession";
@@ -122,6 +129,81 @@ export function withPhotos(data: unknown, found: Map<string, PhotoFields>): Raw 
         const got = found.get(searchKey(c));
         if (got) Object.assign(c, got);
       }
+  return d;
+}
+
+/**
+ * The steps a Create request will have, worked out on the page the way the
+ * lesson-agent function does (createSetup), so the empty clock can be drawn
+ * the moment Build is pressed. The function's own plan replaces it.
+ */
+export function stepsFor(request: CreateRequest): PlannedStep[] {
+  const level = request.input.level;
+  const flags: TopicFlags = {
+    sensitive: request.flags.sensitive,
+    safetyCritical: request.flags.safety_critical,
+    opinion: request.flags.opinion,
+    nothingToArgue: request.flags.nothing_to_argue,
+    printed: request.input.printed,
+    lowReading: /pre-?entry|entry/i.test(level),
+    esol: /esol/i.test(level),
+    level,
+    topicType: request.topic_type,
+    noVideo: !request.clips?.length,
+  };
+  return planSession(request.shape, request.input.length as SessionLength, flags);
+}
+
+const plainSlide = (kicker: string, title: string, text: string) => ({
+  type: "designed_slide",
+  layout: "statement",
+  look: "clean",
+  kicker,
+  title,
+  text,
+});
+
+/** The empty clock: every step at its size, none planned yet (each slot `pending`). */
+export function skeletonData(steps: PlannedStep[]): Raw {
+  return {
+    lesson: { title: "", description: "" },
+    planned: true,
+    printables: [],
+    slots: steps.map((p) => ({
+      step: p.id,
+      name: p.label,
+      lead_phase: p.phase,
+      kind: (p.fixed && kindOf(p)) ?? "slide",
+      host: plainSlide(p.label, p.label, ""),
+      screen1: plainSlide(p.label, p.label, ""),
+      screen2: plainSlide(p.label, p.label, ""),
+      teacher_says: "",
+      watch_for: "",
+      pending: true,
+    })),
+  };
+}
+
+/** One step of the plan, as it arrives, put into the clock. */
+export function withPlannedStep(data: unknown, steps: PlannedStep[], s: PlanStep): Raw {
+  const d = JSON.parse(JSON.stringify(data ?? {})) as Raw;
+  const p = steps.find((x) => x.id === s.step);
+  d.slots = (d.slots ?? []).map((slot) => {
+    if (slot.step !== s.step) return slot;
+    const activity = s.activity && p?.menu?.some((m) => m.id === s.activity) ? s.activity : undefined;
+    const slide = plainSlide(p?.label ?? "", s.name || p?.label || "", s.what);
+    return {
+      ...slot,
+      activity,
+      name: s.name || slot.name,
+      kind: (p && kindOf(p, activity)) ?? slot.kind,
+      host: slide,
+      screen1: slide,
+      screen2: slide,
+      teacher_says: s.what,
+      pending: false,
+    };
+  });
   return d;
 }
 

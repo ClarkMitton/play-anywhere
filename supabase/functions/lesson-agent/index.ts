@@ -47,7 +47,7 @@ import {
   type Resource,
 } from "./prompt.ts";
 import { TOPIC_TYPES, type TopicType } from "../_shared/activityBank.ts";
-import { planForWriters, planRequest, tidyPlan, type SessionPlan } from "../_shared/sessionPlan.ts";
+import { completeSteps, planForWriters, planRequest, tidyPlan, type SessionPlan } from "../_shared/sessionPlan.ts";
 import { LENGTHS, planSession, SHAPES, SWAPS_PER_STEP, swapsForPrompt, type PlannedStep, type SessionLength, type ShapeId, type TopicFlags } from "../_shared/sessionShapes.ts";
 
 const EVENT = "lesson_agent";
@@ -584,6 +584,7 @@ ${planForWriters(givenPlan)}`;
       if (mode === "plan") {
         let written = "";
         let counted = 0;
+        let sentUpTo = 0;
         const reply = await callModel(apiKey, {
           model,
           temperature: 0.4,
@@ -593,9 +594,13 @@ ${planForWriters(givenPlan)}`;
 ${planRequest(steps)}` }],
         }, emit ? (piece: string) => {
           written += piece;
-          const now = (written.match(/"what"\s*:/g) ?? []).length;
-          if (now > counted) {
-            counted = now;
+          // Each step goes to the page as soon as it is complete, so its slice
+          // on the clock fills in while the rest of the plan is written.
+          const got = completeSteps(written, sentUpTo);
+          sentUpTo = got.end;
+          for (const one of got.steps) {
+            emit({ type: "activity", text: `planstep:${JSON.stringify(one)}` });
+            counted++;
             emit({ type: "progress", steps: counted });
           }
         } : undefined);

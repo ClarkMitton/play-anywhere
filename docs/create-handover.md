@@ -150,6 +150,13 @@ once, with "Writing this step…" on each card. Then the slides ("create") and
 the swaps ("swaps") are written at the same time, both following the plan, so
 they fit together. `_shared/sessionPlan.ts` holds the plan's shape, the repair
 of a plan that strays from the menus, and the text both writers are given.
+**Straight to the clock (9 Dec 2026, Clark: "go around the clock so we can
+click as it goes").** Pressing Build opens the clock at once with every step
+at its size, thin and grey. As the plan is written, each step is sent to the
+page the moment it is complete and its slice grows into place in its colour,
+like a bar on a chart; staff can click any slice while it fills. There is no
+separate building screen in a live build.
+
 Not yet measured: run the shapes test before and after to see the real saving.
 Splitting the slides into four parts written at once is the next step if it is
 still slow.

@@ -54,6 +54,9 @@ import {
   levelText,
   planToData,
   printablesFor,
+  skeletonData,
+  stepsFor,
+  withPlannedStep,
   photoResults,
   withPhotos,
   withPicks,
@@ -248,15 +251,8 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       };
       const plan = planSession(mode, 60, flags);
       const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-      setProgress({ ...START, phase: "clip", note: "Looking for a short video…" });
-      await wait(900);
-      setProgress((p) => readActivity("The transcript service (Supadata) refused", { ...p, phase: "writing" }));
-      for (let i = 1; i <= plan.length; i++) {
-        await wait(260);
-        setProgress((p) => ({ ...p, phase: "writing", steps: i }));
-      }
-      // As a live build does now: the clock from the plan first, the slides
-      // a few seconds later.
+      // As a live build does: the empty clock at once, each step growing in
+      // as the plan names it, then the slides a few seconds later.
       const sampleSlots = ((all[mode].data as { slots?: Record<string, unknown>[] }).slots ?? []);
       const { plan: samplePlan } = tidyPlan(
         {
@@ -265,11 +261,20 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
         },
         plan,
       );
-      setReply({ data: planToData(samplePlan, plan), plan, flags, videos: [] });
+      const skeleton = skeletonData(plan);
+      skeleton.lesson = { title: outline.title, description: "" };
+      setReply({ data: skeleton, plan, flags, videos: [] });
       setWriting(true);
       setSelected("A1");
-      playPop(12);
       setStage("session");
+      await wait(900);
+      for (const [i, one] of samplePlan.steps.entries()) {
+        if (buildNo.current !== thisBuild) return;
+        setReply((r) => (r ? { ...r, data: withPlannedStep(r.data, plan, one) } : r));
+        playPop(i);
+        await wait(450);
+      }
+      setReply({ data: planToData(samplePlan, plan), plan, flags, videos: [] });
       await wait(4000);
       if (buildNo.current !== thisBuild) return;
       setReply({ data: all[mode].data, plan, flags, videos: [] });
@@ -277,15 +282,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       return;
     }
     stop.current = new AbortController();
-    const onEvent = (e: LiveEvent) => {
-      if (e.type === "progress") setProgress((p) => ({ ...p, phase: "writing", steps: e.steps }));
-      if (e.type === "activity") setProgress((p) => readActivity(e.text, p));
-      if (e.type === "retry") setProgress({ ...START, note: "That took too long, so it is starting again." });
-    };
-    // The clip search started on the mode screen; usually it is done by now.
-    setProgress((p) => ({ ...p, phase: "clip", note: "Looking for a short video…" }));
-    const found = clips.current ? await clips.current : null;
-    const request: CreateRequest = {
+    const base: CreateRequest = {
       input: { topic: input.topic.trim(), level, length: input.length, printed: input.printed },
       shape: mode,
       aims: aims
@@ -297,20 +294,41 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       setting: setting.trim(),
       mistakes: mistakes.map((m) => m.trim()).filter(Boolean),
       video_search: outline.video_search,
-      ...(found ? { clips: found } : {}),
     };
-    // 1. The plan: short, so it comes back quickly, and the clock is drawn
-    // from it at once. 2. The slides and the swaps are then written at the
-    // same time from the same plan, so they fit together.
+    // Straight to the clock (Clark, 9 Dec 2026: "go around the clock so we can
+    // click as it goes"): every step at its size, thin and grey, each growing
+    // into place as the plan names it.
+    const firstSteps = stepsFor(base);
+    const skeleton = skeletonData(firstSteps);
+    skeleton.lesson = { title: outline.title, description: "" };
+    setReply({ data: skeleton, plan: firstSteps, flags: {}, videos: [] });
+    setWriting(true);
+    setSelected(firstSteps.find((p) => p.id === "A1")?.id ?? firstSteps[0]?.id ?? "L1");
+    setStage("session");
+    // The clip search started on the mode screen; usually it is done by now.
+    const found = clips.current ? await clips.current : null;
+    if (buildNo.current !== thisBuild) return;
+    const request: CreateRequest = { ...base, ...(found ? { clips: found } : {}) };
+    const liveSteps = stepsFor(request);
+    let popped = 0;
+    const onEvent = (e: LiveEvent) => {
+      if (e.type !== "activity" || !e.text.startsWith("planstep:") || buildNo.current !== thisBuild) return;
+      try {
+        const one = JSON.parse(e.text.slice("planstep:".length));
+        setReply((r) => (r ? { ...r, data: withPlannedStep(r.data, liveSteps, one) } : r));
+        playPop(popped++);
+      } catch {
+        // The whole plan still arrives at the end.
+      }
+    };
+    // 1. The plan, each step popping into the clock as it is written. 2. The
+    // slides and the swaps, written at the same time from the same plan, so
+    // they fit together.
     const planned = await planShapedSession(request, onEvent, stop.current.signal);
     if (buildNo.current !== thisBuild) return;
     if (planned.ok) {
       const steps = planned.steps;
       setReply({ data: planToData(planned.plan, steps), plan: steps, flags: planned.flags, videos: planned.videos });
-      setWriting(true);
-      setSelected("A1");
-      playPop(12);
-      setStage("session");
       const withPlan: CreateRequest = { ...request, plan: planned.plan };
       const hasSwaps = steps.some((p) => p.swap);
       let written: unknown = null;
@@ -351,12 +369,9 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       return;
     }
     // No plan (it failed): the session in one call, swaps after, as before.
-    setProgress((p) => ({ ...p, phase: "writing", note: "" }));
-    const res = await createShapedSession(
-      { ...request, swaps: "later" },
-      onEvent,
-      stop.current.signal,
-    );
+    const res = await createShapedSession({ ...request, swaps: "later" }, undefined, stop.current.signal);
+    if (buildNo.current !== thisBuild) return;
+    setWriting(false);
     if (!res.ok) {
       setError(res.error);
       return setStage("pick");
