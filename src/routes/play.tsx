@@ -13,6 +13,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { db } from "@/lib/account";
 import { fetchSessionRev } from "@/lib/sessionSync";
 import { SlotRenderer, type SlotContent } from "@/components/SlotRenderer";
+import { offScreen } from "@/lib/hostAnswers";
+import { OffScreenBanner } from "@/components/OffScreenBanner";
 import {
   engineTooOld,
   iconFor,
@@ -265,6 +267,8 @@ function PlayPage() {
   // The buzzer needs realtime; with it switched off it runs at the front only.
   const buzzer = type === "quiz_buzzer" || state.host_type === "quiz_buzzer";
   const roomOnly = ROOM_ONLY.has(type) || ROOM_ONLY.has(state.host_type ?? "") || (buzzer && !realtime);
+  // Paper or talk: say so in big letters, so nobody waits for the tablet to do something.
+  const away = roomOnly ? null : offScreen({ host: { type: state.host_type ?? undefined }, screen1: content });
   const banner: "teams" | "pairs" | null =
     roomOnly ? null : state.grouping === "pairs" ? "pairs" : state.grouping === "teams" || buzzer ? "teams" : null;
 
@@ -291,6 +295,7 @@ function PlayPage() {
             ) : (
               <SlotRenderer key={state.current_slot_index} content={content} screen={side} sessionId={state.session_id} />
             )}
+            {away && <OffScreenBanner kind={away} learner />}
           </div>
         </div>
         {/* The learner's name, unless the step is a page of ours that needs the whole screen (it has its own controls at the bottom). */}

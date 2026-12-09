@@ -1104,9 +1104,13 @@ function WheelSpinnerRenderer({ content, screen, sessionId }: {
     }, 4000);
   }, []);
 
+  // Other screens (touch screens, tablets) spin when the spinner tells them to.
+  // The spinner itself spins straight away (Clark, 9 Dec 2026: "Wheel spin
+  // isnt working still"): it used to wait for its own message to come back,
+  // which never happens when the realtime channel has not joined yet.
   useEffect(() => {
     if (!sessionId) return;
-    const ch = supabase.channel(`whl:${sessionId}`, { config: { broadcast: { self: true } } });
+    const ch = supabase.channel(`whl:${sessionId}`, { config: { broadcast: { self: false } } });
     channelRef.current = ch;
     ch.on("broadcast", { event: "wheel_spin" },
       ({ payload }: { payload: { items: string[]; result: string } }) => {
@@ -1117,9 +1121,12 @@ function WheelSpinnerRenderer({ content, screen, sessionId }: {
   }, [sessionId, triggerSpin]);
 
   const handleSpin = () => {
-    if (spinning || pool.length === 0 || !channelRef.current) return;
+    if (spinningRef.current || pool.length === 0) return;
     const winner = pool[Math.floor(Math.random() * pool.length)];
-    channelRef.current.send({ type: "broadcast", event: "wheel_spin", payload: { items: pool, result: winner } });
+    const spinItems = [...pool];
+    setSpunItems(spinItems);
+    triggerSpin(spinItems, winner);
+    void channelRef.current?.send({ type: "broadcast", event: "wheel_spin", payload: { items: spinItems, result: winner } });
     if (useClass) setPicked((p) => (classPool.length ? [...p, winner] : [winner]));
   };
 
@@ -1138,26 +1145,30 @@ function WheelSpinnerRenderer({ content, screen, sessionId }: {
     : "var(--muted) 0deg 360deg";
 
   return (
-    <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center gap-[3.4vmin] pt-[max(9vmin,56px)] pb-8 animate-slot-in">
+    <div className={`min-h-screen w-full bg-stage flex flex-col items-center justify-center gap-[3.4vmin] pt-[max(9vmin,56px)] animate-slot-in ${screen === "host" ? "pb-[max(13vh,96px)]" : "pb-8"}`}>
       <ActivityTag kind="teach">Spin the wheel</ActivityTag>
       {prompt && (
         <div className="font-extrabold text-center max-w-[90vw] px-6 whitespace-pre-line leading-tight" style={{ fontSize: "clamp(1.6rem, 4.4vmin, 3.6rem)", textWrap: "balance" }}>
           {prompt}
         </div>
       )}
+      {/* The wheel, with the result and the Spin button beside it (not under it,
+          where the Host's slide controls sit). */}
+      <div className="flex flex-wrap items-center justify-center gap-[5vmin]"
+        style={{ ["--wheel" as string]: prompt ? "min(50vmin, 80vw)" : "min(56vmin, 86vw)" }}>
       <div className="relative">
         {/* The pointer: an amber blob-edged triangle above the wheel. */}
         <div className="absolute left-1/2 -translate-x-1/2 z-10 select-none" aria-hidden="true"
-          style={{ top: "calc(min(56vmin, 86vw) * -0.06)", width: 0, height: 0,
-            borderLeft: "calc(min(56vmin, 86vw) * 0.045) solid transparent", borderRight: "calc(min(56vmin, 86vw) * 0.045) solid transparent",
-            borderTop: `calc(min(56vmin, 86vw) * 0.08) solid ${BRAND.amber}`, filter: "drop-shadow(0 3px 0 #021841)" }} />
+          style={{ top: "calc(var(--wheel) * -0.06)", width: 0, height: 0,
+            borderLeft: "calc(var(--wheel) * 0.045) solid transparent", borderRight: "calc(var(--wheel) * 0.045) solid transparent",
+            borderTop: `calc(var(--wheel) * 0.08) solid ${BRAND.amber}`, filter: "drop-shadow(0 3px 0 #021841)" }} />
         <div className={`rounded-full relative ${spinning ? "animate-wheel-flash" : ""}`}
           style={{
-            width: "min(56vmin, 86vw)", height: "min(56vmin, 86vw)",
+            width: "var(--wheel)", height: "var(--wheel)",
             background: `conic-gradient(${conicParts})`,
             transform: `rotate(${rotation}deg)`,
             transition: spinning ? "transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99)" : "none",
-            boxShadow: `0 0 0 calc(min(56vmin, 86vw) * 0.018) ${BRAND.navy2}, 0 0 0 calc(min(56vmin, 86vw) * 0.03) ${BRAND.amber}`,
+            boxShadow: `0 0 0 calc(var(--wheel) * 0.018) ${BRAND.navy2}, 0 0 0 calc(var(--wheel) * 0.03) ${BRAND.amber}`,
           }}>
           {items.map((item, i) => {
             const angle = i * sectorDeg + sectorDeg / 2;
@@ -1167,16 +1178,17 @@ function WheelSpinnerRenderer({ content, screen, sessionId }: {
             return (
               <span key={i} className="absolute font-extrabold leading-tight text-center pointer-events-none break-words"
                 style={{ left: `${x}%`, top: `${y}%`, width: "34%", transform: `translate(-50%, -50%) rotate(${angle - 90}deg)`,
-                  color: wheelTone(i, items.length).fg, fontSize: `calc(min(56vmin, 86vw) * ${items.length > 10 ? 0.026 : 0.034})` }}>
+                  color: wheelTone(i, items.length).fg, fontSize: `calc(var(--wheel) * ${items.length > 10 ? 0.026 : 0.034})` }}>
                 {item}
               </span>
             );
           })}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="rounded-full" style={{ width: "16%", height: "16%", background: BRAND.navy, border: `calc(min(56vmin, 86vw) * 0.012) solid ${BRAND.amber}` }} />
+            <div className="rounded-full" style={{ width: "16%", height: "16%", background: BRAND.navy, border: `calc(var(--wheel) * 0.012) solid ${BRAND.amber}` }} />
           </div>
         </div>
       </div>
+      <div className="flex flex-col items-center gap-[3vmin] w-[min(36vw,30rem)] max-w-full">
       {result && prompt && (
         <div className="animate-slot-in font-extrabold text-center rounded-full px-[4vmin] py-[1.2vmin]" style={{ background: BRAND.amber, color: BRAND.navy, fontSize: "clamp(1.8rem, 6vmin, 4.4rem)" }}>{result}</div>
       )}
@@ -1197,6 +1209,8 @@ function WheelSpinnerRenderer({ content, screen, sessionId }: {
           {spinning ? "Spinning…" : "Spin!"}
         </BrandButton>
       )}
+      </div>
+      </div>
       {items.length === 0 && <div className="text-sm text-muted-foreground uppercase tracking-widest">{useClass ? "Nobody has joined yet" : "No items configured"}</div>}
       {tabletClass && (
         <div className="flex items-center gap-3 text-sm">

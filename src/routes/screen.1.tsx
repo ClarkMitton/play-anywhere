@@ -13,6 +13,8 @@ import { db } from "@/lib/account";
 import { sounds } from "@/lib/audio";
 import { CodeEntry } from "@/components/CodeEntry";
 import { SlotRenderer, type SlotContent } from "@/components/SlotRenderer";
+import { offScreen } from "@/lib/hostAnswers";
+import { OffScreenBanner } from "@/components/OffScreenBanner";
 import { SessionEndScreen } from "@/components/SessionEndScreen";
 import { HandoverWarningBanner } from "@/components/SessionHandover";
 import type { RealtimeChannel } from "@supabase/supabase-js";
@@ -397,6 +399,11 @@ function DelayedScreen({
         sessionId={sessionId}
         channel={channel}
       />
+      {(() => {
+        // Paper or talk: say so in big letters on the touch screen too.
+        const away = offScreen({ screen1: displayedContent });
+        return away ? <OffScreenBanner kind={away} learner /> : null;
+      })()}
 
       {/* Side-screen countdown overlay */}
       {countdown !== null && (

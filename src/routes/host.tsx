@@ -30,6 +30,8 @@ import { QRCodeSVG } from "qrcode.react";
 
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { ScreendCorner, ScreendLogo } from "@/components/ScreendLogo";
+import { answersToShow, offScreen } from "@/lib/hostAnswers";
+import { OffScreenBanner } from "@/components/OffScreenBanner";
 
 export const Route = createFileRoute("/host")({
   head: () => ({
@@ -128,6 +130,8 @@ type LessonMeta = {
   slot_count: number;
   /** Looping background track, from the lesson's ai_notes.ambient_url. */
   ambient_url?: string;
+  /** Each step's kind, for a session made on Create (ai_notes.create.steps): paper and talk steps get a banner. */
+  kinds?: (string | null)[];
 };
 
 type SlotDef = {
@@ -150,6 +154,7 @@ function SlotNavBar({
   onPrev,
   onNext,
   onEnd,
+  answers,
 }: {
   currentIndex: number;
   total: number;
@@ -157,6 +162,8 @@ function SlotNavBar({
   onPrev: () => void;
   onNext: () => void;
   onEnd: () => void;
+  /** When learners answer on a step whose big screen is a slide: swap between the slide and their answers. */
+  answers?: { shown: boolean; onToggle: () => void };
 }) {
   // Solid and large on purpose: the tutor has to find and hit this from across
   // the room, on a projected screen. Next is the one filled button because it
@@ -179,6 +186,16 @@ function SlotNavBar({
             ? `${currentIndex + 1}/${total} · ${slotName}`
             : `${currentIndex + 1}/${total}`}
       </span>
+      {answers && (
+        <Button
+          onClick={answers.onToggle}
+          aria-pressed={answers.shown}
+          className="h-11 px-5 text-sm font-extrabold rounded-full"
+          style={answers.shown ? { background: "#f4f1ff", color: "#021841" } : { background: "#fd9404", color: "#021841" }}
+        >
+          {answers.shown ? "◀ Back to the slide" : "Show answers ▶"}
+        </Button>
+      )}
       {/* On the last slide Next becomes End, so ending is the natural last press
           (and a tablet class gets its end-of-class questions every time). */}
       {total > 0 && currentIndex >= total - 1 ? (
@@ -276,6 +293,10 @@ function HostScreen() {
   const navigate = useNavigate();
   const [session, setSession] = useState<SessionRow | null>(null);
   const [lessonMeta, setLessonMeta] = useState<LessonMeta | null>(null);
+  // "Show answers": the big screen shows what learners sent instead of its slide. Back to the slide on every move.
+  const [showAnswers, setShowAnswers] = useState(false);
+  const answersSlot = session?.current_slot_index;
+  useEffect(() => setShowAnswers(false), [answersSlot]);
   const [slots, setSlots] = useState<SlotDef[]>([]);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const pollerRef = useRef<SessionPoller | null>(null);
@@ -356,6 +377,7 @@ function HostScreen() {
           ms_form_url: (lesson as { title: string; ms_form_url: string | null }).ms_form_url,
           slot_count: loadedSlots.length,
           ambient_url: ambientUrlOf((lesson as { ai_notes?: unknown }).ai_notes),
+          kinds: ((lesson as { ai_notes?: { create?: { steps?: { kind?: string | null }[] } } }).ai_notes?.create?.steps ?? []).map((x) => x?.kind ?? null),
         });
       }
     })();
@@ -985,7 +1007,12 @@ Cancel: keep this lesson running until then.`,
   // ── Active (normal full-screen) ─────────────────
 
   if (session?.status === "active") {
-    const content = session.state?.slot?.host ?? { type: "waiting" };
+    const own = session.state?.slot?.host ?? { type: "waiting" };
+    // A slide on the big screen while learners answer: the tutor can swap in their answers.
+    const learnerAnswers = answersToShow(session.state?.slot);
+    const content = showAnswers && learnerAnswers ? (learnerAnswers as SlotContent) : own;
+    // Paper or talk: say so in big letters.
+    const away = offScreen(session.state?.slot, lessonMeta?.kinds?.[session.current_slot_index]);
     return (
       <div className="relative">
         <AmbientMusic url={lessonMeta?.ambient_url} hostType={(content as { type?: string }).type} />
@@ -1006,6 +1033,7 @@ Cancel: keep this lesson running until then.`,
           />
         </HostClassContext.Provider>
         {!isCoverSlide(content) && <ScreendCorner />}
+        {away && !showAnswers && <OffScreenBanner kind={away} />}
         {/* Floating slot navigation bar */}
         <div className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-50 ${inPreview ? "hidden" : ""}`}>
           <SlotNavBar
@@ -1015,6 +1043,7 @@ Cancel: keep this lesson running until then.`,
             onPrev={() => pushSlot(session.current_slot_index - 1)}
             onNext={() => pushSlot(session.current_slot_index + 1)}
             onEnd={endSession}
+            answers={learnerAnswers ? { shown: showAnswers, onToggle: () => setShowAnswers((v) => !v) } : undefined}
           />
         </div>
         <HostTimerOverlay channel={channelRef.current} slotIndex={session.current_slot_index} autoSeconds={(session.state?.slot?.host as { timer_secs?: number } | undefined)?.timer_secs} />
