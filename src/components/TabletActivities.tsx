@@ -159,7 +159,9 @@ const pct = (n: number, of: number) => (of ? Math.round((n / of) * 100) : 0);
 
 // ── Find-the-spots (hazards and differences share this) ─────────────────────
 
-type FindData = { key: string; found: string[] };
+/** What a learner sends on Finish: the spots found, and every tap (x, y in % of the picture, at most MAX_TAPS) for the heat map. */
+type FindData = { key: string; found: string[]; taps?: [number, number][] };
+const MAX_TAPS = 60;
 
 /** A learner's own search on their tablet: tap, then Finish to send what they found. */
 function TabletFind({ sessionId, type, keyStr, url, alt, title, hotspots, revealed, finishNeedsAll }: {
@@ -168,7 +170,7 @@ function TabletFind({ sessionId, type, keyStr, url, alt, title, hotspots, reveal
 }) {
   const tablet = useTablet();
   const storeKey = `tablet-find:${sessionId}:${type}:${keyStr}`;
-  const [mine, setMine] = useState<{ found: string[]; done: boolean }>(() => readLocal(storeKey, { found: [], done: false }));
+  const [mine, setMine] = useState<{ found: string[]; done: boolean; taps?: [number, number][] }>(() => readLocal(storeKey, { found: [], done: false, taps: [] }));
   const [misses, setMisses] = useState<{ id: number; x: number; y: number }[]>([]);
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
@@ -185,6 +187,8 @@ function TabletFind({ sessionId, type, keyStr, url, alt, title, hotspots, reveal
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
     const hit = hitTest(hotspots, x, y, rect.height / rect.width, (MIN_TAP_RADIUS_PX / rect.width) * 100);
+    // Every tap is kept for the big screen's heat map (where the class looked).
+    setMine((m) => ((m.taps ?? []).length >= MAX_TAPS ? m : { ...m, taps: [...(m.taps ?? []), [Math.round(x * 10) / 10, Math.round(y * 10) / 10]] }));
     if (hit && !mine.found.includes(hit.id)) {
       sounds.questionReveal();
       setMine((m) => ({ ...m, found: [...m.found, hit.id] }));
@@ -198,7 +202,7 @@ function TabletFind({ sessionId, type, keyStr, url, alt, title, hotspots, reveal
   const finish = async () => {
     if (!sessionId || mine.done || sending) return;
     setSending(true);
-    const r = await submitResponse({ tablet, sessionId, screen: "screen1", type, data: { key: keyStr, found: mine.found } satisfies FindData });
+    const r = await submitResponse({ tablet, sessionId, screen: "screen1", type, data: { key: keyStr, found: mine.found, taps: (mine.taps ?? []).slice(0, MAX_TAPS) } satisfies FindData });
     setSending(false);
     if (r === "ok") setMine((m) => ({ ...m, done: true }));
     else setMessage(sendMessage(r) ?? "That didn't send. Try again.");
@@ -241,19 +245,33 @@ function TabletFind({ sessionId, type, keyStr, url, alt, title, hotspots, reveal
   );
 }
 
-/** Host: how many have finished, then (on Reveal) every spot with how many of the class found it. */
-function TabletFindHost({ sessionId, type, keyStr, url, revealUrl, title, hotspots }: {
+/**
+ * Host: how many have finished; then (Clark, 9 Dec 2026, "spot it heat map")
+ * "Where did the class look?" shows every learner's taps as a heat map on the
+ * picture, before any answer is given; then "Show the real hazards" marks each
+ * spot with how many of the class found it, and tells the tablets.
+ */
+function TabletFindHost({ sessionId, type, keyStr, url, revealUrl, title, hotspots, things = "hazards" }: {
   sessionId?: string; type: string; keyStr: string; url: string; revealUrl: string; title: string; hotspots: Hotspot[];
+  /** What is being found, for the button: "hazards" or "differences". */
+  things?: string;
 }) {
   const { live, setLive } = useHostClass();
   const [revealed, setRevealed] = useState(!!(live as Live | null)?.revealed);
+  const [heat, setHeat] = useState(false);
   const rows = latestPerLearner(useClassResults<FindData>(sessionId, type, keyStr));
   const finished = rows.length;
+  const taps = rows.flatMap((r) => (Array.isArray(r.data.taps) ? r.data.taps : []));
   const foundBy = (id: string) => rows.filter((r) => r.data.found?.includes(id)).length;
   const reveal = () => {
     setRevealed(true);
+    setHeat(true);
     sounds.questionReveal();
     void setLive?.({ revealed: true });
+  };
+  const showHeat = () => {
+    setHeat(true);
+    sounds.questionReveal();
   };
   const avg = finished ? (rows.reduce((a, r) => a + (r.data.found ?? []).filter((id) => hotspots.some((h) => h.id === id)).length, 0) / finished).toFixed(1) : "0";
   return (
@@ -263,17 +281,73 @@ function TabletFindHost({ sessionId, type, keyStr, url, revealUrl, title, hotspo
         <div className="rounded-2xl px-5 py-2 font-extrabold tabular-nums text-[clamp(1rem,2vw,2.4rem)] bg-foreground/10">
           {finished} finished{revealed && finished > 0 ? ` · ${avg} of ${hotspots.length} on average` : ""}
         </div>
-        {!revealed && <Button onClick={reveal} className="h-12 uppercase tracking-widest font-extrabold">Reveal</Button>}
+        {!heat && !revealed && (
+          <Button onClick={showHeat} disabled={taps.length === 0} className="h-12 uppercase tracking-widest font-extrabold" style={{ background: "#fd9404", color: "#021841" }}>
+            Where did the class look?
+          </Button>
+        )}
+        {!revealed && (
+          <Button onClick={reveal} variant={heat ? "default" : "outline"} className="h-12 uppercase tracking-widest font-extrabold">
+            {heat ? `Show the real ${things}` : "Reveal"}
+          </Button>
+        )}
       </div>
       <FitPicture url={revealed ? revealUrl : url} alt={title}>
+        {heat && <HeatMap taps={taps} />}
         {revealed && hotspots.map((h) => {
           const n = foundBy(h.id);
           return <Mark key={h.id} h={h} tone={finished && n / finished >= 0.5 ? "found" : "missed"} label={`${h.label} · ${pct(n, finished)}%`} />;
         })}
       </FitPicture>
+      {heat && !revealed && (
+        <div className="shrink-0 text-muted-foreground">
+          The glow is where the class tapped ({taps.length} taps). Brighter means more of you looked there. Talk about it, then show the real {things}.
+        </div>
+      )}
       {revealed && finished > 0 && <div className="shrink-0 text-muted-foreground">Green: at least half the class found it. Orange: fewer than half did.</div>}
     </div>
   );
+}
+
+/** Every tap as a soft glow; where many overlap it burns bright (amber to yellow). Drawn on a canvas over the picture. */
+function HeatMap({ taps }: { taps: [number, number][] }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const draw = () => {
+      const w = c.clientWidth;
+      const h = c.clientHeight;
+      if (!w || !h) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      c.width = Math.round(w * dpr);
+      c.height = Math.round(h * dpr);
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "lighter";
+      const r = Math.max(18, Math.min(w, h) * 0.07);
+      for (const [x, y] of taps) {
+        if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+        const px = (x / 100) * w;
+        const py = (y / 100) * h;
+        const g = ctx.createRadialGradient(px, py, 0, px, py, r);
+        g.addColorStop(0, "rgba(255, 140, 20, 0.42)");
+        g.addColorStop(0.5, "rgba(244, 70, 20, 0.18)");
+        g.addColorStop(1, "rgba(244, 70, 20, 0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(px - r, py - r, r * 2, r * 2);
+      }
+    };
+    draw();
+    const ro = new ResizeObserver(draw);
+    ro.observe(c);
+    return () => ro.disconnect();
+    // Redrawn only when the taps change, not on every poll.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(taps)]);
+  return <canvas ref={ref} aria-label={`Heat map of ${taps.length} taps`} className="absolute inset-0 h-full w-full pointer-events-none rounded-xl animate-slot-in" />;
 }
 
 // ── Spot the hazard ──────────────────────────────────────────────────────────
@@ -300,7 +374,7 @@ export function TabletSpotDifference({ content, sessionId, host }: { content: Sp
     return <div className="h-screen flex items-center justify-center p-6 text-center text-xl text-muted-foreground">Spot the Difference needs both pictures and its differences marked.</div>;
   // The big screen shows the original; each tablet the changed copy to search.
   if (host)
-    return <TabletFindHost sessionId={sessionId} type="difference" keyStr={keyStr} url={content.reference_url} revealUrl={content.comparison_url} title={content.title?.trim() || "Spot the difference"} hotspots={hotspots} />;
+    return <TabletFindHost sessionId={sessionId} type="difference" keyStr={keyStr} url={content.reference_url} revealUrl={content.comparison_url} title={content.title?.trim() || "Spot the difference"} hotspots={hotspots} things="differences" />;
   return (
     <TabletFind sessionId={sessionId} type="difference" keyStr={keyStr} url={content.comparison_url} alt="Picture to compare"
       title={content.title?.trim() || "Compare with the big screen. Tap each difference."} hotspots={hotspots} revealed={!!liveOf(content).revealed} />
