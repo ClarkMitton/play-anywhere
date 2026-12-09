@@ -543,15 +543,25 @@ export async function uploadToLessonMedia(folder: string, name: string, body: Bl
  * leaves the slide without a picture, which every layout handles.
  */
 /** Ask the cheapest picture model whether a stock photo suits the lesson. */
-export async function checkPhoto(url: string, wanted: string): Promise<{ suitable: boolean; reason: string }> {
+export async function checkPhoto(url: string, wanted: string, labels?: string[]): Promise<{ suitable: boolean; reason: string; points?: ({ x: number; y: number } | null)[] }> {
   try {
     const dataUrl = await previewFromUrl(url);
-    const res = await streamAgent<{ suitable: boolean; reason: string }>({ mode: "check_photo", dataUrl, wanted });
+    const res = await streamAgent<{ suitable: boolean; reason: string; points?: ({ x: number; y: number } | null)[] }>(
+      { mode: "check_photo", dataUrl, wanted, ...(labels?.length ? { labels } : {}) });
     // If the check itself fails, keep the photo: the tutor is told to check them anyway.
-    return res.ok ? { suitable: res.suitable !== false, reason: res.reason ?? "" } : { suitable: true, reason: "" };
+    // A photo to label is not kept unchecked: its pins come from the check.
+    if (!res.ok) return labels?.length ? { suitable: false, reason: "the check failed" } : { suitable: true, reason: "" };
+    return { suitable: res.suitable !== false, reason: res.reason ?? "", points: res.points };
   } catch {
-    return { suitable: true, reason: "" };
+    return labels?.length ? { suitable: false, reason: "the check failed" } : { suitable: true, reason: "" };
   }
+}
+
+/** The labels whose pins the check found; at least three, or the photo will not do. */
+export function placedLabels(labels: { text: string }[], points: ({ x: number; y: number } | null)[] | undefined) {
+  const keep = labels.map((l, i) => ({ l, p: points?.[i] })).filter((x): x is { l: { text: string }; p: { x: number; y: number } } =>
+    !!x.p && Number.isFinite(x.p.x) && Number.isFinite(x.p.y) && x.p.x >= 0 && x.p.x <= 100 && x.p.y >= 0 && x.p.y <= 100);
+  return keep.length >= 3 ? { labels: keep.map((x) => x.l), label_at: keep.map((x) => ({ x: Math.round(x.p.x * 10) / 10, y: Math.round(x.p.y * 10) / 10 })) } : null;
 }
 
 // A whiteboard background that is a plan, map or outline is drawn, not searched:
@@ -571,6 +581,10 @@ export async function fillStockPhotos(
 /** A screen that may ask for a photo. */
 export type PhotoSlide = {
   type?: string;
+  /** Label the photo (match_sort mode "label"): the check also places its pins. */
+  mode?: string;
+  labels?: { text: string }[];
+  label_at?: { x: number; y: number }[];
   title?: string;
   image_url?: string;
   image_search?: string;
@@ -584,7 +598,7 @@ export function photosWanted(screens: (PhotoSlide | null | undefined)[]): PhotoS
   return screens.filter(
     (c): c is PhotoSlide =>
       !!c &&
-      (c.type === "designed_slide" || c.type === "whiteboard") &&
+      (c.type === "designed_slide" || c.type === "whiteboard" || (c.type === "match_sort" && c.mode === "label")) &&
       !c.image_url &&
       !c.photo_missed &&
       !!c.image_search?.trim(),
@@ -626,6 +640,11 @@ export async function fillPhotos(
   // mostly waiting on the libraries and the photo check.
   const one = async (query: string, slides: Slide[]) => {
     const board = slides.some((s) => s.type === "whiteboard");
+    // Label the photo: the check finds where each label is, and a photo
+    // where fewer than three can be seen is passed over.
+    const toLabel = slides.find((s) => s.type === "match_sort" && s.mode === "label");
+    const labelWords = (toLabel?.labels ?? []).map((l) => String(l?.text ?? "").trim()).filter(Boolean);
+    let placed: ReturnType<typeof placedLabels> = null;
     if (board && DRAWING.test(query)) {
       const drawing = await fetchImage("ai", query, slides[0].title ?? "", "image", { style: "drawing" });
       for (const s of slides) {
@@ -681,7 +700,14 @@ export async function fillPhotos(
         // show the mood the first search asked for (9 Dec 2026: every salon
         // photo was rejected for not showing an unhappy client).
         const judgedOn = words.replace(/\s+UK$/i, "");
-        const verdict = look ? await checkPhoto(look, judgedOn) : { suitable: true, reason: "" };
+        const verdict = look ? await checkPhoto(look, judgedOn, toLabel ? labelWords : undefined) : { suitable: !toLabel, reason: toLabel ? "no small copy to place the labels on" : "" };
+        if (toLabel && verdict.suitable) {
+          placed = placedLabels(labelWords.map((text) => ({ text })), verdict.points);
+          if (!placed) {
+            verdict.suitable = false;
+            verdict.reason = "fewer than three of the labels can be seen";
+          }
+        }
         if (!verdict.suitable) {
           rejected++;
           entry.rejected = [...(entry.rejected ?? []), { from: `${c.source}:${c.id}`, judgedOn, reason: verdict.reason || "no reason given" }];
@@ -702,6 +728,10 @@ export async function fillPhotos(
     entry.seen = [...avoid];
     log.push(entry);
     for (const s of slides) {
+      if (res.ok && placed && s.type === "match_sort") {
+        s.labels = placed.labels;
+        s.label_at = placed.label_at;
+      }
       if (res.ok) {
         s.image_url = res.url;
         if (res.credit) s.image_credit = res.credit;

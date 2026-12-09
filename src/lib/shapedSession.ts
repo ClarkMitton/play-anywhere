@@ -28,7 +28,7 @@ import {
   type StepKind,
   type TopicFlags,
 } from "../../supabase/functions/_shared/sessionShapes";
-import { activityById, BANK, TOPIC_TYPES, type TopicType } from "../../supabase/functions/_shared/activityBank";
+import { activityById, BANK, isSoloGame, TOPIC_TYPES, type TopicType } from "../../supabase/functions/_shared/activityBank";
 import type { SessionPlan } from "../../supabase/functions/_shared/sessionPlan";
 
 /** Clark (8 Dec 2026): a quiz (question round, Questions & Answers, quiz buzzer) has at least this many questions. */
@@ -760,7 +760,17 @@ export function checkShapedSession(
     }
   }
 
-  // ── The nine rules (sessionShapes.ts SESSION_RULES) ──
+  // ── The ten rules (sessionShapes.ts SESSION_RULES) ──
+  // Rule 10: one solo game, when the menus offered one.
+  const gameStep = plan.find((p) => p.game);
+  if (gameStep && !slots.some((s) => isSoloGame(String(s.activity ?? ""))))
+    problems.push(`no solo game in the session: make ${gameStep.id} ${activityById(gameStep.menu![0].id)?.name ?? gameStep.menu![0].id} or swap one in (rule 10)`);
+  // Label the photo needs its numbered points on the photo.
+  for (const s of slots) {
+    const h = s.host as Record<string, unknown> | undefined;
+    if (h?.type === "match_sort" && h.mode === "label" && h.image_url && !(Array.isArray(h.label_at) && h.label_at.length >= 3))
+      problems.push(`${s.step}: the photo to label has no numbered points: try another photo (rule 7)`);
+  }
   // Rule 1 and 7: the aims slide carries the setting's photo.
   if (at("L2") && !hasPhoto(at("L2")?.host)) problems.push("L2: no photo of the real setting on the aims slide (rules 1 and 7)");
   // Rule 7: three to six photos on the big screen.

@@ -291,7 +291,7 @@ const matchSort = z.object({
   type: z.literal("match_sort"),
   title: z.string().optional(),
   prompt: z.string().optional(),
-  mode: z.enum(["match", "sort"]),
+  mode: z.enum(["match", "sort", "gaps", "label"]),
   pairs: z
     .array(z.object({ left: gameCard, right: gameCard, fact: z.string().max(160).optional() }))
     .min(3)
@@ -303,6 +303,16 @@ const matchSort = z.object({
     .max(4)
     .optional(),
   once: z.boolean().optional(),
+  // Fill in the blanks: sentences with "___" and the word that goes there; spare words for the bank.
+  gaps: z.array(z.object({ text: z.string().min(1).max(160), answer: z.string().min(1).max(40) })).min(3).max(8).optional(),
+  extras: z.array(z.string().max(40)).max(3).optional(),
+  // Label the photo: the names, and where each pin sits (percent from the top left).
+  labels: z.array(z.object({ text: z.string().min(1).max(40) })).min(3).max(8).optional(),
+  label_at: z.array(z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) })).max(8).optional(),
+  image_url: z.string().optional(),
+  image_search: z.string().optional(),
+  image_credit: z.string().optional(),
+  photo_missed: z.boolean().optional(),
 });
 
 const rankOrder = z.object({
@@ -366,7 +376,16 @@ export function gameShapeIssues(c: unknown): string[] {
   const out: string[] = [];
   const dupes = (list: (string | undefined)[]) => list.filter((x, i) => x && list.indexOf(x) !== i);
   if (g.type === "match_sort") {
-    if (g.mode === "match") {
+    if (g.mode === "gaps") {
+      if (!Array.isArray(g.gaps)) out.push("fill in the blanks needs its sentences");
+      else if (g.gaps.some((x: any) => !/_{2,}/.test(String(x?.text ?? "")))) out.push('every sentence needs its gap marked "___"'); // eslint-disable-line @typescript-eslint/no-explicit-any
+    } else if (g.mode === "label") {
+      if (!Array.isArray(g.labels)) out.push("label the photo needs its labels");
+      else {
+        const d = dupes(g.labels.map((l: any) => label(l))); // eslint-disable-line @typescript-eslint/no-explicit-any
+        if (d.length) out.push(`the label "${d[0]}" is there twice`);
+      }
+    } else if (g.mode === "match") {
       if (!Array.isArray(g.pairs)) out.push("a match needs its pairs");
       else {
         const d = dupes(g.pairs.map((p: any) => label(p.left))); // eslint-disable-line @typescript-eslint/no-explicit-any

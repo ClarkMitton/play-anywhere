@@ -17,6 +17,39 @@ export function GameReveal({ content, compact = false }: { content: GameContent;
   switch (content.type) {
     case "match_sort": {
       const b = board!;
+      if (content.mode === "gaps")
+        return (
+          <div className="flex h-full min-h-0 w-full flex-col" style={{ gap: "1.4vmin" }}>
+            {head}
+            <ol className="grid min-h-0 flex-1 content-center" style={{ gap: "1.2vmin" }}>
+              {b.targets.map((t, i) => (
+                <li key={t.id} className="fx-pop font-bold leading-relaxed" style={{ ...cardStyle(BRAND.cream, BRAND.navy), padding: "0.5em 1em", fontSize: size, ["--i" as string]: i }}>
+                  {t.gap?.[0]}
+                  <span className="rounded-lg px-[0.5em] font-extrabold" style={{ background: BRAND.right }}>{t.answer}</span>
+                  {t.gap?.[1]}
+                </li>
+              ))}
+            </ol>
+          </div>
+        );
+      if (content.mode === "label")
+        return (
+          <div className="flex h-full min-h-0 w-full flex-col" style={{ gap: "1.2vmin" }}>
+            {head}
+            <div className="flex min-h-0 flex-1 items-center justify-center">
+              <div className="relative max-h-full max-w-full">
+                <img src={content.image_url} alt={content.title ?? ""} className="block max-h-[calc(100dvh-10rem)] max-w-full object-contain" style={{ borderRadius: 16 }} />
+                {b.targets.map((t, i) => (
+                  <span key={t.id} className="fx-pop absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full font-extrabold"
+                    style={{ left: `${t.at?.x ?? 50}%`, top: `${t.at?.y ?? 50}%`, background: BRAND.right, color: BRAND.navy, border: `3px solid ${BRAND.navy}`,
+                      padding: "0.2em 0.7em", fontSize: size, ["--i" as string]: i }}>
+                    {i + 1} {cardLabel(b.items.find((x) => x.target === t.id)?.card)}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
       if (content.mode === "sort")
         return (
           <div className="flex h-full min-h-0 w-full flex-col" style={{ gap: "1.6vmin" }}>

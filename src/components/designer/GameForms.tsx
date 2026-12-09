@@ -111,7 +111,7 @@ const replaceAt = <T,>(list: T[], i: number, v: T) => list.map((x, j) => (j === 
 
 export function MatchSortForm({ content, upload, onChange }: { content: Record<string, unknown>; upload: Upload; onChange: Patch }) {
   const c = content as unknown as MatchSortContent;
-  const mode = c.mode === "sort" ? "sort" : "match";
+  const mode = c.mode === "sort" || c.mode === "gaps" || c.mode === "label" ? c.mode : "match";
   const pairs = c.pairs ?? [];
   const groups = c.groups ?? [];
   const blank = (): GameCard => ({ text: "" });
@@ -124,7 +124,7 @@ export function MatchSortForm({ content, upload, onChange }: { content: Record<s
         <Input className={field} value={c.prompt ?? ""} onChange={(e) => onChange({ prompt: e.target.value })} placeholder="Drag each card to the right place" />
       </Row>
       <div className="grid grid-cols-2 gap-1">
-        {(["match", "sort"] as const).map((m) => (
+        {(["match", "sort", "gaps", "label"] as const).map((m) => (
           <Button
             key={m}
             type="button"
@@ -134,15 +134,17 @@ export function MatchSortForm({ content, upload, onChange }: { content: Record<s
               if (m === mode) return;
               if (m === "sort" && !groups.length) onChange({ mode: m, groups: [{ name: "", items: [blank(), blank()] }, { name: "", items: [blank(), blank()] }] });
               else if (m === "match" && !pairs.length) onChange({ mode: m, pairs: [{ left: blank(), right: blank() }, { left: blank(), right: blank() }, { left: blank(), right: blank() }], once: true });
+              else if (m === "gaps" && !(c.gaps ?? []).length) onChange({ mode: m, gaps: [{ text: "", answer: "" }, { text: "", answer: "" }, { text: "", answer: "" }] });
+              else if (m === "label" && !(c.labels ?? []).length) onChange({ mode: m, labels: [{ text: "" }, { text: "" }, { text: "" }], label_at: [] });
               else onChange({ mode: m });
             }}
           >
-            {m === "match" ? "Match" : "Sort into groups"}
+            {m === "match" ? "Match" : m === "sort" ? "Sort into groups" : m === "gaps" ? "Fill in the blanks" : "Label the photo"}
           </Button>
         ))}
       </div>
 
-      {mode === "match" ? (
+      {mode === "gaps" ? <GapsFields c={c} onChange={onChange} /> : mode === "label" ? <LabelFields c={c} upload={upload} onChange={onChange} /> : mode === "match" ? (
         <>
           <SwitchRow label="Each match takes one card only" checked={c.once !== false} onChange={(once) => onChange({ once })} />
           {pairs.map((p, i) => (
@@ -186,6 +188,77 @@ export function MatchSortForm({ content, upload, onChange }: { content: Record<s
       )}
       <Problem content={c} />
     </div>
+  );
+}
+
+function GapsFields({ c, onChange }: { c: MatchSortContent; onChange: Patch }) {
+  const gaps = c.gaps ?? [];
+  const extras = c.extras ?? [];
+  return (
+    <>
+      <p className="text-xs text-muted-foreground">Write each sentence with ___ where the missing word goes, then the word.</p>
+      {gaps.map((g, i) => (
+        <div key={i} className="space-y-1 rounded-lg border border-border/60 p-2">
+          <div className="flex items-center justify-between">
+            <span className={small}>Sentence {i + 1}</span>
+            <RemoveButton label="Remove sentence" onClick={() => onChange({ gaps: gaps.filter((_, j) => j !== i) })} />
+          </div>
+          <Input className={`h-8 text-xs ${field}`} value={g.text} placeholder="Always ___ the plug before cleaning." onChange={(e) => onChange({ gaps: replaceAt(gaps, i, { ...g, text: e.target.value }) })} />
+          <Input className={`h-8 text-xs font-semibold ${field}`} value={g.answer} placeholder="The missing word" onChange={(e) => onChange({ gaps: replaceAt(gaps, i, { ...g, answer: e.target.value }) })} />
+        </div>
+      ))}
+      {gaps.length < 8 && <Button type="button" variant="outline" className="w-full" onClick={() => onChange({ gaps: [...gaps, { text: "", answer: "" }] })}>+ Add sentence</Button>}
+      <Row label="Extra words that fit no gap (optional, up to 3)">
+        <Input className={field} value={extras.join(", ")} placeholder="switch, kettle" onChange={(e) => onChange({ extras: e.target.value.split(",").map((x) => x.trimStart()).slice(0, 3) })} />
+      </Row>
+    </>
+  );
+}
+
+/** The photo with its pins; tap the photo to place the chosen label's pin. */
+function LabelFields({ c, upload, onChange }: { c: MatchSortContent; upload: Upload; onChange: Patch }) {
+  const labels = c.labels ?? [];
+  const at = c.label_at ?? [];
+  const [chosen, setChosen] = useState(0);
+  const place = (e: React.MouseEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = Math.round(((e.clientX - r.left) / r.width) * 1000) / 10;
+    const y = Math.round(((e.clientY - r.top) / r.height) * 1000) / 10;
+    const next = labels.map((_, i) => (i === chosen ? { x, y } : at[i] ?? null));
+    // Pins stay in the labels' order; an unplaced one waits at the middle until placed.
+    onChange({ label_at: next.map((p) => p ?? { x: 50, y: 50 }), photo_missed: undefined });
+    if (chosen < labels.length - 1 && !at[chosen + 1]) setChosen(chosen + 1);
+  };
+  const removeLabel = (i: number) => {
+    onChange({ labels: labels.filter((_, j) => j !== i), label_at: at.filter((_, j) => j !== i) });
+    setChosen(0);
+  };
+  return (
+    <>
+      <Row label="Photo">
+        <PictureButton url={c.image_url} upload={upload} onChange={(image_url) => onChange({ image_url, image_credit: undefined, photo_missed: undefined })} />
+      </Row>
+      {c.image_url && (
+        <div className="relative cursor-crosshair overflow-hidden rounded-lg" onClick={place}>
+          <img src={c.image_url} alt="" className="block w-full" draggable={false} />
+          {labels.map((_, i) => at[i] && (
+            <span key={i} className={`absolute grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-[#021841] text-xs font-extrabold ${i === chosen ? "bg-[#f44614] text-white" : "bg-[#ffd30c] text-[#021841]"}`}
+              style={{ left: `${at[i].x}%`, top: `${at[i].y}%` }}>{i + 1}</span>
+          ))}
+        </div>
+      )}
+      {c.image_url && <p className="text-xs text-muted-foreground">Pick a label, then tap the photo where its pin goes.</p>}
+      {labels.map((l, i) => (
+        <div key={i} className="flex items-center gap-1">
+          <button type="button" onClick={() => setChosen(i)}
+            className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-extrabold ${i === chosen ? "bg-[#f44614] text-white" : at[i] ? "bg-[#ffd30c] text-[#021841]" : "border border-dashed border-border text-muted-foreground"}`}>{i + 1}</button>
+          <Input className={`h-8 min-w-0 flex-1 text-xs ${field}`} value={l.text} placeholder="Label" onFocus={() => setChosen(i)}
+            onChange={(e) => onChange({ labels: replaceAt(labels, i, { text: e.target.value }) })} />
+          <RemoveButton label="Remove label" onClick={() => removeLabel(i)} />
+        </div>
+      ))}
+      {labels.length < 8 && <Button type="button" variant="outline" className="w-full" onClick={() => onChange({ labels: [...labels, { text: "" }] })}>+ Add label</Button>}
+    </>
   );
 }
 

@@ -103,9 +103,11 @@ export function withSwaps(data: unknown, alternatives: Record<string, unknown[]>
   return d;
 }
 
-type PhotoFields = { image_url?: string; image_credit?: string; photo_missed?: boolean };
-const PHOTO_FIELDS = ["image_url", "image_credit", "photo_missed"] as const;
-const searchKey = (c: Record<string, unknown>) => String(c.image_search ?? "").trim().toLowerCase();
+type PhotoFields = { image_url?: string; image_credit?: string; photo_missed?: boolean; labels?: unknown; label_at?: unknown };
+const PHOTO_FIELDS = ["image_url", "image_credit", "photo_missed", "labels", "label_at"] as const;
+/** A photo to label is kept apart from a slide's photo of the same words: only its own check placed the pins. */
+const searchKey = (c: Record<string, unknown>) =>
+  (c.type === "match_sort" && c.mode === "label" ? "label:" : "") + String(c.image_search ?? "").trim().toLowerCase();
 
 /** What a photo run found, by search: the photo (or that none was found). */
 export function photoResults(screens: Record<string, unknown>[]): Map<string, PhotoFields> {
@@ -206,6 +208,12 @@ export function withWrittenSlot(data: unknown, slot: Record<string, unknown>, pl
     const host = tidy.host as Record<string, unknown> | undefined;
     if (planned?.photo && host && (host.type === "designed_slide" || host.type === "whiteboard") && !host.image_url && !String(host.image_search ?? "").trim())
       host.image_search = planned.photo;
+    // Label the photo: the planned photo on all three screens, searched for now its labels are known.
+    if (planned?.photo && host?.type === "match_sort" && host.mode === "label")
+      for (const k of ["host", "screen1", "screen2"] as const) {
+        const c = tidy[k] as Record<string, unknown> | undefined;
+        if (c && !c.image_url && !String(c.image_search ?? "").trim()) c.image_search = planned.photo;
+      }
     // A photo already found (or searched for and missed) while the slides were being
     // written stays when the real slide arrives, if it asks for the same photo.
     const before = existing.host as Record<string, unknown> | undefined;
@@ -330,6 +338,14 @@ export function withPlanPhotos(data: unknown, plan: SessionPlan): Raw {
     if (!s.photo) continue;
     const slot = (d.slots ?? []).find((x) => x.step === s.step);
     const host = slot?.host as Record<string, unknown> | undefined;
+    // Label the photo: the same photo on all three screens.
+    if (host?.type === "match_sort" && host.mode === "label") {
+      for (const k of ["host", "screen1", "screen2"] as const) {
+        const c = slot?.[k] as Record<string, unknown> | undefined;
+        if (c && !c.image_url && !String(c.image_search ?? "").trim()) c.image_search = s.photo;
+      }
+      continue;
+    }
     if (!host || (host.type !== "designed_slide" && host.type !== "whiteboard")) continue;
     if (host.image_url || String(host.image_search ?? "").trim()) continue;
     host.image_search = s.photo;
@@ -352,7 +368,8 @@ export function planToData(plan: SessionPlan, steps: PlannedStep[]): Raw {
       const slide = { type: "designed_slide", layout: "statement", look: "clean", kicker: p?.label ?? "", title: s.name, text: s.what };
       // The big screen asks for the planned photo now, so the card says "Finding a
       // photo…" and the search runs while the slides are still being written.
-      const host = s.photo ? { ...slide, image_search: s.photo } : slide;
+      // Not for label the photo: its search waits for the labels, so the check can place them.
+      const host = s.photo && s.activity !== "label_photo" ? { ...slide, image_search: s.photo } : slide;
       return {
         step: s.step,
         activity: s.activity ?? undefined,

@@ -8,7 +8,7 @@ import { useMemo, useState } from "react";
 import { ActivityTag, BRAND, BrandButton, TEAM_TONES } from "@/components/BrandKit";
 import { useClassResults } from "@/components/TabletActivities";
 import { useHostClass } from "@/lib/tablet";
-import { GAME_NAMES, closestFirst, gameKey, latestPerPlayer, type GameContent, type GameResult } from "@/lib/games";
+import { closestFirst, gameName, gameKey, latestPerPlayer, type GameContent, type GameResult } from "@/lib/games";
 import { Burst, clock, starsFor } from "./fun";
 import { GameReveal } from "./GameReveal";
 
@@ -19,6 +19,11 @@ const HOW: Record<GameContent["type"], string> = {
   pairs_game: "Find all the pairs",
   anagram: "Unscramble the letters",
 };
+
+const howTo = (c: GameContent) =>
+  c.type === "match_sort" && c.mode === "gaps" ? "Drag each word into its gap"
+    : c.type === "match_sort" && c.mode === "label" ? "Drag each name onto its number"
+    : HOW[c.type];
 
 export function GameHost({ content, sessionId }: { content: GameContent; sessionId?: string }) {
   const { mode, live, setLive } = useHostClass();
@@ -35,7 +40,7 @@ export function GameHost({ content, sessionId }: { content: GameContent; session
 
   return (
     <div className="h-screen w-full bg-stage text-[#f4f1ff] relative flex flex-col overflow-hidden" style={{ padding: "4vmin 5vmin 7vmin", gap: "2.4vmin" }}>
-      <ActivityTag kind="quiz">{GAME_NAMES[content.type]}</ActivityTag>
+      <ActivityTag kind="quiz">{gameName(content)}</ActivityTag>
       {revealed ? (
         <div className="relative mx-auto mt-[4vmin] flex min-h-0 w-full max-w-[1500px] flex-1 flex-col">
           <Burst fixed count={50} />
@@ -44,9 +49,18 @@ export function GameHost({ content, sessionId }: { content: GameContent; session
       ) : (
         <div className="mx-auto mt-[5vmin] flex min-h-0 w-full max-w-[1400px] flex-1 flex-col items-center text-center" style={{ gap: "2.6vmin" }}>
           <h1 className="font-extrabold leading-tight fx-pop" style={{ fontSize: "clamp(2rem, 6vmin, 5rem)" }}>
-            {closest ? content.question : content.title || HOW[content.type]}
+            {closest ? content.question : content.title || howTo(content)}
           </h1>
-          {!closest && content.title && <p className="font-bold" style={{ fontSize: "clamp(1.1rem, 3vmin, 2.2rem)", color: "#c9d3ee" }}>{HOW[content.type]} on your screen.</p>}
+          {!closest && content.title && <p className="font-bold" style={{ fontSize: "clamp(1.1rem, 3vmin, 2.2rem)", color: "#c9d3ee" }}>{howTo(content)} on your screen.</p>}
+          {content.type === "match_sort" && content.mode === "label" && content.image_url && (
+            <div className="relative min-h-0 max-h-[38vh]">
+              <img src={content.image_url} alt="" className="block max-h-[38vh] rounded-2xl object-contain" />
+              {(content.label_at ?? []).slice(0, (content.labels ?? []).length).map((p, i) => (
+                <span key={i} className="absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full font-extrabold"
+                  style={{ left: `${p.x}%`, top: `${p.y}%`, width: "2.2em", height: "2.2em", background: BRAND.bulb, color: BRAND.navy, border: `3px solid ${BRAND.navy}` }}>{i + 1}</span>
+              ))}
+            </div>
+          )}
           {closest && content.image && <img src={content.image} alt="" className="min-h-0 max-h-[34vh] rounded-2xl object-contain" />}
           {closest && <p className="font-bold" style={{ fontSize: "clamp(1.1rem, 3vmin, 2.2rem)", color: "#c9d3ee" }}>Send your guess on your screen. Closest wins!</p>}
           {tabletClass ? <ClassProgress rows={rows} closest={closest} /> : <TeamProgress rows={rows} content={content} teamOf={teamOf} />}

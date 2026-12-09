@@ -15,7 +15,7 @@
 
 import { writeFileSync } from "node:fs";
 import { BANK, planSession, SHAPES, type PlannedStep, type ShapeId, type TopicFlags, type SessionLength } from "../src/lib/shapedSession";
-import { bandOf, BAND_NAMES } from "../supabase/functions/_shared/activityBank";
+import { bandOf, BAND_NAMES, isSoloGame } from "../supabase/functions/_shared/activityBank";
 import { photoRange } from "../supabase/functions/_shared/sessionShapes";
 
 const GAMES = new Set(["closest_number", "match_sort", "rank_order", "pairs_game", "anagram"]);
@@ -64,7 +64,7 @@ type Pick = { step: PlannedStep; id: string; name: string; kind: string; type: s
 /** Play the AI: from each step's menu pick one of the top four, never the same activity twice. */
 function pretend(plan: PlannedStep[], rand: () => number): Pick[] {
   const used = new Set<string>();
-  return plan.map((step) => {
+  const picks: Pick[] = plan.map((step) => {
     if (step.fixed) return { step, id: `fixed:${step.id}`, name: step.label, kind: step.fixed.kind, type: "fixed" };
     const menu = (step.menu ?? []).filter((m) => !used.has(m.id));
     const top = menu.slice(0, 4);
@@ -72,6 +72,15 @@ function pretend(plan: PlannedStep[], rand: () => number): Pick[] {
     used.add(m.id);
     return { step, id: m.id, name: m.name, kind: m.kind, type: m.type, hostType: m.hostType };
   });
+  // Rule 10, as tidyPlan puts it right: no game chosen, the game step gets its game.
+  if (!picks.some((p) => isSoloGame(p.id))) {
+    const i = picks.findIndex((p) => p.step.game);
+    if (i >= 0) {
+      const g = picks[i].step.menu![0];
+      picks[i] = { step: picks[i].step, id: g.id, name: g.name, kind: g.kind, type: g.type, hostType: g.hostType };
+    }
+  }
+  return picks;
 }
 
 type Rating = { score: number; problems: string[]; games: string[]; video: boolean; awayPct: number; printed: number; designed: number; photoMin: number };

@@ -52,6 +52,8 @@ const CATALOGUE = `
 SOLO THINKING GAMES (each learner plays alone on their own screen and is told at once if they are right; the big screen shows progress and the tutor's "Show the answers"). Put an emoji in a card's "text"; never write a card "image":
 {"type":"match_sort","mode":"match","title":"...","prompt":"Drag each ... to its ...","pairs":[{"left":{"text":"..."},"right":{"text":"..."},"fact":"optional short line"}]}   3 to 10 pairs; no two lefts alike
 {"type":"match_sort","mode":"sort","title":"...","prompt":"...","groups":[{"name":"Heading","items":[{"text":"..."},{"text":"..."}]}]}   2 to 4 groups of 2 to 8 cards, 4 to 16 cards in all, no card twice
+{"type":"match_sort","mode":"gaps","title":"...","prompt":"Drag each word into its gap","gaps":[{"text":"Always ___ the plug first.","answer":"unplug"}],"extras":["switch"]}   3 to 8 sentences, each with one "___"; 0 to 3 extra words that fit no gap
+{"type":"match_sort","mode":"label","title":"...","prompt":"Drag each name onto its number","labels":[{"text":"..."}],"image_search":"two to five words"}   3 to 8 labels of parts clearly seen in a photo of the thing; the app finds the photo and places the numbers (never write image_url or label_at)
 {"type":"rank_order","title":"...","prompt":"...","items":[{"text":"first"},{"text":"second"},{"text":"third"}],"top_label":"First","bottom_label":"Last"}   3 to 8 items written in the RIGHT order (learners get them shuffled); only where the order has a reason
 {"type":"closest_number","title":"...","question":"How many ...?","answer":42,"unit":"minutes","points":true}   "answer" is a plain number
 {"type":"pairs_game","title":"...","prompt":"...","pairs":[{"a":{"text":"..."},"b":{"text":"..."}}],"timer":true,"moves":true}   4 to 16 pairs; leave "b" out for two of the same card
@@ -107,7 +109,8 @@ SCREEN RULES
 - The solo thinking games (match_sort, rank_order, closest_number, pairs_game, anagram) also use the
   identical payload on all three screens: learners play on the touch screens (or their own tablet) and
   the Host shows progress and the answers. They suit thinking tasks that are not quizzes: matching,
-  sorting, putting a method in order, ranking priorities, estimating, key words. Each one is its own
+  sorting, filling in the blanks, labelling a photo, putting a method in order, ranking priorities,
+  estimating, key words. Each one is its own
   step (a match and a sort are different tasks; never the same game twice). Never put them in a
   question_round.
 - A whiteboard goes on the touch screens AND the host with the identical payload (same title and

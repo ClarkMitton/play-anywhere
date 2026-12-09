@@ -11,6 +11,7 @@
 // and its tests.
 
 import { bandFor, photoRange, SWAPS_PER_STEP, type PlannedStep, type TopicFlags } from "./sessionShapes.ts";
+import { isSoloGame } from "./activityBank.ts";
 
 /**
  * Whether a step's big screen can show a photo: a designed slide or a
@@ -24,7 +25,9 @@ export function canCarryPhoto(p: PlannedStep, activity?: string | null): boolean
   // Fixed steps: the aims, the talk and the key ideas are slides; the opening
   // and closing question, the quiz and the look back are not worth a photo.
   if (p.fixed) return ["L2", "E2", "E3"].includes(p.id);
-  const fits = (m: { type: string; hostType?: string }) => !m.hostType && (m.type === "designed_slide" || m.type === "whiteboard");
+  // Label the photo is a game drawn on its photo.
+  const fits = (m: { id?: string; type: string; hostType?: string }) =>
+    !m.hostType && (m.type === "designed_slide" || m.type === "whiteboard" || m.id === "label_photo");
   const item = activity ? p.menu?.find((m) => m.id === activity) : undefined;
   return item ? fits(item) : !!p.menu?.some(fits);
 }
@@ -87,6 +90,22 @@ export function tidyPlan(raw: unknown, steps: PlannedStep[]): { plan: SessionPla
     }
     return { ...base, activity };
   });
+  // Rule 10: one solo game in every session. A plan that chose none gets the
+  // one planSession put first on its game step.
+  if (!planned.some((s) => isSoloGame(s.activity))) {
+    const p = steps.find((x) => x.game && x.menu?.length);
+    const s = p && planned.find((x) => x.step === p.id);
+    if (p && s) {
+      const g = p.menu![0].id;
+      fixes.push(`${s.step}: activity ${s.activity} changed to ${g} (rule 10: one solo game in every session)`);
+      used.delete(s.activity ?? "");
+      s.activity = g;
+      s.name = p.menu![0].name;
+      s.what = `Each learner plays ${p.menu![0].name.toLowerCase()} on their own screen, from what the session has taught.`;
+      used.add(g);
+      if (s.photo && !canCarryPhoto(p, g)) delete s.photo;
+    }
+  }
   // A fixed step that cannot show a photo keeps none either.
   for (const s of planned) {
     const p = steps.find((x) => x.id === s.step)!;
@@ -152,6 +171,7 @@ function planRoot(raw: unknown): Record<string, unknown> {
 export function planRequest(steps: PlannedStep[], flags: TopicFlags = {}): string {
   const swapIds = steps.filter((s) => s.swap).map((s) => s.id);
   const carriers = steps.filter((p) => canCarryPhoto(p, null)).map((p) => p.id);
+  const game = steps.find((s) => s.game);
   const range = photoRange(flags.level || flags.lowReading ? bandFor(flags) : "l1", carriers.length);
   return `PLAN THE SESSION FIRST. Do not write any slides yet: decide, for the steps above, everything the
 writers of the slides and of the swaps must agree on. Choose activities from each step's menu exactly
@@ -168,7 +188,8 @@ Return ONLY this JSON:
      "swaps": ["two more menu ids, on ${swapIds.join(", ")} only"]` : ""}}
   ]
 }
-One entry per step, in order. For an opinion topic "answer" is null.
+One entry per step, in order. For an opinion topic "answer" is null.${game ? `
+SOLO GAME (rule 10): at least one step is a game each learner plays alone on their own screen (${steps.flatMap((s) => s.menu ?? []).filter((m) => isSoloGame(m.id)).map((m) => m.id).filter((id, i, a) => a.indexOf(id) === i).join(", ")}). If no other step is one, ${game.id} is ${game.menu![0].id}.` : ""}
 PHOTOS: only these steps can show a photo: ${carriers.join(", ")}. Give "photo" to ${range.min} to ${range.max} of
 them, always L2 (the setting) and every activity whose task is on the photo; never to any other step (a
 vote, a quiz, a wheel, a word cloud and a video cannot show one). Name the people, place or thing
@@ -187,7 +208,7 @@ OPENING QUESTION (L3, and D3 with its answer): ${q.question} Options: ${q.option
 STEPS:
 ${plan.steps.map((s) => `${s.step}: ${s.activity ?? "FIXED"} "${s.name}": ${s.what}${s.swaps?.length ? ` [swaps: ${s.swaps.join(", ")}]` : ""}${s.photo ? ` [photo: ${s.photo}]` : ""}`).join("\n")}
 A step with [photo: ...] has exactly that image_search on its big-screen slide, in a split, question or
-cover layout (a whiteboard keeps its own).`;
+cover layout (a whiteboard keeps its own; label_photo puts it on all three screens).`;
 }
 
 /**

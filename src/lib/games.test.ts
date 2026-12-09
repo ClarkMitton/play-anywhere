@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  boardOf, closestFirst, gameKey, gameProblem, gridFor, latestPerPlayer, pairsDeck, rankScore, readNumber, scramble, seededShuffle, shuffleAway,
+  boardOf, closestFirst, fits, gameKey, gameName, matchSortReady, realItems, splitGap, gameProblem, gridFor, latestPerPlayer, pairsDeck, rankScore, readNumber, scramble, seededShuffle, shuffleAway,
   type MatchSortContent, type PairsGameContent,
 } from "./games";
 
@@ -83,4 +83,37 @@ test("the Host counts each learner once and each room screen once", () => {
     { participant_id: null, data: { key: "k", game: "anagram" as const, score: 1, side: "screen2" as const } },
   ];
   assert.deepEqual(latestPerPlayer(rows).map((r) => r.data.score), [3, 4, 1]);
+});
+
+test("fill in the blanks: each word fits its gap (or any gap with the same word); spare words fit none", () => {
+  const c: MatchSortContent = { type: "match_sort", mode: "gaps", gaps: [
+    { text: "Always ___ the plug first.", answer: "unplug" },
+    { text: "Wash your ___ before cooking.", answer: "hands" },
+    { text: "Dry your ___ too.", answer: "Hands" },
+  ], extras: ["switch", "unplug"] };
+  const b = boardOf(c);
+  assert.deepEqual(b.targets[0].gap, ["Always ", " the plug first."]);
+  assert.equal(realItems(b).length, 3);
+  // "unplug" is already an answer, so only "switch" is spare.
+  assert.deepEqual(b.items.filter((i) => !i.target).map((i) => i.card.text), ["switch"]);
+  assert.ok(fits(b, "w1", "s2") && fits(b, "w2", "s1"), "the same word fits either of its gaps");
+  assert.ok(!fits(b, "w0", "s1"));
+  assert.ok(!fits(b, "x0", "s0"));
+  assert.equal(matchSortReady(c), null);
+  assert.equal(gameName(c), "Fill in the blanks");
+  assert.ok(matchSortReady({ ...c, gaps: [...c.gaps!, { text: "No gap here", answer: "x" }] })?.includes("___"));
+  assert.deepEqual(splitGap("no gap"), ["no gap ", ""]);
+});
+
+test("label the photo needs the photo and a pin for every label", () => {
+  const c: MatchSortContent = { type: "match_sort", mode: "label", labels: [{ text: "piston" }, { text: "spark plug" }, { text: "crankshaft" }] };
+  assert.equal(matchSortReady(c), "Add the photo.");
+  const withPhoto = { ...c, image_url: "https://x/e.jpg" };
+  assert.ok(matchSortReady(withPhoto)?.includes("pin"));
+  const ready = { ...withPhoto, label_at: [{ x: 10, y: 20 }, { x: 50, y: 50 }, { x: 80, y: 30 }] };
+  assert.equal(matchSortReady(ready), null);
+  const b = boardOf(ready);
+  assert.deepEqual(b.targets.map((t) => t.card.text), ["1", "2", "3"]);
+  assert.ok(fits(b, "l1", "p1") && !fits(b, "l1", "p0"));
+  assert.equal(gameName(ready), "Label the photo");
 });

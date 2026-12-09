@@ -60,6 +60,15 @@ const SLIDES: Record<string, SlotContent> = {
   "game-closest": { type: "closest_number", question: "How many teaspoons of sugar are in a 500 ml bottle of cola?", answer: 13, unit: "teaspoons", points: true },
   "game-pairs": { type: "pairs_game", title: "Fruit pairs", pairs: ["🍎", "🍌", "🍇", "🍓", "🍊", "🍐", "🍒", "🥝", "🍍", "🥥"].map((e) => ({ a: { text: e } })), timer: true, moves: true },
   "game-pairs16": { type: "pairs_game", title: "Words and pictures", pairs: [["🐶", "dog"], ["🐱", "cat"], ["🐟", "fish"], ["🐦", "bird"], ["🐴", "horse"], ["🐮", "cow"], ["🐷", "pig"], ["🐑", "sheep"], ["🐔", "hen"], ["🦆", "duck"], ["🐭", "mouse"], ["🐰", "rabbit"], ["🐸", "frog"], ["🐝", "bee"], ["🦋", "butterfly"], ["🐢", "turtle"]].map(([a, b]) => ({ a: { text: a }, b: { text: b } })) },
+  "game-gaps": { type: "match_sort", mode: "gaps", title: "Safe in the kitchen", gaps: [
+    { text: "🔌 Always ___ the toaster before you clean it.", answer: "unplug" },
+    { text: "🧼 Wash your ___ before you touch food.", answer: "hands" },
+    { text: "🔥 Turn pan handles ___ from the edge.", answer: "away" },
+    { text: "🧊 Raw meat goes on the ___ shelf of the fridge.", answer: "bottom" },
+  ], extras: ["switch", "top"] } as SlotContent,
+  "game-label": { type: "match_sort", mode: "label", title: "Inside the engine", image_url: "/lessons/engines-level-1/engine-unlabelled.png",
+    labels: [{ text: "Spark plug" }, { text: "Piston" }, { text: "Connecting rod" }, { text: "Crankshaft" }, { text: "Inlet valve" }],
+    label_at: [{ x: 50, y: 22 }, { x: 50, y: 49 }, { x: 52, y: 63 }, { x: 46, y: 76 }, { x: 46, y: 30 }] } as SlotContent,
   "game-anagram": { type: "anagram", title: "Kitchen words", words: [
     { word: "oven", clue1: "You bake a cake in it.", clue2: "It gets very hot." },
     { word: "fridge", clue1: "It keeps milk cold.", clue2: "Starts with F." },
@@ -114,7 +123,7 @@ function Demo() {
       </Centre>
     );
 
-  const names = ["waiting", "conf", "g-star", "g-tot", "g-snake", "g-dino", "g-flappy", "endcheck3", "hostlobby-tot", "hostlobby-snake", "endcheck", "thanks", "finished", "hostlobby", "hostend", "findpartner", "fb-right", "fb-wrong", "teamslide", "pairslide", "hostqa", "hosthotspots", "hostactivity", "hostgame-match", "hostgame-closest", "roomgame-pairs", "revgame-sort", "revgame-rank", "away-paper", "away-write", "away-hands", "away-talk", "awayl-write", ...Object.keys(SLIDES)];
+  const names = ["waiting", "conf", "g-star", "g-tot", "g-snake", "g-dino", "g-flappy", "endcheck3", "hostlobby-tot", "hostlobby-snake", "endcheck", "thanks", "finished", "hostlobby", "hostend", "findpartner", "fb-right", "fb-wrong", "teamslide", "pairslide", "hostqa", "hosthotspots", "hostactivity", "hostgame-match", "hostgame-closest", "hostgame-label", "revgame-gaps", "revgame-label", "roomgame-pairs", "revgame-sort", "revgame-rank", "away-paper", "away-write", "away-hands", "away-talk", "awayl-write", ...Object.keys(SLIDES)];
   const size = audit?.match(/^(\d+)x(\d+)$/);
   if (size)
     return (

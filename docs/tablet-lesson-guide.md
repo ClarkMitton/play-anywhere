@@ -41,7 +41,7 @@ The lesson builder (`/admin/agent`) follows the same list: it is written into `s
 | Our own activity pages | Yes, built in | Sorting, ordering, matching, simulations; the tutor sees who has finished |
 | Wheel | Not a question | Choosing who explains, or which case a group takes. The tutor spins it on the big screen |
 
-The five solo games (drag and drop, put in order, closest answer, pairs, anagrams) are thinking tasks that are not quizzes: each learner plays alone on their own device with the same definition the big screen has, so they work on tablets and phones as they do on the room's touch screens. Each is its own step, and a match and a sort count as different activities.
+The solo games (drag and drop: match, sort, fill in the blanks and label the photo; put in order, closest answer, pairs, anagrams) are thinking tasks that are not quizzes: each learner plays alone on their own device with the same definition the big screen has, so they work on tablets and phones as they do on the room's touch screens. Each is its own step, and a match and a sort count as different activities.
 
 ## Checking a lesson against the list
 

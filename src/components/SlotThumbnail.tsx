@@ -205,6 +205,27 @@ function ThumbContent({
       return <Label icon="?" label={`Q&A · ${Array.isArray(c.questions) ? c.questions.length : 0} questions`} />;
 
     case "match_sort": {
+      if (c.mode === "label" && typeof c.image_url === "string")
+        return (
+          <div className="absolute inset-0" style={{ background: BRAND.navy }}>
+            <img src={c.image_url} alt="" className="absolute inset-0 h-full w-full object-contain" loading="lazy" />
+            {(Array.isArray(c.label_at) ? (c.label_at as { x: number; y: number }[]) : []).map((p, i) => (
+              <span key={i} className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full ${lg ? "h-3 w-3" : "h-1.5 w-1.5"}`} style={{ left: `${p.x}%`, top: `${p.y}%`, background: BRAND.bulb }} />
+            ))}
+          </div>
+        );
+      if (c.mode === "gaps")
+        return (
+          <div className="absolute inset-0 flex flex-col justify-center gap-[3px] p-1.5" style={{ background: BRAND.navy }}>
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="flex items-center gap-[2px]">
+                <div className={`rounded-sm flex-1 ${lg ? "h-2" : "h-1"}`} style={{ background: BRAND.cream }} />
+                <div className={`rounded-sm border border-dashed ${lg ? "h-3 w-6" : "h-1.5 w-3"}`} style={{ borderColor: BRAND.amber }} />
+                <div className={`rounded-sm ${lg ? "h-2 w-5" : "h-1 w-2"}`} style={{ background: BRAND.cream }} />
+              </div>
+            ))}
+          </div>
+        );
       const tones = [BRAND.blue, BRAND.orange, BRAND.amber];
       return (
         <div className="absolute inset-0 flex items-center justify-center gap-1 p-1" style={{ background: BRAND.navy }}>

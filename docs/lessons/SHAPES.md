@@ -187,7 +187,7 @@ ESOL Entry 1 session a 150-word case study.
 | Feel | Blue v Red all session, the tutor keeps score | Pairs and the room talking | One realistic case runs through it; learners make something |
 | Leans to | Closest guess, card match race, buzzer, spot the fakes, team huddle, team product, score the other team | Picture talk, odd one out, diamond nine, role play, the wheel, take a side, three rules, briefing | A real case, case file, challenge ladder, circle it on the photo, what next, take-away card, partner ticks it |
 
-## Nine rules for every session, whatever the subject
+## Ten rules for every session, whatever the subject
 
 Added 8 December 2026 after reviewing a saved "Adding and Subtracting
 Fractions" session: every sum was right and the LEAD order held, but it was
@@ -210,6 +210,21 @@ at before you teach it".
 | 7 | **Photos earn their place**, on the big screen; on learner screens only when the task is on the photo. How many depends on the level (below) | | | | Yes; photos elsewhere are taken off automatically |
 | 8 | **What is said matches what is shown**; the topic is named on the aims or key ideas slide; nothing local is made up (no room numbers, staff or college policies); no step lengths in the words (the timer shows them); learners' words carry no labels ("Card 1:") or placeholders | "line 3" needs numbered lines | | "score out of 5" needs 5 criteria | Yes, for "line N", "out of N", D1 against D2, the topic's name (by its stem or initials, e.g. GP), room and block numbers, "you have 9 minutes" when that is the step's length, "Card 1:"-style labels and placeholders |
 | 9 | **One thread:** E1 shows the key ideas, E2 checks exactly what E1 showed, Apply practises them, D1 uses them | | | | Yes: most of E2's questions must share a word of substance with E1 and E3 |
+| 10 | **One solo game:** at least one step is a game each learner works through alone on their own screen, at their own pace, told at once when right (match, sort, fill in the blanks, label the photo, put in order, pairs, unscramble), made for the level and never a race | fill in the blanks on the method's steps | label the engine | sort the toys by age | Yes; `planSession` puts the best game for the level first on one step (`game`), `tidyPlan` gives that step its game when the plan chose none |
+
+Rule 10 was added on 9 December 2026 (Clark): the Wordwall kinds of activity
+(drag, match, sort, order, pairs, fill in the blanks, label) are thinking tasks
+that are not timed like a quiz, a buzzer or a vote, so they work at every
+level. Which game suits which learners is `GAME_RANK` in `activityBank.ts`:
+label the photo and matching lead from Pre-Entry, fill in the blanks at Entry 1
+to 3, matching and sorting at Level 1, and labelling stays high at Level 2 and
+3 too, because it is made harder with the course's terms (a motor vehicle class
+labels an engine). The game goes on the second task (A2) where one of the
+learners' top four games fits it, so the main task stays the main task, and
+never on A1 for a conversation skill. Label the photo's numbers are placed by
+the same photo check that judges the photo (`check_photo` with `labels`, no
+extra call); a photo where fewer than three of the labels can be seen is passed
+over.
 
 Rules 3 (paper), 8 (the four additions) and 9 were added on 9 December 2026
 from the Prevent and cross-contamination test builds: "Prevent" was never

@@ -24,6 +24,10 @@ export function gameLines(c: Record<string, unknown>): string[] {
   const list = (v: unknown) => (Array.isArray(v) ? v : []) as Record<string, unknown>[];
   switch (c.type) {
     case "match_sort":
+      if (c.mode === "gaps")
+        return [...list(c.gaps).map((g) => String(g.text ?? "").replace(/_{2,}/, `[${String(g.answer ?? "")}]`)),
+          ...(Array.isArray(c.extras) && c.extras.length ? [`Spare words: ${c.extras.join(", ")}`] : [])];
+      if (c.mode === "label") return list(c.labels).map((l, i) => `${i + 1}. ${String(l.text ?? "")}`);
       return c.mode === "sort"
         ? list(c.groups).map((g) => `${String(g.name ?? "")}: ${list(g.items).map(card).filter(Boolean).join(", ")}`)
         : list(c.pairs).map((p) => `${card(p.left)} → ${card(p.right)}`);

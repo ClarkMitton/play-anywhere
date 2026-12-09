@@ -615,6 +615,33 @@ export const BANK: Activity[] = [
     },
     what: `anagram on all three screens, identical: {"type":"anagram","title":"...","words":[{"word":"kettle","clue1":"you boil water in it","clue2":"starts with k"}]}. 5 or 6 KEY WORDS of the topic (one word each, 4 to 10 letters, no spaces needed) that learners must know by the end; "clue1" says what it means without using the word, "clue2" is a second hint they may open when stuck. Each learner unscrambles the letters on their own screen; the big screen shows who has solved how many. It makes the key words familiar (spelling, meaning); never a word the session does not teach. In teacher_says, ask pairs to use each word in a sentence afterwards.`,
   },
+  // Fill in the blanks and label the photo (Clark, 9 Dec 2026: the Wordwall
+  // kinds of activity are not timed, so they suit every level).
+  {
+    id: "fill_gaps", name: "Fill in the blanks", kind: "activity", jobs: ["main", "second"], type: "match_sort",
+    topics: ["language", "knowledge", "method"], lean: L(1, 1, 1), best: ["e1", "e23"],
+    jobsAt: { pre: ["input", "main", "second"], e1: ["input", "main", "second"], e23: ["main", "second", "make"] },
+    at: {
+      pre: "3 sentences of four words at most, each with an emoji, the missing word one already taught and said aloud; the tutor reads each sentence aloud; no extra words",
+      e1: "4 sentences of six words at most with an emoji, everyday words; one extra word at most",
+      e23: "5 or 6 sentences of ten words at most, using the sentence frame taught at E3; two extra words",
+      l1: "6 to 8 sentences that are the key ideas or a method's steps, the missing word the key term; two or three extra words that are real mistakes",
+      l23: "8 sentences in the course's own terms, the gaps the terms that are easily confused; three extra words that are those confusions",
+    },
+    what: `match_sort on all three screens, identical, mode "gaps": {"type":"match_sort","mode":"gaps","title":"...","prompt":"Drag each word into its gap","gaps":[{"text":"Always ___ the plug before you clean the toaster.","answer":"unplug"}],"extras":["switch"]}. 5 to 8 sentences from the setting and the key ideas, each with exactly one gap written "___" and its one-word (or two-word) answer; no two sentences where the same answer would fit two gaps unless the word is the same; "extras" are up to 3 words that fit no gap, each a real mistake learners make. Each learner drags the words from the bank into the gaps on their own screen and is told at once if one is right; the big screen shows progress and the tutor presses "Show the answers". Emoji go in the sentence. Stretch in teacher_says: "write one more sentence with a gap for your partner".`,
+  },
+  {
+    id: "label_photo", name: "Label the photo", kind: "activity", jobs: ["input", "main", "second"], type: "match_sort",
+    topics: ["knowledge", "method", "language"], lean: L(1, 1, 1), best: ["pre", "e1", "l23"],
+    at: {
+      pre: "3 labels, one word each, things already shown and named aloud; the tutor says each label aloud",
+      e1: "4 labels of one or two words",
+      e23: "5 labels of three words at most",
+      l1: "5 or 6 labels, the proper names of the parts",
+      l23: "6 to 8 labels in the course's own technical terms (the parts of an engine, a circuit board, a joint), including the parts that are easily confused",
+    },
+    what: `match_sort on all three screens, identical, mode "label": {"type":"match_sort","mode":"label","title":"...","prompt":"Drag each name onto its number","labels":[{"text":"plug"},{"text":"cable"},{"text":"switch"}],"image_search":"toaster on kitchen worktop"}. One photo of a real thing from the setting whose parts learners must know (a piece of equipment, a room, a tool, a body part, a vehicle, a dish) and 4 to 6 labels: the names of parts that are CLEARLY SEEN in an ordinary photo of it (never a hidden or inside part). "image_search" is two to five plain words for that thing, the SAME on all three screens; never write "image_url" or "label_at": the app finds the photo and places the numbers. Each learner drags the names onto the numbered points on their own screen and is told at once; the big screen shows the photo and progress, and the tutor presses "Show the answers". Stretch in teacher_says: "tell your partner what each part is for".`,
+  },
   {
     id: "match_check", name: "Match check", kind: "check", jobs: ["make"], type: "match_sort",
     topics: ["knowledge", "language", "method"], lean: L(1, 1, 1),
@@ -733,6 +760,37 @@ export function menuFor(
         (typeof a.at?.[band] === "string" ? ` WITH ${BAND_NAMES[band].toUpperCase()} LEARNERS: ${a.at[band]}` : ""),
     }));
 }
+
+/**
+ * The solo games learners drag, match, sort, order, pair, fill or label on
+ * their own screen, at their own pace (src/lib/games.ts). Every Create session
+ * has at least one (Clark, 9 Dec 2026: "it works for all levels"). Closest
+ * answer is left out: it is a guess, not a task worked through.
+ */
+export const SOLO_GAME_TYPES = ["match_sort", "rank_order", "pairs_game", "anagram"];
+export const isSoloGame = (id: string | null | undefined) =>
+  !!id && SOLO_GAME_TYPES.includes(BANK.find((a) => a.id === id)?.type ?? "");
+
+/**
+ * Which solo game suits each band best, first to last (Clark, 9 Dec 2026:
+ * fill in the blanks suits the lower levels best; matching and labelling a
+ * photo work at every level because they are made harder, see each
+ * activity's "at": a Level 3 motor vehicle class labels an engine).
+ * Rule 10 picks the session's game from this order; a game not listed for a
+ * band is used only when nothing listed fits the step.
+ */
+export const GAME_RANK: Record<Band, string[]> = {
+  pre: ["label_photo", "match_up", "word_pairs", "sort_screen", "fill_gaps", "match_check", "order_steps"],
+  e1: ["label_photo", "fill_gaps", "match_up", "sort_screen", "word_pairs", "match_check", "order_steps", "unscramble"],
+  e23: ["fill_gaps", "match_up", "label_photo", "sort_screen", "order_steps", "match_check", "unscramble", "key_word_check", "word_pairs", "sort_first", "rank_priorities"],
+  l1: ["match_up", "label_photo", "sort_screen", "order_steps", "rank_priorities", "fill_gaps", "sort_first", "match_check", "key_word_check", "unscramble", "word_pairs"],
+  l23: ["match_up", "label_photo", "rank_priorities", "sort_screen", "order_steps", "sort_first", "fill_gaps", "match_check", "unscramble"],
+};
+/** Lower is better; a game not ranked for the band comes after every ranked one. */
+export const gameRank = (id: string, band: Band) => {
+  const i = GAME_RANK[band].indexOf(id);
+  return i < 0 ? 99 : i;
+};
 
 export function activityById(id: string): Activity | undefined {
   return BANK.find((a) => a.id === id);

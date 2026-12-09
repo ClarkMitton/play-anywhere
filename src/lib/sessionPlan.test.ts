@@ -158,3 +158,44 @@ test("a photo planned for a vote, a quiz or a step that cannot show one is dropp
   assert.equal(canCarryPhoto(l1, "closest_guess"), false, "a word cloud starter");
   assert.equal(canCarryPhoto(l1, "picture_puzzle"), true);
 });
+
+test("rule 10: every shape, length, topic and level plans one solo game, suited to the level", async () => {
+  const { isSoloGame, gameRank, bandOf, TOPIC_TYPES } = await import("../../supabase/functions/_shared/activityBank");
+  for (const level of ["Pre-Entry", "Entry 1", "Entry 3", "Level 1", "Level 3"])
+    for (const topicType of TOPIC_TYPES)
+      for (const shape of ["race", "talk", "make"] as const)
+        for (const length of [45, 60, 90] as const) {
+          const steps = planSession(shape, length, { level, topicType, printed: true });
+          const g = steps.filter((s) => s.game);
+          assert.equal(g.length, 1, `${level} ${topicType} ${shape} ${length}`);
+          assert.ok(isSoloGame(g[0].menu![0].id));
+          assert.ok(gameRank(g[0].menu![0].id, bandOf(level)) < 99, `${level}: ${g[0].menu![0].id} is not ranked for the level`);
+        }
+  // Lower levels get fill in the blanks or labels before anything else where they fit.
+  const e1 = planSession("talk", 60, { level: "Entry 1", topicType: "method", printed: true }).find((s) => s.game)!;
+  assert.ok(["fill_gaps", "label_photo"].includes(e1.menu![0].id), e1.menu![0].id);
+});
+
+test("rule 10: a plan that chose no solo game gets the game step's game", () => {
+  const steps = planSession("talk", 60, { level: "Entry 1", topicType: "method", printed: true });
+  const game = steps.find((s) => s.game)!;
+  // The model picks the first thing that is not a game everywhere.
+  const raw = { steps: steps.map((s) => ({ step: s.id, activity: s.menu?.find((m) => !["match_sort", "rank_order", "pairs_game", "anagram"].includes(m.type))?.id ?? null, name: s.label, what: "x" })) };
+  const { plan, fixes } = tidyPlan(raw, steps);
+  assert.equal(plan.steps.find((s) => s.step === game.id)!.activity, game.menu![0].id);
+  assert.ok(fixes.some((f) => f.includes("rule 10")));
+});
+
+test("label the photo can carry the plan's photo, on all three screens", () => {
+  const steps = planSession("talk", 60, { level: "Pre-Entry", topicType: "knowledge", printed: true });
+  const step = steps.find((s) => s.menu?.some((m) => m.id === "label_photo"))!;
+  assert.ok(canCarryPhoto(step, "label_photo"));
+  const label = { type: "match_sort", mode: "label", labels: [{ text: "a" }, { text: "b" }, { text: "c" }] };
+  const data = { slots: [{ step: step.id, host: { ...label }, screen1: { ...label }, screen2: { ...label } }] };
+  const plan = { lesson: { title: "", description: "" }, case: "", key_ideas: [], opening_question: { question: "", options: [], answer: null }, steps: [{ step: step.id, activity: "label_photo", name: "x", what: "x", photo: "car engine" }] };
+  const out = withPlanPhotos(data, plan) as { slots: Record<string, Record<string, unknown>>[] };
+  for (const k of ["host", "screen1", "screen2"]) assert.equal(out.slots[0][k].image_search, "car engine");
+  // The clock's placeholder does not search for it before the labels exist.
+  const placeholder = planToData(plan, steps) as { slots: { host: Record<string, unknown> }[] };
+  assert.equal(placeholder.slots[0].host.image_search, undefined);
+});

@@ -57,6 +57,7 @@ taken away from Level 2 and 3 except three speaking games only ever used at Entr
 | **Picture story** | Three beats of three words; the tutor tells it with actions | Three beats of six words at most | As written | As written | As written |  |
 | **Marketplace**<br>*printed* | — | — | Each card is one short sentence with its emoji; the three questions are read aloud first | As written | As written |  |
 | **Sort what you know** | — | — | 2 groups, 8 cards of six words at most (true or myth), read aloud first | 2 or 3 groups, 10 cards | 3 groups, 12 cards that need what learners already half know |  |
+| **Label the photo**<br>*also: main task, second task* | 3 labels, one word each, things already shown and named aloud; the tutor says each label aloud | 4 labels of one or two words | 5 labels of three words at most | 5 or 6 labels, the proper names of the parts | 6 to 8 labels in the course's own technical terms (the parts of an engine, a circuit board, a joint), including the parts that are easily confused |  |
 
 ## Main and second tasks (Apply)
 
@@ -87,6 +88,7 @@ taken away from Level 2 and 3 except three speaking games only ever used at Entr
 | **Put it in order (on screen)**<br>*also: second task* | 3 steps, each an emoji and one word, the steps already acted out; the tutor reads them aloud | 4 steps of three words with an emoji | 5 steps of six words at most, or 5 lines of a dialogue | 6 steps | 7 or 8 steps, the order depending on understanding why (what must come before what) |  |
 | **What comes first?**<br>*also: the hard case* | — | — | 4 items of six words at most, read aloud; the order can be explained with 'because' | 5 items *(also: main task)* | 6 or 7 items where each neighbouring pair needs a reason *(also: main task)* |  |
 | **Pairs**<br>*also: second task* | 6 pairs of the same emoji (leave 'b' out), the words already taught; the tutor says each word as it turns over; no timer, no moves *(also: starter, the way in)* | 6 to 8 pairs, an emoji or a picture word with its written word; the tutor says each word as it turns over *(also: starter, the way in)* | 8 pairs, a word to a three-word meaning, six words at most a card | 8 to 10 pairs, a term to its short meaning | — |  |
+| **Fill in the blanks**<br>*also: second task* | 3 sentences of four words at most, each with an emoji, the missing word one already taught and said aloud; the tutor reads each sentence aloud; no extra words *(also: the way in)* | 4 sentences of six words at most with an emoji, everyday words; one extra word at most *(also: the way in)* | 5 or 6 sentences of ten words at most, using the sentence frame taught at E3; two extra words *(also: make it)* | 6 to 8 sentences that are the key ideas or a method's steps, the missing word the key term; two or three extra words that are real mistakes | 8 sentences in the course's own terms, the gaps the terms that are easily confused; three extra words that are those confusions |  |
 
 ## The hard case (Apply)
 
@@ -128,7 +130,7 @@ taken away from Level 2 and 3 except three speaking games only ever used at Entr
 
 | Pre-Entry | Entry 1 | Entry 2 and 3 | Level 1 | Level 2 and 3 |
 |---|---|---|---|---|
-| 32 of 67 | 44 of 67 | 63 of 67 | 66 of 67 | 64 of 67 |
+| 34 of 69 | 46 of 69 | 65 of 69 | 68 of 69 | 66 of 69 |
 
 ## Activities that are never one of the first choices
 
@@ -139,6 +141,7 @@ AI decides they fit the topic better:
 - Mark it against the scheme
 - Gallery walk
 - Sort what you know
+- Match check
 
 ## What the app has that Create does not use
 

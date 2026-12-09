@@ -14,10 +14,28 @@ export type MatchSortContent = {
   type: "match_sort";
   title?: string;
   prompt?: string;
-  /** match: each item to its partner. sort: each item into a group. */
-  mode: "match" | "sort";
+  /**
+   * match: each item to its partner. sort: each item into a group. gaps: each
+   * word into the gap ("___") in its sentence. label: each name onto its
+   * numbered pin on a photo (9 Dec 2026, Clark: the Wordwall-style activities
+   * that are not timed work at every level).
+   */
+  mode: "match" | "sort" | "gaps" | "label";
   pairs?: { left: GameCard; right: GameCard; fact?: string }[];
   groups?: { name: string; image?: string; items: GameCard[] }[];
+  /** Gaps: sentences with "___" where the answer goes. */
+  gaps?: { text: string; answer: string }[];
+  /** Gaps: words in the bank that fit no gap (0 to 3). */
+  extras?: string[];
+  /** Label: what is labelled. */
+  labels?: { text: string }[];
+  /** Label: where each label's pin sits on the photo, in the labels' order, as percentages from the top left. */
+  label_at?: { x: number; y: number }[];
+  /** Label: the photo (found by Create from image_search, or the tutor's own). */
+  image_url?: string;
+  image_search?: string;
+  image_credit?: string;
+  photo_missed?: boolean;
   /** Match only: a partner takes one card (default). Off lets several cards share a partner. */
   once?: boolean;
 };
@@ -72,6 +90,13 @@ export const GAME_NAMES: Record<GameType, string> = {
   pairs_game: "Pairs",
   anagram: "Anagrams",
 };
+
+/** A game's name on screen: drag and drop says which kind. */
+export function gameName(c: { type: string; mode?: string }): string {
+  if (c.type === "match_sort" && c.mode === "gaps") return "Fill in the blanks";
+  if (c.type === "match_sort" && c.mode === "label") return "Label the photo";
+  return isGame(c.type) ? GAME_NAMES[c.type] : "";
+}
 
 /** What a learner sends when they finish. value is the closest-answer guess. */
 export type GameResult = {
@@ -132,14 +157,58 @@ const cardSame = (a: GameCard, b: GameCard) => cardLabel(a).toLowerCase() === ca
 // ── Drag and drop ────────────────────────────────────────────────────────
 
 export type Board = {
-  targets: { id: string; card: GameCard }[];
+  /** at: a label's pin on the photo (percent). gap: the sentence split around its gap. */
+  targets: { id: string; card: GameCard; at?: { x: number; y: number }; gap?: [string, string]; answer?: string }[];
+  /** target "" is a word in the bank that fits no gap. */
   items: { id: string; card: GameCard; target: string; fact?: string }[];
   /** A target holds at most one item. */
   once: boolean;
 };
 
 /** Targets (partners or groups) and the cards that go on them. Identical partners become one target. */
+const GAP = /_{2,}/;
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** The sentence around its gap; a sentence with no "___" has its gap at the end. */
+export function splitGap(text: string): [string, string] {
+  const m = GAP.exec(text);
+  return m ? [text.slice(0, m.index), text.slice(m.index + m[0].length)] : [`${text.trim()} `, ""];
+}
+
+/** The cards to place: every real one (not a spare word in the bank). */
+export const realItems = (b: Board) => b.items.filter((i) => i.target);
+
+/** Whether this card belongs on this target: its own, or a gap whose answer is the same word. */
+export function fits(b: Board, itemId: string, targetId: string): boolean {
+  const it = b.items.find((x) => x.id === itemId);
+  if (!it?.target) return false;
+  if (it.target === targetId) return true;
+  const t = b.targets.find((x) => x.id === targetId);
+  return !!t?.answer && same(t.answer, cardLabel(it.card));
+}
+
 export function boardOf(c: MatchSortContent): Board {
+  if (c.mode === "gaps") {
+    const gaps = (c.gaps ?? []).filter((g) => g.text.trim() && g.answer.trim());
+    const answers = new Set(gaps.map((g) => g.answer.trim().toLowerCase()));
+    return {
+      targets: gaps.map((g, i) => ({ id: `s${i}`, card: { text: g.text }, gap: splitGap(g.text), answer: g.answer.trim() })),
+      items: [
+        ...gaps.map((g, i) => ({ id: `w${i}`, card: { text: g.answer.trim() }, target: `s${i}` })),
+        ...(c.extras ?? []).map((x) => x.trim()).filter((x) => x && !answers.has(x.toLowerCase())).slice(0, 3)
+          .map((x, i) => ({ id: `x${i}`, card: { text: x }, target: "" })),
+      ],
+      once: true,
+    };
+  }
+  if (c.mode === "label") {
+    const labels = (c.labels ?? []).map((l, i) => ({ text: l.text.trim(), at: c.label_at?.[i] })).filter((l) => l.text);
+    return {
+      targets: labels.map((l, i) => ({ id: `p${i}`, card: { text: String(i + 1) }, at: l.at })),
+      items: labels.map((l, i) => ({ id: `l${i}`, card: { text: l.text }, target: `p${i}` })),
+      once: true,
+    };
+  }
   if (c.mode === "sort") {
     const groups = (c.groups ?? []).filter((g) => g.name.trim());
     return {
@@ -164,6 +233,17 @@ export function boardOf(c: MatchSortContent): Board {
 
 export function matchSortReady(c: MatchSortContent): string | null {
   const b = boardOf(c);
+  if (c.mode === "gaps") {
+    if (realItems(b).length < 3) return "Add at least three sentences, each with its missing word.";
+    if ((c.gaps ?? []).some((g) => g.text.trim() && !GAP.test(g.text))) return 'Mark the gap in every sentence with "___".';
+    return null;
+  }
+  if (c.mode === "label") {
+    if (!c.image_url) return "Add the photo.";
+    if (b.items.length < 3) return "Add at least three labels.";
+    if (b.targets.some((t) => !t.at)) return "Place every label's pin on the photo.";
+    return null;
+  }
   if (c.mode === "sort" && b.targets.length < 2) return "Add at least two groups.";
   if (b.items.length < 3) return "Add at least three cards.";
   return null;

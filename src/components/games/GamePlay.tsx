@@ -10,7 +10,7 @@ import { BRAND, OPTION_TONES, TEAM_TONES, BrandButton } from "@/components/Brand
 import { TabletThanks } from "@/components/TabletScreens";
 import { submitResponse, sendMessage, useTablet } from "@/lib/tablet";
 import {
-  anagramAnswer, boardOf, cardLabel, gameKey, gridFor, pairsDeck, rankScore, readNumber, scramble, shuffleAway,
+  anagramAnswer, boardOf, cardLabel, fits, gameKey, realItems, type Board, gridFor, pairsDeck, rankScore, readNumber, scramble, shuffleAway,
   type AnagramContent, type ClosestNumberContent, type GameContent, type GameResult, type MatchSortContent,
   type PairsGameContent, type RankOrderContent,
 } from "@/lib/games";
@@ -90,7 +90,10 @@ export function GamePlayer({ content, screen, sessionId, slotId }: {
 
   const seed = `${key}:${tablet?.secret?.slice(0, 8) ?? screen}:${round}`;
   switch (content.type) {
-    case "match_sort": return <MatchSortPlay key={seed} content={content} seed={seed} sound={sound} onDone={finish} />;
+    case "match_sort":
+      if (content.mode === "gaps") return <GapsPlay key={seed} content={content} seed={seed} sound={sound} onDone={finish} />;
+      if (content.mode === "label") return <LabelPlay key={seed} content={content} seed={seed} sound={sound} onDone={finish} />;
+      return <MatchSortPlay key={seed} content={content} seed={seed} sound={sound} onDone={finish} />;
     case "rank_order": return <RankPlay key={seed} content={content} seed={seed} sound={sound} onDone={finish} />;
     case "pairs_game": return <PairsPlay key={seed} content={content} seed={seed} sound={sound} onDone={finish} />;
     case "anagram": return <AnagramPlay key={seed} content={content} seed={seed} sound={sound} onDone={finish} />;
@@ -221,6 +224,126 @@ function MatchSortPlay({ content, seed, sound, onDone }: { content: MatchSortCon
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// ── Fill in the blanks, and label the photo ──────────────────────────────
+
+/** Placing cards on a board: right ones lock in, wrong ones wobble back; done when every real card is placed. */
+function usePlacing(board: Board, sound: boolean, onDone: (r: Done) => void) {
+  const [placed, setPlaced] = useState<Record<string, string>>({});
+  const [missed, setMissed] = useState<Set<string>>(new Set());
+  const [shake, setShake] = useState<string | null>(null);
+  const [locked, setLocked] = useState<string | null>(null);
+  const t0 = useRef(Date.now());
+  const total = realItems(board).length;
+  const drop = (itemId: string, targetId: string) => {
+    if (placed[itemId] || Object.values(placed).includes(targetId)) return;
+    if (fits(board, itemId, targetId)) {
+      const next = { ...placed, [itemId]: targetId };
+      setPlaced(next);
+      setLocked(targetId);
+      playSfx("right", sound);
+      if (Object.keys(next).length === total)
+        window.setTimeout(() => onDone({ score: Math.max(0, total - missed.size), of: total, secs: Math.round((Date.now() - t0.current) / 1000) }), 900);
+    } else {
+      // A spare word counts once against the score however often it is tried.
+      setMissed((m) => new Set(m).add(itemId));
+      setShake(itemId);
+      playSfx("wrong", sound);
+      window.setTimeout(() => setShake(null), 520);
+    }
+  };
+  const dt = useDragTap(drop, { disabled: (id) => !!placed[id], sound });
+  return { placed, shake, locked, setLocked, dt, total };
+}
+
+function WordBank({ items, placed, shake, dt, pop }: {
+  items: Board["items"]; placed: Record<string, string>; shake: string | null; dt: ReturnType<typeof useDragTap>; pop: string;
+}) {
+  return (
+    <div className="flex shrink-0 flex-wrap content-start justify-center" style={{ gap: "1.2vmin" }}>
+      {items.filter((it) => !placed[it.id]).map((it, i) => {
+        const p = dt.item(it.id);
+        return (
+          <div key={it.id} {...p} style={{ ...cardStyle(BRAND.navy3), ...p.style, ["--i" as string]: i, padding: "0.5em 1em" }}
+            className={`${pop} ${p.className} ${shake === it.id ? "fx-wobble" : ""} font-extrabold`}>
+            <span style={{ fontSize: "clamp(0.9rem, 2.8vmin, 1.5rem)" }}>{cardLabel(it.card)}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function GapsPlay({ content, seed, sound, onDone }: { content: MatchSortContent; seed: string; sound: boolean; onDone: (r: Done) => void }) {
+  const pop = usePop();
+  const board = useMemo(() => boardOf(content), [content]);
+  const items = useMemo(() => shuffleAway(board.items, seed, (a, b) => a.id === b.id), [board, seed]);
+  const { placed, shake, locked, setLocked, dt, total } = usePlacing(board, sound, onDone);
+  const inGap = (targetId: string) => board.items.find((x) => placed[x.id] === targetId);
+  return (
+    <div className={stage} style={pad}>
+      <GameHeader title={content.title} prompt={content.prompt || "Drag each word into its gap, or tap a word then tap the gap."}
+        right={<Pill tone={BRAND.blue}>{Object.keys(placed).length} / {total}</Pill>} />
+      <ol className="grid min-h-0 flex-1 content-center" style={{ gridTemplateRows: `repeat(${board.targets.length}, auto)`, gap: "1.6vmin" }}>
+        {board.targets.map((t, i) => {
+          const tp = dt.target(t.id);
+          const got = inGap(t.id);
+          const [before, after] = t.gap ?? ["", ""];
+          return (
+            <li key={t.id} className={`${pop} font-bold leading-relaxed`} style={{ ...cardStyle(BRAND.cream, BRAND.navy), ["--i" as string]: i, padding: "0.6em 1em", fontSize: "clamp(0.95rem, 3vmin, 1.7rem)" }}>
+              {before}
+              <span {...tp} onAnimationEnd={() => setLocked(null)}
+                className={`relative inline-flex min-w-[5em] items-center justify-center align-middle ${tp.className} ${locked === t.id ? "fx-lock" : ""}`}
+                style={{ margin: "0 0.25em", padding: "0.1em 0.6em", borderRadius: 12,
+                  background: got ? BRAND.right : "rgba(2,24,65,0.08)", border: got ? "none" : "3px dashed rgba(2,24,65,0.35)" }}>
+                {got ? `✓ ${cardLabel(got.card)}` : "\u00a0"}
+                {locked === t.id && <Burst count={10} />}
+              </span>
+              {after}
+            </li>
+          );
+        })}
+      </ol>
+      <WordBank items={items} placed={placed} shake={shake} dt={dt} pop={pop} />
+    </div>
+  );
+}
+
+function LabelPlay({ content, seed, sound, onDone }: { content: MatchSortContent; seed: string; sound: boolean; onDone: (r: Done) => void }) {
+  const pop = usePop();
+  const board = useMemo(() => boardOf(content), [content]);
+  const items = useMemo(() => shuffleAway(board.items, seed, (a, b) => a.id === b.id), [board, seed]);
+  const { placed, shake, locked, setLocked, dt, total } = usePlacing(board, sound, onDone);
+  const on = (targetId: string) => board.items.find((x) => placed[x.id] === targetId);
+  return (
+    <div className={stage} style={pad}>
+      <GameHeader title={content.title} prompt={content.prompt || "Drag each name onto its number on the photo, or tap a name then tap the number."}
+        right={<Pill tone={BRAND.blue}>{Object.keys(placed).length} / {total}</Pill>} />
+      <div className="flex min-h-0 flex-1 items-center justify-center">
+        <div className="relative max-h-full max-w-full">
+          <img src={content.image_url} alt={content.title ?? "The photo to label"} draggable={false}
+            className="block max-h-[calc(100dvh-16rem)] max-w-full object-contain" style={{ borderRadius: "clamp(12px, 2vmin, 20px)" }} />
+          {board.targets.map((t, i) => {
+            const tp = dt.target(t.id);
+            const got = on(t.id);
+            return (
+              <span key={t.id} {...tp} onAnimationEnd={() => setLocked(null)}
+                className={`absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center font-extrabold ${tp.className} ${locked === t.id ? "fx-lock" : ""}`}
+                style={{ left: `${t.at?.x ?? 50}%`, top: `${t.at?.y ?? 50}%`, minWidth: "2.4em", height: "2.4em", padding: got ? "0 0.7em" : 0,
+                  borderRadius: 999, background: got ? BRAND.right : BRAND.bulb, color: BRAND.navy, border: `3px solid ${BRAND.navy}`,
+                  boxShadow: "0 3px 0 rgba(0,0,0,0.35)", fontSize: "clamp(0.8rem, 2.4vmin, 1.25rem)", whiteSpace: "nowrap", ["--i" as string]: i }}>
+                {got ? `${i + 1} ✓ ${cardLabel(got.card)}` : i + 1}
+                {locked === t.id && <Burst count={10} />}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+      {content.image_credit && <div className="shrink-0 text-right text-[10px] opacity-70">{content.image_credit}</div>}
+      <WordBank items={items} placed={placed} shake={shake} dt={dt} pop={pop} />
     </div>
   );
 }

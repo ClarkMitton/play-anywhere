@@ -886,6 +886,16 @@ ${onlyInstruction(only, withNotes)}` : user0;
       const dataUrl = String(body?.dataUrl ?? "");
       const wanted = String(body?.wanted ?? "").slice(0, 300);
       if (!dataUrl.startsWith("data:image/")) return json({ ok: false, error: "No picture to check." }, 400);
+      // Label the photo: the same look also finds where each label is, so the
+      // game's numbered pins cost no extra call.
+      const labels = (Array.isArray(body?.labels) ? body.labels : []).map((l: unknown) => clip(l, 40)).filter(Boolean).slice(0, 8);
+      const where = labels.length
+        ? `
+Learners will label this photo. For each of these, in this order, give the point at its centre as
+percentages of the photo's width (x, from the left) and height (y, from the top), or null if it is not
+clearly visible: ${labels.map((l: string, i: number) => `${i + 1}. ${l}`).join("; ")}.
+Add "points": [{"x": 0-100, "y": 0-100} or null, ...] to the JSON, one per label.`
+        : "";
       const reply = await callModel(apiKey, {
         model,
         temperature: 0,
@@ -898,14 +908,22 @@ Look at this stock photo. Reject it if ANY of these is true:
 - it shows a town, street, building, shop or home that is clearly not in the UK (non-Latin script,
   palm trees, tropical, mountains with chalets, or architecture plainly from another country);
 - it is unsuitable for a college class.
-Otherwise accept it. Return ONLY JSON: {"ok": true or false, "reason": "a few words"}` },
+Otherwise accept it. Return ONLY JSON: {"ok": true or false, "reason": "a few words"}${where}` },
           { type: "image_url", image_url: { url: dataUrl } },
         ] }],
       });
       usage = reply.usage;
       // deno-lint-ignore no-explicit-any
       const parsed = parseLoosely(reply.text) as any;
-      result = { suitable: parsed?.ok !== false, reason: String(parsed?.reason ?? "").slice(0, 120) };
+      const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : null);
+      const points = labels.length && Array.isArray(parsed?.points)
+        ? labels.map((_: string, i: number) => {
+          const p = parsed.points[i];
+          const x = num(p?.x), y = num(p?.y);
+          return x === null || y === null ? null : { x, y };
+        })
+        : undefined;
+      result = { suitable: parsed?.ok !== false, reason: String(parsed?.reason ?? "").slice(0, 120), ...(points ? { points } : {}) };
     } else if (mode === "review") {
       // A cheap second look at a built lesson; the page rebuilds once if it finds problems.
       const messages = cleanMessages(body?.messages);

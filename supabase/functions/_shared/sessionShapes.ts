@@ -15,7 +15,7 @@
 //   shape favours. A swap step gets three activities from its menu: the one
 //   used and two to swap to, so a tutor can change it with no waiting.
 
-import { bandOf, menuFor, type Band, type MenuItem, type TopicType } from "./activityBank.ts";
+import { bandOf, gameRank, isSoloGame, menuFor, type Band, type MenuItem, type TopicType } from "./activityBank.ts";
 
 export type ShapeId = "race" | "talk" | "make";
 export type Phase = "Launch" | "Establish" | "Apply" | "Demonstrate";
@@ -104,7 +104,7 @@ const FIXED: Record<string, StepForm> = {
   },
 };
 
-// ── The nine rules every Create session follows, whatever the subject ──
+// ── The ten rules every Create session follows, whatever the subject ──
 // (Clark, 8 Dec 2026, after reviewing a fractions session: right maths, but
 // abstract, too little practice, no photos.) The checks in
 // src/lib/shapedSession.ts use the same numbers; docs/lessons/SHAPES.md
@@ -137,7 +137,7 @@ export function photoRange(band: Band, designedSlides: number): { min: number; m
 /** Layouts that show a photo (components/DesignedSlide.tsx); any other drops it. */
 export const PICTURE_LAYOUTS = ["cover", "split", "question"];
 /** Activities whose task is on the photo, so it goes on the learner screens too (rule 7). */
-export const LOOK_CLOSELY = ["picture_puzzle", "mystery_object", "photo_markup", "real_case", "team_whiteboard"];
+export const LOOK_CLOSELY = ["picture_puzzle", "mystery_object", "photo_markup", "real_case", "team_whiteboard", "label_photo"];
 /** Printed pieces that are practice, held to about one item per minute (rule 3). */
 export const PRACTICE_PIECES = ["challenge ladder", "worksheet"];
 /** Activities that show the idea before it is explained (rule 2). */
@@ -146,7 +146,7 @@ export const SHOWS_IT = ["watch_with_task", "tutor_demo", "demo_hook", "have_a_g
 export const PRACTICE_CAP = 12;
 
 export const SESSION_RULES = (band: Band = "l1") => `
-═══ NINE RULES FOR EVERY SESSION, WHATEVER THE SUBJECT ═══
+═══ TEN RULES FOR EVERY SESSION, WHATEVER THE SUBJECT ═══
 1. ONE REAL SETTING. The session happens in the SETTING given with the topic: where these learners
    will really use this. The L2 photo, the example or case at E1, the main task at A1 and the thing
    made at D1 are all set there, with made-up people. For a method, about half the practice items
@@ -213,6 +213,11 @@ export const SESSION_RULES = (band: Band = "l1") => `
 9. ONE THREAD. The key ideas taught at E3 run through the whole session: E1 shows them in the real
    setting, E2 checks exactly what E1 showed (never new facts), the Apply tasks practise them, D1
    uses them and D3 asks the opening question again. Nothing is checked that was not shown.
+10. ONE SOLO GAME. At least one step is a game each learner works through alone on their own
+   screen, at their own pace, told at once when they are right: match, sort, fill in the blanks,
+   label the photo, put in order, pairs or unscramble. It is made for the level (more cards, harder
+   words and real mistakes higher up), never a race against the clock, and uses only what the
+   session has shown.
 ═══════════════════════════════════════════════════════════════`;
 
 export type Shape = {
@@ -300,7 +305,12 @@ export type PlannedStep = {
   fixed?: StepForm;
   /** A step chosen from the activity bank: the activities that fit, best first. */
   menu?: MenuItem[];
+  /** This step is the session's solo game when the plan chose none elsewhere (rule 10). */
+  game?: boolean;
 };
+
+/** Where the session's solo game goes when no step offers one first: the second task, then the main task, then the rest. */
+const GAME_STEPS = ["A2", "A1", "D1", "E1", "A4", "L1", "A3"];
 
 /** The exact steps, menus and minutes for a shape, a length and a topic. */
 export function planSession(shapeId: ShapeId, length: SessionLength, flags: TopicFlags = {}): PlannedStep[] {
@@ -314,7 +324,7 @@ export function planSession(shapeId: ShapeId, length: SessionLength, flags: Topi
   // A later step leaves the earlier one's three choices to the back of its menu.
   const AVOID: Record<string, string[]> = { A2: ["A1"], A4: ["A2", "A3"] };
   const offered: Record<string, string[]> = {};
-  const steps: PlannedStep[] = kept.map((s) => {
+  const steps: (PlannedStep & { games?: MenuItem[] })[] = kept.map((s) => {
     const base = { id: s.id, phase: s.phase, label: s.label, mins: s.mins, swap: !!s.swap, optional: length === 60 && !!s.short };
     const fixed = (flags.opinion && OPINION[s.id]) || FIXED[s.id];
     if (fixed) return { ...base, swap: false, fixed };
@@ -322,7 +332,7 @@ export function planSession(shapeId: ShapeId, length: SessionLength, flags: Topi
     // so it chooses from what a method topic would.
     const hardAsMethod = flags.nothingToArgue && s.id === "A3";
     const avoid = (AVOID[s.id] ?? []).flatMap((id) => offered[id] ?? []);
-    let menu = menuFor(s.id, shapeId, hardAsMethod ? "method" : topic, {
+    const menuOpts = {
       printed: flags.printed !== false,
       video: !flags.noVideo,
       min: s.swap ? 3 : 1,
@@ -334,13 +344,36 @@ export function planSession(shapeId: ShapeId, length: SessionLength, flags: Topi
       band: bandFor(flags),
       assessment: flags.assessment,
       conversation: flags.conversation,
-    });
+    };
+    let menu = menuFor(s.id, shapeId, hardAsMethod ? "method" : topic, menuOpts);
+    // Rule 10: every solo game this step could be, even one its short menu left out.
+    const games = menuFor(s.id, shapeId, hardAsMethod ? "method" : topic, { ...menuOpts, min: 1, max: 99 }).filter((m) => isSoloGame(m.id));
     if (hardAsMethod)
       menu = [...menu.filter((m) => m.id === "spot_the_mistake"), ...menu.filter((m) => m.id !== "spot_the_mistake" && m.id !== "take_a_side")];
     if (!menu.length) throw new Error(`No activity in the bank for step ${s.id}`);
     offered[s.id] = menu.slice(0, 1 + SWAPS_PER_STEP).map((m) => m.id);
-    return { ...base, swap: !!s.swap && menu.length >= 1 + SWAPS_PER_STEP, menu };
+    return { ...base, swap: !!s.swap && menu.length >= 1 + SWAPS_PER_STEP, menu, games };
   });
+  // Rule 10: one solo game in every session. A step whose first choice is one
+  // is it; otherwise the first step in GAME_STEPS that has one puts it first.
+  // The game is the one that suits these learners best (GAME_RANK).
+  const band = bandFor(flags);
+  // A step that already leads with a game ranked for these learners is it.
+  const leads = steps.find((s) => s.menu && isSoloGame(s.menu[0]?.id) && gameRank(s.menu[0].id, band) < 99);
+  // A conversation skill's main task stays the conversation (A1 is role play).
+  const can = GAME_STEPS.filter((id) => !(flags.conversation && id === "A1"))
+    .map((id) => steps.find((s) => s.id === id && s.games?.length)).filter((s): s is (typeof steps)[number] => !!s);
+  const bestOf = (s: (typeof steps)[number]) => [...s.games!].sort((a, b) => gameRank(a.id, band) - gameRank(b.id, band))[0];
+  const pick = (list: typeof can) => list.reduce<(typeof can)[number] | undefined>((b, s) => (!b || gameRank(bestOf(s).id, band) < gameRank(bestOf(b).id, band) ? s : b), undefined);
+  // The second task first (a short solo game suits it; the main task stays
+  // the main task), as long as one of these learners' top four games fits it.
+  const host = leads ?? can.find((s) => gameRank(bestOf(s).id, band) < 4) ?? pick(can.filter((s) => !s.optional)) ?? pick(can);
+  if (host) {
+    const g = leads ? host.menu![0] : bestOf(host);
+    host.menu = [g, ...host.menu!.filter((m) => m.id !== g.id)];
+    host.game = true;
+  }
+  for (const s of steps) delete s.games;
   // Stretch or squeeze to the length: fixed steps keep their minutes, the
   // rest share what is left in proportion, at least 2 minutes each.
   const isFixed = (id: string) => !!BASE_STEPS.find((b) => b.id === id)?.fixed;
@@ -375,10 +408,13 @@ export function planForPrompt(steps: PlannedStep[]): string {
     .map((s) => {
       const head = `${s.id} · ${s.phase} · ${s.label} · ${s.mins} min${s.optional ? " · optional" : ""}`;
       if (s.fixed) return `${head}\n  FIXED (kind ${s.fixed.kind}): ${s.fixed.what}`;
+      const game = s.game
+        ? `\n  THIS STEP IS THE SESSION'S SOLO GAME (rule 10): choose ${s.swap ? "its activity" : "one"} from ${s.menu!.filter((m) => isSoloGame(m.id)).map((m) => m.id).join(", ")}, unless another step already is one.`
+        : "";
       const how = s.swap
         ? `  CHOOSE 3 different activities from this menu: the best fit for the topic goes in the slot ("activity"), the next two in "alternatives" (complete, ready to swap in). Prefer ones higher in the list.`
         : `  CHOOSE 1 activity from this menu and set "activity" to its id: the one a good teacher of THIS subject and level would use here. The order of the list means nothing for this step.`;
-      return `${head}\n${how}\n${menuLines(s.menu ?? [])}`;
+      return `${head}\n${how}${game}\n${menuLines(s.menu ?? [])}`;
     })
     .join("\n");
 }

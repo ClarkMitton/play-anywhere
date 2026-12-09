@@ -654,7 +654,8 @@ test("a session with solo games passes; a broken game, a different big screen or
   const plan = planSession("race", 60, flags);
   const make = () => {
     const s = goodSession(plan, flags);
-    const a1 = at(s, "A1");
+    // A2 is this plan's solo game step (rule 10), so the game goes there.
+    const a1 = at(s, "A2");
     const game = { type: "match_sort", mode: "match", title: "Match", pairs: Array.from({ length: 6 }, (_, i) => ({ left: { text: `l${i}` }, right: { text: `r${i}` } })) };
     a1.activity = "match_up";
     a1.host = a1.screen1 = a1.screen2 = game;
@@ -666,7 +667,7 @@ test("a session with solo games passes; a broken game, a different big screen or
   // Too few pairs.
   const thin = make();
   thin.game.pairs.length = 2;
-  assert.ok(checkShapedSession(thin.s, plan, { videos: [CLIP], flags }).problems.some((p) => /A1.*match sort/.test(p)));
+  assert.ok(checkShapedSession(thin.s, plan, { videos: [CLIP], flags }).problems.some((p) => /A2.*match sort/.test(p)));
 
   // Two pairs that start with the same card.
   const twin = make();
@@ -681,19 +682,20 @@ test("a session with solo games passes; a broken game, a different big screen or
 
   // A big screen that shows something else is made the same, and card pictures the AI invented are taken out.
   const odd = make();
-  at(odd.s, "A1").host = slide("Match them up");
+  at(odd.s, "A2").host = slide("Match them up");
   (odd.game.pairs[0].left as Record<string, unknown>).image = "https://example.com/made-up.png";
   const r = checkShapedSession(odd.s, plan, { videos: [CLIP], flags });
-  assert.ok(r.notes.some((n) => n.includes("A1: big screen made the same game")), r.notes.join("\n"));
+  assert.ok(r.notes.some((n) => n.includes("A2: big screen made the same game")), r.notes.join("\n"));
   assert.ok(r.notes.some((n) => n.includes("card picture addresses taken out")), r.notes.join("\n"));
-  assert.ok(!r.problems.some((p) => /A1.*(big screen|match sort)/.test(p)), r.problems.join("\n"));
+  assert.ok(!r.problems.some((p) => /A2.*(big screen|match sort)/.test(p)), r.problems.join("\n"));
 
   // The same kind of game twice is one app activity too many; a match and a sort are different tasks.
   const twice = make();
   const d1 = at(twice.s, "D1");
   d1.activity = "match_check";
   d1.host = d1.screen1 = d1.screen2 = twice.game;
-  assert.ok(checkShapedSession(twice.s, plan, { videos: [CLIP], flags }).problems.some((p) => /drag and drop \(match\) is used 2 times/.test(p)));
+  const twiceProblems = checkShapedSession(twice.s, plan, { videos: [CLIP], flags }).problems;
+  assert.ok(twiceProblems.some((p) => /drag and drop \(match\) is used 2 times/.test(p)), twiceProblems.join("\n"));
   d1.host = d1.screen1 = d1.screen2 = { type: "match_sort", mode: "sort", groups: [
     { name: "A", items: [{ text: "a1" }, { text: "a2" }, { text: "a3" }] },
     { name: "B", items: [{ text: "b1" }, { text: "b2" }, { text: "b3" }] },
