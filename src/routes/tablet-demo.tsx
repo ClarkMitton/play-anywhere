@@ -40,6 +40,29 @@ const demoRoster = {
 } as unknown as Parameters<typeof TabletLobby>[0]["roster"];
 
 const SLIDES: Record<string, SlotContent> = {
+  // The five solo activities (lib/games.ts). Learners: g-*; big screen: hostg-*.
+  "game-match": { type: "match_sort", title: "Who does what?", mode: "match", pairs: [
+    { left: { text: "Takes your blood pressure" }, right: { text: "Nurse" }, fact: "Nurses check blood pressure at most appointments." },
+    { left: { text: "Gives you your prescription" }, right: { text: "Pharmacist" } },
+    { left: { text: "Books your appointment" }, right: { text: "Receptionist" } },
+    { left: { text: "Fixes a broken tooth" }, right: { text: "Dentist" } },
+    { left: { text: "Answers 111 calls" }, right: { text: "NHS adviser" } },
+  ] },
+  "game-sort": { type: "match_sort", title: "Recycle or rubbish?", mode: "sort", groups: [
+    { name: "Recycle ♻️", items: [{ text: "Glass jar" }, { text: "Newspaper" }, { text: "Tin can" }] },
+    { name: "Rubbish 🗑️", items: [{ text: "Crisp packet" }, { text: "Used tissue" }] },
+    { name: "Food waste 🍌", items: [{ text: "Banana skin" }, { text: "Tea bag" }] },
+  ] },
+  "game-rank": { type: "rank_order", title: "Sort the sugar", prompt: "Most sugar at the top.", top_label: "Most sugar", bottom_label: "Least sugar",
+    items: [{ text: "🥤 Fizzy cola, 500 ml" }, { text: "🍫 Chocolate bar" }, { text: "🍅 Tomato ketchup, one dollop" }, { text: "🥫 Baked beans, one spoon" }, { text: "💧 Water" }] },
+  "game-closest": { type: "closest_number", question: "How many teaspoons of sugar are in a 500 ml bottle of cola?", answer: 13, unit: "teaspoons", points: true },
+  "game-pairs": { type: "pairs_game", title: "Fruit pairs", pairs: ["🍎", "🍌", "🍇", "🍓", "🍊", "🍐", "🍒", "🥝", "🍍", "🥥"].map((e) => ({ a: { text: e } })), timer: true, moves: true },
+  "game-pairs16": { type: "pairs_game", title: "Words and pictures", pairs: [["🐶", "dog"], ["🐱", "cat"], ["🐟", "fish"], ["🐦", "bird"], ["🐴", "horse"], ["🐮", "cow"], ["🐷", "pig"], ["🐑", "sheep"], ["🐔", "hen"], ["🦆", "duck"], ["🐭", "mouse"], ["🐰", "rabbit"], ["🐸", "frog"], ["🐝", "bee"], ["🦋", "butterfly"], ["🐢", "turtle"]].map(([a, b]) => ({ a: { text: a }, b: { text: b } })) },
+  "game-anagram": { type: "anagram", title: "Kitchen words", words: [
+    { word: "oven", clue1: "You bake a cake in it.", clue2: "It gets very hot." },
+    { word: "fridge", clue1: "It keeps milk cold.", clue2: "Starts with F." },
+    { word: "tea towel", clue1: "You dry the dishes with it." },
+  ] },
   text: { type: "text_slide", text: "What is a micro-organism?", title: "Starter" },
   textlong: { type: "text_slide", text: long, subtitle: "Read it, then tell the person next to you." },
   designed: { type: "designed_slide", layout: "statement", look: "bold", title: "Cross infection", body: "Germs travel on hands, tools and surfaces." } as SlotContent,
@@ -89,7 +112,7 @@ function Demo() {
       </Centre>
     );
 
-  const names = ["waiting", "conf", "g-star", "g-tot", "g-snake", "g-dino", "g-flappy", "endcheck3", "hostlobby-tot", "hostlobby-snake", "endcheck", "thanks", "finished", "hostlobby", "hostend", "findpartner", "fb-right", "fb-wrong", "teamslide", "pairslide", "hostqa", "hosthotspots", "hostactivity", ...Object.keys(SLIDES)];
+  const names = ["waiting", "conf", "g-star", "g-tot", "g-snake", "g-dino", "g-flappy", "endcheck3", "hostlobby-tot", "hostlobby-snake", "endcheck", "thanks", "finished", "hostlobby", "hostend", "findpartner", "fb-right", "fb-wrong", "teamslide", "pairslide", "hostqa", "hosthotspots", "hostactivity", "hostgame-match", "hostgame-closest", "roomgame-pairs", "revgame-sort", "revgame-rank", ...Object.keys(SLIDES)];
   const size = audit?.match(/^(\d+)x(\d+)$/);
   if (size)
     return (
@@ -153,6 +176,14 @@ function Demo() {
     );
   else if (s === "findpartner")
     body = <TabletStage><ChoosePartner current={null} onChoose={() => {}} /></TabletStage>;
+  else if (s.startsWith("hostgame-") || s.startsWith("roomgame-"))
+    return (
+      <HostClassContext.Provider value={{ mode: s.startsWith("roomgame-") ? "room" : "tablet", live: null }}>
+        <SlotRenderer content={SLIDES[s.replace(/^(host|room)/, "")]} screen="host" />
+      </HostClassContext.Provider>
+    );
+  else if (s.startsWith("revgame-"))
+    body = <TabletStage><SlotRenderer content={{ ...SLIDES[s.replace(/^rev/, "")], live: { revealed: true } } as SlotContent} screen="screen1" /></TabletStage>;
   else if (s === "hostqa" || s === "hosthotspots")
     return (
       <HostClassContext.Provider value={{ mode: "tablet", live: null }}>

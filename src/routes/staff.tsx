@@ -27,6 +27,8 @@ import {
   ALL_SUBJECTS,
   LENGTHS,
   byTitle,
+  cannotFeature,
+  saveFeatured,
   isFiltering,
   matchesFilters,
   mostRun,
@@ -212,12 +214,17 @@ Run with tablets anyway?`)
       toast.error(`You can feature up to ${FEATURE_LIMIT} sessions. Unfeature one first.`);
       return;
     }
+    const blocked = next ? cannotFeature(l) : null;
+    if (blocked) {
+      toast.error(blocked);
+      return;
+    }
     const set = (featured: boolean) => setLessons((all) => all.map((x) => (x.id === l.id ? { ...x, featured } : x)));
     set(next);
-    const { error } = await db().from("lessons").update({ featured: next }).eq("id", l.id);
-    if (error) {
+    const problem = await saveFeatured(db() as never, l.id, next);
+    if (problem) {
       set(!next);
-      toast.error(error.message);
+      toast.error(problem);
       return;
     }
     toast.success(next ? `"${l.title}" is featured.` : `"${l.title}" is no longer featured.`);

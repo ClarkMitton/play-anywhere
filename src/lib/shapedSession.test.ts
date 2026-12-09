@@ -17,7 +17,7 @@ import {
 const CLIP = "https://www.youtube.com/watch?v=abcdefghijk&start=30&end=150";
 const SHAPE_IDS = Object.keys(SHAPES) as ShapeId[];
 const LENGTHS: SessionLength[] = [30, 45, 60, 90];
-const INTERACTIVE = ["word_cloud", "padlet", "wheel_spinner", "quiz_buzzer", "whiteboard"];
+const INTERACTIVE = ["word_cloud", "padlet", "wheel_spinner", "quiz_buzzer", "whiteboard", "match_sort", "rank_order", "closest_number", "pairs_game", "anagram"];
 
 const slide = (title: string, extra: Record<string, unknown> = {}) => ({
   type: "designed_slide",
@@ -35,6 +35,12 @@ function screenFor(type: string, label: string): Record<string, unknown> {
   if (type === "wheel_spinner") return { type, prompt: label, items: ["one", "two", "three"] };
   if (type === "quiz_buzzer")
     return { type, questions: Array.from({ length: 12 }, (_, i) => `q${i + 1}`), answers: Array.from({ length: 12 }, (_, i) => `a${i + 1}`) };
+  if (type === "match_sort")
+    return { type, mode: "match", title: label, pairs: Array.from({ length: 6 }, (_, i) => ({ left: { text: `term ${i + 1}` }, right: { text: `meaning ${i + 1}` } })) };
+  if (type === "rank_order") return { type, title: label, items: ["first", "second", "third", "fourth", "fifth"].map((text) => ({ text })) };
+  if (type === "closest_number") return { type, title: label, question: "How many?", answer: 42, unit: "minutes" };
+  if (type === "pairs_game") return { type, title: label, pairs: Array.from({ length: 6 }, (_, i) => ({ a: { text: `word ${i + 1}` }, b: { text: `meaning ${i + 1}` } })) };
+  if (type === "anagram") return { type, title: label, words: ["kettle", "fridge", "probe", "gloves", "apron"].map((word) => ({ word, clue1: `a ${word}` })) };
   return slide(label, { timer_secs: 180 });
 }
 
@@ -569,4 +575,103 @@ test("rule 4: a wrong option that uses words the session never uses is flagged, 
   assert.ok(!got.some((p) => p.includes("too heavy")), "a plausible wrong option is not flagged: " + got.join("\n"));
   // A real misconception that the outline named is never flagged.
   assert.ok(!check(["people think residents refuse fluids when they rest"]).some((p) => p.includes("refuse to drink")));
+});
+
+// ── The solo thinking games (src/lib/games.ts) ──
+
+const GAME_IDS = ["closest_guess", "match_up", "sort_screen", "sort_first", "order_steps", "rank_priorities", "word_pairs", "unscramble", "match_check", "key_word_check"];
+
+test("the solo games are in the bank, as their own types, with the numbers each level can carry", () => {
+  const types: Record<string, string> = {
+    closest_guess: "closest_number", match_up: "match_sort", sort_screen: "match_sort", sort_first: "match_sort", match_check: "match_sort",
+    order_steps: "rank_order", rank_priorities: "rank_order", word_pairs: "pairs_game", unscramble: "anagram", key_word_check: "anagram",
+  };
+  for (const id of GAME_IDS) {
+    const a = BANK.find((b) => b.id === id)!;
+    assert.ok(a, `${id} is not in the bank`);
+    assert.equal(a.type, types[id], id);
+    assert.ok(!a.print && !a.paperless, `${id}: a screen game is not printed`);
+    assert.match(a.what, /all three screens/, id);
+  }
+  // Pictures and emoji for the youngest, reading for the oldest.
+  assert.notEqual(BANK.find((b) => b.id === "word_pairs")!.at?.pre, false);
+  assert.equal(BANK.find((b) => b.id === "word_pairs")!.at?.l23, false);
+  assert.equal(BANK.find((b) => b.id === "unscramble")!.at?.pre, false);
+  assert.equal(BANK.find((b) => b.id === "rank_priorities")!.at?.e1, false);
+});
+
+test("every mode offers the solo games, on Apply, a starter and the ending, for the right learners", () => {
+  const offered = (shape: ShapeId, topicType: TopicFlags["topicType"], level: string) =>
+    new Set(
+      planSession(shape, 90, { topicType, level, printed: true, noVideo: true })
+        .flatMap((s) => s.menu ?? [])
+        .map((m) => m.id)
+        .filter((id) => GAME_IDS.includes(id)),
+    );
+  for (const shape of SHAPE_IDS) {
+    for (const level of ["Pre-Entry", "Entry 1", "Entry 2", "Level 1", "Level 2"]) {
+      const seen = new Set<string>();
+      for (const topicType of TOPIC_TYPES) for (const id of offered(shape, topicType, level)) seen.add(id);
+      assert.ok(seen.size >= 1, `${shape} ${level}: no solo game on any menu`);
+    }
+    const all = new Set<string>();
+    for (const level of ["Entry 1", "Entry 2", "Level 1", "Level 2"]) for (const t of TOPIC_TYPES) offered(shape, t, level).forEach((id) => all.add(id));
+    assert.ok(all.size >= 4, `${shape}: only ${[...all].join(", ")}`);
+  }
+  // Pre-Entry gets pairs with pictures, never anagrams or priorities.
+  const pre = new Set<string>();
+  for (const shape of SHAPE_IDS) for (const t of TOPIC_TYPES) offered(shape, t, "Pre-Entry").forEach((id) => pre.add(id));
+  assert.ok(!pre.has("unscramble") && !pre.has("rank_priorities") && !pre.has("sort_first"), [...pre].join(", "));
+});
+
+test("a session with solo games passes; a broken game, a different big screen or a repeat is caught", () => {
+  const flags = { topicType: "knowledge" as const, printed: true, level: "Entry 2" };
+  const plan = planSession("race", 60, flags);
+  const make = () => {
+    const s = goodSession(plan, flags);
+    const a1 = at(s, "A1");
+    const game = { type: "match_sort", mode: "match", title: "Match", pairs: Array.from({ length: 6 }, (_, i) => ({ left: { text: `l${i}` }, right: { text: `r${i}` } })) };
+    a1.activity = "match_up";
+    a1.host = a1.screen1 = a1.screen2 = game;
+    return { s, game };
+  };
+  const ok = checkShapedSession(make().s, plan, { videos: [CLIP], flags });
+  assert.ok(!ok.problems.some((p) => /match sort|match_sort/.test(p)), ok.problems.join("\n"));
+
+  // Too few pairs.
+  const thin = make();
+  thin.game.pairs.length = 2;
+  assert.ok(checkShapedSession(thin.s, plan, { videos: [CLIP], flags }).problems.some((p) => /A1.*match sort/.test(p)));
+
+  // Two pairs that start with the same card.
+  const twin = make();
+  twin.game.pairs[1].left.text = "l0";
+  assert.ok(checkShapedSession(twin.s, plan, { videos: [CLIP], flags }).problems.some((p) => /same card/.test(p)));
+
+  // A closest number with its answer in words.
+  const words = make();
+  const closest = { type: "closest_number", question: "How many?", answer: "forty" };
+  at(words.s, "L1").host = at(words.s, "L1").screen1 = at(words.s, "L1").screen2 = closest;
+  assert.ok(checkShapedSession(words.s, plan, { videos: [CLIP], flags }).problems.some((p) => /L1.*closest number/.test(p)));
+
+  // A big screen that shows something else is made the same, and card pictures the AI invented are taken out.
+  const odd = make();
+  at(odd.s, "A1").host = slide("Match them up");
+  (odd.game.pairs[0].left as Record<string, unknown>).image = "https://example.com/made-up.png";
+  const r = checkShapedSession(odd.s, plan, { videos: [CLIP], flags });
+  assert.ok(r.notes.some((n) => n.includes("A1: big screen made the same game")), r.notes.join("\n"));
+  assert.ok(r.notes.some((n) => n.includes("card picture addresses taken out")), r.notes.join("\n"));
+  assert.ok(!r.problems.some((p) => /A1.*(big screen|match sort)/.test(p)), r.problems.join("\n"));
+
+  // The same kind of game twice is one app activity too many; a match and a sort are different tasks.
+  const twice = make();
+  const d1 = at(twice.s, "D1");
+  d1.activity = "match_check";
+  d1.host = d1.screen1 = d1.screen2 = twice.game;
+  assert.ok(checkShapedSession(twice.s, plan, { videos: [CLIP], flags }).problems.some((p) => /drag and drop \(match\) is used 2 times/.test(p)));
+  d1.host = d1.screen1 = d1.screen2 = { type: "match_sort", mode: "sort", groups: [
+    { name: "A", items: [{ text: "a1" }, { text: "a2" }, { text: "a3" }] },
+    { name: "B", items: [{ text: "b1" }, { text: "b2" }, { text: "b3" }] },
+  ] };
+  assert.ok(!checkShapedSession(twice.s, plan, { videos: [CLIP], flags }).problems.some((p) => /is used 2 times/.test(p)));
 });

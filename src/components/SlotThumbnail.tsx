@@ -11,6 +11,8 @@
 import type { ContentDef } from "@/types/slot";
 import { DesignedSlideCard, type DesignedSlideContent } from "@/components/DesignedSlide";
 import { extractYouTubeId } from "@/lib/sessionSchema";
+import { BRAND } from "@/components/BrandKit";
+import { scramble } from "@/lib/games";
 
 type Role = "host" | "screen";
 type Size = "lg" | "sm";
@@ -76,7 +78,7 @@ function ThumbContent({
 
   switch (c.type) {
     case "text_slide": {
-      const text = String(c.text ?? "");
+      const text = String(c.text || c.title || "");
       const subtitle = String(c.subtitle ?? "");
       const color = (c.color as string) || "var(--foreground)";
       const big = lg
@@ -201,6 +203,66 @@ function ThumbContent({
 
     case "questions_answers":
       return <Label icon="?" label={`Q&A · ${Array.isArray(c.questions) ? c.questions.length : 0} questions`} />;
+
+    case "match_sort": {
+      const tones = [BRAND.blue, BRAND.orange, BRAND.amber];
+      return (
+        <div className="absolute inset-0 flex items-center justify-center gap-1 p-1" style={{ background: BRAND.navy }}>
+          <div className="flex flex-col gap-[2px] flex-1">
+            {tones.map((t, i) => <div key={i} className={`rounded-sm ${lg ? "h-4" : "h-1.5"}`} style={{ background: t }} />)}
+          </div>
+          <span className={`text-white/80 ${lg ? "text-sm" : "text-[8px]"}`}>→</span>
+          <div className="flex flex-col gap-[2px] flex-1">
+            {tones.map((t, i) => <div key={i} className={`rounded-sm border ${lg ? "h-4" : "h-1.5"}`} style={{ borderColor: t }} />)}
+          </div>
+        </div>
+      );
+    }
+
+    case "rank_order": {
+      const n = Math.min(4, Math.max(3, Array.isArray(c.items) ? c.items.length : 3));
+      return (
+        <div className="absolute inset-0 flex flex-col justify-center gap-[2px] p-1.5" style={{ background: BRAND.navy }}>
+          {Array.from({ length: n }).map((_, i) => (
+            <div key={i} className={`flex items-center gap-1 rounded-sm px-1 ${lg ? "h-5" : "h-2"}`} style={{ background: BRAND.navy3 }}>
+              <span className={`font-bold leading-none ${lg ? "text-[10px]" : "text-[5px]"}`} style={{ color: BRAND.bulb }}>{i + 1}</span>
+              <div className="h-[3px] flex-1 rounded-full bg-white/30" />
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    case "closest_number":
+      return (
+        <div className="absolute inset-0 flex flex-col items-center justify-center p-1.5 text-center" style={{ background: BRAND.navy }}>
+          {lg && <div className="text-[10px] text-white/80 line-clamp-2 mb-1">{String(c.question ?? "")}</div>}
+          <div className={`font-bold leading-none ${lg ? "text-4xl" : "text-lg"}`} style={{ color: BRAND.bulb }}>?</div>
+        </div>
+      );
+
+    case "pairs_game":
+      return (
+        <div className="absolute inset-0 grid grid-cols-4 gap-[2px] p-1.5 content-center" style={{ background: BRAND.navy }}>
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className={`rounded-sm ${lg ? "h-6" : "h-2.5"}`} style={{ background: i % 2 ? BRAND.magenta : BRAND.blue }} />
+          ))}
+        </div>
+      );
+
+    case "anagram": {
+      const first = (Array.isArray(c.words) ? (c.words as { word?: string }[])[0]?.word : "") || "";
+      const tiles = first.trim() ? scramble(first, "thumb") : ["?", "?", "?", "?"];
+      return (
+        <div className="absolute inset-0 flex items-center justify-center p-1" style={{ background: BRAND.navy }}>
+          <div className="flex flex-wrap items-center justify-center gap-[2px]">
+            {tiles.slice(0, 10).map((l, i) => (
+              <span key={i} className={`grid place-items-center rounded-sm font-bold ${lg ? "h-6 w-6 text-xs" : "h-3 w-3 text-[6px]"}`} style={{ background: BRAND.bulb, color: BRAND.navy }}>{l}</span>
+            ))}
+          </div>
+        </div>
+      );
+    }
 
     case "host_timer":
     case "countdown_timer":

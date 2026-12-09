@@ -59,7 +59,7 @@ export function fixRoomRules(d: any): RepairWarning[] {
   // Tools whose results show on the big screen must be on the big screen too.
   // A quiz beside a teaching slide shows the answers while learners choose; a
   // whiteboard on the touch screens alone has nowhere to send drawings.
-  const MIRROR = ["question_round", "word_cloud", "voting", "padlet", "quiz_buzzer", "confidence_checker", "whiteboard"];
+  const MIRROR = ["question_round", "word_cloud", "voting", "padlet", "quiz_buzzer", "confidence_checker", "whiteboard", "match_sort", "rank_order", "closest_number", "pairs_game", "anagram"];
   slots.forEach((s, i) => {
     const touch = s.screen1 as Record<string, unknown> | undefined;
     const host = s.host as Record<string, unknown> | undefined;

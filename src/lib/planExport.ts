@@ -12,6 +12,38 @@
 
 import type { ContentDef } from "@/types/slot";
 import { extractEmbedUrl } from "@/lib/sessionSchema";
+import { GAME_NAMES } from "@/lib/games";
+const GAME_LABELS: Record<string, string> = GAME_NAMES;
+
+/** The things a tutor needs to know about one of the five solo games: what is in it and the answer. */
+export function gameLines(c: Record<string, unknown>): string[] {
+  const card = (x: unknown) => {
+    const k = (x ?? {}) as { text?: unknown; image?: unknown };
+    return (typeof k.text === "string" && k.text.trim()) || (k.image ? "(picture)" : "");
+  };
+  const list = (v: unknown) => (Array.isArray(v) ? v : []) as Record<string, unknown>[];
+  switch (c.type) {
+    case "match_sort":
+      return c.mode === "sort"
+        ? list(c.groups).map((g) => `${String(g.name ?? "")}: ${list(g.items).map(card).filter(Boolean).join(", ")}`)
+        : list(c.pairs).map((p) => `${card(p.left)} → ${card(p.right)}`);
+    case "rank_order":
+      return [
+        ...(c.top_label ? [`Top: ${String(c.top_label)}`] : []),
+        ...list(c.items).map((it, i) => `${i + 1}. ${card(it)}`),
+        ...(c.bottom_label ? [`Bottom: ${String(c.bottom_label)}`] : []),
+      ];
+    case "closest_number":
+      return [String(c.question ?? ""), `Answer: ${String(c.answer ?? "")}${c.unit ? ` ${String(c.unit)}` : ""}`];
+    case "pairs_game":
+      return list(c.pairs).map((p) => `${card(p.a)} + ${card(p.b) || card(p.a)}`);
+    case "anagram":
+      return list(c.words).map((w) => `${String(w.word ?? "")}${w.clue1 ? ` (${String(w.clue1)})` : ""}`);
+    default:
+      return [];
+  }
+}
+
 
 export type PlanLesson = {
   id: string;
@@ -326,6 +358,16 @@ export function describeContent(content: ContentDef | null | undefined): {
       return {
         label: "Spot the Difference",
         detail: [`${Number(c.total_differences ?? 0)} differences; original on Host, identical comparison on both side screens.`, "Each screen submits separately after finding every difference."],
+      };
+
+    case "match_sort":
+    case "rank_order":
+    case "closest_number":
+    case "pairs_game":
+    case "anagram":
+      return {
+        label: GAME_LABELS[String(c.type)],
+        detail: [str(c.title) || str(c.prompt), ...gameLines(c)].filter(Boolean),
       };
 
     case "whiteboard":

@@ -430,7 +430,17 @@ function says(c?: Screen): string {
               ? String(c.title ?? "")
               : t === "wheel_spinner"
                 ? String(c.prompt ?? "")
-                : t === "multiple_choice" || t === "true_or_false"
+                : t === "match_sort"
+                  ? `${String(c.mode)}, ${((c.pairs as unknown[] | undefined) ?? (c.groups as unknown[] | undefined) ?? []).length} ${c.mode === "sort" ? "groups" : "pairs"}`
+                  : t === "rank_order"
+                    ? `${(c.items as unknown[] | undefined)?.length ?? 0} to put in order`
+                    : t === "closest_number"
+                      ? String(c.question ?? "")
+                      : t === "pairs_game"
+                        ? `${(c.pairs as unknown[] | undefined)?.length ?? 0} pairs`
+                        : t === "anagram"
+                          ? `${(c.words as unknown[] | undefined)?.length ?? 0} words`
+                          : t === "multiple_choice" || t === "true_or_false"
                   ? String(c.text ?? "")
                   : t === "question_round"
                     ? `${q} questions`

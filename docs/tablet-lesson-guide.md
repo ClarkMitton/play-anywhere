@@ -30,8 +30,15 @@ The lesson builder (`/admin/agent`) follows the same list: it is written into `s
 | Word cloud | No | One or two words from everyone; "the one change that matters most" |
 | Message wall | No | A sentence or two: reasons, a message, a plan |
 | Drawing | No | Marking up a picture, a quick sketch (tablets, not small phones) |
+| Drag and drop (match or sort) | Yes, at once, card by card | Words to meanings, problems to fixes, sorting into groups; the tutor shows the answers |
+| Put in order | Yes: "4 of 6 in the right place" | A method, a dialogue, what to do first; only where the order has a reason |
+| Closest answer wins | At the reveal | A number guess to open a topic or test a feel for size |
+| Pairs | Yes, as the pairs are found | New words with pictures, key terms and meanings (low-stakes memory) |
+| Anagrams | Yes, as each word is solved | Key words and spelling |
 | Our own activity pages | Yes, built in | Sorting, ordering, matching, simulations; the tutor sees who has finished |
 | Wheel | Not a question | Choosing who explains |
+
+The five solo games (drag and drop, put in order, closest answer, pairs, anagrams) are thinking tasks that are not quizzes: each learner plays alone on their own device with the same definition the big screen has, so they work on tablets and phones as they do on the room's touch screens. Each is its own step, and a match and a sort count as different activities.
 
 ## Checking a lesson against the list
 

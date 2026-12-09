@@ -15,8 +15,11 @@
 // ─────────────────────────────────────────────────────────────
 
 import type { ContentDef } from "@/types/slot";
-import { groupScreens, type PlanSlot } from "@/lib/planExport";
+import { groupScreens, gameLines, type PlanSlot } from "@/lib/planExport";
 import { extractEmbedUrl, extractYouTubeId } from "@/lib/sessionSchema";
+import { GAME_NAMES } from "@/lib/games";
+const GAME_LABELS: Record<string, string> = GAME_NAMES;
+
 
 export const PHASE_FRIENDLY: Record<string, { label: string; hint: string }> = {
   Launch: { label: "Starter", hint: "Hooks attention and finds out where learners are" },
@@ -456,6 +459,21 @@ export function describeForTeacher(content: ContentDef | null | undefined): Teac
         doing: [
           "Each group taps all differences in the comparison image independently.",
           "Send to Host Screen is available once every difference has been found.",
+        ],
+      };
+
+    case "match_sort":
+    case "rank_order":
+    case "closest_number":
+    case "pairs_game":
+    case "anagram":
+      return {
+        title: str(c.title) || GAME_LABELS[String(c.type)],
+        summary: str(c.prompt) || str(c.question),
+        items: gameLines(c),
+        doing: [
+          "Each learner plays on their own screen and gets feedback straight away.",
+          "Each finished game sends one result to the Host, which totals the class.",
         ],
       };
 

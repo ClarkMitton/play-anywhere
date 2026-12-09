@@ -10,6 +10,10 @@ import { HazardHotspotsRenderer, type HazardHotspotsContent } from "@/components
 import { SpotDifferenceRenderer } from "@/components/SpotDifference";
 import type { SpotDifferenceContent } from "@/lib/spotDifference";
 import { QuestionsAnswersRenderer } from "@/components/QuestionsAnswers";
+import { GameHost } from "@/components/games/GameHost";
+import { Burst } from "@/components/games/fun";
+import { GamePlayer } from "@/components/games/GamePlay";
+import type { GameContent } from "@/lib/games";
 import type { QAContent } from "@/lib/questionsAnswers";
 import { AudioImageRenderer, type AudioImageContent } from "@/components/AudioImage";
 import { DesignedSlide, type DesignedSlideContent } from "@/components/DesignedSlide";
@@ -291,6 +295,16 @@ export function SlotRenderer({
     case "spot_difference":
       if (perTablet) return <TabletSpotDifference content={content as SpotDifferenceContent} sessionId={sessionId} host={screen === "host"} />;
       return <SpotDifferenceRenderer content={content as SpotDifferenceContent} screen={screen} sessionId={sessionId} slotId={slotId} />;
+
+    // The five solo activities (lib/games.ts): one definition on every screen.
+    case "match_sort":
+    case "rank_order":
+    case "closest_number":
+    case "pairs_game":
+    case "anagram":
+      return screen === "host"
+        ? <GameHost content={content as GameContent} sessionId={sessionId} />
+        : <GamePlayer content={content as GameContent} screen={screen} sessionId={sessionId} slotId={slotId} />;
 
     case "questions_answers":
       if (perTablet)
@@ -1758,10 +1772,13 @@ export function AnswerFeedback({ right, text, kicker, children }: { right: boole
   const tone = right ? BRAND.right : BRAND.orange;
   return (
     <div className="min-h-screen w-full bg-stage flex flex-col items-center justify-center text-center gap-[3vmin] p-[5vmin] animate-slot-in" role="status">
+      {right && <Burst fixed count={50} />}
       {kicker && <div className="text-[clamp(11px,2vmin,15px)] uppercase font-bold" style={{ color: BRAND.orangeHi, letterSpacing: "0.09em" }}>{kicker}</div>}
+      <div className={right ? "fx-star" : "fx-shake"}>
       <BlobMark bg={tone} fg={right ? BRAND.navy : "#ffffff"} size="clamp(4.5rem,22vmin,9rem)" style={{ fontSize: "clamp(2.4rem,12vmin,5rem)" }}>
         {right ? "✓" : "?"}
       </BlobMark>
+      </div>
       <div className="font-extrabold leading-tight text-[clamp(1.8rem,8vmin,4rem)]" style={{ color: right ? BRAND.right : BRAND.orangeHi }}>{right ? "Correct" : "Not quite"}</div>
       <div className="max-w-[90vmin] rounded-3xl px-[4vmin] py-[2.5vmin]" style={{ background: BRAND.cream, color: BRAND.navy }}>
         <div className="text-[clamp(11px,2vmin,15px)] uppercase font-bold" style={{ color: BRAND.orange, letterSpacing: "0.09em" }}>The answer</div>

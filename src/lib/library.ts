@@ -18,6 +18,31 @@ export type LibraryLesson = {
   created_by?: string | null;
 };
 
+type FeatureClient = {
+  from: (t: string) => {
+    update: (p: Record<string, unknown>) => {
+      eq: (c: string, v: string) => { select: (c: string) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }> };
+    };
+  };
+};
+
+/**
+ * Features or unfeatures a session and says plainly if it did not happen
+ * (null means it did). The database answers "no error" when row-level security
+ * filters the row out of an UPDATE, so the changed row must come back.
+ */
+export async function saveFeatured(client: FeatureClient, id: string, featured: boolean): Promise<string | null> {
+  const { data, error } = await client.from("lessons").update({ featured }).eq("id", id).select("id");
+  if (error) return error.message;
+  if (!data || data.length === 0) return "The database did not change it. Only admins can feature a session; check you are signed in as one.";
+  return null;
+}
+
+/** Why a session cannot be featured, or null. Unpublished sessions are not for the front page. */
+export function cannotFeature(l: { published?: boolean | null }): string | null {
+  return l.published === false ? "Publish this session before featuring it: the front page shows featured sessions to everyone." : null;
+}
+
 export const ALL_SUBJECTS = "All subjects";
 
 export const LENGTHS = ["Any length", "45 minutes or less", "About an hour", "Longer"] as const;
@@ -78,12 +103,20 @@ type CoverSlot = { lesson_id: string; order_index: number; host_content: Content
  * Each lesson's cover: the big-screen content of its first slide, skipping a
  * Standing by screen when a later early slide has something to show.
  */
+/** A slide with nothing to draw on a card: an empty text slide, a picture or video with no address. */
+function blankCover(c: ContentDef): boolean {
+  const has = (k: string) => typeof c[k] === "string" && (c[k] as string).trim() !== "";
+  if (c.type === "text_slide") return !has("text") && !has("title") && !has("subtitle");
+  if (c.type === "image" || c.type === "video") return !has("url");
+  return false;
+}
+
 export function pickCovers(slots: CoverSlot[]): Record<string, ContentDef> {
   const sorted = [...slots].sort((a, b) => a.order_index - b.order_index);
   const out: Record<string, ContentDef> = {};
   for (const s of sorted) {
     const c = s.host_content;
-    if (!c || !c.type || c.type === "waiting") continue;
+    if (!c || !c.type || c.type === "waiting" || blankCover(c)) continue;
     if (!out[s.lesson_id]) out[s.lesson_id] = c;
   }
   return out;
@@ -128,6 +161,7 @@ const CHECKS = new Set(["multiple_choice", "true_or_false", "question_round", "c
 const ON_SCREENS = new Set([
   "quiz", "quiz_buzzer", "voting", "word_cloud", "padlet", "whiteboard", "wheel_spinner", "hazard_hotspots",
   "spot_difference", "questions_answers", "embed", "rotation_timer",
+  "match_sort", "rank_order", "closest_number", "pairs_game", "anagram",
 ]);
 const KINDS: ClockKind[] = ["slide", "talk", "paper", "video", "activity", "check"];
 
@@ -162,6 +196,11 @@ const LEARNER_DOES: Record<string, string> = {
   true_or_false: "True or false",
   confidence_checker: "Say how confident they are",
   designed_slide: "Read and talk",
+  match_sort: "Drag and drop",
+  rank_order: "Put things in order",
+  closest_number: "Guess the closest number",
+  pairs_game: "Find the pairs",
+  anagram: "Solve the anagrams",
   waiting: "Look up at the big screen",
 };
 

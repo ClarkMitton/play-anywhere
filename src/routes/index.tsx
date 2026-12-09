@@ -179,7 +179,8 @@ function FeaturedSticker() {
     // The details sheet handles its own Escape (and marks it handled), which goes back to this list.
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented) setOpen(false); };
     window.addEventListener("keydown", onKey);
-    if (lessons === null) {
+    // Asked again every time the box opens, so a session featured a moment ago shows.
+    {
       void supabase.from("lessons").select("id,title,description,estimated_duration_mins,delivery" as "id,title,description,estimated_duration_mins")
         .eq("featured", true).eq("archived", false).order("updated_at", { ascending: false }).limit(5)
         .then(async ({ data }) => {
@@ -193,7 +194,7 @@ function FeaturedSticker() {
         });
     }
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, lessons]);
+  }, [open]);
 
   return (
     <>

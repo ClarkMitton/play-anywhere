@@ -244,6 +244,11 @@ function learnersSee(c: unknown): string {
     question_round: "Answer the questions",
     multiple_choice: "Answer",
     designed_slide: "Read and talk",
+    match_sort: "Drag and drop",
+    rank_order: "Put in order",
+    closest_number: "Closest answer wins",
+    pairs_game: "Pairs",
+    anagram: "Anagrams",
   };
   const what = String(s.question ?? s.prompt ?? s.title ?? s.text ?? "");
   const qs = Array.isArray(s.questions) ? ` (${s.questions.length} questions)` : "";

@@ -3,6 +3,7 @@
 // Goes fullscreen immediately on code entry. Shows "Host away" overlay if host hides the app.
 // Step 13: Blocks joining if session is already in one_screen_mode.
 
+import { isGame } from "@/lib/games";
 import { codeParam } from "@/lib/codeParam";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -303,6 +304,7 @@ function contentForRole(session: SessionRow, role: "screen1" | "screen2"): SlotC
   if (slot?.host?.type === "hazard_hotspots") return slot.host;
   if (slot?.host?.type === "spot_difference") return slot.host;
   if (slot?.host?.type === "questions_answers") return slot.host;
+  if (slot?.host && isGame(slot.host.type)) return slot.host;
   return (role === "screen1" ? slot?.screen1 : slot?.screen2) ?? { type: "waiting" };
 }
 

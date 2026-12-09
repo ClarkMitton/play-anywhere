@@ -72,17 +72,18 @@ the poster has at least one activity in the bank.
 
 | LEAD | Poster example | In Create |
 |---|---|---|
-| Launch | Starter activity | Starter (L1): closest guess, picture, odd one out, mystery object, true or myth, a real case |
+| Launch | Starter activity | Starter (L1): closest guess (the closest-answer game), unscramble the words, pairs, picture, odd one out, mystery object, true or myth, a real case |
 | | Sharing learning aims | Learning aims (L2), always |
 | | Questioning | Opening question (L3), always |
 | | Student discussion and feedback | Picture talk, odd one out |
 | | Practical demonstrations | What am I doing? |
 | Establish | Video and questions | Watch with a task (with a clip) |
+| | Finding out what they know | Sort what you know (drag into true and myth groups before E3); pairs and match them up for new words at Pre-Entry and Entry 1 |
 | | Marketplace activity | Marketplace |
 | | Structured reading activity | Read and find (worksheet) |
 | | Guided research | Guided research |
 | | Practical activity | Have a go first, Watch me do it |
-| Apply | Card sorts | Diamond nine, sort into piles, card match race, put it in order |
+| Apply | Card sorts | Drag into groups, match them up and put it in order (on screen, each learner alone, told at once), or on paper: diamond nine, sort into piles, card match race, put it in order |
 | | Questions of increasing challenge | Challenge ladder, Practice that climbs (worksheet) |
 | | Scenario-based activities | Case file, Case study (worksheet), role play, the hard case |
 | | Collaborative activities | Team whiteboard, team huddle, message wall |
@@ -90,7 +91,7 @@ the poster has at least one activity in the bank.
 | Demonstrate | MCQs | Opening question again (D3), quick check |
 | | Exam questions | Exam-style questions (worksheet), write the exam question |
 | | Self and peer assessment | Mark it against the scheme, partner ticks it, score the other team, gallery walk |
-| | Mini whiteboards quiz | Mini whiteboards quiz |
+| | Mini whiteboards quiz | Mini whiteboards quiz, match check, key word check (the solo games as a quick check at the end) |
 | | Targeted questioning | The wheel picks your case (the table it lands on explains and defends its answer) |
 | | Feeding back and feeding forward | Aims revisited (D4), always |
 
@@ -103,18 +104,37 @@ session is shown.
 
 ## The activity bank
 
-57 activities, 15 of them printed in the print style. Most printed ones also have a version for when nothing is printed. The full list, with what each level is offered and how, is the [activity map](ACTIVITY-MAP.md) (written from the bank by `bun run activity-map`).
+67 activities, 15 of them printed in the print style. Most printed ones also have a version for when nothing is printed. The full list, with what each level is offered and how, is the [activity map](ACTIVITY-MAP.md) (written from the bank by `bun run activity-map`).
 
 | Job | Activities |
 |---|---|
-| Starter | Closest guess wins · What's going on here? · Odd one out · Name one · A real case · Mystery object · True or myth? |
-| The way in | Watch with a task (only with a clip) · Worked example · Model dialogue · A case read aloud · Marketplace (paper) |
-| Main and second task | **Diamond nine** · **Sort into piles** · **Card match race** · **Put it in order** (with a trap) · **Case file** · **Challenge ladder** (bronze to boss) · **Role play** · **Spot the fakes** · **Graphic organiser** · Buzzer round · Team whiteboard · Circle it on the photo · The wheel picks your case · Spin and say · Draw what you hear · Ask three people · Act it, guess it · Message wall · 30-second explain |
-| The hard case | Stop me when it goes wrong · Take a side · Spot the mistake · Best answer · What would you do next? · Team huddle · Role play · 30-second explain |
-| Make it | **Take-away card** · Three rules · 30-second briefing · Write the exam question · Team product · Write and perform · Team whiteboard · Message wall |
+| Starter | Closest guess wins (the closest-answer game) · Pairs (Pre-Entry and Entry 1 words) · Unscramble the words · What's going on here? · Odd one out · Name one · A real case · Mystery object · True or myth? |
+| The way in | Watch with a task (only with a clip) · Worked example · Model dialogue · A case read aloud · Marketplace (paper) · Sort what you know (on screen) · Match them up and Pairs (Pre-Entry and Entry 1) |
+| Main and second task | **Diamond nine** · **Sort into piles** · **Card match race** · **Put it in order** (with a trap) · **Case file** · **Challenge ladder** (bronze to boss) · **Role play** · **Spot the fakes** · **Graphic organiser** · Buzzer round · Team whiteboard · Circle it on the photo · The wheel picks your case · Spin and say · Draw what you hear · Ask three people · Act it, guess it · Message wall · 30-second explain · **On screen, each learner alone:** Match them up · Drag into groups · Put it in order (on screen) · What comes first? (ranking a judgement) · Pairs · Unscramble the words |
+| The hard case | What comes first? (ranking a judgement) · Stop me when it goes wrong · Take a side · Spot the mistake · Best answer · What would you do next? · Team huddle · Role play · 30-second explain |
+| Make it | Match check · Key word check (quick checks, on screen) · **Take-away card** · Three rules · 30-second briefing · Write the exam question · Team product · Write and perform · Team whiteboard · Message wall |
 | Check it | Partner ticks it · Score the other team · Gallery walk |
 
 Bold: printed pieces.
+
+## The solo thinking games
+
+Added 9 December 2026 (Clark: "good solo activities that aren't just quizzes... integral to teaching and learning"). Five content types (`src/lib/games.ts`): drag and drop (`match_sort`, a match or a sort), put in order (`rank_order`), closest answer (`closest_number`), pairs (`pairs_game`) and anagrams (`anagram`). One identical payload goes on the big screen and both learner screens; each learner plays alone with an instant right or wrong, and the Host shows progress and "Show the answers". They run in the room and on tablets. In the bank:
+
+| Activity | Game | At | For | Levels |
+|---|---|---|---|---|
+| Closest guess wins | closest answer | L1 starter | method, knowledge, judgement | Entry 2 up |
+| Match them up | drag and drop (match) | A1, A2 (and E1 at Pre-Entry and Entry 1) | knowledge, language, method | all: picture to word at Pre-Entry, case to rule at Level 2 and 3 |
+| Drag into groups | drag and drop (sort) | A1, A2 | all | all: 2 groups at Pre-Entry, 4 at Level 2 and 3 |
+| Sort what you know | drag and drop (sort) | E1 | knowledge, judgement, method | Entry 2 up |
+| Put it in order (on screen) | put in order | A1, A2 | method, language | all: 3 steps at Pre-Entry, 8 at Level 2 and 3 |
+| What comes first? | put in order | A2, A3 (A1 at Level 1 up) | judgement, knowledge | Entry 2 up |
+| Pairs | pairs | A1, A2 (L1 and E1 at Pre-Entry and Entry 1) | language, knowledge | Pre-Entry to Level 1 (emoji pairs for the youngest) |
+| Unscramble the words | anagrams | L1, A2 | language, knowledge, method | Entry 1 up |
+| Match check | drag and drop (match) | D1 | knowledge, language, method | Pre-Entry to Entry 2 and 3 |
+| Key word check | anagrams | D1 | language, knowledge | Entry 2 and 3 up |
+
+Checks (`shapedSession.ts`): the game is the same on all three screens (the big screen is made the same if the AI wrote it differently), card pictures the AI invented are taken out (emoji go in the words), each game has its minimum cards (a match has 3 to 10 pairs, a sort 2 to 4 groups and 4 to 16 cards, a ranking 3 to 8, pairs 4 to 16, anagrams 1 to 8 words), no two pairs start with the same card, no card is in two places, and the closest answer is a number. A match and a sort count as different activities, so a session may have one of each, but not the same one twice. A ranking is only for a thing with a right order (a method, what to do first); an order that is a matter of opinion stays a diamond nine to argue over. These games are not counted as practice items for rule 3: a game never fills a long step alone, so the step's stretch task still applies.
 
 ## How the course is assessed, and conversation skills
 
@@ -157,8 +177,8 @@ ESOL Entry 1 session a 150-word case study.
   (Pre-Entry draws what the tutor says; Level 2 writes instructions for another
   pair to draw from), circling a photo (also the hard case at Entry), and odd
   one out (a starter, but "with a reason" it was the harder task at Level 1).
-- **Pre-Entry** has 26 of the 57, Entry 1 37, Entry 2 and 3 53, Level 1 56 and
-  Level 2 and 3 55.
+- **Pre-Entry** has 32 of the 67, Entry 1 44, Entry 2 and 3 63, Level 1 66 and
+  Level 2 and 3 64.
 
 ## What each shape favours
 

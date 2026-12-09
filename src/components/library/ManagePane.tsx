@@ -13,6 +13,7 @@ import { LESSON_MEDIA_CACHE } from "@/lib/pictures";
 import { printedKind, printedPath, type PrintedResource } from "@/lib/printedResources";
 import { countPages } from "./pdfPages";
 import type { SheetLesson } from "./DetailsSheet";
+import { cannotFeature, saveFeatured } from "@/lib/library";
 import { FEATURE_LIMIT } from "./LibraryCard";
 
 const ghost =
@@ -105,7 +106,22 @@ export function ManagePane({
       toast.error(`You can feature up to ${FEATURE_LIMIT} sessions. Unfeature one first.`);
       return;
     }
-    void save("feature", { featured: !lesson.featured }, lesson.featured ? "No longer featured." : "Featured.");
+    const blocked = lesson.featured ? null : cannotFeature(lesson);
+    if (blocked) {
+      toast.error(blocked);
+      return;
+    }
+    void (async () => {
+      setBusy("feature");
+      const problem = await saveFeatured(db() as never, lesson.id, !lesson.featured);
+      setBusy(null);
+      if (problem) {
+        toast.error(problem);
+        return;
+      }
+      toast.success(lesson.featured ? "No longer featured." : "Featured.");
+      onChanged();
+    })();
   };
 
   const del = async () => {

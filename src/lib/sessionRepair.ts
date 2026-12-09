@@ -42,6 +42,12 @@ const MIRROR_TYPES = [
   "hazard_hotspots",
   "word_cloud",
   "whiteboard",
+  // The solo thinking games: one definition on all three screens.
+  "match_sort",
+  "rank_order",
+  "closest_number",
+  "pairs_game",
+  "anagram",
 ];
 
 const ENTRY_TEXT_MAX = 120;

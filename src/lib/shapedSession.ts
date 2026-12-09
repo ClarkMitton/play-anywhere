@@ -7,7 +7,8 @@
 
 import { validateAgentBuild, type AgentDraft } from "./agentValidate";
 import { printableProblems } from "./printKit";
-import { contentSchema } from "./sessionSchema";
+import { gameProblem, isGame, type GameContent } from "./games";
+import { contentSchema, gameShapeIssues } from "./sessionSchema";
 import {
   kindOf,
   LOOK_CLOSELY,
@@ -170,7 +171,18 @@ const INTERACTIVE = [
   "whiteboard",
   "multiple_choice",
   "true_or_false",
+  // The solo thinking games (src/lib/games.ts). A drag and drop counts as two
+  // activities, a match and a sort (see appType).
+  "match_sort:match",
+  "match_sort:sort",
+  "rank_order",
+  "closest_number",
+  "pairs_game",
+  "anagram",
 ];
+/** What counts as "the same app activity" for the no-repeats rule: a match and a sort are different tasks. */
+const appType = (c?: Screen | null) => (c?.type === "match_sort" ? `match_sort:${String(c.mode ?? "match")}` : String(c?.type));
+const appName = (t: string) => (t.startsWith("match_sort:") ? `drag and drop (${t.slice(11)})` : t.replace(/_/g, " "));
 const QUESTIONS = ["voting", "multiple_choice", "true_or_false", "question_round", "quiz_buzzer"];
 const NOT_IN_CREATE = ["rotation_timer", "hazard_hotspots", "embed", "image", "video", "audio", "text_slide"];
 const asKind = (k: unknown, fallback: StepKind): StepKind =>
@@ -207,6 +219,23 @@ const hasJob = (c: Screen) => {
 const dropPhoto = (c: Screen) => {
   for (const k of PHOTO_KEYS) delete c[k];
 };
+
+/** Remove every `image` from a game's cards, groups and question; true when anything was removed. */
+function stripCardPictures(c: Screen): boolean {
+  let removed = false;
+  const walk = (x: unknown) => {
+    if (Array.isArray(x)) return x.forEach(walk);
+    if (!x || typeof x !== "object") return;
+    const o = x as Record<string, unknown>;
+    if ("image" in o) {
+      delete o.image;
+      removed = true;
+    }
+    Object.values(o).forEach(walk);
+  };
+  walk(c);
+  return removed;
+}
 
 /** A step's swaps, from the current shape ("alternatives") or the first one ("alternative"). */
 function altsOf(s: RawStep): RawAlt[] {
@@ -256,6 +285,17 @@ export function tidyCreated(raw: unknown): { data: Raw; fixes: string[] } {
   for (const s of slots) {
     for (const holder of [s, ...altsOf(s)]) {
       const where = `${s.step}${holder === s ? "" : ` swap ${holder.activity ?? ""}`}`;
+      // The AI cannot point at a picture it has not got: emoji go in the card's
+      // words, so any card picture address it wrote is dropped.
+      for (const k of SCREENS) {
+        const c = holder[k];
+        if (c && isGame(String(c.type)) && stripCardPictures(c)) fixes.push(`${where} ${k}: card picture addresses taken out (use an emoji in the words)`);
+      }
+      // One definition on all three screens: the big screen runs the same game (progress and answers).
+      if (holder.screen1 && isGame(String(holder.screen1.type)) && !same(holder.host, holder.screen1)) {
+        holder.host = JSON.parse(JSON.stringify(holder.screen1));
+        fixes.push(`${where}: big screen made the same game as the learner screens`);
+      }
       // Rule 7: a photo shows only on cover, split and question slides (or a
       // whiteboard); anywhere else it would be fetched and never seen. And the
       // learner screens get one only when the task is on the photo, because
@@ -555,6 +595,28 @@ export function checkShapedSession(
     if (qs < MIN_QUIZ_QUESTIONS) problems.push(`${step}: a quiz needs at least ${MIN_QUIZ_QUESTIONS} questions (has ${qs})`);
   }
 
+  // The solo thinking games: one definition on all three screens (the Host shows
+  // progress and the answers), and each one sound enough to play.
+  for (const [where, c, own] of everyScreen) {
+    if (own || !isGame(String(c.type))) continue;
+    let trouble: (string | null)[];
+    try {
+      trouble = [gameProblem(c as unknown as GameContent), ...gameShapeIssues(c)];
+    } catch {
+      trouble = ["its cards or questions are missing"];
+    }
+    trouble = trouble.filter(Boolean);
+    if (trouble.length) problems.push(`${where}: ${String(c.type).replace(/_/g, " ")}: ${trouble.join("; ")}`);
+    if (c.type === "closest_number" && typeof c.answer !== "number") problems.push(`${where}: closest number needs the right answer as a number`);
+  }
+  for (const s of slots) {
+    for (const holder of [s, ...altsOf(s)]) {
+      if (holder.own || !isGame(String(holder.screen1?.type))) continue;
+      if (!same(holder.host, holder.screen1))
+        problems.push(`${s.step}${holder === s ? "" : ` swap ${holder.activity ?? ""}`}: a ${String(holder.screen1?.type).replace(/_/g, " ")} is the same on the big screen and both learner screens`);
+    }
+  }
+
   // Ask, then reveal; a job on every learner screen.
   slots.forEach((s) => {
     if (s.screen1?.type === "waiting") problems.push(`${s.step}: the learner screen has nothing to do`);
@@ -565,14 +627,14 @@ export function checkShapedSession(
   // No app activity twice among the slots (the opening vote may come back at the end).
   const counts = new Map<string, string[]>();
   for (const s of slots) {
-    const t = String(s.screen1?.type);
+    const t = appType(s.screen1);
     if (s.step === "D3" && closingQuestion(s.screen1 ?? {})) continue;
     if (INTERACTIVE.includes(t)) counts.set(t, [...(counts.get(t) ?? []), String(s.step)]);
   }
   for (const [t, where] of counts) {
     const pairOk = t === "voting" && same(where, ["L3", "D3"]);
     if (where.length > 1 && !pairOk)
-      problems.push(`${t.replace(/_/g, " ")} is used ${where.length} times (${where.join(", ")})`);
+      problems.push(`${appName(t)} is used ${where.length} times (${where.join(", ")})`);
   }
 
   // Every swap step has two complete alternatives, different from the slot and each other.
@@ -593,10 +655,10 @@ export function checkShapedSession(
       const bad = SCREENS.filter((k) => a[k] && !contentSchema.safeParse(a[k]).success);
       if (bad.length) problems.push(`${where}: its ${bad.join(" and ")} would not show`);
       if (!String(a.teacher_says ?? "").trim()) problems.push(`${where}: no tutor note`);
-      const t = String(a.screen1?.type);
+      const t = appType(a.screen1);
       const elsewhere = counts.get(t)?.filter((x) => x !== p.id) ?? [];
       if (INTERACTIVE.includes(t) && elsewhere.length)
-        notes.push(`${where}: repeats the ${t.replace(/_/g, " ")} at ${elsewhere.join(", ")}`);
+        notes.push(`${where}: repeats the ${appName(t)} at ${elsewhere.join(", ")}`);
       if (!bad.length) swapsReady++;
     });
   }

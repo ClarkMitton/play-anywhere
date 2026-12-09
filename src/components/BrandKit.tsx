@@ -104,8 +104,9 @@ export function AnswerButton({ index, children, onClick, chosen, faded, disabled
   const tone = optionTone(index);
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-pressed={chosen}
-      className={`w-full flex items-center text-left font-bold transition-all duration-150 active:scale-[0.98] disabled:cursor-default ${big ? "flex-col justify-center text-center" : ""}`}
+      className={`fx-pop w-full flex items-center text-left font-bold transition-all duration-150 active:scale-[0.98] disabled:cursor-default ${big ? "flex-col justify-center text-center" : ""}`}
       style={{
+        ["--i" as string]: index,
         background: tone.bg, color: tone.fg, borderRadius: "clamp(14px, 2.6vmin, 28px)",
         gap: big ? "1.4vmin" : "clamp(10px, 2vmin, 20px)",
         padding: big ? "clamp(14px, 3vmin, 30px)" : "clamp(10px, 1.8vmin, 18px) clamp(12px, 2.4vmin, 24px)",

@@ -108,10 +108,10 @@ const L = (race: 0 | 1 | 2, talk: 0 | 1 | 2, make: 0 | 1 | 2) => ({ race, talk, 
 export const BANK: Activity[] = [
   // ── Starters: need no explaining; on the screens as learners arrive ──
   {
-    id: "closest_guess", name: "Closest guess wins", kind: "activity", jobs: ["starter"], type: "word_cloud",
+    id: "closest_guess", name: "Closest guess wins", kind: "activity", jobs: ["starter"], type: "closest_number",
     topics: ["method", "knowledge", "judgement"], lean: L(2, 0, 1),
     at: {"pre": false, "e1": false, "e23": "the tutor reads the question aloud; the answer is a number learners can count or picture (coins, minutes, people)"},
-    what: `word_cloud on all three screens: a number question about the topic with a surprising answer ("How many ...?"); learners send one number; the tutor reveals the real figure. Never a legal, safety or medical figure stated as fact.`,
+    what: `closest_number on all three screens, identical: {"type":"closest_number","title":"...","question":"How many ...?","answer":42,"unit":"minutes","points":true}. A number question about the topic with a surprising answer; "answer" is the real figure as a plain number (no words, no commas), "unit" is its unit ("minutes", "people", "%"). Each learner types one guess on their own screen; the big screen shows the guesses and the tutor reveals the real figure and the closest three score 3, 2 and 1. Never a legal, safety or medical figure stated as fact.`,
   },
   {
     id: "picture_puzzle", name: "What's going on here?", kind: "talk", jobs: ["starter"], type: "designed_slide",
@@ -526,6 +526,115 @@ export const BANK: Activity[] = [
     seen: "Tables judging another table's board at Level 1 (Salon); the next group adding in another colour at Entry 1 (Our First Flat)",
     what: `designed_slide layout "steps" on all three screens: work stays on the tables; pairs walk round and leave one tick and one question on two other pairs' work. timer_secs on the host.`,
   },
+  // ── Solo thinking games (src/lib/games.ts; Clark, 9 Dec 2026: "good solo
+  //    activities that aren't just quizzes"). Each learner plays alone on their
+  //    own screen with an instant right or wrong; the big screen shows progress
+  //    and "Show the answers". One identical payload on all three screens. ──
+  {
+    id: "match_up", name: "Match them up", kind: "activity", jobs: ["main", "second"], type: "match_sort",
+    topics: ["knowledge", "language", "method"], lean: L(1, 1, 1),
+    jobsAt: { pre: ["input", "main", "second"], e1: ["input", "main", "second"] },
+    at: {
+      pre: "4 pairs, a picture (an emoji in the words) to its word, the words already taught and said aloud; no facts",
+      e1: "5 pairs, a picture or emoji to its word, or a word to a three-word meaning; a fact of four words at most",
+      e23: "6 pairs, a word to its meaning or a question to its answer, six words at most a card",
+      l1: "8 pairs, a term to its meaning, a problem to its fix, a situation to the right action",
+      l23: "8 to 10 pairs that need real thought: a case to the rule that applies, a symptom to its cause, a term to its definition in the course's words",
+    },
+    what: `match_sort on all three screens, identical, mode "match": {"type":"match_sort","mode":"match","title":"...","prompt":"Drag each ... to its ...","pairs":[{"left":{"text":"🔥 hob"},"right":{"text":"the hot part you cook on"},"fact":"one short line shown when it is right"}]}. 6 to 8 pairs; each left card has exactly one right partner and no two pairs start with the same card. Each learner drags the cards on their own screen and is told at once if one is right; the big screen shows how far the class has got and the tutor presses "Show the answers". The words come from the topic and the setting; use a real mistake as a tempting right card where you can. Emoji go in "text"; never write an "image". Give pairs who finish first a stretch in teacher_says ("explain one pair to your partner").`,
+  },
+  {
+    id: "sort_screen", name: "Drag into groups", kind: "activity", jobs: ["main", "second"], type: "match_sort",
+    topics: ALL, lean: L(0, 1, 1),
+    at: {
+      pre: "2 groups, 6 cards, each an emoji and one word, the tutor naming each card aloud; no tricky cards",
+      e1: "2 groups, 8 cards of one to three words with an emoji",
+      e23: "3 groups, 9 cards of six words at most",
+      l1: "3 groups, 12 cards, one or two deliberately tricky",
+      l23: "4 groups, 14 to 16 cards, three or four of them tricky (they could go in two groups until learners think)",
+    },
+    what: `match_sort on all three screens, identical, mode "sort": {"type":"match_sort","mode":"sort","title":"...","prompt":"Drag each card into the right group","groups":[{"name":"Group heading","items":[{"text":"a card"},{"text":"another"}]}]}. 3 or 4 groups of 3 to 5 cards each (12 to 15 cards in all, never more than 16), the groups the real categories of the topic, one or two cards a tempting wrong group (a real mistake), no card in two groups. Each learner sorts on their own screen and is told at once; the big screen shows progress and the tutor presses "Show the answers". Emoji go in "text"; never write an "image". Stretch in teacher_says: "make one more card for each group".`,
+  },
+  {
+    id: "sort_first", name: "Sort what you know", kind: "activity", jobs: ["input"], type: "match_sort",
+    topics: ["knowledge", "judgement", "method"], lean: L(0, 1, 1),
+    at: {
+      pre: false, e1: false,
+      e23: "2 groups, 8 cards of six words at most (true or myth), read aloud first",
+      l1: "2 or 3 groups, 10 cards",
+      l23: "3 groups, 12 cards that need what learners already half know",
+    },
+    what: `match_sort on all three screens, identical, mode "sort": a find-out-first sort BEFORE the key ideas (LEAD Establish: "what do you already know?"). {"type":"match_sort","mode":"sort","prompt":"Sort these. Do not worry about being wrong.","groups":[{"name":"True","items":[{"text":"..."}]},{"name":"Myth","items":[{"text":"..."}]}]}: 8 to 10 cards that learners half know, two or three of them common myths or mistakes (from the MISTAKES). Learners are told at once which are wrong; the tutor then says "that is what we find out next" and E3 teaches exactly what the sort showed. Emoji go in "text"; never write an "image".`,
+  },
+  {
+    id: "order_steps", name: "Put it in order (on screen)", kind: "activity", jobs: ["main", "second"], type: "rank_order",
+    topics: ["method", "language"], lean: L(0, 1, 1),
+    at: {
+      pre: "3 steps, each an emoji and one word, the steps already acted out; the tutor reads them aloud",
+      e1: "4 steps of three words with an emoji",
+      e23: "5 steps of six words at most, or 5 lines of a dialogue",
+      l1: "6 steps",
+      l23: "7 or 8 steps, the order depending on understanding why (what must come before what)",
+    },
+    what: `rank_order on all three screens, identical: {"type":"rank_order","title":"...","prompt":"Put these in the right order","items":[{"text":"first step"},{"text":"second step"}],"top_label":"First","bottom_label":"Last"}. 5 to 7 items of a method, a procedure or a dialogue, written in the RIGHT order (the app shuffles them for learners), each item a different step with one clear place; "top_label" and "bottom_label" say what the ends mean. Each learner drags their own order and is told how many are in the right place; the big screen shows progress and the tutor presses "Show the answers". Never a ranking where the order is a matter of opinion. Emoji go in "text"; never write an "image". Stretch in teacher_says: "which step is most often forgotten, and what happens?".`,
+  },
+  {
+    id: "rank_priorities", name: "What comes first?", kind: "activity", jobs: ["second", "hard"], type: "rank_order",
+    topics: ["judgement", "knowledge"], lean: L(0, 2, 1),
+    jobsAt: { l1: ["main", "second", "hard"], l23: ["main", "second", "hard"] },
+    at: {
+      pre: false, e1: false,
+      e23: "4 items of six words at most, read aloud; the order can be explained with 'because'",
+      l1: "5 items",
+      l23: "6 or 7 items where each neighbouring pair needs a reason",
+    },
+    what: `rank_order on all three screens, identical, for a judgement: {"type":"rank_order","title":"...","prompt":"What do you do first? Put them in order","items":[{"text":"most urgent or most important"},{"text":"next"}],"top_label":"First","bottom_label":"Last"}. 5 or 6 things to do, or things to weigh, most to least (what to do first in a situation, most to least serious, safest to riskiest), written in the order a good practitioner would give and could explain with the rule taught at E3: never a matter of taste. Each learner puts them in order alone and is told how many are in the right place; the big screen shows progress; the tutor presses "Show the answers" and pairs argue the pair they got wrong ("Why does this one come before that one?"). Emoji go in "text"; never write an "image".`,
+  },
+  {
+    id: "word_pairs", name: "Pairs", kind: "activity", jobs: ["main", "second"], type: "pairs_game",
+    topics: ["language", "knowledge"], lean: L(1, 1, 1),
+    jobsAt: { pre: ["starter", "input", "main", "second"], e1: ["starter", "input", "main", "second"] },
+    at: {
+      pre: "6 pairs of the same emoji (leave 'b' out), the words already taught; the tutor says each word as it turns over; no timer, no moves",
+      e1: "6 to 8 pairs, an emoji or a picture word with its written word; the tutor says each word as it turns over",
+      e23: "8 pairs, a word to a three-word meaning, six words at most a card",
+      l1: "8 to 10 pairs, a term to its short meaning",
+      l23: false,
+    },
+    what: `pairs_game on all three screens, identical: {"type":"pairs_game","title":"...","prompt":"Turn over two cards to find a pair","pairs":[{"a":{"text":"🍎"},"b":{"text":"apple"}}],"timer":true,"moves":true}. 6 to 10 pairs of cards from the topic's own words; "b" is the matching card (a word for a picture, a meaning for a term), or left out for two of the same card; no two pairs start with the same card. Each learner plays alone, turning two cards at a time on their own screen, and the big screen shows who has finished and how fast. A memory game: quick and low-stakes, good for new words. Emoji go in "text"; never write an "image".`,
+  },
+  {
+    id: "unscramble", name: "Unscramble the words", kind: "activity", jobs: ["starter", "second"], type: "anagram",
+    topics: ["language", "knowledge", "method"], lean: L(1, 1, 1),
+    at: {
+      pre: false,
+      e1: "4 words of 3 to 5 letters already taught; clue1 is an emoji and a first letter, clue2 the word read aloud by the tutor",
+      e23: "5 words of 4 to 7 letters; clue1 a short meaning, clue2 the first letter",
+      l1: "6 key words of the topic, clue1 a short meaning, clue2 the first letter",
+      l23: "6 to 8 technical terms, clue1 a one-line definition in the course's words",
+    },
+    what: `anagram on all three screens, identical: {"type":"anagram","title":"...","words":[{"word":"kettle","clue1":"you boil water in it","clue2":"starts with k"}]}. 5 or 6 KEY WORDS of the topic (one word each, 4 to 10 letters, no spaces needed) that learners must know by the end; "clue1" says what it means without using the word, "clue2" is a second hint they may open when stuck. Each learner unscrambles the letters on their own screen; the big screen shows who has solved how many. It makes the key words familiar (spelling, meaning); never a word the session does not teach. In teacher_says, ask pairs to use each word in a sentence afterwards.`,
+  },
+  {
+    id: "match_check", name: "Match check", kind: "check", jobs: ["make"], type: "match_sort",
+    topics: ["knowledge", "language", "method"], lean: L(1, 1, 1),
+    at: {
+      pre: "4 pairs, a picture (an emoji in the words) to its word; the tutor reads every word aloud",
+      e1: "5 pairs, an emoji or picture to its word",
+      e23: "6 pairs of six words at most",
+    },
+    what: `match_sort on all three screens, identical, mode "match": a quick check at the end (LEAD Demonstrate), the session's key ideas matched: 6 to 8 pairs, a term to what it means, a situation to the right action, or a question to its answer, NEW pairs that use only what the session taught (never anything new): {"type":"match_sort","mode":"match","title":"...","prompt":"Match each ... to its ...","pairs":[{"left":{"text":"..."},"right":{"text":"..."}}]}. Each learner works alone and is told at once; the big screen shows who got them all; the tutor presses "Show the answers". The score goes in D2 (a partner or team checks what was missed). Emoji go in "text"; never write an "image".`,
+  },
+  {
+    id: "key_word_check", name: "Key word check", kind: "check", jobs: ["make"], type: "anagram",
+    topics: ["language", "knowledge"], lean: L(0, 1, 1),
+    at: {
+      pre: false, e1: false,
+      e23: "4 words of 4 to 7 letters; clue1 a short meaning, clue2 the first letter",
+    },
+    what: `anagram on all three screens, identical: a quick check at the end (LEAD Demonstrate) that the key words stuck: {"type":"anagram","title":"...","words":[{"word":"...","clue1":"what it means, without using the word","clue2":"starts with ..."}]}. 5 or 6 key words the session taught, one word each, each with a clue1 that is the meaning in the session's own words. Each learner solves alone; the big screen shows who has finished; in teacher_says the tutor asks three learners to use a word in a sentence about the setting.`,
+  },
+
 ];
 
 export type MenuItem = Pick<Activity, "id" | "name" | "kind" | "type" | "hostType" | "print"> & {

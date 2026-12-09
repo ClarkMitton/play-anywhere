@@ -86,6 +86,16 @@ test("covers skip a Standing by first slide", () => {
   assert.equal((covers.a as unknown as { url: string }).url, "x.jpg");
 });
 
+test("covers skip an empty text slide (it drew a card that just said Text)", () => {
+  const empty = { type: "text_slide", text: "" } as unknown as ContentDef;
+  const words = { type: "text_slide", text: "SEND 3 · 60 minutes" } as unknown as ContentDef;
+  const covers = pickCovers([
+    { lesson_id: "a", order_index: 0, host_content: empty },
+    { lesson_id: "a", order_index: 1, host_content: words },
+  ]);
+  assert.equal((covers.a as unknown as { text: string }).text, "SEND 3 · 60 minutes");
+});
+
 test("running order groups by LEAD in order, other last", () => {
   const groups = groupByPhase([
     { lead_phase: "Apply" },

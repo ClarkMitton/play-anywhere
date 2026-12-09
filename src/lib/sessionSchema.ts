@@ -270,6 +270,129 @@ const whiteboard = z.object({
   image_search: z.string().optional(),
 });
 
+
+// ─────────────────────────────────────────────
+// The five solo thinking activities (src/lib/games.ts has their types and the
+// board logic). One definition goes on the host and both touch screens; each
+// learner plays alone with instant feedback. Minimums and maximums here are
+// what Create and the lesson agent are held to; games.ts gameProblem is the
+// looser "can it run" check the designer uses.
+// ─────────────────────────────────────────────
+
+/** Words, a picture, or both; an emoji goes in text. */
+const gameCard = z
+  .object({
+    text: z.string().max(80).optional(),
+    image: z.string().optional(),
+  })
+  .refine((c) => !!(c.text ?? "").trim() || !!c.image, { message: "a card needs words or a picture" });
+
+const matchSort = z.object({
+  type: z.literal("match_sort"),
+  title: z.string().optional(),
+  prompt: z.string().optional(),
+  mode: z.enum(["match", "sort"]),
+  pairs: z
+    .array(z.object({ left: gameCard, right: gameCard, fact: z.string().max(160).optional() }))
+    .min(3)
+    .max(10)
+    .optional(),
+  groups: z
+    .array(z.object({ name: z.string().min(1).max(40), image: z.string().optional(), items: z.array(gameCard).min(2).max(8) }))
+    .min(2)
+    .max(4)
+    .optional(),
+  once: z.boolean().optional(),
+});
+
+const rankOrder = z.object({
+  type: z.literal("rank_order"),
+  title: z.string().optional(),
+  prompt: z.string().optional(),
+  /** In the right order, top first. Learners get them shuffled. */
+  items: z.array(gameCard).min(3).max(8),
+  top_label: z.string().max(40).optional(),
+  bottom_label: z.string().max(40).optional(),
+});
+
+const closestNumber = z.object({
+  type: z.literal("closest_number"),
+  title: z.string().optional(),
+  question: z.string().min(1),
+  answer: z.number().finite(),
+  unit: z.string().max(20).optional(),
+  image: z.string().optional(),
+  points: z.boolean().optional(),
+});
+
+const pairsGame = z.object({
+  type: z.literal("pairs_game"),
+  title: z.string().optional(),
+  prompt: z.string().optional(),
+  /** b left out: the pair is two of the same card. */
+  pairs: z.array(z.object({ a: gameCard, b: gameCard.optional() })).min(4).max(16),
+  timer: z.boolean().optional(),
+  moves: z.boolean().optional(),
+});
+
+const anagram = z.object({
+  type: z.literal("anagram"),
+  title: z.string().optional(),
+  words: z
+    .array(
+      z.object({
+        word: z
+          .string()
+          .refine((w) => w.replace(/\s+/g, "").length >= 2 && w.replace(/\s+/g, "").length <= 16, { message: "a word is 2 to 16 letters" }),
+        clue1: z.string().max(120).optional(),
+        clue2: z.string().max(120).optional(),
+      }),
+    )
+    .min(1)
+    .max(8),
+});
+
+const GAME_TYPES_IN_SCHEMA = ["match_sort", "rank_order", "closest_number", "pairs_game", "anagram"];
+
+/**
+ * What a union member cannot say: a match needs its pairs, a sort its groups
+ * (4 to 16 cards in all), and no two cards on a rank or a sort may be the
+ * same words (the answer would be ambiguous). Returns plain sentences.
+ */
+export function gameShapeIssues(c: unknown): string[] {
+  const g = c as { type?: string } & Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  if (!g || !GAME_TYPES_IN_SCHEMA.includes(String(g.type))) return [];
+  const label = (x: { text?: string; image?: string } | undefined) => String(x?.text ?? x?.image ?? "").trim().toLowerCase();
+  const out: string[] = [];
+  const dupes = (list: (string | undefined)[]) => list.filter((x, i) => x && list.indexOf(x) !== i);
+  if (g.type === "match_sort") {
+    if (g.mode === "match") {
+      if (!Array.isArray(g.pairs)) out.push("a match needs its pairs");
+      else {
+        const d = dupes(g.pairs.map((p: any) => label(p.left))); // eslint-disable-line @typescript-eslint/no-explicit-any
+        if (d.length) out.push(`two pairs start with the same card ("${d[0]}")`);
+      }
+    } else {
+      if (!Array.isArray(g.groups)) out.push("a sort needs its groups");
+      else {
+        const cards = g.groups.flatMap((x: any) => x.items ?? []); // eslint-disable-line @typescript-eslint/no-explicit-any
+        if (cards.length < 4 || cards.length > 16) out.push(`a sort has 4 to 16 cards in all, not ${cards.length}`);
+        const d = dupes(cards.map(label));
+        if (d.length) out.push(`the card "${d[0]}" is in two places`);
+      }
+    }
+  }
+  if (g.type === "rank_order" && Array.isArray(g.items)) {
+    const d = dupes(g.items.map(label));
+    if (d.length) out.push(`"${d[0]}" is in the order twice`);
+  }
+  if (g.type === "pairs_game" && Array.isArray(g.pairs)) {
+    const d = dupes(g.pairs.map((p: any) => label(p.a))); // eslint-disable-line @typescript-eslint/no-explicit-any
+    if (d.length) out.push(`"${d[0]}" is on two pairs`);
+  }
+  return out;
+}
+
 export const contentSchema = z.discriminatedUnion("type", [
   waiting,
   textSlide,
@@ -293,6 +416,11 @@ export const contentSchema = z.discriminatedUnion("type", [
   rotationTimer,
   hazardHotspots,
   designedSlide,
+  matchSort,
+  rankOrder,
+  closestNumber,
+  pairsGame,
+  anagram,
 ]);
 
 export type Content = z.infer<typeof contentSchema>;
@@ -311,6 +439,12 @@ const ANSWER_COLLECTING = [
   "confidence_checker",
   "voting",
   "word_cloud",
+  // The five solo thinking games: each learner sends one result.
+  "match_sort",
+  "rank_order",
+  "closest_number",
+  "pairs_game",
+  "anagram",
 ] as const;
 
 export function isAnswerCollecting(type: string): boolean {
@@ -324,13 +458,22 @@ export function isAnswerCollecting(type: string): boolean {
  * whole set rather than one screen: swapping only Touch Screen 1 would break
  * the rule that both touch screens always show the same activity.
  */
-export const slotAlternativeSchema = z.object({
-  label: z.string().min(1),
-  why: z.string().default(""),
-  host: contentSchema,
-  screen1: contentSchema,
-  screen2: contentSchema,
-});
+export const slotAlternativeSchema = z
+  .object({
+    label: z.string().min(1),
+    why: z.string().default(""),
+    host: contentSchema,
+    screen1: contentSchema,
+    screen2: contentSchema,
+  })
+  .superRefine((alt, ctx) => addGameIssues(alt, ctx));
+
+/** A game that breaks what a union member cannot say is reported on its screen. */
+function addGameIssues(slot: { host: unknown; screen1: unknown; screen2: unknown }, ctx: z.RefinementCtx) {
+  for (const screen of ["host", "screen1", "screen2"] as const)
+    for (const message of gameShapeIssues(slot[screen]))
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: [screen], message });
+}
 
 export type SlotAlternative = z.infer<typeof slotAlternativeSchema>;
 
@@ -347,6 +490,7 @@ export const generatedSlotSchema = z
     alternatives: z.array(slotAlternativeSchema).max(2).default([]),
   })
   .superRefine((slot, ctx) => {
+    addGameIssues(slot, ctx);
     // host_timer is invisible to the touch screens, so putting it there leaves
     // a blank screen with no way to recover.
     for (const screen of ["screen1", "screen2"] as const) {

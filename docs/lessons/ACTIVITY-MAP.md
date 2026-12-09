@@ -40,6 +40,7 @@ taken away from Level 2 and 3 except three speaking games only ever used at Entr
 | **True or myth?** | Four words at most, read aloud twice; thumbs up or down | Six words at most, read aloud; thumbs up or down | As written | As written | As written | True or false read aloud at ESOL Pre-Entry and Entry 1 (Daily Routines, Our Flat) |
 | **What am I doing?** | As written | As written | As written | As written | As written | Mime and guess before the words at Entry 1 (Our First Flat) |
 | **Act it, guess it**<br>*also: second task* | The table says the one word; no sentence needed | As written | As written | — | — | Acting and guessing at ESOL Pre-Entry (Jobs) and Entry 1 (Our First Flat) |
+| **Unscramble the words**<br>*also: second task* | — | 4 words of 3 to 5 letters already taught; clue1 is an emoji and a first letter, clue2 the word read aloud by the tutor | 5 words of 4 to 7 letters; clue1 a short meaning, clue2 the first letter | 6 key words of the topic, clue1 a short meaning, clue2 the first letter | 6 to 8 technical terms, clue1 a one-line definition in the course's words |  |
 
 ## The way in (Establish)
 
@@ -55,6 +56,7 @@ taken away from Level 2 and 3 except three speaking games only ever used at Entr
 | **Watch me do it** | Three steps, each with a gesture; learners copy each step as it is shown | Three or four steps of three words; learners copy or tick | As written | As written | As written | Act-along at ESOL Pre-Entry (Daily Routines, This Is Me) |
 | **Picture story** | Three beats of three words; the tutor tells it with actions | Three beats of six words at most | As written | As written | As written |  |
 | **Marketplace**<br>*printed* | — | — | Each card is one short sentence with its emoji; the three questions are read aloud first | As written | As written |  |
+| **Sort what you know** | — | — | 2 groups, 8 cards of six words at most (true or myth), read aloud first | 2 or 3 groups, 10 cards | 3 groups, 12 cards that need what learners already half know |  |
 
 ## Main and second tasks (Apply)
 
@@ -80,6 +82,11 @@ taken away from Level 2 and 3 except three speaking games only ever used at Entr
 | **Spot the fakes**<br>*also: second task*<br>*printed* | — | — | Statements of five words at most; pairs read them aloud to each other | As written | As written |  |
 | **Graphic organiser**<br>*also: second task*<br>*printed* | — | A spider diagram filled with single words or drawings | Two columns or a spider diagram, single words | As written | As written | Spider diagrams at Entry 1 (Our First Flat); a table split into two columns at Level 1 (Salon) |
 | **30-second explain**<br>*also: the hard case* | — | — | Say three sentences with the frame on screen, then swap | As written | As written |  |
+| **Match them up**<br>*also: second task* | 4 pairs, a picture (an emoji in the words) to its word, the words already taught and said aloud; no facts *(also: the way in)* | 5 pairs, a picture or emoji to its word, or a word to a three-word meaning; a fact of four words at most *(also: the way in)* | 6 pairs, a word to its meaning or a question to its answer, six words at most a card | 8 pairs, a term to its meaning, a problem to its fix, a situation to the right action | 8 to 10 pairs that need real thought: a case to the rule that applies, a symptom to its cause, a term to its definition in the course's words |  |
+| **Drag into groups**<br>*also: second task* | 2 groups, 6 cards, each an emoji and one word, the tutor naming each card aloud; no tricky cards | 2 groups, 8 cards of one to three words with an emoji | 3 groups, 9 cards of six words at most | 3 groups, 12 cards, one or two deliberately tricky | 4 groups, 14 to 16 cards, three or four of them tricky (they could go in two groups until learners think) |  |
+| **Put it in order (on screen)**<br>*also: second task* | 3 steps, each an emoji and one word, the steps already acted out; the tutor reads them aloud | 4 steps of three words with an emoji | 5 steps of six words at most, or 5 lines of a dialogue | 6 steps | 7 or 8 steps, the order depending on understanding why (what must come before what) |  |
+| **What comes first?**<br>*also: the hard case* | — | — | 4 items of six words at most, read aloud; the order can be explained with 'because' | 5 items *(also: main task)* | 6 or 7 items where each neighbouring pair needs a reason *(also: main task)* |  |
+| **Pairs**<br>*also: second task* | 6 pairs of the same emoji (leave 'b' out), the words already taught; the tutor says each word as it turns over; no timer, no moves *(also: starter, the way in)* | 6 to 8 pairs, an emoji or a picture word with its written word; the tutor says each word as it turns over *(also: starter, the way in)* | 8 pairs, a word to a three-word meaning, six words at most a card | 8 to 10 pairs, a term to its short meaning | — |  |
 
 ## The hard case (Apply)
 
@@ -105,6 +112,8 @@ taken away from Level 2 and 3 except three speaking games only ever used at Entr
 | **Do it, partner observes**<br>*printed* | Two or three picture checks; the tutor does it first | Three checks, read aloud; the tutor does it first | As written | As written | As written | Acting the client's visit at reception, planned first, at Level 1 hairdressing (Customer Service) |
 | **Team product** | — | — | A poster with three pictures and labels; three checks to tick | As written | As written |  |
 | **Write and perform** | No writing: pairs say the model with their own word in it, then perform it | Pairs change two words in the model and perform it; writing is optional | As written | As written | As written |  |
+| **Match check** | 4 pairs, a picture (an emoji in the words) to its word; the tutor reads every word aloud | 5 pairs, an emoji or picture to its word | 6 pairs of six words at most | As written | As written |  |
+| **Key word check** | — | — | 4 words of 4 to 7 letters; clue1 a short meaning, clue2 the first letter | As written | As written |  |
 
 ## Check it (Demonstrate)
 
@@ -119,7 +128,7 @@ taken away from Level 2 and 3 except three speaking games only ever used at Entr
 
 | Pre-Entry | Entry 1 | Entry 2 and 3 | Level 1 | Level 2 and 3 |
 |---|---|---|---|---|
-| 27 of 58 | 38 of 58 | 54 of 58 | 57 of 58 | 56 of 58 |
+| 32 of 67 | 44 of 67 | 63 of 67 | 66 of 67 | 64 of 67 |
 
 ## Activities that are never one of the first choices
 
@@ -130,6 +139,7 @@ AI decides they fit the topic better:
 - Read and find
 - Mark it against the scheme
 - Gallery walk
+- Sort what you know
 
 ## What the app has that Create does not use
 

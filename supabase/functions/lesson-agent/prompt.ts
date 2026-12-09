@@ -49,6 +49,13 @@ const CATALOGUE = `
 {"type":"host_timer","label":"...","duration_secs":300}          host only
 {"type":"rotation_timer","label":"...","rounds":4,"round_secs":90,"move_secs":15,"move_text":"Move on"}
 {"type":"confidence_checker","prompt":"...","scale_mode":"emoji|numbers|likert","checkpoint":"start|final"}
+SOLO THINKING GAMES (each learner plays alone on their own screen and is told at once if they are right; the big screen shows progress and the tutor's "Show the answers"). Put an emoji in a card's "text"; never write a card "image":
+{"type":"match_sort","mode":"match","title":"...","prompt":"Drag each ... to its ...","pairs":[{"left":{"text":"..."},"right":{"text":"..."},"fact":"optional short line"}]}   3 to 10 pairs; no two lefts alike
+{"type":"match_sort","mode":"sort","title":"...","prompt":"...","groups":[{"name":"Heading","items":[{"text":"..."},{"text":"..."}]}]}   2 to 4 groups of 2 to 8 cards, 4 to 16 cards in all, no card twice
+{"type":"rank_order","title":"...","prompt":"...","items":[{"text":"first"},{"text":"second"},{"text":"third"}],"top_label":"First","bottom_label":"Last"}   3 to 8 items written in the RIGHT order (learners get them shuffled); only where the order has a reason
+{"type":"closest_number","title":"...","question":"How many ...?","answer":42,"unit":"minutes","points":true}   "answer" is a plain number
+{"type":"pairs_game","title":"...","prompt":"...","pairs":[{"a":{"text":"..."},"b":{"text":"..."}}],"timer":true,"moves":true}   4 to 16 pairs; leave "b" out for two of the same card
+{"type":"anagram","title":"...","words":[{"word":"kettle","clue1":"you boil water in it","clue2":"starts with k"}]}   1 to 8 words, 2 to 16 letters each
 
 ═══ DESIGNED SLIDES (how new slides look) ═══
 Every slide you write yourself is a designed_slide, not a text_slide. Use text_slide only to reveal
@@ -97,6 +104,12 @@ SCREEN RULES
   one- or two-question quiz: put a single question in a multiple_choice or true_or_false instead.
 - Whole-room tools (question_round, word_cloud, voting, padlet, quiz_buzzer, confidence_checker,
   wheel_spinner, rotation_timer, countdown_timer) use the identical payload on all three screens.
+- The solo thinking games (match_sort, rank_order, closest_number, pairs_game, anagram) also use the
+  identical payload on all three screens: learners play on the touch screens (or their own tablet) and
+  the Host shows progress and the answers. They suit thinking tasks that are not quizzes: matching,
+  sorting, putting a method in order, ranking priorities, estimating, key words. Each one is its own
+  step (a match and a sort are different tasks; never the same game twice). Never put them in a
+  question_round.
 - A whiteboard goes on the touch screens AND the host with the identical payload (same title and
   image_url), so drawings learners send appear on the big screen.
 - A Wordwall or any game learners tap (embed) goes on the TOUCH SCREENS only. The host shows the
@@ -120,6 +133,11 @@ screens, so there are no "trips to the touch screens": everyone takes part at on
 - quiz_buzzer works on tablets: the class is split Blue v Red automatically and every learner has
   their own buzzer. Leave team1_name and team2_name empty for a tablet lesson.
 - Video and sound go on the big screen only (host). The tablets show what to listen or watch for.
+- The solo thinking games (match_sort, rank_order, closest_number, pairs_game, anagram) work on
+  tablets and phones: one learner per device, with the same payload on the big screen and the
+  tablet. Each learner plays alone and is told at once if they are right; the big screen shows how
+  the class is getting on and the tutor shows the answers. Keep cards short (they are dragged on a
+  small screen) and use the fewer cards at the lower end of each range for phones.
 - A Wordwall or Canva Code game on the tablets is fine: each learner plays their own copy.
 - Word clouds and boards fill quickly with 30+ learners: one word each is plenty; keep prompts short.
 - Pair and team slides (Partner 1 and 2 see different boxes) are set by an admin in the designer,

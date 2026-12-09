@@ -27,6 +27,8 @@ import { rotationTotalSecs } from "@/components/RotationTimer";
 import type { Hotspot } from "@/components/HazardHotspots";
 import { HotspotEditorDialog } from "@/components/HotspotEditor";
 import { differenceScreens } from "@/lib/spotDifference";
+import { GAME_NAMES, GAME_TYPES, isGame, newGame } from "@/lib/games";
+import { AnagramForm, ClosestNumberForm, MatchSortForm, PairsGameForm, RankOrderForm } from "@/components/designer/GameForms";
 import { LESSON_MEDIA_CACHE, shrinkPicture, type PictureTarget } from "@/lib/pictures";
 import { questionReady, type QAQuestion } from "@/lib/questionsAnswers";
 import { DesignedSlideEditor, NEW_DESIGNED_SLIDE } from "@/components/DesignedSlideEditor";
@@ -82,6 +84,7 @@ const CONTENT_TYPES_HOST = [
   { value: "hazard_hotspots", label: "Spot the Hazard (tap image)" },
   { value: "spot_difference", label: "Spot the Difference" },
   { value: "questions_answers", label: "Questions & Answers" },
+  ...GAME_TYPES.map((value) => ({ value, label: GAME_NAMES[value] })),
   { value: "host_timer", label: "Host Timer (Host only)" },
 ];
 const CONTENT_TYPES_SCREEN1 = [
@@ -106,6 +109,7 @@ const CONTENT_TYPES_SCREEN1 = [
   { value: "hazard_hotspots", label: "Spot the Hazard (tap image)" },
   { value: "spot_difference", label: "Spot the Difference" },
   { value: "questions_answers", label: "Questions & Answers" },
+  ...GAME_TYPES.map((value) => ({ value, label: GAME_NAMES[value] })),
 ];
 // Interactive question types. Authored via the question modal; on insert they
 // populate Host (live results, with a Reveal button) + TS2 (student answering).
@@ -1837,6 +1841,10 @@ function SlotEditorPanel({
       onUpdate(differenceScreens({ type, title: "", questions: [newQAQuestion()] }));
       return;
     }
+    if (isGame(type)) {
+      if (screenContent.type !== type) onUpdate(differenceScreens({ ...newGame(type) }));
+      return;
+    }
     if (type === "spot_difference") {
       onUpdate(differenceScreens({ type, reference_url: "", comparison_url: "", total_differences: 1, hotspots: [] }));
       return;
@@ -1847,7 +1855,7 @@ function SlotEditorPanel({
   };
 
   const onContentUpdate = (patch: Record<string, unknown>) => {
-    if (screenContent.type === "spot_difference" || screenContent.type === "questions_answers") {
+    if (screenContent.type === "spot_difference" || screenContent.type === "questions_answers" || isGame(screenContent.type)) {
       onUpdate(differenceScreens({ ...screenContent, ...patch }));
       return;
     }
@@ -2030,6 +2038,8 @@ function ContentTypeForm({
   onOpenQuestionModal?: (existing?: ContentDef) => void;
   onReplicateForFinal?: () => void;
 }) {
+  // Pictures on the games are shown on learner screens, so they are shrunk for those.
+  const uploadPicture = async (file: File) => (await uploadToStorage(file, lessonId, "learner"))?.url ?? null;
   switch (content.type) {
     case "waiting":
       return (
@@ -2880,6 +2890,17 @@ function ContentTypeForm({
 
     case "spot_difference":
       return <SpotDifferenceForm content={content} lessonId={lessonId} onChange={onChange} />;
+
+    case "match_sort":
+      return <MatchSortForm content={content} upload={uploadPicture} onChange={onChange} />;
+    case "rank_order":
+      return <RankOrderForm content={content} upload={uploadPicture} onChange={onChange} />;
+    case "closest_number":
+      return <ClosestNumberForm content={content} upload={uploadPicture} onChange={onChange} />;
+    case "pairs_game":
+      return <PairsGameForm content={content} upload={uploadPicture} onChange={onChange} />;
+    case "anagram":
+      return <AnagramForm content={content} onChange={onChange} />;
 
     default:
       return null;

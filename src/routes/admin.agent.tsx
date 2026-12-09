@@ -1163,6 +1163,11 @@ function summary(c: AnyContent): { label: string; text: string; img?: string } {
     case "padlet": return { label: "Shared board", text: s(c.question) };
     case "quiz_buzzer": return { label: "Buzzer quiz", text: `${Array.isArray(c.questions) ? c.questions.length : 0} questions` };
     case "wheel_spinner": return { label: "Wheel", text: s(c.prompt) };
+    case "match_sort": return { label: "Drag and drop", text: s(c.title) || s(c.prompt) };
+    case "rank_order": return { label: "Put in order", text: s(c.title) || s(c.prompt) };
+    case "closest_number": return { label: "Closest answer wins", text: s(c.question) };
+    case "pairs_game": return { label: "Pairs", text: s(c.title) || s(c.prompt) };
+    case "anagram": return { label: "Anagrams", text: s(c.title) || `${Array.isArray(c.words) ? c.words.length : 0} words` };
     case "countdown_timer": case "host_timer": return { label: "Timer", text: s(c.label) };
     case "rotation_timer": return { label: "Rotation timer", text: s(c.label) };
     case "confidence_checker": return { label: "Confidence check", text: s(c.prompt) };
