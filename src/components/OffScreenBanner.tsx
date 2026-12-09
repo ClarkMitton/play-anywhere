@@ -31,7 +31,7 @@ export function OffScreenBanner({ kind, learner = false }: { kind: OffScreen; le
   return (
     <div
       role="status"
-      className="pointer-events-none fixed left-1/2 z-40 flex max-w-[92vw] -translate-x-1/2 items-center gap-[1.4vmin] animate-slot-in"
+      className="pointer-events-none fixed inset-x-0 mx-auto z-40 flex w-fit max-w-[92vw] items-center gap-[1.4vmin] animate-slot-in"
       style={{
         top: "max(2vmin, 10px)",
         background: l.bg,
@@ -40,7 +40,7 @@ export function OffScreenBanner({ kind, learner = false }: { kind: OffScreen; le
         border: `4px solid ${BRAND.cream}`,
         boxShadow: `0 0 0 2px ${BRAND.navy}, 6px 7px 0 2px ${BRAND.navy}`,
         padding: learner ? "10px 18px 10px 12px" : "1.2vmin 2.6vmin 1.2vmin 1.6vmin",
-        transform: "translateX(-50%) rotate(-1.5deg)",
+        transform: "rotate(-1.5deg)",
       }}
     >
       <span
