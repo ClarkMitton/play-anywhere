@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { answersToShow, offScreen } from "./hostAnswers";
+import { answersToShow, offScreen, trueFalseSplit } from "./hostAnswers";
 
 const slide = { type: "designed_slide", title: "9:55. The link won't open." };
 const mc = { type: "multiple_choice", text: "What do you do?", options: ["a", "b"] };
@@ -29,4 +29,21 @@ test("away from the screens: read from the slides' words", () => {
   assert.equal(offScreen({ host: slide, screen1: slide, screen2: slide }), null);
   // A screen with an activity is not away from the screens.
   assert.equal(offScreen({ host: talk, screen1: mc, screen2: mc }), null);
+});
+
+test("true or false: each learner or screen counts once, their last answer", () => {
+  const split = trueFalseSplit([
+    { participant_id: "a", response_data: { answer: "true" } },
+    { participant_id: "b", response_data: { answer: "false" } },
+    { participant_id: "a", response_data: { answer: "false" } },
+    { participant_id: "c", response_data: { answer: "true" } },
+  ]);
+  assert.deepEqual(split, { yes: 1, no: 2, total: 3 });
+  assert.deepEqual(
+    trueFalseSplit([
+      { screen_role: "screen2", response_data: { answer: "true" } },
+      { screen_role: "screen2", response_data: { answer: "false" } },
+    ]),
+    { yes: 0, no: 1, total: 1 },
+  );
 });

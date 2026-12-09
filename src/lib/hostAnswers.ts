@@ -70,3 +70,27 @@ export function offScreen(
   if (TALK.test(text)) return "talk";
   return null;
 }
+
+// ── True or false, the big way ─────────────────────────────────────────────
+
+type TfRow = { participant_id?: string | null; screen_role?: string; response_data: { answer: number | string } };
+
+/**
+ * How the class split on a true or false question. Each learner on a tablet
+ * counts once (their last answer); on the room's touch screens each screen
+ * counts once (its last answer). Rows oldest first.
+ */
+export function trueFalseSplit(rows: TfRow[]): { yes: number; no: number; total: number } {
+  const last = new Map<string, string>();
+  for (const r of rows) {
+    const who = r.participant_id ? `p:${r.participant_id}` : `s:${r.screen_role ?? "?"}`;
+    last.set(who, String(r.response_data?.answer));
+  }
+  let yes = 0;
+  let no = 0;
+  for (const a of last.values()) {
+    if (a === "true") yes++;
+    else if (a === "false") no++;
+  }
+  return { yes, no, total: yes + no };
+}

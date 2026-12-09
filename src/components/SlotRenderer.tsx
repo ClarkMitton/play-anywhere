@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { db } from "@/lib/account";
 import { cleanReport, isActivityPage } from "@/lib/activityReport";
 import { TabletHazardHotspots, TabletQuestionsAnswers, TabletQuestionsAnswersHost, TabletSpotDifference } from "@/components/TabletActivities";
+import { TrueFalseHost } from "@/components/TrueFalseHost";
 import { latestPerLearner, sendMessage, submitResponse, TEAM, useHostClass, useTablet } from "@/lib/tablet";
 import { TabletThanks } from "@/components/TabletScreens";
 import { ScreendLogo } from "@/components/ScreendLogo";
@@ -1391,6 +1392,12 @@ function QuestionRendererHost({ content, sessionId }: { content: QuestionContent
     }).subscribe();
     return () => { supabase.removeChannel(revCh); };
   }, [sessionId, handleReveal]);
+
+  // True or false gets the big two-halves view (components/TrueFalseHost.tsx).
+  if (content.type === "true_or_false") {
+    const c = content as { text?: string; correct_tf?: boolean };
+    return <TrueFalseHost text={c.text} correct={c.correct_tf} rows={rows} revealed={revealed} onReveal={() => void handleReveal()} />;
+  }
 
   if (!revealed) {
     const text = (content as { text?: string }).text;
