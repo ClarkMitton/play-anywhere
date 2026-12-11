@@ -342,7 +342,6 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       for (const [i, one] of samplePlan.steps.entries()) {
         if (buildNo.current !== thisBuild) return;
         setReply((r) => (r ? { ...r, data: withPlannedStep(r.data, plan, one) } : r));
-        playPop(i);
         await wait(450);
       }
       setReply({ data: withOfferedSwaps(planToData(samplePlan, plan), samplePlan, plan), plan, flags, videos: [] });
@@ -465,7 +464,9 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
         const one = JSON.parse(e.text.slice("planstep:".length));
         setReply((r) => (r ? { ...r, data: withPlannedStep(r.data, liveSteps, one) } : r));
         mark("first_planned_step");
-        playPop(popped++);
+        // No sound: a planned step shows nothing yet. The pop is kept for a
+        // slide landing (Clark, 11 Dec 2026: "random popping sounds before
+        // the slides actually complete").
       } catch {
         // The whole plan still arrives at the end.
       }

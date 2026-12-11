@@ -167,8 +167,29 @@ function planRoot(raw: unknown): Record<string, unknown> {
   return inner ? { ...top, ...inner } : top;
 }
 
+/**
+ * Names for the case's people, picked afresh for every session. Left to
+ * itself the model called someone Tariq in nearly every build (95 times in
+ * the saved test builds, Clark 11 Dec 2026: "why is the name tariq used all
+ * the time?"), so the plan is handed three names from a mixed list.
+ */
+export const CAST_NAMES = [
+  "Amara", "Bilal", "Chloe", "Dariusz", "Ella", "Farhan", "Grace", "Hamza", "Imani", "Jack",
+  "Kasia", "Leon", "Maryam", "Nathan", "Olu", "Poppy", "Rehana", "Sean", "Tia", "Usman",
+  "Vanessa", "Wiktor", "Yasmin", "Zain", "Aaliyah", "Ben", "Courtney", "Danyal", "Ebony", "Faisal",
+  "Hannah", "Ifeoma", "Jamal", "Kyle", "Leah", "Mohsin", "Niamh", "Owen", "Precious", "Ruby",
+  "Saima", "Tyler", "Ayesha", "Mateusz", "Kemi", "Liam", "Nadia", "Reece", "Sana", "Kofi",
+];
+
+export function pickCast(count = 3, random: () => number = Math.random): string[] {
+  const pool = [...CAST_NAMES];
+  const out: string[] = [];
+  while (out.length < count && pool.length) out.push(pool.splice(Math.floor(random() * pool.length), 1)[0]);
+  return out;
+}
+
 /** What the plan call is asked for, after the usual brief. */
-export function planRequest(steps: PlannedStep[], flags: TopicFlags = {}): string {
+export function planRequest(steps: PlannedStep[], flags: TopicFlags = {}, cast: string[] = pickCast()): string {
   const swapIds = steps.filter((s) => s.swap).map((s) => s.id);
   const carriers = steps.filter((p) => canCarryPhoto(p, null)).map((p) => p.id);
   const game = steps.find((s) => s.game);
@@ -179,7 +200,7 @@ as the rules say (the best fit for this subject and level; never the same activi
 Return ONLY this JSON:
 {
   "lesson": {"title": "...", "description": "one or two sentences a tutor reads when picking it"},
-  "case": "the made-up people (names) and the story in the SETTING that runs through the session, two or three sentences",
+  "case": "the made-up people (names) and the story in the SETTING that runs through the session, two or three sentences; name the people ${cast.join(", ")} (as many as the story needs), never Tariq",
   "key_ideas": ["the two to four ideas E3 teaches, in the words the slides will use"],
   "opening_question": {"question": "the L3 question, asked again at D3", "options": ["2 to 4 options, the wrong ones from the MISTAKES"], "answer": 0},
   "steps": [

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canCarryPhoto, completeItems, completeSteps, planForWriters, planRequest, storyFrom, tidyPlan } from "../../supabase/functions/_shared/sessionPlan";
+import { canCarryPhoto, completeItems, completeSteps, planForWriters, pickCast, planRequest, storyFrom, tidyPlan } from "../../supabase/functions/_shared/sessionPlan";
 import { planSession, SWAPS_PER_STEP } from "../../supabase/functions/_shared/sessionShapes";
 import { planToData, withPlanPhotos } from "./createSession";
 import { checkShapedSession } from "./shapedSession";
@@ -224,4 +224,11 @@ test("planForWriters lists only the decided steps of an early plan", () => {
   assert.ok(early.includes("still being planned"));
   assert.ok(!early.includes("L1: x"));
   assert.ok(planForWriters(plan).includes("L1: x"));
+});
+
+test("pickCast gives three different names, never Tariq, and the plan asks for them", () => {
+  const cast = pickCast(3, () => 0.5);
+  assert.equal(new Set(cast).size, 3);
+  assert.ok(!cast.includes("Tariq"));
+  assert.ok(planRequest(steps, flags, ["Amara", "Leon", "Kasia"]).includes("Amara, Leon, Kasia"));
 });

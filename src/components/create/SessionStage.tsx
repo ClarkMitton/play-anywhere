@@ -489,7 +489,7 @@ export function SessionView({
               <svg viewBox="0 0 400 400" aria-hidden="true" className="block h-full w-full">
                 <circle cx="200" cy="200" r="150" fill="none" stroke="#13306b" strokeWidth="10" strokeDasharray="4 14" />
               </svg>
-              <PreClockBubbles pieces={pieces} done={!preLive} onPopped={setPopped} onPop={playPop} />
+              <PreClockBubbles pieces={pieces} done={!preLive} onPopped={setPopped} />
             </div>
           </div>
           <PreStoryCard pieces={pieces} shown={popped} />
