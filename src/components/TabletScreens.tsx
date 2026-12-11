@@ -10,7 +10,8 @@ import { db } from "@/lib/account";
 import { checkProfanity, PROFANITY_MESSAGE } from "@/lib/profanity";
 import { iconFor, sendMessage, submitResponse, TEAM, type Me, type PairRole } from "@/lib/tablet";
 import { ArcadeGame, CONF_FACES, ConfidenceStart, confKey, readLocalConf, ThisOrThatGame, type Lobby, type LobbyGame } from "@/components/LobbyGames";
-import { BlobMark, BRAND, HeroPanel, WaitDots } from "@/components/BrandKit";
+import { BLOB_RADIUS, BlobMark, BRAND, HeroPanel, WaitDots } from "@/components/BrandKit";
+import { BradfordSkyline } from "@/components/BradfordArt";
 
 /** Holds a lesson slide on a learner's screen, fitted to the visible area (styles.css .tablet-fit). */
 export function TabletStage({ children }: { children: ReactNode }) {
@@ -111,7 +112,8 @@ export function WaitingRoom({
   };
 
   return (
-    <div className="h-dvh w-full overflow-hidden bg-immersive bg-grid flex flex-col landscape:flex-row gap-3 p-4 text-center">
+    <div className="h-dvh w-full overflow-hidden bg-immersive bg-grid flex flex-col text-center">
+    <div className="flex-1 min-h-0 flex flex-col landscape:flex-row gap-3 p-4 pb-2">
       {!conf ? (
         // Until the confidence question is answered the question is the whole job:
         // who you are is one quiet line.
@@ -121,12 +123,21 @@ export function WaitingRoom({
         </div>
       ) : (
       <div className="flex flex-col items-center justify-center landscape:w-2/5 shrink-0 gap-1">
-        <div className="text-[clamp(0.6rem,1.6vmin,0.8rem)] uppercase tracking-[0.35em] text-[color:var(--cyan)] truncate max-w-full">
-          {lessonTitle ?? "You're in"}
+        <div className="fx-pop rounded-full px-[2.4vmin] py-[0.8vmin] font-extrabold uppercase tracking-[0.14em] text-[clamp(0.65rem,1.8vmin,0.9rem)]"
+          style={{ background: BRAND.bulb, color: BRAND.navy }}>
+          You're in!
         </div>
-        <div className="leading-none" style={{ fontSize: "clamp(3rem, 14vmin, 7rem)" }}>{iconFor(me.icon)}</div>
-        <div className="text-[clamp(0.8rem,2vmin,1rem)] text-muted-foreground">You are</div>
-        <h1 className="font-extrabold text-glow leading-tight" style={{ fontSize: "clamp(1.6rem, 6.5vmin, 3.2rem)" }}>{me.name}</h1>
+        <div className="fx-pop grid place-items-center leading-none"
+          style={{ ["--i" as string]: 2, width: "clamp(4.4rem, 17vmin, 8.5rem)", height: "clamp(4.4rem, 17vmin, 8.5rem)", borderRadius: BLOB_RADIUS, background: BRAND.navy2, boxShadow: `0 0 0 0.7vmin ${BRAND.orange}`, fontSize: "clamp(2.6rem, 10vmin, 5.2rem)" }}>
+          {iconFor(me.icon)}
+        </div>
+        <div className="text-[clamp(0.8rem,2vmin,1rem)] font-semibold" style={{ color: BRAND.blueHi }}>Welcome to Bradford,</div>
+        <h1 className="fx-pop font-extrabold leading-tight" style={{ ["--i" as string]: 4, fontSize: "clamp(1.7rem, 6.8vmin, 3.4rem)" }}>{me.name}</h1>
+        {lessonTitle && (
+          <div className="text-[clamp(0.65rem,1.6vmin,0.85rem)] uppercase tracking-[0.25em] truncate max-w-full" style={{ color: BRAND.amber }}>
+            {lessonTitle}
+          </div>
+        )}
         {editing ? (
           <div className="space-y-2 w-full max-w-xs mt-1">
             <Input autoFocus maxLength={20} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your first name" className="h-12 text-xl text-center" />
@@ -147,14 +158,15 @@ export function WaitingRoom({
       )}
       <div className="flex-1 min-h-0 min-w-0 flex flex-col gap-2">
       {!conf ? (
-        <div className="relative flex-1 min-h-0 min-w-0 rounded-3xl border-2 border-[color:var(--cyan)]/50 bg-[#0b1020]/95 overflow-hidden">
+        <div className="relative flex-1 min-h-0 min-w-0 rounded-3xl overflow-hidden" style={{ background: "rgba(2,24,65,0.9)" }}>
           <ConfidenceStart topic={lessonTitle} onAnswer={answerConf} />
         </div>
       ) : game === "none" ? (
-        <div className="flex-1 min-h-0 min-w-0 rounded-3xl border-2 border-[color:var(--cyan)]/30 bg-[#0b1020]/95 flex flex-col items-center justify-center text-center p-4 gap-2">
-          <div className="text-[clamp(40px,12vmin,100px)] leading-none">✅</div>
-          <div className="font-extrabold text-[clamp(20px,4.6vmin,40px)]">You're in</div>
-          <div className="text-muted-foreground text-[clamp(14px,2.8vmin,24px)]">Your tutor will start soon.</div>
+        <div className="flex-1 min-h-0 min-w-0 rounded-3xl flex flex-col items-center justify-center text-center p-4 gap-3" style={{ background: "rgba(2,24,65,0.86)" }}>
+          <BlobMark bg={BRAND.right} fg={BRAND.navy} size="clamp(4rem, 16vmin, 7rem)" style={{ fontSize: "clamp(2rem, 8vmin, 3.6rem)" }}>✓</BlobMark>
+          <div className="font-extrabold text-[clamp(20px,4.6vmin,40px)]">Ready when you are</div>
+          <WaitDots />
+          <div className="text-[clamp(14px,2.8vmin,24px)]" style={{ color: BRAND.blueHi }}>Your tutor will start soon.</div>
         </div>
       ) : game === "tot" ? (
         <ThisOrThatGame key={round} secret={secret} lobby={round ? undefined : (lobby ?? undefined)} />
@@ -164,11 +176,13 @@ export function WaitingRoom({
         <TapGame key={round} secret={secret} initial={round ? 0 : initialTaps} />
       )}
       {conf && (
-        <p className="shrink-0 text-[clamp(0.8rem,2vmin,1.05rem)] text-muted-foreground">
+        <p className="shrink-0 text-[clamp(0.8rem,2vmin,1.05rem)] font-semibold" style={{ color: BRAND.ink }}>
           The lesson starts when your tutor presses Start.
         </p>
       )}
       </div>
+    </div>
+    <BradfordSkyline className="shrink-0 w-full pointer-events-none" style={{ height: "clamp(56px, 14vmin, 150px)" }} />
     </div>
   );
 }
@@ -203,6 +217,9 @@ export async function sendConfidence(secret: string, n: number, tries = 0): Prom
 
 function TapGame({ secret, initial }: { secret: string; initial: number }) {
   const [taps, setTaps] = useState(initial);
+  // "+1" pops where the last tap landed (each is quick and then gone).
+  const [pops, setPops] = useState<{ id: number; x: number; y: number }[]>([]);
+  const popNo = useRef(0);
   const [pos, setPos] = useState({ x: 50, y: 50 });
   const sent = useRef(initial);
   const tapsRef = useRef(initial);
@@ -219,6 +236,9 @@ function TapGame({ secret, initial }: { secret: string; initial: number }) {
   const hit = () => {
     tapsRef.current += 1;
     setTaps(tapsRef.current);
+    const id = popNo.current++;
+    setPops((l) => [...l.slice(-4), { id, x: pos.x, y: pos.y }]);
+    window.setTimeout(() => setPops((l) => l.filter((p) => p.id !== id)), 700);
     // Jump somewhere new, away from where it just was.
     setPos((p) => {
       let x = p.x;
@@ -232,22 +252,28 @@ function TapGame({ secret, initial }: { secret: string; initial: number }) {
   };
 
   return (
-    <div className="relative flex-1 min-h-0 min-w-0 rounded-3xl border-2 border-[color:var(--cyan)]/30 bg-card/30 overflow-hidden touch-none select-none">
-      <div className="absolute top-3 inset-x-0 text-center pointer-events-none">
-        <div className="text-[clamp(0.9rem,2.4vmin,1.2rem)] font-bold">Tap the star while you wait</div>
-        <div className="text-[clamp(1.4rem,4.5vmin,2.4rem)] font-extrabold tabular-nums text-[color:var(--orange)]">{taps}</div>
+    <div className="relative flex-1 min-h-0 min-w-0 rounded-3xl overflow-hidden touch-none select-none" style={{ background: `linear-gradient(180deg, ${BRAND.navy} 0%, ${BRAND.navy3} 100%)`, boxShadow: `0 0 0 2px ${BRAND.navy3}` }}>
+      <div className="absolute top-0 inset-x-0 flex items-center justify-between px-[2.4vmin] py-[1.2vmin] pointer-events-none" style={{ background: BRAND.navy2 }}>
+        <span className="font-extrabold uppercase tracking-[0.08em] text-[clamp(0.75rem,2.2vmin,1.1rem)]" style={{ color: BRAND.bulb }}>Lights, camera, tap!</span>
+        <span className="flex items-baseline gap-1 tabular-nums">
+          <span key={taps} className="fx-lock inline-block font-extrabold text-[clamp(1.3rem,4.4vmin,2.2rem)] leading-none" style={{ color: BRAND.amber }}>{taps}</span>
+          <span className="text-[clamp(0.7rem,2vmin,1rem)] font-bold" style={{ color: BRAND.blueHi }}>pts</span>
+        </span>
       </div>
+      {pops.map((p) => (
+        <span key={p.id} className="pc-fly-up pointer-events-none absolute -translate-x-1/2 font-extrabold" style={{ left: `${p.x}%`, top: `${p.y}%`, color: BRAND.bulb, fontSize: "clamp(1.1rem, 3.6vmin, 2rem)" }}>+1</span>
+      ))}
       <button
         type="button"
-        aria-label="Tap the star"
+        aria-label="Tap the clapperboard"
         onPointerDown={hit}
         className="absolute -translate-x-1/2 -translate-y-1/2 leading-none transition-all duration-150 ease-out active:scale-90"
         style={{ left: `${pos.x}%`, top: `${pos.y}%`, fontSize: "clamp(3.5rem, 13vmin, 6.5rem)", padding: "0.4rem" }}
       >
-        ⭐
+        🎬
       </button>
-      <div className="absolute bottom-2 inset-x-0 text-center text-[clamp(0.7rem,1.8vmin,0.9rem)] text-muted-foreground pointer-events-none">
-        Your tutor can see who sends what
+      <div className="absolute bottom-2 inset-x-0 text-center text-[clamp(0.7rem,1.8vmin,0.9rem)] pointer-events-none" style={{ color: BRAND.blueHi }}>
+        Bradford: UNESCO City of Film · your tutor can see who sends what
       </div>
     </div>
   );

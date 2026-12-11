@@ -14,7 +14,8 @@ import { deviceId, deviceLabel, engineTooOld, readToken, saveToken, type JoinTok
 import { PortalIntro, shouldPlayIntro } from "@/components/PortalIntro";
 import { ScreendHome, ScreendLogo } from "@/components/ScreendLogo";
 import { codeParam } from "@/lib/codeParam";
-import { TEAM_TONES } from "@/components/BrandKit";
+import { BRAND, TEAM_TONES } from "@/components/BrandKit";
+import { BradfordSkyline } from "@/components/BradfordArt";
 
 export const Route = createFileRoute("/join")({
   head: () => ({ meta: [{ title: "Join a class · SCREEN'D" }] }),
@@ -156,19 +157,31 @@ function JoinPage() {
     <Screen>
       {intro === "play" && <PortalIntro onDone={() => setIntro("off")} />}
       {intro === "pending" && <div className="fixed inset-0 z-[100]" style={{ background: "#031741" }} />}
-      <div className="mb-3 flex justify-center"><ScreendHome><ScreendLogo size="1.7rem" /></ScreendHome></div>
-      <h1 className="text-3xl md:text-4xl font-extrabold text-glow mb-6">Enter your code</h1>
-      <div className="flex justify-center gap-2 mb-4" aria-live="polite" aria-label={`Code ${code}`}>
-        {Array.from({ length: 6 }, (_, i) => (
-          <div
-            key={i}
-            className="w-12 h-16 md:w-14 md:h-20 rounded-xl border-2 border-[color:var(--cyan)]/40 bg-card/60 flex items-center justify-center text-4xl font-extrabold tabular-nums"
-          >
-            {code[i] ?? ""}
-          </div>
-        ))}
+      <div className="mb-2 flex justify-center fx-pop"><ScreendHome><ScreendLogo size="2.1rem" /></ScreendHome></div>
+      <h1 className="fx-pop text-3xl md:text-4xl font-extrabold mb-1" style={{ ["--i" as string]: 2 }}>Let's get you in</h1>
+      <p className="fx-pop mb-5 text-base md:text-lg font-semibold" style={{ ["--i" as string]: 3, color: BRAND.blueHi }}>
+        Type the 6-digit code from the big screen
+      </p>
+      <div className="flex justify-center gap-2 mb-3" aria-live="polite" aria-label={`Code ${code}`}>
+        {Array.from({ length: 6 }, (_, i) => {
+          const filled = !!code[i];
+          const next = i === code.length && !busy;
+          return (
+            <div
+              key={`${i}-${code[i] ?? ""}`}
+              className={`w-12 h-16 md:w-14 md:h-20 rounded-2xl flex items-center justify-center text-4xl font-extrabold tabular-nums ${filled ? "fx-pop" : ""} ${next ? "animate-pulse" : ""}`}
+              style={{
+                background: filled ? DIGIT_TONES[i % DIGIT_TONES.length].bg : BRAND.navy2,
+                color: filled ? DIGIT_TONES[i % DIGIT_TONES.length].fg : BRAND.ink,
+                boxShadow: next ? `0 0 0 3px ${BRAND.bulb}` : filled ? "none" : `inset 0 0 0 2px ${BRAND.navy3}`,
+              }}
+            >
+              {code[i] ?? ""}
+            </div>
+          );
+        })}
       </div>
-      <div className="min-h-8 text-lg text-[color:var(--orange)] font-semibold mb-2">
+      <div className="min-h-8 text-lg font-semibold mb-2" style={{ color: busy ? BRAND.bulb : BRAND.orangeHi }}>
         {busy ? "Joining…" : error}
       </div>
       <div className="grid grid-cols-3 gap-3 w-full max-w-xs mx-auto">
@@ -183,14 +196,27 @@ function JoinPage() {
   );
 }
 
+/** Each digit lands in the next brand colour. */
+const DIGIT_TONES = [
+  { bg: BRAND.blue, fg: "#fff" },
+  { bg: BRAND.orange, fg: "#fff" },
+  { bg: BRAND.amber, fg: BRAND.navy },
+  { bg: BRAND.magenta, fg: "#fff" },
+  { bg: BRAND.bulb, fg: BRAND.navy },
+  { bg: BRAND.blueHi, fg: BRAND.navy },
+];
+
 function Key({ label, onPress, muted }: { label: string; onPress: () => void; muted?: boolean }) {
   return (
     <button
       type="button"
       onClick={onPress}
-      className={`h-16 md:h-20 rounded-2xl border-2 text-3xl font-bold bg-card/60 active:scale-95 transition-transform ${
-        muted ? "border-border text-muted-foreground" : "border-[color:var(--cyan)]/30"
-      }`}
+      className="h-16 md:h-20 rounded-2xl text-3xl font-extrabold transition-all active:translate-y-[3px] active:shadow-none"
+      style={{
+        background: muted ? "rgba(2,24,65,0.6)" : BRAND.navy2,
+        color: muted ? BRAND.blueHi : BRAND.ink,
+        boxShadow: `0 4px 0 ${BRAND.navy3}`,
+      }}
     >
       {label}
     </button>
@@ -199,8 +225,12 @@ function Key({ label, onPress, muted }: { label: string; onPress: () => void; mu
 
 function Screen({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-immersive bg-grid flex items-center justify-center p-6 text-center select-none">
-      <div className="w-full max-w-md">{children}</div>
+    <div className="relative min-h-screen bg-immersive bg-grid flex items-center justify-center p-6 pb-[20vh] text-center select-none overflow-hidden">
+      <div className="relative z-10 w-full max-w-md">{children}</div>
+      <BradfordSkyline className="pointer-events-none absolute bottom-0 inset-x-0 w-full" style={{ height: "clamp(110px, 24vh, 240px)" }} />
+      <p className="absolute bottom-1 inset-x-0 z-10 text-[11px] font-semibold tracking-[0.2em] uppercase" style={{ color: BRAND.blueHi }}>
+        Made in Bradford
+      </p>
     </div>
   );
 }
