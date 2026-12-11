@@ -565,6 +565,50 @@ export async function checkPhoto(url: string, wanted: string, labels?: string[])
   }
 }
 
+/** A small copy of a picture (a data URL), so several fit in one check. */
+async function smallCopy(url: string, max = 384): Promise<string | null> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12_000);
+    const blob = await fetch(url, { signal: controller.signal }).then((r) => r.blob()).finally(() => clearTimeout(timer));
+    const bmp = await createImageBitmap(blob);
+    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bmp.width * scale));
+    canvas.height = Math.max(1, Math.round(bmp.height * scale));
+    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    bmp.close?.();
+    return canvas.toDataURL("image/jpeg", 0.72);
+  } catch {
+    return null;
+  }
+}
+
+/** Set once the function turns out to be an older copy that cannot judge several photos at once. */
+let batchCheckOff = false;
+
+/**
+ * One look at several photos: which shows it best, or none (lesson-agent
+ * check_photo with dataUrls). `supported` false: the deployed function is an
+ * older copy, so the caller judges them one at a time as before.
+ */
+export async function pickBestPhoto(looks: string[], wanted: string, foundBy: string): Promise<{ supported: boolean; pick: number | null; reason: string }> {
+  if (batchCheckOff) return { supported: false, pick: null, reason: "" };
+  try {
+    const res = await streamAgent<{ pick?: number | null; reason?: string; suitable?: boolean }>({ mode: "check_photo", dataUrls: looks, wanted, found_by: foundBy });
+    if (!res.ok || !("pick" in res)) {
+      // An older function answers "No picture to check." (or judges nothing).
+      if (!res.ok && !/no picture/i.test(res.error)) return { supported: true, pick: null, reason: "the check failed" };
+      batchCheckOff = true;
+      return { supported: false, pick: null, reason: "" };
+    }
+    const n = res.pick;
+    return { supported: true, pick: typeof n === "number" && n >= 0 && n < looks.length ? n : null, reason: res.reason ?? "" };
+  } catch {
+    return { supported: true, pick: null, reason: "the check failed" };
+  }
+}
+
 /** The labels whose pins the check found; at least three, or the photo will not do. */
 export function placedLabels(labels: { text: string }[], points: ({ x: number; y: number } | null)[] | undefined) {
   const keep = labels.map((l, i) => ({ l, p: points?.[i] })).filter((x): x is { l: { text: string }; p: { x: number; y: number } } =>
@@ -688,6 +732,44 @@ export async function fillPhotos(
         ? rankPhotos(hits.candidates.filter((c) => (!board || !c.credit) && !avoid.has(`${c.source}:${c.id}`)), original)
         : [];
       entry.searches.push({ words, results: ranked.length });
+      // The best six of each search are looked at together and the best one
+      // is chosen (11 Dec 2026): one check a search, three at most, instead of
+      // up to nine checks that kept the first photo to scrape through.
+      if (!toLabel && !batchCheckOff && ranked.length >= 2 && checks < 9) {
+        const six = ranked.slice(0, 6);
+        const looks = await Promise.all(six.map(async (c) => {
+          if (MUSEUMS.includes(c.source)) {
+            const peek = await peekPhoto(c);
+            return peek.ok ? smallCopy(peek.dataUrl) : null;
+          }
+          return c.thumb ? smallCopy(c.thumb) : null;
+        }));
+        const seenOk = six.map((c, i) => ({ c, look: looks[i] })).filter((x): x is { c: (typeof six)[number]; look: string } => !!x.look);
+        if (seenOk.length >= 2) {
+          const best = await pickBestPhoto(seenOk.map((x) => x.look), original.replace(/\s+UK$/i, ""), words.replace(/\s+UK$/i, ""));
+          if (best.supported) {
+            checks += 3;
+            for (const x of seenOk) avoid.add(`${x.c.source}:${x.c.id}`);
+            if (best.pick === null) {
+              rejected += seenOk.length;
+              entry.rejected = [...(entry.rejected ?? []), { from: `${seenOk.length} photos`, judgedOn: words, reason: best.reason || "none shows it" }];
+              continue;
+            }
+            const c = seenOk[best.pick].c;
+            let next = await pickPhoto(c);
+            if (!next.ok && busy(next.error)) {
+              await new Promise((r) => setTimeout(r, 15_000));
+              next = await pickPhoto(c);
+            }
+            if (next.ok) {
+              res = next;
+              entry.status = "found";
+              entry.from = `${c.source}:${c.id}`;
+            }
+            continue;
+          }
+        }
+      }
       // The best two of each search, each judged from the library's small
       // copy before anything is stored, so every search length gets a turn
       // (9 Dec 2026: six judged on the two longest searches, then it gave up).

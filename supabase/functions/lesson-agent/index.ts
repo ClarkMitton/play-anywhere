@@ -885,6 +885,41 @@ ${onlyInstruction(only, withNotes)}` : user0;
       model = DESCRIBE_MODEL;
       const dataUrl = String(body?.dataUrl ?? "");
       const wanted = String(body?.wanted ?? "").slice(0, 300);
+      // Several photos at once: one look picks the best of a search (or none),
+      // instead of judging them one by one and keeping the first that scrapes
+      // through (Clark, 11 Dec 2026: "rarely finding something fit for purpose";
+      // a live build made 23 checks for 8 photos and still missed 2).
+      const many = (Array.isArray(body?.dataUrls) ? body.dataUrls : [])
+        .filter((u: unknown) => typeof u === "string" && u.startsWith("data:image/")).slice(0, 8) as string[];
+      if (many.length >= 2) {
+        const foundBy = clip(body?.found_by, 120);
+        const reply = await callModel(apiKey, {
+          model,
+          temperature: 0,
+          response_format: { type: "json_object" },
+          messages: [{ role: "user", content: [
+            { type: "text", text: `A lesson for learners in Bradford, England needs a photo of: "${wanted}".${foundBy && foundBy.toLowerCase() !== wanted.toLowerCase() ? ` These were found by searching for "${foundBy}".` : ""}
+Here are ${many.length} stock photos, numbered in order. Choose the ONE a teacher would be happiest to put on
+the slide: the one that most clearly shows the MAIN THING asked for (the place, the object or the
+person at work). It does not have to show every word of the description, a mood or an exact
+moment: a clear photo of the main thing is good enough. Prefer a clear, well-lit photo with one
+subject over a cluttered one.
+Never choose a photo if ANY of these is true:
+- it has visible writing in a language other than English (signs, labels, a title);
+- it shows a town, street, building, shop or home that is clearly not in the UK (non-Latin script,
+  palm trees, tropical, mountains with chalets, or architecture plainly from another country);
+- it is unsuitable for a college class.
+If none of them shows the main thing, choose none.
+Return ONLY JSON: {"pick": the number of the photo, or null, "reason": "a few words on why this one, or why none"}` },
+            ...many.flatMap((u, i) => [{ type: "text", text: `Photo ${i + 1}:` }, { type: "image_url", image_url: { url: u } }]),
+          ] }],
+        });
+        usage = reply.usage;
+        // deno-lint-ignore no-explicit-any
+        const chosen = parseLoosely(reply.text) as any;
+        const n = Number(chosen?.pick);
+        result = { pick: Number.isInteger(n) && n >= 1 && n <= many.length ? n - 1 : null, reason: String(chosen?.reason ?? "").slice(0, 160) };
+      } else {
       if (!dataUrl.startsWith("data:image/")) return json({ ok: false, error: "No picture to check." }, 400);
       // Label the photo: the same look also finds where each label is, so the
       // game's numbered pins cost no extra call.
@@ -902,8 +937,10 @@ Add "points": [{"x": 0-100, "y": 0-100} or null, ...] to the JSON, one per label
         response_format: { type: "json_object" },
         messages: [{ role: "user", content: [
           { type: "text", text: `A lesson for learners in Bradford, England needs a photo of: "${wanted}".
-Look at this stock photo. Reject it if ANY of these is true:
-- it does not clearly show what is wanted;
+Look at this stock photo. It is good enough if it clearly shows the MAIN THING asked for (the place,
+the object or the person at work): it does not have to show every word, a mood or an exact moment.
+Reject it only if ANY of these is true:
+- it does not show the main thing at all;
 - it has visible writing in a language other than English (signs, labels, a title);
 - it shows a town, street, building, shop or home that is clearly not in the UK (non-Latin script,
   palm trees, tropical, mountains with chalets, or architecture plainly from another country);
@@ -924,6 +961,7 @@ Otherwise accept it. Return ONLY JSON: {"ok": true or false, "reason": "a few wo
         })
         : undefined;
       result = { suitable: parsed?.ok !== false, reason: String(parsed?.reason ?? "").slice(0, 120), ...(points ? { points } : {}) };
+      }
     } else if (mode === "review") {
       // A cheap second look at a built lesson; the page rebuilds once if it finds problems.
       const messages = cleanMessages(body?.messages);

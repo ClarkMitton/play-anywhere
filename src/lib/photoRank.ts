@@ -65,7 +65,7 @@ export function wantsMuseum(query: string): boolean {
 /**
  * The searches to try for one photo, best first: the words as asked (with
  * "UK" for people and places), then the same without "UK", then the first
- * four and the first two words that carry meaning. Stock libraries match every
+ * four and the last two words that carry meaning. Stock libraries match every
  * word, so a long, exact description often finds nothing while a shorter one
  * finds plenty; the results are still ranked against the full description.
  */
@@ -81,7 +81,10 @@ export function searchLadder(query: string): string[] {
     !placed && PEOPLE_OR_PLACE.test(q) ? `${q} UK` : q,
     q,
     key.slice(0, 4).join(" "),
-    key.slice(0, 2).join(" "),
+    // The last two words, where English puts the thing itself ("boxes blocking
+    // fire exit" is a photo of a fire exit; its first two words found a box of
+    // toy blocks, 11 Dec 2026).
+    key.slice(-2).join(" "),
   ];
   return [...new Set(tries.map((t) => t.trim()).filter(Boolean))];
 }

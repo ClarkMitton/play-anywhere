@@ -34,13 +34,13 @@ test("photo searches get shorter when the exact words find nothing, and UK is ad
   assert.deepEqual(searchLadder("Anglo-Saxon museum display case close up"), [
     "Anglo-Saxon museum display case close up",
     "Anglo-Saxon museum display case",
-    "Anglo-Saxon museum",
+    "display case",
   ]);
   assert.deepEqual(searchLadder("chef washing hands in a cafe kitchen"), [
     "chef washing hands in a cafe kitchen UK",
     "chef washing hands in a cafe kitchen",
     "chef washing hands cafe",
-    "chef washing",
+    "cafe kitchen",
   ]);
   assert.equal(searchLadder("NHS ward nurse")[0], "NHS ward nurse");
   assert.deepEqual(searchLadder("soap"), ["soap"]);

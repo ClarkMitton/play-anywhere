@@ -192,8 +192,11 @@ One entry per step, in order. For an opinion topic "answer" is null.${game ? `
 SOLO GAME (rule 10): at least one step is a game each learner plays alone on their own screen (${steps.flatMap((s) => s.menu ?? []).filter((m) => isSoloGame(m.id)).map((m) => m.id).filter((id, i, a) => a.indexOf(id) === i).join(", ")}). If no other step is one, ${game.id} is ${game.menu![0].id}.` : ""}
 PHOTOS: only these steps can show a photo: ${carriers.join(", ")}. Give "photo" to ${range.min} to ${range.max} of
 them, always L2 (the setting) and every activity whose task is on the photo; never to any other step (a
-vote, a quiz, a wheel, a word cloud and a video cannot show one). Name the people, place or thing
-("hairdresser and client at mirror"), never a feeling or a moment ("unhappy client").`;
+vote, a quiz, a wheel, a word cloud and a video cannot show one). Two to four words naming ONE person at
+work, place or thing a stock library is sure to have, the thing itself last ("hairdresser and client
+at mirror", "warehouse fire exit"); never a feeling or a moment ("unhappy client") and never a staged
+situation or a mistake being made ("boxes blocking fire exit"): ask for the ordinary thing ("fire exit
+door") and let the slide's words say what is wrong.`;
 }
 
 /** The plan, for the writers of the slides and of the swaps: they follow it exactly. */
