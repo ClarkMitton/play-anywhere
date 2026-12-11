@@ -155,6 +155,7 @@ export const ILLUSTRATIONS: Illustration[] = [
   scene("s-changing-room", "A sports changing room with benches and lockers", "changing room lockers sport gym locker team"),
   scene("s-classroom", "An empty classroom with rows of desks and a whiteboard", "classroom class desks whiteboard lesson teaching school"),
   scene("s-care-lounge-empty", "A care home lounge with armchairs by a window, empty", "care home lounge armchairs care residential chairs room"),
+  spot("o-ruler", "A plain wooden ruler with centimetre markings", "ruler rulers measure measuring length centimetres maths"),
 ];
 
 const STORE = "/storage/v1/object/public/lesson-media/lessons/illustrations";
