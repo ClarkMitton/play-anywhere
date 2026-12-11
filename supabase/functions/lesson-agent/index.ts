@@ -408,7 +408,7 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
     // photo check it uses) is open to staff within a daily limit each; the
     // agent's own modes stay admin only.
     const mode = String(body?.mode ?? "");
-    const staffMode = ["outline", "clips", "plan", "create", "swaps", "check_photo"].includes(mode);
+    const staffMode = ["outline", "clips", "plan", "create", "swaps", "check_photo", "more_items"].includes(mode);
     const who = staffMode ? await requireStaff(req) : await requireAdmin(req);
     if ("error" in who) return who.error;
     const callerId = who.caller.id;
@@ -934,6 +934,31 @@ ${onlyInstruction(only, withNotes)}` : user0;
         videos: found.map(({ url, title, channel, seconds }) => ({ url, title, channel, seconds })),
       };
       }
+    } else if (mode === "more_items") {
+      // A printed piece that came back with too few items: ask for just the missing ones, in the
+      // same style as the ones it has (Clark, 11 Dec 2026: fix what is flagged so it matches the rules).
+      model = QUICK_MODEL;
+      const need = Math.max(1, Math.min(20, Number(body?.need) || 1));
+      const have: string[] = (Array.isArray(body?.items) ? body.items : []).map((x: unknown) => clip(x, 400)).filter(Boolean).slice(0, 40);
+      const reply = await callModel(apiKey, {
+        model,
+        temperature: 0.4,
+        response_format: { type: "json_object" },
+        messages: [{ role: "user", content: `A printed learner resource for a college session in Bradford, England needs ${need} more item${need === 1 ? "" : "s"}.
+Topic: "${clip(body?.topic, 200)}". Learners: ${clip(body?.level, 80) || "college learners"}. Step: "${clip(body?.step_name, 120)}".
+The piece is a ${clip(body?.piece, 80)} called "${clip(body?.title, 160)}".${body?.per ? ` ${clip(body.per, 120)}.` : ""}
+Its ${have.length} existing item${have.length === 1 ? "" : "s"}:
+${have.map((x, i) => `${i + 1}. ${x}`).join("\n")}
+
+Write exactly ${need} NEW item${need === 1 ? "" : "s"} in the same style, length and format as the existing ones, about the same topic.
+Do not repeat or reword an existing item. Keep any numbering OUT of the item text. Plain words, no labels like "Card 3:", no times, nothing that names a real local business.
+Return ONLY JSON: {"items": ["...", ...]}` }],
+      });
+      usage = reply.usage;
+      // deno-lint-ignore no-explicit-any
+      const got = parseLoosely(reply.text) as any;
+      const items = (Array.isArray(got?.items) ? got.items : []).map((x: unknown) => clip(x, 600)).filter(Boolean).slice(0, need);
+      result = { items };
     } else if (mode === "check_photo") {
       // The cheapest picture model looks at a stock photo before it goes in a lesson.
       model = DESCRIBE_MODEL;

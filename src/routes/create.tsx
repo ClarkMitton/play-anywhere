@@ -27,6 +27,7 @@ import {
   createShapedSession,
   writeSlideBatch,
   fillPhotos,
+  moreItems,
   newFolder,
   uploadToLessonMedia,
   findClips,
@@ -84,6 +85,7 @@ import {
   type Picks,
 } from "@/lib/createSession";
 import { groupSteps, QUICK_STEPS, writeSlides } from "@/lib/slideBatches";
+import { itemsShort, type MadePrintable } from "@/lib/printKit";
 
 /** Rule 7's fewest pictures on the big screen for these learners, counted as shapedSession.ts does. */
 function pictureFloor(steps: StepScreens[], flags: TopicFlags | undefined): number {
@@ -176,6 +178,8 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
   const [saved, setSaved] = useState<string | null>(null);
   const [photos, setPhotos] = useState<{ done: number; total: number } | null>(null);
   const findingPhotos = useRef(false);
+  // Printed pieces already asked for more items (once each; a piece that is still short is flagged, not looped on).
+  const printFixed = useRef(new Set<string>());
   // Every search made for this session, and the photos already looked at for each.
   const [photoLog, setPhotoLog] = useState<PhotoLogEntry[]>([]);
   const seenFor = () => {
@@ -784,6 +788,40 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     // `photos` is a dependency so that when a run ends (it goes back to null),
     // a session built again in the meantime gets its photos too.
   }, [reply, picks, stage, sample, photos]);
+
+  // A printed piece with too few items is topped up with just the missing ones, in its own style
+  // (lesson-agent more_items; Clark, 11 Dec 2026: what is flagged is fixed so it matches the rules).
+  useEffect(() => {
+    if (!reply || sample || stage !== "session" || writing || swaps === "pending") return;
+    const list = ((reply.data as { printables?: MadePrintable[] }).printables ?? []).filter((p) => p && typeof p === "object");
+    const short = list.filter((p) => itemsShort(p) > 0 && !printFixed.current.has(`${p.step}|${p.title}`));
+    if (!short.length) return;
+    const build = buildNo.current;
+    for (const p of short) {
+      const key = `${p.step}|${p.title}`;
+      printFixed.current.add(key);
+      void moreItems({
+        piece: String(p.piece ?? ""),
+        title: String(p.title ?? ""),
+        per: p.per,
+        items: (p.items ?? []).map(String),
+        need: itemsShort(p),
+        topic: outline?.title ?? input.topic,
+        level: levelText(input.level, input.esol),
+        step_name: reply.plan.find((x) => x.id === p.step)?.label ?? String(p.step ?? ""),
+      }).then((more) => {
+        if (!more.length || buildNo.current !== build) return;
+        setReply((r) => {
+          if (!r) return r;
+          const data = JSON.parse(JSON.stringify(r.data)) as { printables?: MadePrintable[] };
+          const target = (data.printables ?? []).find((x) => `${x.step}|${x.title}` === key);
+          if (!target) return r;
+          target.items = [...(target.items ?? []), ...more];
+          return { ...r, data };
+        });
+      });
+    }
+  }, [reply, sample, stage, writing, swaps]);
 
   // "Try another photo" (or "Try again" after a miss) for one step's big
   // screen: the same search, skipping every photo already looked at. The

@@ -150,7 +150,10 @@ export function topUpIllustrations(steps: StepScreens[], need: number): Illustra
   const order = (s: StepScreens) => (s.kind === "talk" || s.kind === "paper" || ACTIVITY_STEPS.has(s.step) ? 0 : 1);
   const log: IllustrationLog[] = [];
   let count = have;
-  for (const s of [...host].sort((a, b) => order(a) - order(b))) {
+  // Two passes: the strict match first (two of a picture's words); if the level's fewest is still not
+  // reached, a looser one (one word of the slide's title), because too few pictures is a rule break and
+  // a plainly related illustration is better than none (Clark, 11 Dec 2026: fix it so it matches the rules).
+  for (const pass of [0, 1]) for (const s of [...host].sort((a, b) => order(a) - order(b))) {
     if (count >= need) break;
     const c = s.screen;
     if (c.type !== "designed_slide" || c.image_url || c.layout === "cover") continue;
@@ -158,8 +161,10 @@ export function topUpIllustrations(steps: StepScreens[], need: number): Illustra
     const points = Array.isArray(c.points) ? c.points.length : 0;
     const fits = layout === "split" || layout === "question" || ((layout === "steps" || layout === "statement") && points <= 4);
     if (!fits) continue;
-    const words = [c.image_search, c.title, c.kicker, c.text, ...(Array.isArray(c.points) ? c.points : [])].filter(Boolean).join(" ");
-    const pic = matchIllustrations(words, { kind: "scene" }).find((i) => !used.has(i.id));
+    const words = pass === 0
+      ? [c.image_search, c.title, c.kicker, c.text, ...(Array.isArray(c.points) ? c.points : [])].filter(Boolean).join(" ")
+      : [c.image_search, c.title, c.kicker].filter(Boolean).join(" ");
+    const pic = matchIllustrations(words, pass === 0 ? { kind: "scene" } : { kind: "scene", min: 1 }).find((i) => !used.has(i.id));
     if (!pic) continue;
     if (layout === "steps" || layout === "statement") c.layout = "split";
     illustrate(c, pic, "host");

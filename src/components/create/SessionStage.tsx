@@ -1158,7 +1158,8 @@ function StepTools({
       setEnd("");
     }
   };
-  const tool = "rounded-full px-2 py-0.5 text-[#9fb0d6] hover:bg-[#13306b] hover:text-[#f4f1ff] disabled:opacity-40 disabled:hover:bg-transparent";
+  // Coloured pills (Clark, 11 Dec 2026: the plain links could not be seen): a solid brand colour each.
+  const tool = "rounded-full px-3 py-1 font-bold shadow-sm transition-transform hover:brightness-110 active:scale-95 disabled:opacity-40 disabled:hover:brightness-100";
 
   if (mode) {
     const go = () => {
@@ -1197,11 +1198,11 @@ function StepTools({
   return (
     <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[12px]" title={edits.can ? undefined : "Ready once the session is written"}>
       {!keep && (
-        <button type="button" className={tool} disabled={!edits.can} onClick={() => setMode("swap")}>
+        <button type="button" className={`${tool} bg-[#fd9404] text-[#021841]`} disabled={!edits.can} onClick={() => setMode("swap")}>
           Use my own link
         </button>
       )}
-      <button type="button" className={tool} disabled={!edits.can || busy} onClick={() => file.current?.click()}>
+      <button type="button" className={`${tool} bg-[#1b4fb5] text-white`} disabled={!edits.can || busy} onClick={() => file.current?.click()}>
         {busy ? "Adding photo…" : "My own photo"}
       </button>
       <input
@@ -1222,7 +1223,7 @@ function StepTools({
         }}
       />
       {!keep && (
-        <button type="button" className={`${tool} ml-auto hover:!text-[#ffb3c7]`} disabled={!edits.can} onClick={edits.remove}>
+        <button type="button" className={`${tool} ml-auto bg-[#c4307d] text-white`} disabled={!edits.can} onClick={edits.remove}>
           Remove step
         </button>
       )}

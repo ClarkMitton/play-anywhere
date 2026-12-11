@@ -438,7 +438,8 @@ test("the eight rules: photos, showing it first, enough practice, own jobs and m
   at(x, "A3").teacher_says = "Ask what went wrong in line 3.";
   at(x, "A3").host = slide("Spot it", { layout: "compare" });
   problems = checkShapedSession(x, plan, { videos: [], flags }).problems;
-  assert.ok(problems.includes('D2: says "out of 5" but lists 4 (rule 8)'), problems.join("\n"));
+  // The count is now put right by tidyCreated, so it is a repair, not a problem.
+  assert.ok(!problems.some((x) => x.includes('says "out of 5"')), problems.join("\n"));
   assert.ok(problems.includes("A3: refers to line 3 but the big screen does not show numbered lines (rule 8)"), problems.join("\n"));
 });
 
@@ -548,7 +549,8 @@ test("rules 8 and 9: the topic is named, nothing local is made up, no times or l
   (at(t, "E1").host as Record<string, unknown>).text = "Insert name here";
   const ps = check(t);
   has(ps, 'A1: "Room B12" is a made-up local detail');
-  has(ps, "A1: the words say how long the step lasts");
+// The step's length in the words is now taken out by tidyCreated, so it no longer needs flagging.
+  hasNot(ps, "the words say how long the step lasts");
   has(ps, 'A1: "Card 1: You are the receptionist." starts with a label');
   has(ps, 'E1: "Insert name here" is a note or placeholder');
   // A shorter time inside a step is an instruction, not the step's length.
@@ -701,4 +703,28 @@ test("a session with solo games passes; a broken game, a different big screen or
     { name: "B", items: [{ text: "b1" }, { text: "b2" }, { text: "b3" }] },
   ] };
   assert.ok(!checkShapedSession(twice.s, plan, { videos: [CLIP], flags }).problems.some((p) => /is used 2 times/.test(p)));
+});
+
+test("tidyCreated makes \"out of N\" match the points listed", () => {
+  const { data, fixes } = tidyCreated({
+    slots: [{ step: "D2", host: { type: "designed_slide", title: "Score out of 7", points: ["a", "b", "c", "d"] }, screen1: {}, screen2: {} }],
+  });
+  assert.equal((data.slots as { host: { title: string } }[])[0].host.title, "Score out of 4");
+  assert.ok(fixes.some((f) => f.includes("out of")));
+});
+
+test("withoutStepLength takes the step's length out but keeps short instructions", async () => {
+  const { withoutStepLength } = await import("./shapedSession");
+  assert.equal(withoutStepLength("You have 9 minutes to sort the cards."), "Sort the cards.");
+  assert.equal(withoutStepLength("Work in pairs for 8 minutes."), "Work in pairs.");
+  assert.equal(withoutStepLength("Talk for one minute, then swap."), "Talk for one minute, then swap.");
+  assert.equal(withoutStepLength("Work in the next five minutes, then stop."), "Work then stop.");
+});
+
+test("tidyCreated removes the step's length from the words", () => {
+  const { data, fixes } = tidyCreated({
+    slots: [{ step: "A1", host: { type: "designed_slide", title: "Sort", text: "You have 9 minutes to sort the cards." }, screen1: {}, screen2: {} }],
+  });
+  assert.equal((data.slots as { host: { text: string } }[])[0].host.text, "Sort the cards.");
+  assert.ok(fixes.some((f) => f.includes("length")));
 });

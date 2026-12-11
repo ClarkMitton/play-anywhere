@@ -609,6 +609,21 @@ export async function pickBestPhoto(looks: string[], wanted: string, foundBy: st
   }
 }
 
+/**
+ * Ask for just the items a printed piece is missing (lesson-agent more_items), so it reaches
+ * the least worth printing. Empty when the call fails or the deployed function is an older copy.
+ */
+export async function moreItems(ask: {
+  piece: string; title: string; per?: string; items: string[]; need: number; topic: string; level: string; step_name: string;
+}): Promise<string[]> {
+  try {
+    const res = await streamAgent<{ items?: string[] }>({ mode: "more_items", ...ask });
+    return res.ok && Array.isArray(res.items) ? res.items.map((x) => String(x).trim()).filter(Boolean).slice(0, ask.need) : [];
+  } catch {
+    return [];
+  }
+}
+
 /** The labels whose pins the check found; at least three, or the photo will not do. */
 export function placedLabels(labels: { text: string }[], points: ({ x: number; y: number } | null)[] | undefined) {
   const keep = labels.map((l, i) => ({ l, p: points?.[i] })).filter((x): x is { l: { text: string }; p: { x: number; y: number } } =>

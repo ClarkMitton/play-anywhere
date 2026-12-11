@@ -271,6 +271,15 @@ export function printKitDocument(title: string, list: MadePrintable[], origin: s
 <link rel="stylesheet" href="${origin}/print-kit/print-kit.css"><style>${PRINT_EXTRA}</style></head><body>${printKitBody(list)}</body></html>`;
 }
 
+/** How many more items a printed piece needs to reach the least worth printing (0 when it has enough). */
+export function itemsShort(p: MadePrintable): number {
+  const piece = (p.piece ?? "").toLowerCase();
+  const key = Object.keys(MIN_ITEMS).find((k) => piece.startsWith(k.split(" (")[0]));
+  const min = key ? MIN_ITEMS[key] : 0;
+  const n = (p.items ?? []).filter((x) => String(x).trim()).length;
+  return Math.max(0, min - n);
+}
+
 /** Problems with a printed resource's words: too few to be worth printing. */
 export function printableProblems(p: MadePrintable): string[] {
   const piece = (p.piece ?? "").toLowerCase();

@@ -314,6 +314,59 @@ export function tidyCreated(raw: unknown): { data: Raw; fixes: string[] } {
       if (k === "screen1") fixes.push("D3: options put in the same order as L3 (so the big screen shows before and after)");
     }
   }
+  // Time said in words goes stale when minutes move: take it out of what learners and tutors read (rule 8).
+  const stripTimes = (o: unknown): boolean => {
+    let changed = false;
+    if (Array.isArray(o)) {
+      o.forEach((v, i) => {
+        if (typeof v === "string") {
+          const t = withoutStepLength(v);
+          if (t !== v) { o[i] = t; changed = true; }
+        } else if (stripTimes(v)) changed = true;
+      });
+    } else if (o && typeof o === "object") {
+      const rec = o as Record<string, unknown>;
+      for (const [k, v] of Object.entries(rec)) {
+        if (/url|image|search|credit|type|layout|look|frame|^id$/i.test(k)) continue;
+        if (typeof v === "string") {
+          const t = withoutStepLength(v);
+          if (t !== v) { rec[k] = t; changed = true; }
+        } else if (stripTimes(v)) changed = true;
+      }
+    }
+    return changed;
+  };
+  for (const s of slots) {
+    if (s.own || s.step === "BREAK") continue;
+    for (const holder of [s, ...altsOf(s)]) {
+      let any = false;
+      for (const k of [...SCREENS, "teacher_says", "watch_for"] as const) {
+        const v = (holder as Record<string, unknown>)[k];
+        if (typeof v === "string") {
+          const t = withoutStepLength(v);
+          if (t !== v) { (holder as Record<string, unknown>)[k] = t; any = true; }
+        } else if (stripTimes(v)) any = true;
+      }
+      if (any) fixes.push(`${s.step}: the step's length taken out of the words (the timer shows it)`);
+    }
+  }
+  // "out of 7" on a screen that lists 4 points: the count follows the list (rule 8; the AI miscounts).
+  for (const s of slots) {
+    for (const holder of [s, ...altsOf(s)]) {
+      const h = holder.host;
+      const n = Array.isArray(h?.points) ? h!.points.length : 0;
+      if (!h || !n) continue;
+      for (const key of ["title", "text"] as const) {
+        const v = h[key];
+        if (typeof v !== "string") continue;
+        const fixed = v.replace(/\bout of (\d+)\b/i, (m, d) => (Number(d) === n ? m : `out of ${n}`));
+        if (fixed !== v) {
+          h[key] = fixed;
+          fixes.push(`${s.step}: "out of" made to match the ${n} points listed`);
+        }
+      }
+    }
+  }
   for (const s of slots) {
     for (const holder of [s, ...altsOf(s)]) {
       const where = `${s.step}${holder === s ? "" : ` swap ${holder.activity ?? ""}`}`;
@@ -521,6 +574,25 @@ const numberOf = (x: string) => {
   const w = x.toLowerCase();
   return w === "fifteen" ? 15 : w === "twenty" ? 20 : Math.max(0, NUMBER_WORDS.indexOf(w));
 };
+
+/**
+ * The step's own length said in words ("You have 9 minutes to sort the cards"), taken out: the timer
+ * shows it and tutors move minutes. Only the long forms go (3+ minutes after "you have", "in the next"
+ * and "within"; 5+ after "for"), so a short instruction ("talk for one minute, then swap") stays.
+ */
+const TIME_STRIP = /\b(?:(?:you have|you've got|you get)\s+(\w+)\s+minutes?(?:\s+(?:to|for))?|(?:in the next|within)\s+(\w+)\s+minutes?,?|for\s+(\w+)\s+minutes?)(?=[\s.,!?;:]|$)\s*/gi;
+export function withoutStepLength(text: string): string {
+  const out = text.replace(TIME_STRIP, (m, a?: string, b?: string, c?: string) => {
+    const n = numberOf(String(a ?? b ?? c));
+    return n >= (c ? 5 : 3) ? "" : m;
+  });
+  if (out === text) return text;
+  return out
+    .replace(/\s+([.,!?;:])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .replace(/(^|[.!?]\s+)([a-z])/g, (_m, pre: string, ch: string) => pre + ch.toUpperCase())
+    .trim();
+}
 
 /** A made-up local detail: a room, block or extension number the AI cannot know. */
 const INVENTED_PLACE = /\b(room|rm\.?|block|wing|building|lab|classroom|ext\.?|extension)\s+[A-Z]?\d{1,4}[A-Z]?\b/i;

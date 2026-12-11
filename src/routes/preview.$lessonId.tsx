@@ -89,6 +89,8 @@ function PreviewPage() {
   const [slots, setSlots] = useState<PlanSlot[]>([]);
   const [session, setSession] = useState<PreviewSession | null>(null);
   const [index, setIndex] = useState(0);
+  // One learner screen by default (a tablet or phone sees one side); both touch screens on request, for room lessons.
+  const [both, setBoth] = useState(false);
   const [status, setStatus] = useState<"loading" | "ready" | "missing" | "failed">("loading");
   const started = useRef(false);
   const sessionIdRef = useRef<string | null>(null);
@@ -238,6 +240,13 @@ function PreviewPage() {
           </div>
           <div className="text-lg font-extrabold truncate">{lesson.title}</div>
         </div>
+        <button
+          type="button"
+          onClick={() => setBoth((b) => !b)}
+          className="rounded-full px-4 py-2 text-sm font-bold bg-[#fd9404] text-[#021841] hover:brightness-110 active:scale-95 transition-transform"
+        >
+          {both ? "Show one learner screen" : "Show both touch screens"}
+        </button>
         <Button
           variant="outline"
           onClick={() => goTo(index - 1)}
@@ -260,7 +269,7 @@ function PreviewPage() {
 
       <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-3 p-3">
         {/* The three screens */}
-        <div className="flex-1 min-h-0 min-w-0 grid grid-cols-2 lg:grid-cols-[minmax(0,3.16fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3 content-center items-start overflow-y-auto [&>*:first-child]:col-span-2 lg:[&>*:first-child]:col-span-1">
+        <div className={`flex-1 min-h-0 min-w-0 grid grid-cols-2 ${both ? "lg:grid-cols-[minmax(0,3.16fr)_minmax(0,1fr)_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,3.16fr)_minmax(0,1fr)]"} gap-3 content-center items-start overflow-y-auto [&>*:first-child]:col-span-2 lg:[&>*:first-child]:col-span-1`}>
           <Frame
             title="Big screen"
             width={1280}
@@ -269,19 +278,21 @@ function PreviewPage() {
             accent="var(--cyan)"
           />
           <Frame
-            title="Touch screen 1"
+            title={both ? "Touch screen 1" : "Learner screen"}
             width={540}
             height={960}
             src={`/screen/1?code=${session.screen1_code}`}
             accent="var(--orange)"
           />
-          <Frame
-            title="Touch screen 2"
-            width={540}
-            height={960}
-            src={`/screen/2?code=${session.screen2_code}`}
-            accent="var(--success)"
-          />
+          {both && (
+            <Frame
+              title="Touch screen 2"
+              width={540}
+              height={960}
+              src={`/screen/2?code=${session.screen2_code}`}
+              accent="var(--success)"
+            />
+          )}
         </div>
 
         {/* This step's notes */}
