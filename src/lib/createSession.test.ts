@@ -69,10 +69,11 @@ test("printed resources follow the choice", () => {
   assert.deepEqual(printablesFor(raw, { A1: 2 }), []);
 });
 
-test("ESOL is added only at Pre-Entry and Entry", () => {
+test("ESOL is added at Pre-Entry, Entry and Level 1 only", () => {
   assert.equal(levelText("Entry 2", true), "ESOL Entry 2");
   assert.equal(levelText("Pre-Entry", true), "ESOL Pre-Entry");
-  assert.equal(levelText("Level 1", true), "Level 1");
+  assert.equal(levelText("Level 1", true), "ESOL Level 1");
+  assert.equal(levelText("Level 2", true), "Level 2");
   assert.equal(levelText("Entry 1", false), "Entry 1");
 });
 
@@ -250,4 +251,13 @@ test("a whole session with a broken slide and a broken swap still opens", async 
   const safe = withBrokenSlidesPlain(data, steps);
   assert.deepEqual(safe.fixed, [String(data.slots[5].step)]);
   assert.ok(checkWithPicks({ ...reply, data: safe.data }, {}).draft);
+});
+
+test("ESOL Level 1 gets its own wording, Entry ESOL keeps the picture-per-word wording", async () => {
+  const { flagsForPrompt: flagLines } = await import("../../supabase/functions/_shared/sessionShapes");
+  const l1 = flagLines({ esol: true, level: "ESOL Level 1" } as never, "race");
+  const e2 = flagLines({ esol: true, level: "ESOL Entry 2" } as never, "race");
+  assert.ok(l1.includes("ESOL LEVEL 1"));
+  assert.ok(!l1.includes("Every new word has a picture"));
+  assert.ok(e2.includes("Every new word has a picture"));
 });

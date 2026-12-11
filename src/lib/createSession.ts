@@ -420,7 +420,8 @@ export const CREATE_LEVELS = [
   "Level 3",
 ] as const;
 export type CreateLevel = (typeof CREATE_LEVELS)[number];
-export const ESOL_LEVELS: CreateLevel[] = ["Pre-Entry", "Entry 1", "Entry 2", "Entry 3"];
+/** Levels where ESOL can be ticked. Level 1 added 11 Dec 2026 (Clark: "we have level 1 esol here too"). */
+export const ESOL_LEVELS: CreateLevel[] = ["Pre-Entry", "Entry 1", "Entry 2", "Entry 3", "Level 1"];
 
 /** What the AI is told the level is: "ESOL Entry 2", or "Level 1". */
 export function levelText(level: CreateLevel, esol: boolean): string {

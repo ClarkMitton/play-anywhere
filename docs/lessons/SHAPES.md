@@ -162,7 +162,8 @@ Pre-Entry handwashing session was offered "Write the exam question", and an
 ESOL Entry 1 session a 150-word case study.
 
 - **Five bands:** Pre-Entry, Entry 1, Entry 2 and 3, Level 1, Level 2 and 3
-  (`bandOf` in `activityBank.ts`; "ESOL Entry 2" is Entry 2 and 3).
+  (`bandOf` in `activityBank.ts`; "ESOL Entry 2" is Entry 2 and 3, "ESOL Level 1"
+  is Level 1 with its own ESOL wording in `sessionShapes.ts`).
 - **Each activity says, per band,** whether it is offered and how it is done
   with those learners (`at`), and whether it is used at a different moment
   (`jobsAt`). The AI is given the "how" with the activity.

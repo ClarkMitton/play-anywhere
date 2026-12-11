@@ -31,6 +31,7 @@ const COURSES: Course[] = [
   c("Ordering food in a café (ESOL)", "ESOL Entry 1", 60, { topicType: "language", esol: true, lowReading: true, conversation: true, assessment: "practical" }),
   c("Counting money", "Entry 1", 45, { topicType: "method", lowReading: true, nothingToArgue: true, assessment: "practical" }),
   c("Asking for a GP appointment (ESOL)", "ESOL Entry 2", 60, { topicType: "language", esol: true, lowReading: true, conversation: true, assessment: "practical" }),
+  c("Making a complaint politely (ESOL)", "ESOL Level 1", 60, { topicType: "language", esol: true, conversation: true, assessment: "mixed" }),
   c("Adding and subtracting fractions", "Entry 2", 60, { topicType: "method", lowReading: true, nothingToArgue: true, assessment: "exam" }),
   c("Writing a CV", "Entry 3", 90, { topicType: "method", lowReading: true, assessment: "practical" }),
   c("Fire safety at work", "Entry 3", 45, { topicType: "knowledge", lowReading: true, safetyCritical: true, assessment: "practical" }),

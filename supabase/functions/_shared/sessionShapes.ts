@@ -470,7 +470,11 @@ export function flagsForPrompt(flags: TopicFlags, shapeId: ShapeId): string {
   if (flags.opinion)
     lines.push("OPINION TOPIC: there is no right answer to the opening question; checks with right answers test facts that were taught, never opinions.");
   if (flags.nothingToArgue) lines.push("FACTS OR A METHOD: the hard case is a mistake to spot, not a debate.");
-  if (flags.esol)
+  if (flags.esol && bandFor(flags) === "l1")
+    lines.push(
+      "ESOL LEVEL 1: the learners are adults learning English who already hold a conversation and read short texts, so the session works on range, accuracy and register, not first words. Model the language, then they use it in longer turns in pairs and threes: explain, give a reason, agree and disagree, ask a follow-up question. Tasks ask for a reason, not just an answer ('odd one out, and why', 'which is more polite, and why'). New words get a plain-English meaning and an example sentence, not a picture each. Grammar is compared, not listed: two tenses or two ways of saying it side by side, then mixed (present simple or continuous, past simple or present perfect, then a mixed challenge). Formal and informal versions of the same thing side by side (an email to a manager, a message to a friend). A text may run to about 250 words when it has one clear task. Idioms and phrasal verbs only when taught on purpose, with the meaning. Situations from adult life and work in Bradford (job interviews, appointments, complaints, college, the council), never childish.",
+    );
+  else if (flags.esol)
     lines.push(
       "ESOL: the learners are adults learning English. Everything is about using the language: model it, then they say it, many times, in pairs. Every new word has a picture (an emoji beside the word counts; photos are separate, rule 7). Plain words, no idioms or slang, short sentences in the present tense unless the topic is a tense. Situations from adult life in Bradford (shops, the GP, the bus, work, school gates), never childish.",
     );
