@@ -90,8 +90,12 @@ PICTURES (cover, split and question only):
 - Pictures are cut into a rounded blob shape, so the edges are lost: ask for one clear subject in
   the middle of the frame, not a wide scene with the point at the side.
 - Use the teacher's own picture (its resource url) when one fits the point.
-- Otherwise write image_search: three to six plain words for a real stock photograph, with the
-  people you want ("hairdresser and client, salon, diverse"). Never write an image url yourself.
+- Otherwise write image_search: two to four plain words naming ONE person at work, place or thing
+  that a stock photo library is sure to have, the thing itself last ("hairdresser and client at
+  mirror", "warehouse fire exit", "fire extinguisher"). Never a feeling or a moment ("unhappy
+  client"), and never a staged situation or a mistake being made ("boxes blocking fire exit",
+  "spill on salon floor"): nobody photographs those. Ask for the ordinary thing ("fire exit door")
+  and let the slide's words and the tutor say what is wrong. Never write an image url yourself.
 - The learners are in Bradford, so pictures of places must look British: say what makes it British
   ("UK high street", "terraced houses", "NHS ward", "UK bus stop"). The page adds "UK" to every
   search, but stock photos still come from everywhere, so the tutor is asked to check them.
@@ -819,8 +823,8 @@ const CREATE_RULES = `
 - The session runs in the immersive room AND on tablets with no changes: follow the tablet rules
   below (they also work in the room). screen2 is identical to screen1 in every slot.
 - Never use rotation_timer, hazard_hotspots, embed, image, video, audio or text_slide. Never write
-  image_url. Pictures come only from image_search (three to six plain words for a real photograph);
-  how many and where: rule 7 below.
+  image_url. Pictures come only from image_search (two to four plain words for one thing a stock
+  library has, the thing itself last, never a staged mistake); how many, where and which words: rule 7 below.
 - A youtube url may ONLY be one of the clips under VIDEOS, with &start= and &end= taken from its
   transcript. With no VIDEOS, there is no youtube anywhere.
 - Teach before you test: every question, task and case uses only what E1 to E3 taught. Cards to rank
