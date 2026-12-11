@@ -230,17 +230,14 @@ export function DetailsSheet({
           </div>
           {lesson && (
             <div className="flex flex-wrap items-center gap-2.5">
-              {delivery !== "tablet" && (
-                <button type="button" className={btnGo} disabled={launching} onClick={() => onRun("room")}>
-                  ▶ {launching ? "Starting…" : delivery === "both" ? `${runWord} in the room` : runWord}
+              {/* Both ways are always offered, each saying where it runs (Clark, 11 Dec 2026: a
+                  session made for tablets started as a room session, because its only button
+                  said "Run"). The one the session was made for comes first; "both" has two equal buttons. */}
+              {(delivery === "tablet" ? (["tablet", "room"] as const) : (["room", "tablet"] as const)).map((m, i) => (
+                <button key={m} type="button" className={i === 0 || delivery === "both" ? btnGo : btnGhost} disabled={launching} onClick={() => onRun(m)}>
+                  ▶ {launching ? "Starting…" : m === "room" ? `${runWord} in the room (touch screens)` : `${runWord} with tablets or phones`}
                 </button>
-              )}
-              {delivery !== "room" && (
-                <button type="button" className={delivery === "both" ? btnGhost : btnGo} disabled={launching} onClick={() => onRun("tablet")}>
-                  {delivery === "both" ? "" : "▶ "}
-                  {launching ? "Starting…" : `${runWord} with tablets`}
-                </button>
-              )}
+              ))}
               <a href={`/preview/${lesson.id}`} target="_blank" rel="noopener" className={btnGhost}>
                 Try it first
               </a>

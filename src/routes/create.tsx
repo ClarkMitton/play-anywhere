@@ -471,7 +471,25 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
         setReply((r) => (r ? { ...r, data: withBatchFields(r.data, { printables: [piece] }, [String(piece.step)], known) } : r));
         setNowLine(`Printed piece ready: ${String(piece.title ?? "")}. Open Printed resources to read or print it`);
       };
-      const call = (ids: string[], on: (slot: Record<string, unknown>) => void, sig?: AbortSignal) => writeSlideBatch(withPlan, ids, on, sig, { onPrint });
+      // Until the first slide or printed piece arrives the AI is thinking and
+      // sends nothing, so the line counts the seconds: staff can see it is
+      // alive (Clark, 11 Dec 2026: "I had no idea if anything was working").
+      let asks = 0;
+      let askedAt = Date.now();
+      let quiet = true;
+      const ticking = window.setInterval(() => {
+        if (buildNo.current !== thisBuild || !quiet) return;
+        const secs = Math.round((Date.now() - askedAt) / 1000);
+        setNowLine(asks > 1
+          ? `The AI went quiet, so I asked again (try ${asks} of 3): ${secs} s`
+          : `The AI is thinking through all ${order.length} slides. The first usually arrives in about 30 seconds: ${secs} s`);
+      }, 1000);
+      const call = (ids: string[], on: (slot: Record<string, unknown>) => void, sig?: AbortSignal) => {
+        asks++;
+        askedAt = Date.now();
+        quiet = true;
+        return writeSlideBatch(withPlan, ids, (slot) => { quiet = false; on(slot); }, sig, { onPrint: (piece) => { quiet = false; onPrint(piece); } });
+      };
       // One call writes every slide (9 Dec 2026, Clark: no extra cost). Only a
       // call that stalls or comes back short is asked again, for the missing
       // steps alone; the page still shows the slides strictly in clock order.
@@ -506,6 +524,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
           void reveal();
         },
       });
+      window.clearInterval(ticking);
       if (buildNo.current !== thisBuild) return;
       mark("slides");
       while (showing || revealable(order, shown, ready).length) {

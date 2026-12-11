@@ -141,6 +141,7 @@ AI decides they fit the topic better:
 - Mark it against the scheme
 - Gallery walk
 - Sort what you know
+- Label the photo
 - Match check
 
 ## What the app has that Create does not use

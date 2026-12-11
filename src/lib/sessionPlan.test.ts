@@ -188,8 +188,10 @@ test("rule 10: a plan that chose no solo game gets the game step's game", () => 
 
 test("label the photo can carry the plan's photo, on all three screens", () => {
   const steps = planSession("talk", 60, { level: "Pre-Entry", topicType: "knowledge", printed: true });
-  const step = steps.find((s) => s.menu?.some((m) => m.id === "label_photo"))!;
-  assert.ok(canCarryPhoto(step, "label_photo"));
+  // Paused on Create's menus for now (activityBank PAUSED); the wiring is kept and tested.
+  const step = steps.find((s) => s.id === "A1")!;
+  assert.ok(!steps.some((s) => s.menu?.some((m) => m.id === "label_photo")));
+  assert.ok(canCarryPhoto({ ...step, menu: [{ id: "label_photo", name: "Label the photo", kind: "activity", type: "match_sort", what: "", printed: false }] }, "label_photo"));
   const label = { type: "match_sort", mode: "label", labels: [{ text: "a" }, { text: "b" }, { text: "c" }] };
   const data = { slots: [{ step: step.id, host: { ...label }, screen1: { ...label }, screen2: { ...label } }] };
   const plan = { lesson: { title: "", description: "" }, case: "", key_ideas: [], opening_question: { question: "", options: [], answer: null }, steps: [{ step: step.id, activity: "label_photo", name: "x", what: "x", photo: "car engine" }] };

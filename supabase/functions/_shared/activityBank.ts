@@ -632,7 +632,7 @@ export const BANK: Activity[] = [
   },
   {
     id: "label_photo", name: "Label the photo", kind: "activity", jobs: ["input", "main", "second"], type: "match_sort",
-    topics: ["knowledge", "method", "language"], lean: L(1, 1, 1), best: ["pre", "e1", "l23"],
+    topics: ["knowledge", "method", "language"], lean: L(1, 1, 1),
     at: {
       pre: "3 labels, one word each, things already shown and named aloud; the tutor says each label aloud",
       e1: "4 labels of one or two words",
@@ -670,6 +670,15 @@ export type MenuItem = Pick<Activity, "id" | "name" | "kind" | "type" | "hostTyp
   what: string;
   printed: boolean;
 };
+
+/**
+ * In the bank but not offered by Create for now. Label the photo: on the first
+ * live build (11 Dec 2026) no stock photo showed three of the labels, so the
+ * step was left with no photo. The game itself works (the designer makes one
+ * from the tutor's own photo); take it off this list once Create finds its
+ * photos reliably.
+ */
+export const PAUSED = ["label_photo"];
 
 /** The step jobs (BASE_STEPS ids) that choose from the bank. */
 export const STEP_JOBS: Record<string, Job[]> = {
@@ -713,6 +722,7 @@ export function menuFor(
   const band = opts.band ?? "l1";
   const usable = BANK.filter(
     (a) =>
+      !PAUSED.includes(a.id) &&
       a.at?.[band] !== false &&
       !(opts.assessment === "practical" && EXAM_WORK.includes(a.id)) &&
       (a.jobsAt?.[band] ?? a.jobs).some((j) => jobs.includes(j)) &&
@@ -776,15 +786,19 @@ export const isSoloGame = (id: string | null | undefined) =>
  * fill in the blanks suits the lower levels best; matching and labelling a
  * photo work at every level because they are made harder, see each
  * activity's "at": a Level 3 motor vehicle class labels an engine).
+ * Label the photo is last everywhere for now: on the first live build
+ * (11 Dec 2026) no stock photo showed three of the labels, so the step had no
+ * photo. It stays on the menus as a choice and a swap; move it back up once
+ * photo finding for it is proven.
  * Rule 10 picks the session's game from this order; a game not listed for a
  * band is used only when nothing listed fits the step.
  */
 export const GAME_RANK: Record<Band, string[]> = {
-  pre: ["label_photo", "match_up", "word_pairs", "sort_screen", "fill_gaps", "match_check", "order_steps"],
-  e1: ["label_photo", "fill_gaps", "match_up", "sort_screen", "word_pairs", "match_check", "order_steps", "unscramble"],
-  e23: ["fill_gaps", "match_up", "label_photo", "sort_screen", "order_steps", "match_check", "unscramble", "key_word_check", "word_pairs", "sort_first", "rank_priorities"],
-  l1: ["match_up", "label_photo", "sort_screen", "order_steps", "rank_priorities", "fill_gaps", "sort_first", "match_check", "key_word_check", "unscramble", "word_pairs"],
-  l23: ["match_up", "label_photo", "rank_priorities", "sort_screen", "order_steps", "sort_first", "fill_gaps", "match_check", "unscramble"],
+  pre: ["match_up", "word_pairs", "sort_screen", "fill_gaps", "match_check", "order_steps", "label_photo"],
+  e1: ["fill_gaps", "match_up", "sort_screen", "word_pairs", "match_check", "order_steps", "unscramble", "label_photo"],
+  e23: ["fill_gaps", "match_up", "sort_screen", "order_steps", "match_check", "unscramble", "key_word_check", "word_pairs", "sort_first", "rank_priorities", "label_photo"],
+  l1: ["match_up", "sort_screen", "order_steps", "rank_priorities", "fill_gaps", "sort_first", "match_check", "key_word_check", "unscramble", "word_pairs", "label_photo"],
+  l23: ["match_up", "rank_priorities", "sort_screen", "order_steps", "sort_first", "fill_gaps", "match_check", "unscramble", "label_photo"],
 };
 /** Lower is better; a game not ranked for the band comes after every ranked one. */
 export const gameRank = (id: string, band: Band) => {

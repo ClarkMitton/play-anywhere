@@ -20,6 +20,23 @@ export const Route = createFileRoute("/sign-in")({
   component: SignIn,
 });
 
+/**
+ * Sent on from here to the same page twice within 10 seconds: it sent us
+ * straight back, so stay and show the form instead of going round again.
+ */
+function bounced(): boolean {
+  try {
+    const key = "signin:forwarded";
+    const now = Date.now();
+    const last = JSON.parse(sessionStorage.getItem(key) ?? "null") as { at: number; to: string } | null;
+    const to = window.location.search;
+    sessionStorage.setItem(key, JSON.stringify({ at: now, to }));
+    return !!last && last.to === to && now - last.at < 10_000;
+  } catch {
+    return false;
+  }
+}
+
 function SignIn() {
   const { next } = Route.useSearch();
   const [email, setEmail] = useState("");
@@ -30,8 +47,13 @@ function SignIn() {
 
   // Already signed in: go straight on.
   useEffect(() => {
+    // Only a real staff sign-in: a phone that once opened a lesson file has a
+    // nameless sign-in, which the staff pages send back here, and going
+    // straight on again made the two pages swap for ever (Clark's phone on
+    // the remote's QR code, 11 Dec 2026).
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) window.location.replace(safeNext(next));
+      const anonymous = (data.session?.user as { is_anonymous?: boolean } | undefined)?.is_anonymous;
+      if (data.session && !anonymous && !bounced()) window.location.replace(safeNext(next));
     });
   }, [next]);
 

@@ -400,6 +400,13 @@ export const BATCH_HARD_MS = 75_000;
 export const hardLimitFor = (steps: number) => Math.max(BATCH_HARD_MS, 25_000 + steps * 12_000);
 /** ...and when no slide has come this long after the call's first words (or the last slide). */
 export const BATCH_QUIET_MS = 40_000;
+/**
+ * ...and when the call has sent nothing at all (only keep-alives) this long
+ * after it was asked: the model normally starts writing within 20 to 30 s,
+ * and a live build sat silent for over two minutes with nothing on the page
+ * (Clark, 11 Dec 2026). Asked again, it almost always starts at once.
+ */
+export const BATCH_FIRST_MS = 55_000;
 
 /**
  * Create, slides: write only these steps (a batch, clock order), each slide
@@ -413,7 +420,7 @@ export async function writeSlideBatch(
   ids: string[],
   onSlot: (slot: Record<string, unknown>) => void,
   signal?: AbortSignal,
-  limits: { hardMs?: number; quietMs?: number; onPrint?: (piece: Record<string, unknown>) => void } = {},
+  limits: { hardMs?: number; quietMs?: number; firstMs?: number; onPrint?: (piece: Record<string, unknown>) => void } = {},
 ): Promise<BatchAnswer> {
   if (signal?.aborted) return { ok: false, error: "Stopped." };
   const own = new AbortController();
@@ -426,6 +433,7 @@ export async function writeSlideBatch(
     const now = Date.now();
     if (now - started > (limits.hardMs ?? hardLimitFor(ids.length))) stuck = "The slides took too long.";
     else if (lastSign && now - lastSign > (limits.quietMs ?? BATCH_QUIET_MS)) stuck = "The slides stopped coming.";
+    else if (!lastSign && now - started > (limits.firstMs ?? BATCH_FIRST_MS)) stuck = "The slides did not start.";
     if (stuck) own.abort();
   }, 1000);
   try {
