@@ -933,6 +933,7 @@ export type Database = {
           status: string
         }[]
       }
+      screen_join: { Args: { p_code: string; p_role?: string }; Returns: Json }
       send_lobby: { Args: { p_patch: Json; p_secret: string }; Returns: string }
       send_lobby_taps: {
         Args: { p_secret: string; p_total: number }
