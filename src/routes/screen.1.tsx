@@ -1,5 +1,6 @@
 // Student Touch Screen 1 — /screen/1
-// Code entry → session content. Fullscreen on join.
+// Joins with ?code= (its screen code, which /join hands over after the room's
+// one code: docs/sql/phase2/20-one-room-code.sql). With no code it goes to /join.
 // Goes fullscreen immediately on code entry. Shows "Host away" overlay if host hides the app.
 // Step 13: Blocks joining if session is already in one_screen_mode.
 
@@ -12,7 +13,7 @@ import { sessionChannel } from "@/lib/realtime";
 import { pollSession } from "@/lib/sessionSync";
 import { db } from "@/lib/account";
 import { sounds } from "@/lib/audio";
-import { CodeEntry } from "@/components/CodeEntry";
+import { BRAND, HeroPanel, TEAM_TONES, WaitDots } from "@/components/BrandKit";
 import { SlotRenderer, type SlotContent } from "@/components/SlotRenderer";
 import { offScreen } from "@/lib/hostAnswers";
 import { OffScreenBanner } from "@/components/OffScreenBanner";
@@ -131,7 +132,12 @@ export function ScreenJoin({ role, autoCode }: { role: "screen1" | "screen2"; au
     document.documentElement.requestFullscreen().catch(() => {});
   };
 
-  // Auto-join via ?code= URL param (used by admin Test Mode)
+  // No code: codes are typed at /join (one box for every code).
+  useEffect(() => {
+    if (!autoCode) window.location.replace("/join");
+  }, [autoCode]);
+
+  // Auto-join via ?code= URL param (from /join, the preview and admin Test Mode)
   useEffect(() => {
     if (autoCode && !sessionId && !autoJoinedRef.current) {
       autoJoinedRef.current = true;
@@ -224,36 +230,58 @@ export function ScreenJoin({ role, autoCode }: { role: "screen1" | "screen2"; au
     };
   }, [session?.lesson_id]);
 
+  const team = role === "screen1" ? TEAM_TONES.blue : TEAM_TONES.red;
+  const screenTag = (
+    <span className="rounded-full px-5 py-2 font-extrabold text-white" style={{ background: team.bg, fontSize: "clamp(1rem, 2.6vmin, 1.5rem)" }}>
+      {label} · {team.name}
+    </span>
+  );
+
   // ── Code not recognised — one_screen_mode special case ──
   if (error === "one_screen_mode") {
     return (
-      <div className="min-h-screen bg-immersive bg-grid flex flex-col items-center justify-center p-12 text-center">
-        <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--orange)] mb-6">
-          Session in progress
-        </div>
-        <div className="text-4xl font-extrabold text-glow mb-6">
-          Session already running in one-screen mode
-        </div>
-        <p className="text-muted-foreground text-lg max-w-lg">
-          Ask your teacher to start a new session.
-        </p>
+      <div className="min-h-screen bg-immersive flex items-center justify-center p-8">
+        <HeroPanel>
+          <h1 className="font-extrabold" style={{ fontSize: "clamp(1.6rem, 5vmin, 3rem)" }}>This lesson is running on one screen</h1>
+          <p style={{ color: BRAND.blueHi, fontSize: "clamp(1rem, 2.6vmin, 1.4rem)" }}>Ask your tutor to start a new session.</p>
+        </HeroPanel>
       </div>
     );
   }
 
   if (!sessionId) {
-    return <CodeEntry screenLabel={label} onSubmit={join} error={error} busy={busy} />;
+    // The code did not work (or is still being checked). Codes are typed at /join.
+    return (
+      <div className="min-h-screen bg-immersive flex items-center justify-center p-8">
+        <HeroPanel>
+          {busy || (!error && autoCode) ? (
+            <>
+              <h1 className="font-extrabold" style={{ fontSize: "clamp(1.6rem, 5vmin, 3rem)" }}>Connecting…</h1>
+              <WaitDots />
+            </>
+          ) : (
+            <>
+              <h1 className="font-extrabold" style={{ fontSize: "clamp(1.6rem, 5vmin, 3rem)" }}>{error ?? "This screen is not connected"}</h1>
+              <a href="/join" className="rounded-full font-extrabold no-underline"
+                style={{ background: BRAND.amber, color: BRAND.navy, padding: "clamp(12px, 1.8vmin, 20px) clamp(28px, 5vmin, 56px)", fontSize: "clamp(1rem, 2.6vmin, 1.6rem)" }}>
+                Enter the code
+              </a>
+            </>
+          )}
+        </HeroPanel>
+      </div>
+    );
   }
 
   if (!session || session.status === "waiting") {
     return (
-      <div className="min-h-screen bg-immersive bg-grid flex flex-col items-center justify-center p-10">
-        <div className="text-xs uppercase tracking-[0.5em] text-[color:var(--success)] mb-6">
-          {label} · Connected
-        </div>
-        <div className="text-5xl font-extrabold text-glow text-center">
-          Waiting for Host to launch…
-        </div>
+      <div className="min-h-screen bg-immersive flex items-center justify-center p-8">
+        <HeroPanel>
+          {screenTag}
+          <h1 className="font-extrabold" style={{ fontSize: "clamp(2rem, 7vmin, 4.5rem)" }}>You're in</h1>
+          <p style={{ color: BRAND.blueHi, fontSize: "clamp(1rem, 2.8vmin, 1.6rem)" }}>The lesson starts on the big screen soon.</p>
+          <WaitDots />
+        </HeroPanel>
       </div>
     );
   }

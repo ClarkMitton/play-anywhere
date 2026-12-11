@@ -4,7 +4,8 @@
 // Active: full-screen slot content; one_screen_mode splits host/screen2 60/40.
 // Ended: SessionEndScreen with QR feedback code (Step 12).
 
-import { publicOrigin } from "@/lib/siteAddress";
+import { publicOrigin, SITE_HOST } from "@/lib/siteAddress";
+import { BRAND, TEAM_TONES } from "@/components/BrandKit";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,7 +13,6 @@ import { sessionChannel } from "@/lib/realtime";
 import { pollSession, type SessionPoller } from "@/lib/sessionSync";
 import { slidePayload, slideState } from "@/lib/slideState";
 import { sounds } from "@/lib/audio";
-import { StatusDot } from "@/components/StatusDot";
 import { SlotRenderer, type SlotContent } from "@/components/SlotRenderer";
 import { SessionEndScreen } from "@/components/SessionEndScreen";
 import { HostTimerOverlay, hostTimer } from "@/components/HostTimerOverlay";
@@ -896,8 +896,27 @@ Cancel: keep this lesson running until then.`,
   }, []);
   // One box for every code (script 11): the touch screens, or a phone standing in
   // for one, type their code at /join. Bookmarks of /screen/1 and /screen/2 still work.
-  const screen1Url = `${origin}/join`;
-  const screen2Url = `${origin}/join`;
+  // One code for the room (docs/sql/phase2/20-one-room-code.sql): the session's
+  // class code, typed at /join; the first touch screen in is Screen 1, the second
+  // Screen 2. Shown only once screen_join exists (it answers {error: 'no_code'}
+  // to an empty call); before script 20, or in a session with no class code
+  // (a preview), the two screen codes show instead.
+  const [roomCode, setRoomCode] = useState<string | null>(null);
+  const waitingRoomId = session?.status === "waiting" && session.mode !== "tablet" ? session.id : null;
+  useEffect(() => {
+    if (!waitingRoomId) return;
+    let live = true;
+    void (async () => {
+      const [{ data: j }, ready] = await Promise.all([
+        db().from("session_join").select("class_code").eq("session_id", waitingRoomId).maybeSingle(),
+        db().rpc("screen_join", { p_code: null }).then((r: { error: unknown }) => !r.error),
+      ]);
+      if (live) setRoomCode(ready ? ((j as { class_code?: string } | null)?.class_code ?? null) : null);
+    })();
+    return () => {
+      live = false;
+    };
+  }, [waitingRoomId]);
   const bothConnected = !!session?.screen1_connected && !!session?.screen2_connected;
 
   if (session?.owner_id && session.owner_id !== me.account.id && !me.isAdmin) {
@@ -1082,152 +1101,118 @@ Cancel: keep this lesson running until then.`,
     );
   }
 
-  // ── Waiting ────────────────────────────────────
+  // ── Waiting (the room's 2 touch screens) ───────
+  // The same look as the tablet waiting room: one code, a QR, and each screen's
+  // team and whether it is in. The phone remote stays small, top right.
+  const joinHost = origin ? origin.replace(/^https?:\/\//, "") : SITE_HOST;
+  const screenChip = (n: 1 | 2, on: boolean) => {
+    const team = n === 1 ? TEAM_TONES.blue : TEAM_TONES.red;
+    return (
+      <div className="flex items-center gap-3 rounded-full py-2 pl-2 pr-5" style={{ background: on ? team.bg : "rgba(2,24,65,0.86)", border: `3px solid ${team.bg}` }}>
+        <span className="grid h-9 w-9 place-items-center rounded-full text-lg font-extrabold" style={{ background: on ? "#fff" : team.bg, color: on ? team.bg : "#fff" }}>
+          {on ? "✓" : n}
+        </span>
+        <span className="text-xl font-extrabold text-white">
+          Screen {n} · {team.name}
+          <span className="ml-2 font-semibold" style={{ color: on ? "#fff" : team.hi }}>{on ? "in" : "waiting"}</span>
+        </span>
+      </div>
+    );
+  };
 
   return (
-    <div className="min-h-screen bg-immersive bg-grid p-4">
-      <header className="flex items-center justify-between mb-4">
-        <div>
-          <div className="text-[10px] uppercase tracking-[0.4em] text-[color:var(--cyan)]">
-            Host
-          </div>
-          <h1 className="mt-1"><ScreendLogo layout="inline" size="1.25rem" /></h1>
+    <div className="relative h-screen w-full overflow-hidden bg-immersive flex flex-col items-center justify-center gap-5 p-5 text-center">
+      {session?.id && origin && me.isStaff && (
+        <a
+          href={`/remote/${session.id}`}
+          target="_blank"
+          rel="noopener"
+          className="absolute right-4 top-4 flex items-center gap-2 rounded-2xl p-2 no-underline"
+          style={{ background: "rgba(2,24,65,0.86)" }}
+          title="Scan with your phone to drive the lesson"
+        >
+          <span className="bg-white rounded-lg p-1"><QRCodeSVG value={`${origin}/remote/${session.id}`} size={64} /></span>
+          <span className="text-left text-xs font-bold leading-tight text-white">Your phone<br />remote</span>
+        </a>
+      )}
+      <div className="flex flex-col items-center gap-4 rounded-[36px] px-10 py-7" style={{ background: "rgba(2,24,65,0.86)" }}>
+        {lessonMeta?.title && <div className="text-lg" style={{ color: BRAND.blueHi }}>{lessonMeta.title}</div>}
+        <div className="text-2xl md:text-4xl font-extrabold text-white">
+          Touch screens: join at <span style={{ color: BRAND.amber }}>{joinHost}/join</span>
         </div>
-        <div className="text-right">
-          <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Session</div>
-          <div className="text-xs font-mono text-muted-foreground">
-            {session?.id?.slice(0, 8) ?? "…"}
-          </div>
-        </div>
-      </header>
-
-      <main className="grid md:grid-cols-3 gap-4 max-w-6xl mx-auto items-stretch">
-        <CodeCard
-          label="Student Touch Screen 1"
-          code={session?.screen1_code}
-          url={screen1Url}
-          connected={!!session?.screen1_connected}
-        />
-        <CodeCard
-          label="Student Touch Screen 2"
-          code={session?.screen2_code}
-          url={screen2Url}
-          connected={!!session?.screen2_connected}
-        />
-        {/* Remote control QR — host scans with phone to drive all screens.
-            Not for a session run from a lesson file without an account: the
-            remote needs a staff sign-in on the phone. */}
-        {session?.id && origin && me.isStaff ? (
-          <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card/40 p-3">
-            <div className="text-[10px] uppercase tracking-[0.3em] text-[color:var(--cyan)] text-center">
-              Host Remote · Scan with phone
+        {roomCode ? (
+          <div className="flex items-center gap-6">
+            <div className="font-extrabold tabular-nums leading-none" style={{ color: BRAND.amber, fontSize: "min(13vw, 15vh)", letterSpacing: "0.08em" }}>
+              {roomCode}
             </div>
-            <div className="bg-white rounded-xl p-2">
-              <QRCodeSVG value={`${origin}/remote/${session.id}`} size={110} />
-            </div>
-            <a
-              href={`/remote/${session.id}`}
-              target="_blank"
-              rel="noopener"
-              className="text-[9px] font-mono text-muted-foreground hover:text-[color:var(--cyan)] break-all text-center"
-            >
-              /remote/{session.id.slice(0, 8)}…
-            </a>
-          </div>
-        ) : (
-          <div />
-        )}
-      </main>
-
-      {/* Step 13: timeout banner or normal launch button */}
-      <div className="max-w-6xl mx-auto mt-6 text-center">
-
-        {dayStart && (
-          <div className="mx-auto max-w-xl mb-6 rounded-2xl border border-[color:var(--cyan)]/50 bg-card/60 p-4 space-y-3">
-            <div className="text-sm">
-              <span className="text-[color:var(--cyan)] font-bold uppercase tracking-widest text-xs">Day planned · </span>
-              {dayStart.title ?? "The first lesson"} starts by itself at {fmtTime(dayStart.at)}.
-            </div>
-            <Button variant="outline" onClick={enterFullscreen} className="uppercase tracking-widest text-xs">
-              ⛶ Go fullscreen now (before you leave)
-            </Button>
-          </div>
-        )}
-        {countdownDone && !session?.screen2_connected ? (
-          // ── Screen 2 timeout banner ──
-          <div className="animate-slot-in space-y-6">
-            <div className="text-[color:var(--orange)] text-xl font-bold uppercase tracking-widest">
-              Touch Screen 2 hasn't connected
-            </div>
-            <div className="flex items-center justify-center gap-4">
-              <Button
-                onClick={keepWaiting}
-                variant="outline"
-                className="h-14 px-8 text-lg uppercase tracking-widest"
-              >
-                Keep waiting
-              </Button>
-              <Button
-                onClick={startOneScreen}
-                disabled={!session?.screen1_connected}
-                className="h-14 px-8 text-lg uppercase tracking-widest font-extrabold disabled:opacity-30"
-              >
-                Start with one screen
-              </Button>
-            </div>
-          </div>
-        ) : (
-          // ── Normal launch button ──
-          <div className="space-y-4">
-            <Button
-              onClick={launch}
-              disabled={!bothConnected}
-              className="h-20 px-16 text-2xl uppercase tracking-widest font-extrabold disabled:opacity-30"
-            >
-              {bothConnected ? "Launch Session" : "Waiting for both screens…"}
-            </Button>
-            {/* Countdown shown when screen2 hasn't connected */}
-            {!session?.screen2_connected && !countdownDone && session?.status === "waiting" && (
-              <div className="text-xs uppercase tracking-widest text-muted-foreground">
-                One-screen mode available in {countdownSecs}s
+            {origin && (
+              <div className="bg-white rounded-2xl p-2 shrink-0">
+                <QRCodeSVG value={`${origin}/join?code=${roomCode}`} size={150} />
               </div>
             )}
           </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-center gap-14">
+            {([1, 2] as const).map((n) => (
+              <div key={n}>
+                <div className="text-sm font-bold uppercase tracking-[0.2em]" style={{ color: (n === 1 ? TEAM_TONES.blue : TEAM_TONES.red).hi }}>Screen {n}</div>
+                <div className="font-extrabold tabular-nums leading-none" style={{ color: BRAND.amber, fontSize: "min(7vw, 10vh)" }}>
+                  {(n === 1 ? session?.screen1_code : session?.screen2_code) ?? "······"}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {roomCode && <div className="text-lg font-semibold" style={{ color: BRAND.blueHi }}>The first screen in is Screen 1 (Blue), the second Screen 2 (Red).</div>}
+        <div className="flex flex-wrap justify-center gap-3">
+          {screenChip(1, !!session?.screen1_connected)}
+          {screenChip(2, !!session?.screen2_connected)}
+        </div>
+      </div>
+
+      {/* Step 13: timeout banner or normal launch button */}
+      <div className="flex flex-col items-center gap-3">
+        {dayStart && (
+          <div className="flex flex-col items-center gap-2 rounded-2xl px-6 py-3 text-white" style={{ background: "rgba(2,24,65,0.86)" }}>
+            <div className="text-base">
+              <span className="font-extrabold" style={{ color: BRAND.amber }}>Day planned · </span>
+              {dayStart.title ?? "The first lesson"} starts by itself at {fmtTime(dayStart.at)}.
+            </div>
+            <button type="button" onClick={enterFullscreen} className="rounded-full border-2 border-white/60 px-4 py-1.5 text-sm font-bold">
+              ⛶ Go fullscreen now (before you leave)
+            </button>
+          </div>
+        )}
+        {countdownDone && !session?.screen2_connected ? (
+          // ── Screen 2 timeout ──
+          <div className="flex flex-col items-center gap-3 rounded-[28px] px-8 py-5" style={{ background: "rgba(2,24,65,0.86)" }}>
+            <div className="text-2xl font-extrabold" style={{ color: TEAM_TONES.red.hi }}>Screen 2 hasn't joined</div>
+            <div className="flex items-center justify-center gap-3">
+              <button type="button" onClick={keepWaiting} className="rounded-full border-2 border-white/70 px-7 py-3 text-lg font-extrabold text-white">
+                Keep waiting
+              </button>
+              <button type="button" onClick={startOneScreen} disabled={!session?.screen1_connected}
+                className="rounded-full px-7 py-3 text-lg font-extrabold disabled:opacity-35" style={{ background: BRAND.amber, color: BRAND.navy }}>
+                Start with one screen
+              </button>
+            </div>
+          </div>
+        ) : (
+          // ── Launch ──
+          <>
+            <button type="button" onClick={launch} disabled={!bothConnected}
+              className="rounded-full px-14 py-5 text-3xl font-extrabold transition-all active:scale-[0.97] disabled:opacity-40"
+              style={{ background: bothConnected ? BRAND.orange : BRAND.navy3, color: "#fff" }}>
+              {bothConnected ? "▶ Start the lesson" : "Waiting for both screens…"}
+            </button>
+            {!session?.screen2_connected && !countdownDone && session?.status === "waiting" && (
+              <div className="rounded-full px-4 py-1 text-sm font-semibold text-white" style={{ background: "rgba(2,24,65,0.86)" }}>
+                One screen only? That option opens in {countdownSecs}s
+              </div>
+            )}
+          </>
         )}
       </div>
-      
-    </div>
-  );
-}
-
-function CodeCard({
-  label,
-  code,
-  url,
-  connected,
-}: {
-  label: string;
-  code?: string;
-  url: string;
-  connected: boolean;
-}) {
-  return (
-    <div className="bg-card/60 backdrop-blur border-2 border-border rounded-3xl p-10 text-center animate-slot-in">
-      <StatusDot connected={connected} label={label} />
-      <div className="my-8">
-        <div className="text-xs uppercase tracking-[0.4em] text-muted-foreground mb-3">
-          Enter this code
-        </div>
-        <div
-          className="flex justify-center items-center gap-2 md:gap-3 text-5xl md:text-6xl font-extrabold text-[color:var(--cyan)] text-glow"
-          style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', letterSpacing: 0 }}
-        >
-          {(code ?? "······").split("").map((ch, i) => (
-            <span key={i} className="inline-block">{ch}</span>
-          ))}
-        </div>
-      </div>
-      <div className="text-sm text-muted-foreground break-all">{url}</div>
     </div>
   );
 }
