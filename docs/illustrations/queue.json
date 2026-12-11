@@ -1,0 +1,440 @@
+[
+ {
+  "id": "s-teach-screen",
+  "ratio": "16:9",
+  "scene": "A tutor at a big wall screen explaining a simple chart; learners at tables watching",
+  "cast": "tutor South Asian woman; learners mixed, one in a hijab"
+ },
+ {
+  "id": "s-group-laptop",
+  "ratio": "16:9",
+  "scene": "Four students round a laptop, one pointing at the screen (the approved reference)",
+  "cast": "hijab, Black, East Asian, wheelchair user"
+ },
+ {
+  "id": "s-pair-talk",
+  "ratio": "16:9",
+  "scene": "Two students talking across a table, one gesturing as she explains",
+  "cast": "Black young woman, white young man"
+ },
+ {
+  "id": "s-card-sort",
+  "ratio": "16:9",
+  "scene": "Three students standing at a table sorting printed cards into groups",
+  "cast": "East Asian, white, South Asian"
+ },
+ {
+  "id": "s-rank-cards",
+  "ratio": "16:9",
+  "scene": "Two students arranging nine plain rectangular paper cards with a few lines of handwriting on each into a diamond shape on a table, deciding the order. Not playing cards.",
+  "cast": "hijab, mixed-heritage young man"
+ },
+ {
+  "id": "s-big-paper",
+  "ratio": "16:9",
+  "scene": "A small group writing and drawing on a large sheet of paper on a table",
+  "cast": "mixed"
+ },
+ {
+  "id": "s-presenting",
+  "ratio": "16:9",
+  "scene": "One student presenting to the class from the front, holding notes; backs of a few heads in the foreground",
+  "cast": "white young woman presenting"
+ },
+ {
+  "id": "s-debate",
+  "ratio": "16:9",
+  "scene": "Two small groups facing each other, one student standing to make a point",
+  "cast": "Black young man standing"
+ },
+ {
+  "id": "s-circle",
+  "ratio": "16:9",
+  "scene": "Students on chairs in a circle, one speaking, the others listening",
+  "cast": "mixed, includes wheelchair user"
+ },
+ {
+  "id": "s-gallery-walk",
+  "ratio": "16:9",
+  "scene": "Students walking past posters pinned on a wall, one pointing at a poster",
+  "cast": "mixed"
+ },
+ {
+  "id": "s-watch-video",
+  "ratio": "16:9",
+  "scene": "A class watching a video on a big screen, seen from behind, the screen glowing",
+  "cast": "mixed (backs of heads)"
+ },
+ {
+  "id": "s-tablets-answer",
+  "ratio": "16:9",
+  "scene": "Students answering on their own tablets at desks",
+  "cast": "mixed"
+ },
+ {
+  "id": "s-quiet-study",
+  "ratio": "16:9",
+  "scene": "One student reading at a desk with headphones on",
+  "cast": "East Asian young woman"
+ },
+ {
+  "id": "s-library",
+  "ratio": "16:9",
+  "scene": "Two students choosing books at library shelves",
+  "cast": "hijab, white"
+ },
+ {
+  "id": "s-exam",
+  "ratio": "16:9",
+  "scene": "Students writing at separate desks in rows, focused",
+  "cast": "mixed"
+ },
+ {
+  "id": "s-one-to-one",
+  "ratio": "16:9",
+  "scene": "A tutor giving one-to-one feedback on a student's written work",
+  "cast": "older white male tutor, Black young woman"
+ },
+ {
+  "id": "s-peer-mark",
+  "ratio": "16:9",
+  "scene": "Two students swapping worksheets and marking each other's work",
+  "cast": "a South Asian young woman with short hair, an East Asian young man in a denim jacket"
+ },
+ {
+  "id": "s-reflect",
+  "ratio": "16:9",
+  "scene": "A student writing in a notebook, pen to chin, thinking",
+  "cast": "a mixed-heritage young man with short locs and a beanie"
+ },
+ {
+  "id": "s-practical-demo",
+  "ratio": "16:9",
+  "scene": "A tutor demonstrating a practical skill to a small standing group",
+  "cast": "a Black male tutor, students: a white young woman, an East Asian young man, a South Asian young woman"
+ },
+ {
+  "id": "s-role-play",
+  "ratio": "16:9",
+  "scene": "Two students role playing a customer and a member of staff at a counter",
+  "cast": "hijab (customer), white young man (staff)"
+ },
+ {
+  "id": "s-interview",
+  "ratio": "16:9",
+  "scene": "A job interview across a desk, the student in a shirt, the interviewer taking notes",
+  "cast": "Black young man, South Asian interviewer"
+ },
+ {
+  "id": "s-online-interview",
+  "ratio": "16:9",
+  "scene": "A student on a video call at a laptop at a desk at home",
+  "cast": "East Asian young woman"
+ },
+ {
+  "id": "s-esol",
+  "ratio": "16:9",
+  "scene": "An adult ESOL learner and a tutor practising words with picture cards",
+  "cast": "older adult learner in a hijab, white tutor"
+ },
+ {
+  "id": "s-maths",
+  "ratio": "16:9",
+  "scene": "Two students working out a problem with a calculator and squared paper",
+  "cast": "white young woman, Black young man"
+ },
+ {
+  "id": "s-science",
+  "ratio": "16:9",
+  "scene": "Students in goggles doing an experiment with a beaker",
+  "cast": "a white young woman with freckles and a bun, a Black young man with a fade haircut, a young woman in a hijab, all in goggles"
+ },
+ {
+  "id": "s-digital",
+  "ratio": "16:9",
+  "scene": "A student coding on a computer with two screens",
+  "cast": "a white young man with curly ginger hair in a wheelchair"
+ },
+ {
+  "id": "s-mentor",
+  "ratio": "16:9",
+  "scene": "A student talking with a mentor in soft chairs, a calm one-to-one",
+  "cast": "mixed-heritage young woman, older Black female mentor"
+ },
+ {
+  "id": "s-arrive",
+  "ratio": "16:9",
+  "scene": "Students arriving at a college entrance with bags, chatting",
+  "cast": "a white young man with a skateboard, a Black young woman with braids, a South Asian young man with a rucksack, a young woman in a hijab"
+ },
+ {
+  "id": "s-canteen",
+  "ratio": "16:9",
+  "scene": "Students eating and chatting at a canteen table",
+  "cast": "a white young woman with a blonde bob, a Black young man with a fade, an East Asian young woman with glasses, a South Asian young man"
+ },
+ {
+  "id": "s-careers",
+  "ratio": "16:9",
+  "scene": "A student talking to an employer at a careers fair stand",
+  "cast": "hijab, white employer"
+ },
+ {
+  "id": "s-salon",
+  "ratio": "16:9",
+  "scene": "A hairdressing student blow-drying a client's hair at a mirror",
+  "cast": "an East Asian young man styling, a white older woman client"
+ },
+ {
+  "id": "s-barber",
+  "ratio": "16:9",
+  "scene": "A barbering student cutting a client's hair with clippers",
+  "cast": "a Black young man cutting hair, a white young man client"
+ },
+ {
+  "id": "s-beauty",
+  "ratio": "16:9",
+  "scene": "A beauty student doing a client's nails at a small table",
+  "cast": "South Asian young woman"
+ },
+ {
+  "id": "s-childcare-out",
+  "ratio": "16:9",
+  "scene": "A childcare student crouching to talk to a young child by a slide; another student in hi-vis nearby",
+  "cast": "South Asian, white"
+ },
+ {
+  "id": "s-childcare-in",
+  "ratio": "16:9",
+  "scene": "A childcare student reading a picture book to young children on a mat",
+  "cast": "Black young woman"
+ },
+ {
+  "id": "s-care",
+  "ratio": "16:9",
+  "scene": "A care student helping an older person with a cup of tea",
+  "cast": "hijab student, older white man"
+ },
+ {
+  "id": "s-first-aid",
+  "ratio": "16:9",
+  "scene": "Students practising CPR on a training manikin on the floor",
+  "cast": "a white young man with short brown hair, a Black young woman with braids, an older white female instructor"
+ },
+ {
+  "id": "s-kitchen",
+  "ratio": "16:9",
+  "scene": "A catering student in whites chopping vegetables in a kitchen",
+  "cast": "Black young man"
+ },
+ {
+  "id": "s-handwash",
+  "ratio": "16:9",
+  "scene": "A catering student washing hands at a steel sink",
+  "cast": "South Asian young woman"
+ },
+ {
+  "id": "s-cafe",
+  "ratio": "16:9",
+  "scene": "A student serving a customer at a café counter",
+  "cast": "white young woman, customer in a wheelchair"
+ },
+ {
+  "id": "s-reception",
+  "ratio": "16:9",
+  "scene": "A student on a reception desk greeting a visitor",
+  "cast": "a white young woman on the desk, a Black older man visiting"
+ },
+ {
+  "id": "s-retail",
+  "ratio": "16:9",
+  "scene": "A student stacking shelves in a shop, another at the till",
+  "cast": "a white young man with a beard stacking shelves, a South Asian young woman at the till"
+ },
+ {
+  "id": "s-office",
+  "ratio": "16:9",
+  "scene": "A student at an office desk on a phone headset",
+  "cast": "a white woman in her fifties with grey hair and glasses"
+ },
+ {
+  "id": "s-bricks",
+  "ratio": "16:9",
+  "scene": "A construction student laying bricks with a trowel, hard hat and hi-vis",
+  "cast": "Black young woman"
+ },
+ {
+  "id": "s-dental",
+  "ratio": "16:9",
+  "scene": "A dental nursing student passing an instrument to a dentist, both in masks and gloves",
+  "cast": "hijab, Black dentist"
+ },
+ {
+  "id": "o-laptop",
+  "ratio": "1:1",
+  "scene": "An open laptop",
+  "cast": ""
+ },
+ {
+  "id": "o-tablet",
+  "ratio": "1:1",
+  "scene": "A tablet with a simple chart on the screen",
+  "cast": ""
+ },
+ {
+  "id": "o-headphones",
+  "ratio": "1:1",
+  "scene": "A pair of headphones",
+  "cast": ""
+ },
+ {
+  "id": "o-notebook",
+  "ratio": "1:1",
+  "scene": "An open notebook and a pen",
+  "cast": ""
+ },
+ {
+  "id": "o-books",
+  "ratio": "1:1",
+  "scene": "A small stack of books",
+  "cast": ""
+ },
+ {
+  "id": "o-cards",
+  "ratio": "1:1",
+  "scene": "A fan of printed cards",
+  "cast": ""
+ },
+ {
+  "id": "o-worksheet",
+  "ratio": "1:1",
+  "scene": "A worksheet on a clipboard with a pencil",
+  "cast": ""
+ },
+ {
+  "id": "o-calculator",
+  "ratio": "1:1",
+  "scene": "A calculator and squared paper",
+  "cast": ""
+ },
+ {
+  "id": "o-timer",
+  "ratio": "1:1",
+  "scene": "A kitchen timer or stopwatch",
+  "cast": ""
+ },
+ {
+  "id": "o-lightbulb",
+  "ratio": "1:1",
+  "scene": "A lightbulb (an idea)",
+  "cast": ""
+ },
+ {
+  "id": "o-speech",
+  "ratio": "1:1",
+  "scene": "Two speech bubbles overlapping",
+  "cast": ""
+ },
+ {
+  "id": "o-checklist",
+  "ratio": "1:1",
+  "scene": "A checklist with ticks",
+  "cast": ""
+ },
+ {
+  "id": "o-certificate",
+  "ratio": "1:1",
+  "scene": "A certificate with a ribbon",
+  "cast": ""
+ },
+ {
+  "id": "o-hard-hat",
+  "ratio": "1:1",
+  "scene": "A hard hat",
+  "cast": ""
+ },
+ {
+  "id": "o-first-aid",
+  "ratio": "1:1",
+  "scene": "A first aid kit",
+  "cast": ""
+ },
+ {
+  "id": "o-hairdryer",
+  "ratio": "1:1",
+  "scene": "A hairdryer and a comb",
+  "cast": ""
+ },
+ {
+  "id": "p-hand-up",
+  "ratio": "1:1",
+  "scene": "A student with a hand up to answer",
+  "cast": "hijab"
+ },
+ {
+  "id": "p-thinking",
+  "ratio": "1:1",
+  "scene": "A student thinking, pen to chin",
+  "cast": "Black young man"
+ },
+ {
+  "id": "p-writing",
+  "ratio": "1:1",
+  "scene": "A student writing at a desk",
+  "cast": "East Asian young woman"
+ },
+ {
+  "id": "p-reading",
+  "ratio": "1:1",
+  "scene": "A student reading a book",
+  "cast": "white young man"
+ },
+ {
+  "id": "p-listening",
+  "ratio": "1:1",
+  "scene": "A student listening with headphones",
+  "cast": "South Asian young woman"
+ },
+ {
+  "id": "p-laptop",
+  "ratio": "1:1",
+  "scene": "A student at a laptop",
+  "cast": "wheelchair user"
+ },
+ {
+  "id": "p-presenting",
+  "ratio": "1:1",
+  "scene": "A student presenting, one hand out",
+  "cast": "Black young woman"
+ },
+ {
+  "id": "p-pair",
+  "ratio": "1:1",
+  "scene": "Two students talking",
+  "cast": "hijab, Black young man"
+ },
+ {
+  "id": "p-group",
+  "ratio": "1:1",
+  "scene": "Three students talking",
+  "cast": "a white young woman with red hair, a Black young man, a South Asian young woman"
+ },
+ {
+  "id": "p-tutor",
+  "ratio": "1:1",
+  "scene": "A tutor with a lanyard, smiling",
+  "cast": "South Asian man"
+ },
+ {
+  "id": "p-hi-vis",
+  "ratio": "1:1",
+  "scene": "A student in hi-vis and a hard hat",
+  "cast": "Black young woman"
+ },
+ {
+  "id": "p-carer",
+  "ratio": "1:1",
+  "scene": "A student in care tunic",
+  "cast": "hijab"
+ }
+]

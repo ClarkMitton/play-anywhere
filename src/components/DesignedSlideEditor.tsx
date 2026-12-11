@@ -20,6 +20,7 @@ import {
 } from "@/components/DesignedSlide";
 import { pickPhoto, rankPhotos, searchPhotos, type PhotoCandidate, type PhotoSource } from "@/lib/fetchImage";
 import { prepareImage, uploadToLessonMedia } from "@/lib/lessonAgent";
+import { ILLUSTRATIONS, illustrationUrl, matchIllustrations, type Illustration } from "@/lib/illustrations";
 
 /** A new designed slide, so the type can be picked from the list and shows something at once. */
 export const NEW_DESIGNED_SLIDE: DesignedSlideContent = {
@@ -52,6 +53,9 @@ export function DesignedSlideEditor({
   const [picking, setPicking] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState(content.image_search ?? "");
+  // SCREEN'D's own illustrations (lib/illustrations.ts): the matches for the
+  // search, or every one when "Browse illustrations" is pressed.
+  const [illos, setIllos] = useState<Illustration[] | null>(null);
   const layout = content.layout ?? "statement";
   const columns = [0, 1].map((i) => content.columns?.[i] ?? { heading: "", text: "" });
 
@@ -82,6 +86,7 @@ export function DesignedSlideEditor({
     if (!query) return;
     setBusy("search");
     setError(null);
+    setIllos(matchIllustrations(query));
     const where = /\b(uk|british|britain|england|english|bradford|yorkshire|london)\b/i.test(query) ? query : `${query} UK`;
     const res = await searchPhotos(where, tall ? "portrait" : "landscape");
     setBusy(null);
@@ -90,6 +95,14 @@ export function DesignedSlideEditor({
     const ranked = rankPhotos(res.candidates, query);
     setOptions(ranked.slice(0, 18));
     if (!ranked.length) setError("No photos found. Try fewer or simpler words.");
+  };
+
+  // An illustration needs no download or credit: it is already stored at the
+  // size each screen uses (the big screen gets 1920 px, touch screens 1280 px).
+  const chooseIllustration = (i: Illustration) => {
+    onChange({ image_url: illustrationUrl(i.id, tall ? "learner" : "host"), image_search: undefined, image_credit: undefined });
+    setIllos(null);
+    setOptions(null);
   };
 
   const choose = async (c: PhotoCandidate) => {
@@ -183,6 +196,20 @@ export function DesignedSlideEditor({
               onKeyDown={(e) => e.key === "Enter" && findPhoto()} />
             <Button size="sm" variant="outline" onClick={findPhoto} disabled={!!busy}>{busy === "search" ? "Finding…" : "Find photos"}</Button>
           </div>
+          {illos && illos.length > 0 && (
+            <div className="space-y-1">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Our illustrations</div>
+              <div className="grid grid-cols-3 gap-1.5 max-h-64 overflow-y-auto pr-1">
+                {illos.map((i) => (
+                  <button key={i.id} type="button" onClick={() => chooseIllustration(i)} disabled={!!busy} title={i.alt}
+                    className="relative aspect-[4/3] rounded overflow-hidden border border-border hover:ring-2 hover:ring-[color:var(--primary)] disabled:opacity-50 bg-white">
+                    <img src={illustrationUrl(i.id, "small")} alt={i.alt} loading="lazy" className="w-full h-full object-contain" />
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="text-[10px] text-muted-foreground underline" onClick={() => setIllos(null)}>Hide illustrations</button>
+            </div>
+          )}
           {options && options.length > 0 && (
             <div className="space-y-1">
               <div className="grid grid-cols-3 gap-1.5 max-h-64 overflow-y-auto pr-1">
@@ -201,6 +228,7 @@ export function DesignedSlideEditor({
             </div>
           )}
           <div className="flex items-center gap-2">
+            <button type="button" className="text-xs underline" onClick={() => setIllos(ILLUSTRATIONS)}>Browse illustrations</button>
             <label className="text-xs underline cursor-pointer">
               {busy === "upload" ? "Uploading…" : "Upload your own"}
               <input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ""; }} />
