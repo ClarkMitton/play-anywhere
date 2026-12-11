@@ -66,7 +66,20 @@ const MODEL = Deno.env.get("LESSON_AGENT_MODEL") ?? "google/gemini-2.5-pro";
 const BUILD_MODEL = Deno.env.get("LESSON_AGENT_BUILD_MODEL") ?? MODEL;
 const DESCRIBE_MODEL = Deno.env.get("LESSON_AGENT_DESCRIBE_MODEL") ?? "google/gemini-2.5-flash";
 const PLAN_MODEL = Deno.env.get("LESSON_AGENT_PLAN_MODEL") ?? "google/gemini-2.5-flash";
+// The simple bookend steps (aims, the opening question, and both again at the
+// end) follow the plan almost word for word, so a call that writes only those
+// uses the fast, cheap model (11 Dec 2026, Clark: "models need to be picked
+// according to need"). The teaching and the tasks stay on BUILD_MODEL.
+const QUICK_MODEL = Deno.env.get("LESSON_AGENT_QUICK_MODEL") ?? PLAN_MODEL;
+const QUICK_STEPS = new Set(["L2", "L3", "D3", "D4"]);
 const MAX_IMAGES_PER_DESCRIBE = 8;
+/** The slides' and swaps' thinking setting (LESSON_AGENT_BUILD_REASONING: low by default, "off" sends nothing). */
+const buildReasoning = (): Record<string, unknown> => {
+  const effort = Deno.env.get("LESSON_AGENT_BUILD_REASONING") ?? "low";
+  return effort === "off" ? {} : { reasoning_effort: effort };
+};
+/** The gateway refused the thinking setting, so the call is made again without it. */
+const refusedReasoning = (e: unknown) => /400|reasoning|unsupported|unknown|invalid/i.test(e instanceof Error ? e.message : String(e));
 // The page may name a model (it is only used by us). Anything that does not
 // look like a gateway model id falls back to the default above.
 const MODEL_ID = /^(anthropic|google|openai)\/[a-z0-9.-]{3,60}$/;
@@ -726,6 +739,7 @@ ${planRequest(steps, flags)}` }];
       // its own call, so one stuck call never restarts the rest.
       const only = mode === "create" && givenPlan ? onlyIds(body?.only, steps) : [];
       const partial = only.length > 0;
+      if (partial && !chosen && only.every((id) => QUICK_STEPS.has(id))) model = QUICK_MODEL;
       const withNotes = partial && includesFirst(only, steps);
       const onlySet = new Set(only);
       const swapsLater = mode === "create" && (body?.swaps === "later" || partial);
@@ -745,7 +759,8 @@ ${onlyInstruction(only, withNotes)}` : user0;
         const ids = steps.filter((p) => p.swap && (!asked.length || asked.includes(p.id))).map((p) => p.id);
         const one = typeof body?.activity === "string" && ids.length === 1 ? clip(body.activity, 60) : "";
         if ((!Array.isArray(session?.slots) && !givenPlan) || !ids.length) return json({ ok: false, error: "There is no session to write swaps for." }, 400);
-        const reply = await callModel(apiKey, {
+        // A picked swap is one slide from a known plan: thinking turned down, as for the slides.
+        const swapBody = (extra: Record<string, unknown>) => ({
           model,
           temperature: 0.3,
           response_format: { type: "json_object" },
@@ -753,7 +768,16 @@ ${onlyInstruction(only, withNotes)}` : user0;
             { role: "system", content: system },
             { role: "user", content: swapsRequest(setup.user, Array.isArray(session?.slots) ? session : null, steps, ids, givenPlan, one) },
           ],
+          ...extra,
         });
+        // deno-lint-ignore no-explicit-any
+        let reply: any;
+        try {
+          reply = await callModel(apiKey, swapBody(buildReasoning()));
+        } catch (e) {
+          if (!Object.keys(buildReasoning()).length || !refusedReasoning(e)) throw e;
+          reply = await callModel(apiKey, swapBody({}));
+        }
         usage = reply.usage;
         // deno-lint-ignore no-explicit-any
         const parsed = (parseLoosely(reply.text) as any) ?? {};
@@ -783,9 +807,9 @@ ${onlyInstruction(only, withNotes)}` : user0;
           // Each slide goes to the page the moment it is complete, so its card
           // turns into the real slide while the rest are still being written
           // (9 Dec 2026). Alternatives are left out: they arrive with the swaps.
-          // The printed pieces are written first, so each goes to the page as
-          // soon as it is complete and staff can read and print them while the
-          // slides are still being written (9 Dec 2026).
+          // Each printed piece goes to the page as soon as it is complete. They
+          // come after the slides (11 Dec 2026: written first, they kept the
+          // clock empty for half a minute).
           const print = completeItems(written, "printables", printFrom);
           printFrom = print.end;
           // deno-lint-ignore no-explicit-any
@@ -805,12 +829,25 @@ ${onlyInstruction(only, withNotes)}` : user0;
           }
         }
         : undefined;
-      let reply = await callModel(apiKey, {
+      // The slides follow a plan that has already been thought through, so the
+      // model's own thinking is turned down (11 Dec 2026: it thought for about
+      // 30 s before the first slide while the clock stayed empty).
+      // LESSON_AGENT_BUILD_REASONING: low (default), medium, high, or "off".
+      const createBody = (extra: Record<string, unknown>) => ({
         model,
         temperature: 0.4,
         response_format: { type: "json_object" },
         messages: [{ role: "system", content: system }, { role: "user", content: user }],
-      }, onDelta);
+        ...extra,
+      });
+      // deno-lint-ignore no-explicit-any
+      let reply: any;
+      try {
+        reply = await callModel(apiKey, createBody(buildReasoning()), onDelta);
+      } catch (e) {
+        if (!Object.keys(buildReasoning()).length || !refusedReasoning(e) || written) throw e;
+        reply = await callModel(apiKey, createBody({}), onDelta);
+      }
       usage = { ...reply.usage };
       let data = parseLoosely(reply.text);
       const issuesOf = (d: unknown) => (!d ? ["the reply could not be read as JSON"] : partial ? partialIssues(d, only) : shapeIssues(d));

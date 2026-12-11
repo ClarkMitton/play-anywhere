@@ -83,7 +83,7 @@ import {
   type CreateLevel,
   type Picks,
 } from "@/lib/createSession";
-import { revealable, writeSlides } from "@/lib/slideBatches";
+import { groupSteps, writeSlides } from "@/lib/slideBatches";
 
 /** Rule 7's fewest pictures on the big screen for these learners, counted as shapedSession.ts does. */
 function pictureFloor(steps: StepScreens[], flags: TopicFlags | undefined): number {
@@ -452,12 +452,14 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       const pause = (ms: number) => new Promise((go) => setTimeout(go, ms));
       let showing = false;
       setSlideCount({ done: 0, total: order.length });
-      setNowLine(input.printed ? "Writing the printed pieces first, then the slides round the clock" : `Writing step 1: ${nameOf(order[0])}`);
+      setNowLine(`Writing step 1: ${nameOf(order[0])}`);
+      // Shown as they arrive, not round the clock (Clark, 11 Dec 2026).
+      const readyNow = () => order.filter((id) => ready.has(id) && !shown.has(id));
       const reveal = async () => {
         if (showing) return;
         showing = true;
         try {
-          for (let next = revealable(order, shown, ready)[0]; next; next = revealable(order, shown, ready)[0]) {
+          for (let next = readyNow()[0]; next; next = readyNow()[0]) {
             if (buildNo.current !== thisBuild) return;
             shown.add(next);
             const slot = arrived.get(next);
@@ -482,29 +484,33 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       // Until the first slide or printed piece arrives the AI is thinking and
       // sends nothing, so the line counts the seconds: staff can see it is
       // alive (Clark, 11 Dec 2026: "I had no idea if anything was working").
-      let asks = 0;
-      let askedAt = Date.now();
+      let asks = 1;
+      const askedAt = Date.now();
+      const asked = new Set<string>();
       let quiet = true;
       const ticking = window.setInterval(() => {
         if (buildNo.current !== thisBuild || !quiet) return;
         const secs = Math.round((Date.now() - askedAt) / 1000);
         setNowLine(asks > 1
-          ? `The AI went quiet, so I asked again (try ${asks} of 3): ${secs} s`
-          : `The AI is thinking through all ${order.length} slides. The first usually arrives in about 30 seconds: ${secs} s`);
+          ? `The AI went quiet, so I asked again (try ${Math.min(asks, 3)} of 3): ${secs} s`
+          : `The AI is starting on the ${order.length} slides: ${secs} s`);
       }, 1000);
       const call = (ids: string[], on: (slot: Record<string, unknown>) => void, sig?: AbortSignal) => {
-        asks++;
-        askedAt = Date.now();
-        quiet = true;
+        // Asked again: a call for steps that were asked for before.
+        if (ids.some((id) => asked.has(id))) asks++;
+        for (const id of ids) asked.add(id);
         return writeSlideBatch(withPlan, ids, (slot) => { quiet = false; on(slot); }, sig, { onPrint: (piece) => { quiet = false; onPrint(piece); } });
       };
-      // One call writes every slide (9 Dec 2026, Clark: no extra cost). Only a
-      // call that stalls or comes back short is asked again, for the missing
-      // steps alone; the page still shows the slides strictly in clock order.
+      // Three calls at once (11 Dec 2026, Clark: "different agents making
+      // different things", models picked by need): the bookends on the fast
+      // model (lesson-agent QUICK_STEPS), the opening and teaching, and the
+      // tasks and ending. Each slide is shown the moment it arrives. Only a
+      // call that stalls or comes back short is asked again, for its missing
+      // steps alone.
       const { failed } = await writeSlides({
         ids: order,
-        batches: [order],
-        inFlight: 1,
+        batches: groupSteps(order),
+        inFlight: 3,
         call,
         signal: stopSignal,
         // A slide the screens could not show is asked for again, alone.
@@ -519,8 +525,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
           ready.add(id);
           mark("first_slide");
           setSlideCount({ done: arrived.size, total: order.length });
-          const next = order.find((x) => !arrived.has(x));
-          setNowLine(next ? `Writing step ${order.indexOf(next) + 1}: ${nameOf(next)}` : "Putting the last slides in place");
+          setNowLine(arrived.size < order.length ? `Step ${order.indexOf(id) + 1} is in: ${nameOf(id)}. ${order.length - arrived.size} still being written` : "Putting the last slides in place");
           void reveal();
         },
         onFields: (fields, ids) => setReply((r) => (r ? { ...r, data: withBatchFields(r.data, fields, ids, known) } : r)),
@@ -535,7 +540,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       window.clearInterval(ticking);
       if (buildNo.current !== thisBuild) return;
       mark("slides");
-      while (showing || revealable(order, shown, ready).length) {
+      while (showing || readyNow().length) {
         await pause(100);
         if (buildNo.current !== thisBuild) return;
       }
@@ -679,11 +684,20 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
   // effect above then finds it, as for any photo still wanted.
   // The tutor's own changes (createEdits.ts): only once the slides and swaps
   // are in, because those arrive into the same steps.
-  const canEdit = !!reply && !writing && swaps !== "pending" && !saving && !swapWriting;
+  // A swap being written does not lock the page (Clark, 11 Dec 2026): only
+  // its own step shows it, and Save waits for it.
+  const canEdit = !!reply && !writing && swaps !== "pending" && !saving;
+  // The one step whose swap is being written waits for it.
+  const swapBusy = (step: string) => {
+    const slot = (reply?.data as { slots?: Record<string, unknown>[] } | undefined)?.slots?.find((x) => x.step === step);
+    const busy = Array.isArray(slot?.alternatives) && (slot.alternatives as Record<string, unknown>[]).some((a) => a?.swap_writing);
+    if (busy) toast.error("This step's swap is still being written. Try again in a moment.");
+    return busy;
+  };
   const edits = {
     can: canEdit,
     ownLink: (step: string, choice: Record<string, unknown>) => {
-      if (!reply) return;
+      if (!reply || swapBusy(step)) return;
       const done = ownOnStep(reply, picks, step, choice);
       if (!done) return toast.error("That step stays as it is: it is one of the session's bookends.");
       setReply(done.reply);
@@ -700,7 +714,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       toast.success(`Added, ${done.reply.plan.find((p) => p.id === done.id)?.mins ?? minutes} minutes taken from the longest tasks.`);
     },
     remove: (step: string) => {
-      if (!reply) return;
+      if (!reply || swapBusy(step)) return;
       const before = reply;
       const beforePicks = picks;
       const done = removeStep(reply, step);
@@ -721,7 +735,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       });
     },
     ownPhoto: async (step: string, file: File) => {
-      if (!reply) return;
+      if (!reply || swapBusy(step)) return;
       if (!file.type.startsWith("image/")) {
         toast.error("That is not a picture.");
         return;
@@ -932,7 +946,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
             saving={
               saving ??
               (swapWriting
-                ? "Writing your swap…"
+                ? "Save waits for your swap…"
                 : writing
                 ? slideCount
                   ? `Writing slides: ${slideCount.done} of ${slideCount.total}`
@@ -1081,7 +1095,9 @@ function Ask({
             aria-pressed={input.esol}
             onClick={() => set({ esol: !input.esol })}
             className={`rounded-full px-4 py-2 text-[13px] font-bold ${input.esol ? "bg-[#c4307d] text-white" : "bg-[#0a2456] text-[#9fb0d6] hover:text-[#f4f1ff]"}`}
-            title="Adults learning English: the session leans to speaking, pictures and plain words"
+            title={input.level === "Level 1"
+              ? "Adults learning English at Level 1: longer talk, reasons, grammar and register compared"
+              : "Adults learning English: the session leans to speaking, pictures and plain words"}
           >
             {input.esol ? "✓ ESOL" : "ESOL"}
           </button>

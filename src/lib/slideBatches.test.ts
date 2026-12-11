@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { splitBatches, revealable, writeSlides, type BatchCall } from "./slideBatches";
+import { groupSteps, splitBatches, revealable, writeSlides, type BatchCall } from "./slideBatches";
 import { failedSteps, failSlot, retryingSlot, skeletonData, unfinishedSteps, withBatchFields, withWrittenSlot } from "./createSession";
 import { includesFirst, keepOnly, onlyIds, onlyInstruction, partialIssues } from "../../supabase/functions/_shared/partialSlots";
 import { planSession } from "../../supabase/functions/_shared/sessionShapes";
@@ -178,4 +178,14 @@ test("a slide that is not accepted is asked for again alone, and fails only that
   assert.deepEqual(got.sort(), ["S1", "S2", "S4", "S5", "S6"]);
   assert.deepEqual(failed, ["S3"]);
   assert.deepEqual(lost, ["S3"]);
+});
+
+test("groupSteps: bookends together, then the opening and teaching, then the tasks and ending", () => {
+  const order = ["L1", "L2", "L3", "E1", "E2", "E3", "E4", "A1", "A2", "A3", "D1", "D2", "D3", "D4"];
+  assert.deepEqual(groupSteps(order), [
+    ["L2", "L3", "D3", "D4"],
+    ["L1", "E1", "E2", "E3", "E4"],
+    ["A1", "A2", "A3", "D1", "D2"],
+  ]);
+  assert.deepEqual(groupSteps(["L1", "E1"]), [["L1", "E1"]]);
 });

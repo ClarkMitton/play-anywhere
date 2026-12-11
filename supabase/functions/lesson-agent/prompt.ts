@@ -903,7 +903,7 @@ ${INCLUSION_BLOCK}
     "safety_note": null
   }
 }
-- Write "printables" first and "teaching_notes" last.
+- Write "slots" first (each slide is shown the moment it is written), then "printables", and "teaching_notes" last.
 - One slot per step, in the order given, with "step" set to its id. "alternatives" (exactly two) only on
   steps that CHOOSE 3; none on the others.
 - Do not output duration_mins, end_behaviour or order_index: the minutes are fixed by the shape.

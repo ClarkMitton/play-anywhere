@@ -945,10 +945,12 @@ function StepCard({
             title={String(c.name ?? "")}
             className="rounded-2xl"
           />
-          {isOfferedSwap(c) ? (
+          {isOfferedSwap(c) && c.swap_writing ? (
+            <SwapWriting name={String(c.name ?? c.activity ?? "this swap")} />
+          ) : isOfferedSwap(c) ? (
             <div className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded-full bg-[#021841]/90 px-2.5 py-1 text-[11.5px] font-semibold text-[#ffd30c]">
               <i className="cr-pulse inline-block h-2 w-2 rounded-full bg-[#ffd30c]" />
-              {c.swap_writing ? "Writing this swap…" : "Written when you pick it"}
+              Written when you pick it
             </div>
           ) : slot.failed ? (
             <div className="absolute bottom-2 left-2 flex items-center gap-2 rounded-full bg-[#021841]/90 px-2.5 py-1 text-[11.5px] font-semibold text-[#ffb3c7]">
@@ -1510,5 +1512,35 @@ function NewStepCard({
         </button>
       </div>
     </form>
+  );
+}
+
+/**
+ * A picked swap being written: the whole slide says so, with the seconds, so
+ * nobody thinks the page has stuck and leaves (Clark, 11 Dec 2026). The rest
+ * of the page keeps working.
+ */
+function SwapWriting({ name }: { name: string }) {
+  const [secs, setSecs] = useState(0);
+  useEffect(() => {
+    const started = Date.now();
+    const t = window.setInterval(() => setSecs(Math.round((Date.now() - started) / 1000)), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+  return (
+    <div
+      role="status"
+      className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-2xl bg-[#021841]/85 px-6 text-center"
+    >
+      <div className="flex gap-2" aria-hidden>
+        {[0, 1, 2].map((i) => (
+          <i key={i} className="cr-pulse inline-block h-3.5 w-3.5 rounded-full bg-[#ffd30c]" style={{ animationDelay: `${i * 0.2}s` }} />
+        ))}
+      </div>
+      <p className="m-0 text-[clamp(15px,1.6vw,20px)] font-bold text-[#f4f1ff]">Writing your swap: {name}</p>
+      <p className="m-0 text-[13px] text-[#9fb0d6]">
+        {secs ? `${secs} s · ` : ""}You can keep working on other steps.
+      </p>
+    </div>
   );
 }

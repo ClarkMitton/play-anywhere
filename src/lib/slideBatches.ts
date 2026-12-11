@@ -114,3 +114,24 @@ export async function writeSlides(opts: {
   await Promise.all(workers);
   return { failed: ids.filter((id) => failed.includes(id)) };
 }
+
+/**
+ * Steps that follow the plan almost word for word (aims, the opening question,
+ * both again at the end). The lesson-agent writes a call of only these on its
+ * fast model (index.ts QUICK_STEPS); keep the two lists the same.
+ */
+export const QUICK_STEPS = ["L2", "L3", "D3", "D4"];
+
+/**
+ * The three calls a Create build makes at once (11 Dec 2026): the quick
+ * bookends, the opening and teaching (with L1, so it writes the tutor notes),
+ * and the tasks and ending (Apply and Demonstrate). Empty groups are left out.
+ */
+export function groupSteps(order: string[]): string[][] {
+  const quick = order.filter((id) => QUICK_STEPS.includes(id));
+  const rest = order.filter((id) => !QUICK_STEPS.includes(id));
+  const firstTask = rest.findIndex((id) => /^[AD]\d/.test(id));
+  const opening = firstTask < 0 ? rest : rest.slice(0, firstTask);
+  const tasks = firstTask < 0 ? [] : rest.slice(firstTask);
+  return [quick, opening, tasks].filter((g) => g.length > 0);
+}
