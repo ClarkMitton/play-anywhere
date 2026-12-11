@@ -12,6 +12,47 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 
 ---
 
+## Digital Skills: Emails (Send It!)
+
+- **Built:** 11 December 2026
+- **For:** Digital skills, Entry 2, in the room with the two touch screens
+- **Length:** 60 minutes, 18 steps, about 27 minutes writing on the whiteboard tables, two whole-class moves
+- **Source:** a one-line request ("emails, key words like attach, anything E2 may struggle with"), so everything was found or made: a Canva deck, two YouTube clips, one Wordwall, three of the app's solo games
+- **Lesson file:** [digital-emails.sql](digital-emails.sql)
+- **Pictures:** seven Canva slides and three made here (an email screen with no words on its parts, a six-email inbox and its answers), in `public/lessons/digital-emails/` and the media storage
+- **Table packs:** none. Tables yes, no printing, as asked.
+
+### WWW in the build
+
+- **Clark chose before building:** 60 minutes in the room, tables with no printing, all four objectives offered (name the parts, use the key verbs, spot spam, write and attach) and a full Canva deck.
+- **Canva first, as asked.** One generated presentation with the exact wording per slide came back usable first time: no garbled words, a drawn email screen with large labels, real photos.
+- **One story:** Amina is ill and must email her tutor her doctor's note. "Can she do it? Can you?" opens and closes the hour with thumbs, and the last task is writing her email.
+- **The app's own games did what Wordwall could not.** Label the email screen (the picture was drawn here with no words on its parts, because Canva's had the answers printed on), icon pairs (📎 ↩️ ➡️ 🗑️ 📥 ✏️ ⭐ 🚫), and the steps to send a file in order. Most email Wordwalls found through Google were formal-letter layouts, too far from Entry 2; the "Email vocabulary" match-up (10 words) was played and kept.
+- **Both clips were read in full and cut:** New EdTech's "How to Send an Email in Gmail" for To, a short subject ("Absent tomorrow") and Dear...; GCFGlobal's "Gmail: Responding to Email" for the inbox, reply / reply all / forward and attachments with viruses. Each has a watching task and the next step opens the floor to it.
+- **Safe or spam uses made-up senders only,** with no real bank, delivery firm or NHS address, and a deliberate trap (an expected attachment from Mum is safe).
+- **Pictures shrunk and uploaded under new names,** learner-side 1280 px, big screen 1920 px, all loading before hand-over.
+- **Checked before anyone runs it.** All 18 steps passed the app's content rules and the SQL ran against a real database engine.
+
+### Even better if (build)
+
+- Both clips are American English, quite fast, with older Gmail screens. Watch them once; pause where needed.
+- The label pins were placed on the drawn picture and checked on a copy, but not in the app's preview. Drag each label there once.
+- The Canva deck has no wheelchair user, although the brief asked for one.
+- Three first drafts of the made pictures (the v1 files) were uploaded to the media storage by mistake. They are not used; storage will not let them be deleted from here.
+- The deck's title slide is not used: the lesson opens on Amina's story.
+
+### WWW in the room
+
+_To fill in after the lesson has been taught._
+
+-
+
+### Even better if (room)
+
+-
+
+---
+
 ## Civil Service Careers: What It Is and Where You Fit
 
 - **Built:** 9 December 2026
