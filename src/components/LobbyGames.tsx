@@ -44,19 +44,10 @@ export const THIS_OR_THAT: [string, string][] = [
   ["🏙️ City", "🌳 Countryside"],
   ["📞 Call", "💬 Text"],
   ["🍝 Pasta", "🍛 Curry"],
-  // Bradford's own (added 11 Dec 2026; asked first, see TOT_ORDER)
-  ["🐓 Bantams", "🐂 Bulls"],
-  ["🏉 Rugby league", "⚽ Football"],
-  ["🎭 Panto", "🎬 Film night"],
-  ["🌳 Lister Park", "⛰️ Ilkley Moor"],
-  ["☔ Rain", "🌦️ More rain"],
-  ["🍟 Chippy tea", "🍳 Big breakfast"],
-  ["🚶 Walk in", "🚌 Bus in"],
-  ["🍵 Yorkshire tea", "☕ Coffee"],
 ];
 
-/** The order the pairs are asked in: Bradford's first. The stored index is the pair's place in THIS_OR_THAT. */
-export const TOT_ORDER = [...THIS_OR_THAT.keys()].slice(12).concat([...THIS_OR_THAT.keys()].slice(0, 12));
+/** The order the pairs are asked in (the stored index is the pair's place in THIS_OR_THAT). */
+export const TOT_ORDER = [...THIS_OR_THAT.keys()];
 
 export const CONF_FACES = [
   { n: 1, face: "😟", label: "Not at all" },
