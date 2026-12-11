@@ -248,6 +248,22 @@ h1, h2, h3, .font-extrabold { font-weight: 700; }
 /* ── Game feel (components/games/fun.tsx): pop in, wobble when wrong, bounce
    when right, flip, float a +1, stars. Used by the five solo activities and
    the answer screens. Calm for anyone who asks for less motion. ── */
+/* The pre-clock (components/create/PreClock.tsx): smooth inflation, then a pop. */
+@keyframes pc-inflate { from { transform: scale(0.12); } to { transform: scale(1); } }
+.pc-bubble { animation: pc-inflate var(--d, 3s) cubic-bezier(0.4, 0.05, 0.7, 1) forwards; }
+@keyframes pc-pop { from { transform: scale(1); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+.pc-popping { animation: pc-pop 0.22s ease-out forwards; }
+@keyframes pc-ring { from { transform: scale(0.85); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+.pc-ring { animation: pc-ring 0.45s ease-out forwards; }
+@keyframes pc-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+.pc-in { animation: pc-in 0.4s ease-out both; }
+@keyframes pc-fly { from { left: 50%; opacity: 1; transform: translate(-50%, -50%) scale(1); } 70% { opacity: 1; } to { left: var(--reach, 85%); opacity: 0; transform: translate(-50%, -50%) scale(0.6); } }
+.pc-fly { animation: pc-fly 0.75s cubic-bezier(0.15, 0.7, 0.3, 1) forwards; }
+@keyframes pc-fade { to { opacity: 0; transform: scale(1.15); } }
+.pc-fade { animation: pc-fade 0.35s ease-out forwards; transform-origin: center; }
+@keyframes pc-burst { from { opacity: 0; transform: scale(0.55); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.pc-burst > :first-child { animation: pc-burst 0.55s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.pc-burst > :not(:first-child) { animation: pc-in 0.45s 0.25s ease-out both; }
 @keyframes fx-pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
 .fx-pop { animation: fx-pop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; animation-delay: calc(var(--i, 0) * 45ms); }
 @keyframes fx-wobble { 0%, 100% { transform: translateX(0) rotate(0); } 20% { transform: translateX(-10px) rotate(-3deg); } 40% { transform: translateX(9px) rotate(2.5deg); } 60% { transform: translateX(-6px) rotate(-1.5deg); } 80% { transform: translateX(4px) rotate(1deg); } }
@@ -271,6 +287,6 @@ h1, h2, h3, .font-extrabold { font-weight: 700; }
 .fx-dragging { z-index: 60; position: relative; transition: none !important; box-shadow: 0 16px 32px rgba(0,0,0,0.45) !important; cursor: grabbing; }
 .fx-drop-over { box-shadow: 0 0 0 4px #ffd30c !important; transform: scale(1.03); }
 @media (prefers-reduced-motion: reduce) {
-  .fx-pop, .fx-wobble, .fx-lock, .fx-glow, .fx-star, .fx-held, .fx-float { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  .fx-pop, .fx-wobble, .fx-lock, .fx-glow, .fx-star, .fx-held, .fx-float, .pc-bubble, .pc-popping, .pc-ring, .pc-in, .pc-fade, .pc-fly, .pc-burst > * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
   .fx-card-inner { transition: none; }
 }

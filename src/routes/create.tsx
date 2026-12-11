@@ -83,7 +83,7 @@ import {
   type CreateLevel,
   type Picks,
 } from "@/lib/createSession";
-import { groupSteps, writeSlides } from "@/lib/slideBatches";
+import { groupSteps, QUICK_STEPS, writeSlides } from "@/lib/slideBatches";
 
 /** Rule 7's fewest pictures on the big screen for these learners, counted as shapedSession.ts does. */
 function pictureFloor(steps: StepScreens[], flags: TopicFlags | undefined): number {
@@ -400,7 +400,66 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     const request: CreateRequest = { ...base, ...(found ? { clips: found } : {}) };
     const liveSteps = stepsFor(request);
     let popped = 0;
+    // The bookends (aims, the opening question, both again at the end) need
+    // only the plan's story, which arrives before its steps: their call starts
+    // then, not when the whole plan is in (11 Dec 2026, about 7 s sooner).
+    // Until the plan is in, each bookend goes straight onto the clock; after,
+    // handOver takes it as any other slide.
+    type BookendRun = {
+      question: string;
+      ids: string[];
+      slots: Map<string, Record<string, unknown>>;
+      run: Promise<{ failed: string[] }>;
+    };
+    let bookendRun: BookendRun | null = null;
+    let handOver: ((slot: Record<string, unknown>) => void) | null = null;
+    const startBookends = (story: Record<string, unknown>) => {
+      const q = (story.opening_question ?? {}) as { question?: string };
+      const ids = QUICK_STEPS.filter((id) => liveSteps.some((p) => p.id === id));
+      if (bookendRun || !ids.length || !q.question) return;
+      const plan = { ...story, steps: [] } as unknown as SessionPlan;
+      const earlyRequest = { ...request, plan, plan_partial: true } as CreateRequest;
+      const slots = new Map<string, Record<string, unknown>>();
+      bookendRun = {
+        question: q.question,
+        ids,
+        slots,
+        run: writeSlides({
+          ids,
+          batches: [ids],
+          inFlight: 1,
+          call: (want, on, sig) => writeSlideBatch(earlyRequest, want, on, sig),
+          signal: stopSignal,
+          accept: (slot) => !slideIssues(slot, liveSteps).length,
+          onSlot: (slot) => {
+            if (buildNo.current !== thisBuild) return;
+            if (handOver) return handOver(slot);
+            slots.set(String(slot.step), slot);
+            setReply((r) => (r ? { ...r, data: withWrittenSlot(r.data, slot, null) } : r));
+            mark("first_slide");
+            playPop(popped++);
+          },
+        }),
+      };
+    };
     const onEvent = (e: LiveEvent) => {
+      if (e.type === "activity" && e.text.startsWith("story:") && buildNo.current === thisBuild) {
+        try {
+          const told = JSON.parse(e.text.slice("story:".length));
+          // The pre-clock's bubbles carry the story from now on.
+          setStory((s) => s ?? ({
+            ...told,
+            lesson: told.lesson ?? { title: "", description: "" },
+            case: String(told.case ?? ""),
+            key_ideas: Array.isArray(told.key_ideas) ? told.key_ideas : [],
+            steps: [],
+          } as SessionPlan));
+          startBookends(told);
+        } catch {
+          // The bookends wait for the whole plan instead.
+        }
+        return;
+      }
       if (e.type !== "activity" || !e.text.startsWith("planstep:") || buildNo.current !== thisBuild) return;
       try {
         const one = JSON.parse(e.text.slice("planstep:".length));
@@ -427,7 +486,14 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       // the tutor picks it (writeSwapNow), not all of them up front.
       // The setting photo found early goes straight onto the step the plan gave it to.
       const first = withOfferedSwaps(planToData(planned.plan, steps), planned.plan, steps);
-      setReply({ data: settingPhoto?.ok ? withPhotos(first, settingPhoto.found) : first, plan: steps, flags: planned.flags, videos: planned.videos });
+      // Bookends written from the story are kept only if the plan kept the
+      // same opening question (a plan asked again may have changed it).
+      // Set inside the plan's stream, so the type is given again here.
+      const bookends = bookendRun as BookendRun | null;
+      const earlyFits = !!bookends && bookends.question.trim() === planned.plan.opening_question.question.trim();
+      let firstData = settingPhoto?.ok ? withPhotos(first, settingPhoto.found) : first;
+      if (earlyFits) for (const slot of bookends!.slots.values()) firstData = withWrittenSlot(firstData, slot, planned.plan);
+      setReply({ data: firstData, plan: steps, flags: planned.flags, videos: planned.videos });
       if (settingPhoto?.ok) {
         setPhotoLog((l) => [...l, ...settingPhoto.log]);
         mark("photos", true);
@@ -507,9 +573,34 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       // tasks and ending. Each slide is shown the moment it arrives. Only a
       // call that stalls or comes back short is asked again, for its missing
       // steps alone.
-      const { failed } = await writeSlides({
-        ids: order,
-        batches: groupSteps(order),
+      const earlyIds = earlyFits ? bookends!.ids : [];
+      for (const id of earlyFits ? bookends!.slots.keys() : []) {
+        arrived.set(id, bookends!.slots.get(id)!);
+        ready.add(id);
+        shown.add(id);
+      }
+      const mainIds = order.filter((id) => !earlyIds.includes(id));
+      const takeSlot = (slot: Record<string, unknown>) => {
+        const id = String(slot.step);
+        if (arrived.has(id)) return;
+        arrived.set(id, slot);
+        ready.add(id);
+        mark("first_slide");
+        setSlideCount({ done: arrived.size, total: order.length });
+        setNowLine(arrived.size < order.length ? `Step ${order.indexOf(id) + 1} is in: ${nameOf(id)}. ${order.length - arrived.size} still being written` : "Putting the last slides in place");
+        void reveal();
+      };
+      if (earlyFits) {
+        quiet = arrived.size === 0;
+        setSlideCount({ done: arrived.size, total: order.length });
+        handOver = (slot) => {
+          quiet = false;
+          takeSlot(slot);
+        };
+      }
+      const main = await writeSlides({
+        ids: mainIds,
+        batches: groupSteps(mainIds),
         inFlight: 3,
         call,
         signal: stopSignal,
@@ -519,15 +610,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
           if (issues.length) console.warn(`Create: step ${String(slot.step)} came back broken and is asked for again:`, issues);
           return !issues.length;
         },
-        onSlot: (slot) => {
-          const id = String(slot.step);
-          arrived.set(id, slot);
-          ready.add(id);
-          mark("first_slide");
-          setSlideCount({ done: arrived.size, total: order.length });
-          setNowLine(arrived.size < order.length ? `Step ${order.indexOf(id) + 1} is in: ${nameOf(id)}. ${order.length - arrived.size} still being written` : "Putting the last slides in place");
-          void reveal();
-        },
+        onSlot: takeSlot,
         onFields: (fields, ids) => setReply((r) => (r ? { ...r, data: withBatchFields(r.data, fields, ids, known) } : r)),
         onFailed: (ids) => {
           for (const id of ids) {
@@ -537,6 +620,28 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
           void reveal();
         },
       });
+      // The early bookends: any still missing when their call ends are written
+      // again from the whole plan.
+      const earlyLeft = earlyFits ? (await bookends!.run).failed.filter((id) => !arrived.has(id)) : [];
+      const again = earlyLeft.length
+        ? await writeSlides({
+          ids: earlyLeft,
+          batches: [earlyLeft],
+          inFlight: 1,
+          call,
+          signal: stopSignal,
+          accept: (slot) => !slideIssues(slot, steps).length,
+          onSlot: takeSlot,
+          onFailed: (ids) => {
+            for (const id of ids) {
+              ready.add(id);
+              setReply((r) => (r ? { ...r, data: failSlot(r.data, id) } : r));
+            }
+            void reveal();
+          },
+        })
+        : { failed: [] as string[] };
+      const failed = [...main.failed, ...again.failed];
       window.clearInterval(ticking);
       if (buildNo.current !== thisBuild) return;
       mark("slides");

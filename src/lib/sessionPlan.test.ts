@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canCarryPhoto, completeItems, completeSteps, planForWriters, planRequest, tidyPlan } from "../../supabase/functions/_shared/sessionPlan";
+import { canCarryPhoto, completeItems, completeSteps, planForWriters, planRequest, storyFrom, tidyPlan } from "../../supabase/functions/_shared/sessionPlan";
 import { planSession, SWAPS_PER_STEP } from "../../supabase/functions/_shared/sessionShapes";
 import { planToData, withPlanPhotos } from "./createSession";
 import { checkShapedSession } from "./shapedSession";
@@ -200,4 +200,28 @@ test("label the photo can carry the plan's photo, on all three screens", () => {
   // The clock's placeholder does not search for it before the labels exist.
   const placeholder = planToData(plan, steps) as { slots: { host: Record<string, unknown> }[] };
   assert.equal(placeholder.slots[0].host.image_search, undefined);
+});
+
+test("storyFrom: the plan's story as soon as its steps start, and nothing before", () => {
+  const head = '{"lesson":{"title":"Fire safety","description":"x"},"case":"Sam at the depot","key_ideas":["a","b"],"opening_question":{"question":"Who checks the exits?","options":["Everyone","The manager"],"answer":0},';
+  assert.equal(storyFrom(head), null);
+  const story = storyFrom(`${head}\n  "steps": [ {"step":"L1"`);
+  assert.equal((story?.opening_question as { question: string }).question, "Who checks the exits?");
+  assert.equal(story?.case, "Sam at the depot");
+  assert.equal(storyFrom('{"lesson":{"title":"x"},"steps":['), null);
+});
+
+test("planForWriters lists only the decided steps of an early plan", () => {
+  const plan = {
+    lesson: { title: "T", description: "" }, case: "c", key_ideas: ["k"],
+    opening_question: { question: "Q?", options: ["a", "b"], answer: 0 },
+    steps: [
+      { step: "L1", activity: "x", name: "Starter", what: "w" },
+      { step: "L2", activity: null, name: "Aims", what: "w" },
+    ],
+  } as never;
+  const early = planForWriters(plan, new Set(["L2"]));
+  assert.ok(early.includes("still being planned"));
+  assert.ok(!early.includes("L1: x"));
+  assert.ok(planForWriters(plan).includes("L1: x"));
 });

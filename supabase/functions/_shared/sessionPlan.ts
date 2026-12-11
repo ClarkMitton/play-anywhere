@@ -200,18 +200,44 @@ door") and let the slide's words say what is wrong.`;
 }
 
 /** The plan, for the writers of the slides and of the swaps: they follow it exactly. */
-export function planForWriters(plan: SessionPlan): string {
+export function planForWriters(plan: SessionPlan, decided?: ReadonlySet<string>): string {
   const q = plan.opening_question;
+  // An early plan (the bookends start before the steps are planned): only
+  // the steps already decided are listed.
+  const listed = decided ? plan.steps.filter((s) => decided.has(s.step)) : plan.steps;
   return `THE PLAN (already decided; follow it exactly. Use these activities, names, people and ideas;
 change nothing in it):
 TITLE: ${plan.lesson.title}
 CASE AND PEOPLE: ${plan.case}
 KEY IDEAS TAUGHT AT E3 (every task uses only these): ${plan.key_ideas.map((k) => `\n- ${k}`).join("")}
 OPENING QUESTION (L3, and D3 with its answer): ${q.question} Options: ${q.options.join(" / ")}${q.answer === null ? "" : ` (answer: ${q.options[q.answer]})`}
-STEPS:
-${plan.steps.map((s) => `${s.step}: ${s.activity ?? "FIXED"} "${s.name}": ${s.what}${s.swaps?.length ? ` [swaps: ${s.swaps.join(", ")}]` : ""}${s.photo ? ` [photo: ${s.photo}]` : ""}`).join("\n")}
+STEPS:${decided ? " (the other steps are still being planned; they are not yours to write)" : ""}
+${listed.map((s) => `${s.step}: ${s.activity ?? "FIXED"} "${s.name}": ${s.what}${s.swaps?.length ? ` [swaps: ${s.swaps.join(", ")}]` : ""}${s.photo ? ` [photo: ${s.photo}]` : ""}`).join("\n")}
 A step with [photo: ...] has exactly that image_search on its big-screen slide, in a split, question or
 cover layout (a whiteboard keeps its own; label_photo puts it on all three screens).`;
+}
+
+/**
+ * The plan's story (title, case, key ideas, opening question) as soon as it is
+ * written, before its steps: everything before "steps" in a reply still being
+ * written, closed and read. Null until "steps" has started, or when it cannot
+ * be read (the bookends then wait for the whole plan, as before).
+ */
+export function storyFrom(text: string): Record<string, unknown> | null {
+  const at = /"steps"\s*:\s*\[/.exec(text);
+  if (!at) return null;
+  const head = text.slice(0, at.index).replace(/[\s,]+$/, "");
+  const open = head.indexOf("{");
+  if (open < 0) return null;
+  try {
+    // deno-lint-ignore no-explicit-any
+    const got = JSON.parse(`${head.slice(open)}}`) as any;
+    const q = got?.opening_question;
+    if (!q || typeof q.question !== "string" || !Array.isArray(q.options) || !q.options.length) return null;
+    return got;
+  } catch {
+    return null;
+  }
 }
 
 /**

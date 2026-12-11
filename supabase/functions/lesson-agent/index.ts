@@ -48,7 +48,7 @@ import {
 } from "./prompt.ts";
 import { TOPIC_TYPES, type TopicType } from "../_shared/activityBank.ts";
 import { includesFirst, keepOnly, onlyIds, onlyInstruction, partialIssues } from "../_shared/partialSlots.ts";
-import { completeItems, completeSteps, planForWriters, planRequest, tidyPlan, type SessionPlan } from "../_shared/sessionPlan.ts";
+import { completeItems, completeSteps, planForWriters, planRequest, storyFrom, tidyPlan, type SessionPlan } from "../_shared/sessionPlan.ts";
 import { LENGTHS, planSession, SHAPES, SWAPS_PER_STEP, swapsForPrompt, type PlannedStep, type SessionLength, type ShapeId, type TopicFlags } from "../_shared/sessionShapes.ts";
 
 const EVENT = "lesson_agent";
@@ -662,9 +662,15 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
       // A plan made by "plan" first: the slides and the swaps follow it, so
       // they can be written at the same time and still fit together.
       const givenPlan = body?.plan ? tidyPlan(body.plan, steps).plan : null;
+      // plan_partial: the bookends are written from the plan's story before its
+      // steps arrive (11 Dec 2026), so only the steps it already has are listed.
+      const decided = body?.plan_partial === true
+        // deno-lint-ignore no-explicit-any
+        ? new Set<string>((Array.isArray(body.plan?.steps) ? body.plan.steps : []).map((s: any) => String(s?.step ?? "")))
+        : undefined;
       if (givenPlan) setup.user = `${setup.user}
 
-${planForWriters(givenPlan)}`;
+${planForWriters(givenPlan, decided)}`;
       if (mode === "plan") {
         // The plan is short and picks from menus: the faster model writes it
         // in about 12 seconds where the build model took 85 (timed live, 9 Dec
@@ -676,9 +682,20 @@ ${planForWriters(givenPlan)}`;
         const planMessages = [{ role: "system", content: system }, { role: "user", content: `${setup.user}
 
 ${planRequest(steps, flags)}` }];
+        let storySent = false;
         const onPlanDelta = emit
           ? (piece: string) => {
             written += piece;
+            // The story (title, case, key ideas, opening question) goes to the
+            // page as soon as it is written, so the bookend slides can start
+            // while the steps are still being planned (11 Dec 2026).
+            if (!storySent) {
+              const story = storyFrom(written);
+              if (story) {
+                storySent = true;
+                emit({ type: "activity", text: `story:${JSON.stringify(story)}` });
+              }
+            }
             // Each step goes to the page as soon as it is complete, so its slice
             // on the clock fills in while the rest of the plan is written.
             const got = completeSteps(written, sentUpTo);

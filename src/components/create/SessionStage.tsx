@@ -5,7 +5,8 @@
 // and the printed resources are tabs of their own.
 
 import { Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { PreClockBubbles, PreStoryCard, storyPieces } from "./PreClock";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { LessonThumb } from "@/components/library/LibraryCard";
 import type { ContentDef } from "@/types/slot";
 import {
@@ -331,6 +332,36 @@ export function SessionView({
     slots.findIndex((s) => s.step === selected),
   );
   const adding = edits?.can && addAfter && slots.some((s) => String(s.step) === addAfter) ? addAfter : null;
+  // The pre-clock (PreClock.tsx): while the slides are being written and none
+  // has landed yet, bubbles inflate over the clock and pop; it lingers a
+  // moment after the first slide so the last bubbles can pop.
+  const noneWritten = slots.length > 0 && slots.every((s) => s.pending && !s.written);
+  const preLive = writing && noneWritten;
+  const [preShown, setPreShown] = useState(false);
+  // The clock bursts out of the last pop (pc-burst), once.
+  const [burst, setBurst] = useState(false);
+  const [popped, setPopped] = useState(0);
+  useEffect(() => {
+    if (preLive) {
+      setPreShown(true);
+      return;
+    }
+    if (!preShown) return;
+    const t = window.setTimeout(() => {
+      setPreShown(false);
+      setBurst(true);
+    }, 650);
+    const u = window.setTimeout(() => setBurst(false), 1300);
+    return () => {
+      window.clearTimeout(t);
+      window.clearTimeout(u);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preLive]);
+  useEffect(() => {
+    if (preLive) setPopped(0);
+  }, [preLive]);
+  const pieces = storyPieces(story);
   const go = (id: string) => {
     setAddAfter(null);
     if (id === selected) return;
@@ -451,8 +482,21 @@ export function SessionView({
         </details>
       )}
 
-      {view === "clock" && (
+      {view === "clock" && preShown && (
         <div className="grid min-h-0 flex-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)]">
+          <div className="flex min-h-0 items-center justify-center">
+            <div className="relative aspect-square h-full max-h-[calc(100dvh-210px)] min-h-[300px] w-auto max-w-full">
+              <svg viewBox="0 0 400 400" aria-hidden="true" className="block h-full w-full">
+                <circle cx="200" cy="200" r="150" fill="none" stroke="#13306b" strokeWidth="10" strokeDasharray="4 14" />
+              </svg>
+              <PreClockBubbles pieces={pieces} done={!preLive} onPopped={setPopped} onPop={playPop} />
+            </div>
+          </div>
+          <PreStoryCard pieces={pieces} shown={popped} />
+        </div>
+      )}
+      {view === "clock" && !preShown && (
+        <div className={`grid min-h-0 flex-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] ${burst ? "pc-burst" : ""}`}>
           <ClockFace
             steps={slots.map((s) => {
               const c = current(s);
@@ -464,6 +508,9 @@ export function SessionView({
                 kind: kindOf(c),
                 name: String(c.name ?? ""),
                 waiting: !!s.pending,
+                // Planned and being written: the slice grows slowly until its
+                // slide arrives (Clark, 11 Dec 2026: "not just on finish").
+                growing: writing && !!s.pending && !!s.planned && !s.failed,
               };
             })}
             selected={String(slots[i]?.step)}
@@ -570,6 +617,8 @@ type FaceStep = {
   name: string;
   /** Not planned yet: a thin grey slice that grows into place when it is. */
   waiting?: boolean;
+  /** Its slide is being written: the slice swells slowly, in its colour, until it arrives. */
+  growing?: boolean;
   /** The new step being added with a "+": a dashed slice, not a button. */
   fresh?: boolean;
 };
@@ -590,6 +639,7 @@ function ClockFace({
   hint,
   onAdd,
   adding = null,
+  overlay,
 }: {
   steps: FaceStep[];
   selected: string;
@@ -599,6 +649,8 @@ function ClockFace({
   onAdd?: (afterId: string) => void;
   /** A new step is being added after this one: a dashed slice of its own sits in that gap. */
   adding?: string | null;
+  /** Drawn over the clock (the pre-clock bubbles). */
+  overlay?: ReactNode;
 }) {
   const at = adding ? steps.findIndex((s) => s.id === adding) : -1;
   if (at >= 0)
@@ -695,15 +747,19 @@ function ClockFace({
           cy="200"
           r={R}
           fill="none"
-          stroke={s.waiting ? "#13306b" : KIND_COLOUR[s.kind]}
-          strokeWidth={s.waiting ? W * 0.4 : on ? W + 14 : W}
+          stroke={s.waiting && !s.growing ? "#13306b" : KIND_COLOUR[s.kind]}
+          strokeWidth={s.growing ? W * 0.85 : s.waiting ? W * 0.4 : on ? W + 14 : W}
           strokeDasharray={`${len.toFixed(1)} 2000`}
           transform={`rotate(${start.toFixed(1)} 200 200)`}
           style={{
             animationDelay: `${n * 55}ms`,
-            opacity: on ? 1 : 0.9,
-            // A slice grows out like a bar when its step is planned.
-            transition: "stroke-width .6s cubic-bezier(.2,1.8,.4,1), stroke .45s",
+            opacity: s.growing ? 0.55 : on ? 1 : 0.9,
+            // A slice grows out like a bar when its step is planned. While its
+            // slide is written it swells over about 25 s (most arrive sooner),
+            // then springs to full size when it lands.
+            transition: s.growing
+              ? "stroke-width 25s cubic-bezier(.1,.7,.3,1), stroke 1.2s, opacity 1.2s"
+              : "stroke-width .6s cubic-bezier(.2,1.8,.4,1), stroke .45s, opacity .45s",
           }}
         />
         {len > 18 && (
@@ -800,6 +856,7 @@ function ClockFace({
           {slices}
           {pluses}
         </svg>
+        {overlay}
         <div className="pointer-events-none absolute inset-[30%] flex flex-col items-center justify-center text-center">
           <small className="text-[11px] tracking-[0.14em] text-[#9fb0d6] uppercase">
             Step {n + 1}
