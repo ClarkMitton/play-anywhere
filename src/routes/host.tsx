@@ -896,22 +896,18 @@ Cancel: keep this lesson running until then.`,
   }, []);
   // One box for every code (script 11): the touch screens, or a phone standing in
   // for one, type their code at /join. Bookmarks of /screen/1 and /screen/2 still work.
-  // One code for the room (docs/sql/phase2/20-one-room-code.sql): the session's
-  // class code, typed at /join; the first touch screen in is Screen 1, the second
-  // Screen 2. Shown only once screen_join exists (it answers {error: 'no_code'}
-  // to an empty call); before script 20, or in a session with no class code
-  // (a preview), the two screen codes show instead.
+  // One code for the room (docs/sql/phase2/20-one-room-code.sql, Clark 11 Dec
+  // 2026: "i only want 1 code from now on"): the session's class code, typed at
+  // /join; the first touch screen in is Screen 1, the second Screen 2. Script 20
+  // must be in the database first, or /join treats the code as a tablet's.
   const [roomCode, setRoomCode] = useState<string | null>(null);
   const waitingRoomId = session?.status === "waiting" && session.mode !== "tablet" ? session.id : null;
   useEffect(() => {
     if (!waitingRoomId) return;
     let live = true;
     void (async () => {
-      const [{ data: j }, ready] = await Promise.all([
-        db().from("session_join").select("class_code").eq("session_id", waitingRoomId).maybeSingle(),
-        db().rpc("screen_join", { p_code: null }).then((r: { error: unknown }) => !r.error),
-      ]);
-      if (live) setRoomCode(ready ? ((j as { class_code?: string } | null)?.class_code ?? null) : null);
+      const { data: j } = await db().from("session_join").select("class_code").eq("session_id", waitingRoomId).maybeSingle();
+      if (live) setRoomCode((j as { class_code?: string } | null)?.class_code ?? null);
     })();
     return () => {
       live = false;
@@ -1140,30 +1136,17 @@ Cancel: keep this lesson running until then.`,
         <div className="text-2xl md:text-4xl font-extrabold text-white">
           Touch screens: join at <span style={{ color: BRAND.amber }}>{joinHost}/join</span>
         </div>
-        {roomCode ? (
-          <div className="flex items-center gap-6">
-            <div className="font-extrabold tabular-nums leading-none" style={{ color: BRAND.amber, fontSize: "min(13vw, 15vh)", letterSpacing: "0.08em" }}>
-              {roomCode}
+        <div className="flex items-center gap-6">
+          <div className="font-extrabold tabular-nums leading-none" style={{ color: BRAND.amber, fontSize: "min(13vw, 15vh)", letterSpacing: "0.08em" }}>
+            {roomCode ?? "······"}
+          </div>
+          {origin && roomCode && (
+            <div className="bg-white rounded-2xl p-2 shrink-0">
+              <QRCodeSVG value={`${origin}/join?code=${roomCode}`} size={150} />
             </div>
-            {origin && (
-              <div className="bg-white rounded-2xl p-2 shrink-0">
-                <QRCodeSVG value={`${origin}/join?code=${roomCode}`} size={150} />
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center justify-center gap-14">
-            {([1, 2] as const).map((n) => (
-              <div key={n}>
-                <div className="text-sm font-bold uppercase tracking-[0.2em]" style={{ color: (n === 1 ? TEAM_TONES.blue : TEAM_TONES.red).hi }}>Screen {n}</div>
-                <div className="font-extrabold tabular-nums leading-none" style={{ color: BRAND.amber, fontSize: "min(7vw, 10vh)" }}>
-                  {(n === 1 ? session?.screen1_code : session?.screen2_code) ?? "······"}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-        {roomCode && <div className="text-lg font-semibold" style={{ color: BRAND.blueHi }}>The first screen in is Screen 1 (Blue), the second Screen 2 (Red).</div>}
+          )}
+        </div>
+        <div className="text-lg font-semibold" style={{ color: BRAND.blueHi }}>The first screen in is Screen 1 (Blue), the second Screen 2 (Red).</div>
         <div className="flex flex-wrap justify-center gap-3">
           {screenChip(1, !!session?.screen1_connected)}
           {screenChip(2, !!session?.screen2_connected)}
