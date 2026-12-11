@@ -210,6 +210,8 @@ export const youTubeId = (url: unknown) =>
     String(url ?? ""),
   )?.[1] ?? null;
 
+/** One of SCREEN'D's own illustrations (lib/illustrations.ts), not a stock photo. */
+const isOurIllustration = (url: unknown) => typeof url === "string" && url.includes("/lessons/illustrations/");
 const PHOTO_KEYS = ["image_search", "image_url", "image_credit", "image_frame"];
 /** A screen that asks for, or has, a photo. */
 export const hasPhoto = (c?: Screen | null) =>
@@ -771,16 +773,25 @@ export function checkShapedSession(
     if (h?.type === "match_sort" && h.mode === "label" && h.image_url && !(Array.isArray(h.label_at) && h.label_at.length >= 3))
       problems.push(`${s.step}: the photo to label has no numbered points: try another photo (rule 7)`);
   }
+  // A cover that has one of our illustrations because no photo passed (lib/pictureRule.ts).
+  for (const s of slots) {
+    const h = s.host as Record<string, unknown> | undefined;
+    if (h?.layout === "cover" && isOurIllustration(h.image_url))
+      problems.push(`${s.step}: the cover has an illustration because no photo passed: try another photo or use your own (rule 7)`);
+  }
   // Rule 1 and 7: the aims slide carries the setting's photo.
   if (at("L2") && !hasPhoto(at("L2")?.host)) problems.push("L2: no photo of the real setting on the aims slide (rules 1 and 7)");
   // Rule 7: three to six photos on the big screen.
   // How many depends on the learners: Pre-Entry wants a photo on nearly every slide.
   const photos = new Set(slots.map((s) => s.host).filter(hasPhoto).map((h) => norm(h!.image_url ?? h!.image_search)));
+  // Our illustrations count towards the fewest pictures, not the most: the
+  // most is for photos, each one what its slide is about.
+  const realPhotos = [...new Set(slots.map((s) => s.host).filter(hasPhoto).filter((h) => !isOurIllustration(h!.image_url)).map((h) => norm(h!.image_url ?? h!.image_search)))];
   const designed = slots.filter((s) => s.host?.type === "designed_slide" && s.step !== "BREAK").length;
   const range = photoRange(flags.level || flags.lowReading ? bandFor(flags) : "l1", designed);
   if (photos.size < range.min)
     problems.push(`only ${photos.size} photo${photos.size === 1 ? "" : "s"} on the big screen; for these learners, at least ${range.min} (rule 7)`);
-  if (photos.size > range.max) problems.push(`${photos.size} photos; at most ${range.max}, each one what its slide is about (rule 7)`);
+  if (realPhotos.length > range.max) problems.push(`${realPhotos.length} photos; at most ${range.max}, each one what its slide is about (rule 7)`);
   // Rule 2: something real is shown before the key ideas are explained.
   const beforeWords = ["L1", "L3", "E1", "E2", "E3"];
   const shown = slots.some(

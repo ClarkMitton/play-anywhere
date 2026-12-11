@@ -14,6 +14,7 @@
 
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { chosenStepScreens, illustrateFirst, illustrateMissed, sensitiveTopic } from "@/lib/pictureRule";
 import { toast } from "sonner";
 import { addOwnStep, removeStep, ownOnStep, withOwnPhoto } from "@/lib/createEdits";
 import { shrinkPicture } from "@/lib/pictures";
@@ -615,6 +616,14 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     findingPhotos.current = true;
     const data = JSON.parse(JSON.stringify(reply.data)) as unknown;
     const build = buildNo.current;
+    // Photo or illustration (lib/pictureRule.ts): slides about how the class
+    // is working, and every slide of a sensitive topic, take one of our own
+    // illustrations and are never searched for; a slide whose photo is not
+    // found takes an illustration if one fits (the cover only as a flagged
+    // last resort).
+    const steps = chosenStepScreens(data, picks);
+    const sensitive = !!outline?.flags?.sensitive || sensitiveTopic(outline?.title ?? "");
+    const first = illustrateFirst(steps, { sensitive });
     setPhotos({ done: 0, total: 0 });
     fillPhotos(chosenScreens(data, picks) as PhotoSlide[], (done, total) => setPhotos({ done, total }), {
       keepMissed: true,
@@ -623,7 +632,13 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
       .then(
         (res) => {
           findingPhotos.current = false;
-          setPhotoLog((l) => [...l, ...res.log]);
+          const late = illustrateMissed(steps, { sensitive });
+          const lateFor = new Map(late.map((e) => [e.wanted.trim().toLowerCase(), e]));
+          const runLog = res.log.map((e) => {
+            const l = lateFor.get(e.wanted.trim().toLowerCase());
+            return l ? { ...e, status: "illustrated" as const, illustration: l.illustration, note: l.note } : e;
+          });
+          setPhotoLog((l) => [...l, ...first.map((e) => ({ ...e, searches: [] })), ...runLog]);
           mark("photos", true);
           // Put what was found into the session as it is now: the swaps may
           // have arrived in the meantime, and must not be lost.

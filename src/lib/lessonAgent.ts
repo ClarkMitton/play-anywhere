@@ -853,7 +853,12 @@ export async function fillPhotos(
 export type PhotoLogEntry = {
   wanted: string;
   searches: { words: string; results: number }[];
-  status: "found" | "missed" | "drawn";
+  /** "illustrated": one of SCREEN'D's own illustrations was used (lib/pictureRule.ts). */
+  status: "found" | "missed" | "drawn" | "illustrated";
+  /** The illustration used, when status is "illustrated". */
+  illustration?: string;
+  /** Why the picture is what it is (photo or illustration rule). */
+  note?: string;
   /** The library and id of the photo used. */
   from?: string;
   /** Every photo looked at, so "Try another photo" does not show the same one. */
