@@ -62,8 +62,8 @@ type Bubble = {
 
 type Burst = { id: number; at: number; dots: { angle: number; colour: string; size: number; reach: number }[] };
 
-const STORY_MS = 1900;
-const FUN_MS = 3200;
+const STORY_MS = 2300;
+const FUN_MS = 3400;
 const GAP_MS = 450;
 
 function burstOf(id: number, count: number): Burst {

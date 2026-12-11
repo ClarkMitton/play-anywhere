@@ -249,9 +249,22 @@ h1, h2, h3, .font-extrabold { font-weight: 700; }
    when right, flip, float a +1, stars. Used by the five solo activities and
    the answer screens. Calm for anyone who asks for less motion. ── */
 /* The pre-clock (components/create/PreClock.tsx): smooth inflation, then a pop. */
-@keyframes pc-inflate { from { transform: scale(0.12); } to { transform: scale(1); } }
-.pc-bubble { animation: pc-inflate var(--d, 3s) cubic-bezier(0.4, 0.05, 0.7, 1) forwards; }
-@keyframes pc-pop { from { transform: scale(1); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+/* Tension (Clark, 11 Dec 2026): it inflates, sags a little, swells to full, shakes, then pops. */
+@keyframes pc-inflate {
+  0% { transform: scale(0.12); animation-timing-function: cubic-bezier(0.4, 0.05, 0.7, 1); }
+  62% { transform: scale(0.86); animation-timing-function: ease-in-out; }
+  72% { transform: scale(0.76); animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1); }
+  86% { transform: scale(1); }
+  88% { transform: scale(1.01) translate(-2%, 0) rotate(-2deg); }
+  90% { transform: scale(1.02) translate(2%, -1%) rotate(2deg); }
+  92% { transform: scale(1.02) translate(-2%, 1%) rotate(-3deg); }
+  94% { transform: scale(1.03) translate(2%, 0) rotate(3deg); }
+  96% { transform: scale(1.04) translate(-1.5%, -1%) rotate(-2deg); }
+  98% { transform: scale(1.05) translate(1.5%, 1%) rotate(2deg); }
+  100% { transform: scale(1.06); }
+}
+.pc-bubble { animation: pc-inflate var(--d, 3s) linear forwards; }
+@keyframes pc-pop { from { transform: scale(1.06); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
 .pc-popping { animation: pc-pop 0.22s ease-out forwards; }
 @keyframes pc-ring { from { transform: scale(0.85); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
 .pc-ring { animation: pc-ring 0.45s ease-out forwards; }
