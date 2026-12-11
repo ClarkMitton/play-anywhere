@@ -989,7 +989,15 @@ export async function saveCreatedSession(opts: {
         alternatives,
         printables_wanted: opts.printables,
         // What was searched for and what was found, so a missing photo can be understood.
-        photos: log.map(({ wanted, searches, status, from, rejected }) => ({ wanted, searches, status, from, ...(rejected?.length ? { rejected } : {}) })),
+        photos: log.map(({ wanted, searches, status, from, rejected, illustration, note }) => ({
+          wanted,
+          searches,
+          status,
+          from,
+          ...(illustration ? { illustration } : {}),
+          ...(note ? { note } : {}),
+          ...(rejected?.length ? { rejected } : {}),
+        })),
         ...(opts.timings ? { timings: opts.timings } : {}),
         ...(opts.clipNote ? { clip_note: opts.clipNote } : {}),
       },

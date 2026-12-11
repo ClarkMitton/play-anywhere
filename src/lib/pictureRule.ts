@@ -57,8 +57,11 @@ export function pictureWay(s: StepScreens, opts: { sensitive?: boolean } = {}): 
   const c = s.screen;
   if (c.layout === "cover") return "photo";
   if (c.type === "whiteboard" || (c.type === "match_sort" && c.mode === "label")) return "photo";
-  if (s.activity && LOOK_CLOSELY.has(s.activity)) return "photo";
+  // A sensitive topic comes before "look closely": a real case about neglect
+  // or abuse must never put a stock photo of a real person (a toddler, in the
+  // first live test, 11 Dec 2026) forward as the person it happened to.
   if (opts.sensitive) return "illustration";
+  if (s.activity && LOOK_CLOSELY.has(s.activity)) return "photo";
   if (REAL_STEPS.has(s.step) && s.side === "host") return "photo";
   if (ACTIVITY_STEPS.has(s.step)) return "illustration";
   if (offScreen(s.slot, s.kind, s.activity)) return "illustration";
@@ -126,6 +129,43 @@ export function illustrateMissed(steps: StepScreens[], opts: { sensitive?: boole
       illustration: pic.id,
       note: cover ? `${s.step}: no photo passed for the cover, so it has an illustration` : `${s.step}: no photo passed, so it has an illustration`,
     });
+  }
+  return log;
+}
+
+/**
+ * Too few pictures for these learners (rule 7's fewest, PHOTOS_BY_BAND): the
+ * plan sometimes names far fewer photos than the level needs (one in fourteen
+ * slides at Level 2, in the first live test), so big-screen slides with no
+ * picture take an illustration matched from their own words, talk and paper
+ * steps first, until there are enough. A list of four points or fewer becomes
+ * a split so the picture shows; no illustration is used twice, and none is
+ * forced: a slide whose words match nothing stays as it is.
+ */
+export function topUpIllustrations(steps: StepScreens[], need: number): IllustrationLog[] {
+  const host = steps.filter((s) => s.side === "host");
+  const have = host.filter((s) => s.screen.image_url).length;
+  if (have >= need) return [];
+  const used = new Set(host.map((s) => String(s.screen.image_url ?? "")).filter(isIllustration).map((u) => u.split("/").pop()!.replace(/-(host|learner|small)\.jpg$/, "")));
+  const order = (s: StepScreens) => (s.kind === "talk" || s.kind === "paper" || ACTIVITY_STEPS.has(s.step) ? 0 : 1);
+  const log: IllustrationLog[] = [];
+  let count = have;
+  for (const s of [...host].sort((a, b) => order(a) - order(b))) {
+    if (count >= need) break;
+    const c = s.screen;
+    if (c.type !== "designed_slide" || c.image_url || c.layout === "cover") continue;
+    const layout = String(c.layout ?? "statement");
+    const points = Array.isArray(c.points) ? c.points.length : 0;
+    const fits = layout === "split" || layout === "question" || ((layout === "steps" || layout === "statement") && points <= 4);
+    if (!fits) continue;
+    const words = [c.image_search, c.title, c.kicker, c.text, ...(Array.isArray(c.points) ? c.points : [])].filter(Boolean).join(" ");
+    const pic = matchIllustrations(words, { kind: "scene" }).find((i) => !used.has(i.id));
+    if (!pic) continue;
+    if (layout === "steps" || layout === "statement") c.layout = "split";
+    illustrate(c, pic, "host");
+    used.add(pic.id);
+    count++;
+    log.push({ wanted: String(c.title ?? s.step), status: "illustrated", illustration: pic.id, note: `${s.step}: too few pictures for these learners, so an illustration from the slide's own words` });
   }
   return log;
 }

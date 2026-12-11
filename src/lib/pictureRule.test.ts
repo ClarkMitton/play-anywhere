@@ -1,6 +1,6 @@
 import { describe, test as it } from "node:test";
 import assert from "node:assert/strict";
-import { chosenStepScreens, illustrateFirst, illustrateMissed, isIllustration, pictureWay, sensitiveTopic, type StepScreens } from "./pictureRule";
+import { chosenStepScreens, illustrateFirst, illustrateMissed, isIllustration, pictureWay, sensitiveTopic, topUpIllustrations, type StepScreens } from "./pictureRule";
 
 const expect = (v: unknown) => ({
   toBe: (w: unknown) => assert.equal(v, w),
@@ -34,6 +34,9 @@ describe("pictureWay", () => {
     expect(pictureWay(at("E3", slide()), { sensitive: true })).toBe("illustration");
     expect(pictureWay(at("L2", slide()), { sensitive: true })).toBe("illustration");
     expect(pictureWay(at("L1", slide({ layout: "cover" })), { sensitive: true })).toBe("photo");
+    // A real case about neglect never shows a stock photo of a real child.
+    expect(pictureWay(at("L1", slide(), { activity: "real_case" }), { sensitive: true })).toBe("illustration");
+    expect(pictureWay(at("A1", { type: "whiteboard" }), { sensitive: true })).toBe("photo");
   });
   it("tries a photo first for other topic slides", () => {
     expect(pictureWay(at("E3", slide()))).toBe("photo_then_illustration");
@@ -98,5 +101,29 @@ describe("chosenStepScreens", () => {
     expect(got[0].screen).toBe(swap);
     expect(got[0].activity).toBe("y");
     expect(got[0].kind).toBe("talk");
+  });
+});
+
+describe("topUpIllustrations", () => {
+  it("adds illustrations to talk and paper slides until there are enough pictures, never twice the same", () => {
+    const aims = slide({ title: "By the end you can", image_url: "https://x/photo.jpg" });
+    const talk = slide({ layout: "question", title: "Talk to your partner about the client" });
+    const paper = slide({ layout: "steps", title: "Sort the cards in your group", points: ["a", "b"] });
+    const talk2 = slide({ layout: "question", title: "Discuss with your partner" });
+    const long = slide({ layout: "steps", title: "Talk it through in pairs", points: ["a", "b", "c", "d", "e"] });
+    const log = topUpIllustrations(
+      [at("L2", aims), at("E2", talk, { kind: "talk" }), at("A1", paper, { kind: "paper" }), at("A3", talk2, { kind: "talk" }), at("D2", long, { kind: "talk" })],
+      3,
+    );
+    expect(log.length).toBe(2);
+    expect(isIllustration(talk.image_url)).toBe(true);
+    expect(isIllustration(paper.image_url)).toBe(true);
+    expect(paper.layout).toBe("split");
+    expect(talk2.image_url).toBeUndefined();
+    expect(long.image_url).toBeUndefined();
+    expect(talk.image_url === paper.image_url).toBe(false);
+  });
+  it("does nothing when there are already enough", () => {
+    expect(topUpIllustrations([at("L2", slide({ image_url: "https://x/a.jpg" }))], 1).length).toBe(0);
   });
 });

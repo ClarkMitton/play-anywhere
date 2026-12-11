@@ -119,17 +119,27 @@ function supabaseUrl(): string {
 
 const STOP = new Set(["a", "an", "the", "and", "or", "of", "to", "in", "on", "at", "for", "with", "your", "you", "our", "we", "is", "are", "be", "it", "this", "that", "what", "how", "why", "who", "do", "does"]);
 
-/** Lower-case words of some text, plurals trimmed, small words dropped. */
+/**
+ * One word's stem: plurals and "-ing" trimmed, so "playing" finds "play" and
+ * "shopping" finds "shop" (a near miss in the first live test, 11 Dec 2026).
+ */
+const norm = (w: string) => {
+  if (w.length > 5 && w.endsWith("ing")) {
+    w = w.slice(0, -3);
+    if (/([^aeiouslfz])\1$/.test(w)) w = w.slice(0, -1);
+  }
+  return w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w;
+};
+
+/** Lower-case words of some text, stemmed, small words dropped. */
 export function wordsOf(text: string): string[] {
   return text
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, " ")
     .split(/\s+/)
     .filter((w) => w && !STOP.has(w))
-    .map((w) => (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w));
+    .map(norm);
 }
-
-const norm = (w: string) => (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
 
 /**
  * The illustrations that fit some words, best first. A picture fits when at

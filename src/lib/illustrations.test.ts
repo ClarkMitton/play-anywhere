@@ -29,6 +29,9 @@ test("matching finds the right picture and never a near miss", () => {
   assert.equal(matchIllustrations("Talk to your partner about it", { kind: "scene" })[0].id, "s-pair-talk");
   assert.equal(matchIllustrations("washing hands for food hygiene")[0].id, "s-handwash");
   assert.equal(matchIllustrations("timer", { kind: "spot" })[0].id, "o-timer");
+  // "-ing" is trimmed, so "playing" finds "play" (first live test, 11 Dec 2026).
+  assert.ok(matchIllustrations("child playing with building blocks").some((i) => i.id === "s-childcare-out"));
+  assert.equal(matchIllustrations("shopping at the shop till")[0].id, "s-retail");
   assert.deepEqual(matchIllustrations("the French revolution and Napoleon"), []);
   assert.deepEqual(matchIllustrations("nuclear power station reactor"), []);
 });

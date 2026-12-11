@@ -14,7 +14,8 @@
 
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { chosenStepScreens, illustrateFirst, illustrateMissed, sensitiveTopic } from "@/lib/pictureRule";
+import { chosenStepScreens, illustrateFirst, illustrateMissed, sensitiveTopic, topUpIllustrations, type StepScreens } from "@/lib/pictureRule";
+import { bandFor, photoRange, type TopicFlags } from "../../supabase/functions/_shared/sessionShapes";
 import { toast } from "sonner";
 import { addOwnStep, removeStep, ownOnStep, withOwnPhoto } from "@/lib/createEdits";
 import { shrinkPicture } from "@/lib/pictures";
@@ -83,6 +84,12 @@ import {
   type Picks,
 } from "@/lib/createSession";
 import { revealable, writeSlides } from "@/lib/slideBatches";
+
+/** Rule 7's fewest pictures on the big screen for these learners, counted as shapedSession.ts does. */
+function pictureFloor(steps: StepScreens[], flags: TopicFlags | undefined): number {
+  const designed = steps.filter((s) => s.side === "host" && s.screen.type === "designed_slide" && s.step !== "BREAK").length;
+  return photoRange(bandFor(flags ?? {}), designed).min;
+}
 
 export const Route = createFileRoute("/create")({
   head: () => ({ meta: [{ title: "Create a session · SCREEN'D" }] }),
@@ -644,7 +651,19 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
           // have arrived in the meantime, and must not be lost.
           if (buildNo.current !== build) return;
           const found = photoResults(chosenScreens(data, picks));
-          setReply((r) => (r ? { ...r, data: withPhotos(r.data, found) } : r));
+          // Too few pictures for these learners: talk and paper slides first
+          // take an illustration from their own words (pictureRule.ts
+          // topUpIllustrations). Run on the session as it is now, so it is
+          // kept; the log is worked out the same way on this run's copy.
+          const topUp = (d: unknown) => topUpIllustrations(chosenStepScreens(d, picks), pictureFloor(chosenStepScreens(d, picks), reply.flags));
+          const topped = topUp(withPhotos(reply.data, found));
+          if (topped.length) setPhotoLog((l) => [...l, ...topped.map((e) => ({ ...e, searches: [] }))]);
+          setReply((r) => {
+            if (!r) return r;
+            const d = withPhotos(r.data, found);
+            topUp(d);
+            return { ...r, data: d };
+          });
         },
         () => {
           findingPhotos.current = false;
