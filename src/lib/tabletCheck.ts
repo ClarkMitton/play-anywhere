@@ -1,6 +1,6 @@
 // The tablet check: which slides of a lesson will not work as intended when
 // it runs with tablets. Used by the Stage Designer (for lessons made for
-// tablets) and by "Run with tablets" on the staff page.
+// tablets) and as a note under Run (library sheet, /load).
 //
 // Tablets show one side of each slide: the Screen 1 box, unless the slide's
 // tablet_grouping is 'teams' or 'pairs' (then some tablets show Screen 2).

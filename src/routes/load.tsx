@@ -58,7 +58,7 @@ function LoadPage() {
   const [slots, setSlots] = useState<PlanSlot[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [roomId, setRoomId] = useState("");
-  const [starting, setStarting] = useState<"room" | "tablet" | null>(null);
+  const [starting, setStarting] = useState(false);
 
   useEffect(() => {
     setName(readRunnerName());
@@ -154,21 +154,18 @@ function LoadPage() {
     }
   };
 
+  // One button (Clark, 11 Dec 2026): a tablet class, open to any tablet or phone,
+  // unless "Using the room's 2 touch screens" is ticked.
   const start = async (mode: "room" | "tablet") => {
     if (!lesson) return;
-    if (mode === "tablet") {
-      const issues = tabletIssues(slots as unknown as CheckSlot[]).filter((x) => x.level !== "info");
-      if (issues.length && !window.confirm(`Some slides will not work as planned on tablets:\n\n${describeIssues(issues)}\n\nStart with tablets anyway?`))
-        return;
-    }
-    setStarting(mode);
+    setStarting(true);
     try {
       const s = await startSession(lesson.id, "live", rooms.some((r) => r.id === roomId) ? roomId : null, mode);
       // Department and course code on the session (script 10; skipped quietly before it).
       if (!staff) await db().rpc("set_session_course", { p_session: s.id, p_department: readRunnerName() || null, p_course_code: readCourse() || null });
       navigate({ to: "/host", search: { session: s.id } as never });
     } catch (e) {
-      setStarting(null);
+      setStarting(false);
       setError((e as Error).message);
     }
   };
@@ -290,7 +287,7 @@ function DropZone({ onFile }: { onFile: (f: File | undefined) => void }) {
   );
 }
 
-/** What kind of lesson this is, drawn, not just written. */
+/** How it runs, drawn, not just written. */
 function DeliveryPicture({ kind }: { kind: "room" | "tablet" }) {
   const screen = (label: string, big?: boolean) => (
     <div className={`rounded-lg border-2 border-[color:var(--cyan)] bg-[#0b1020] grid place-items-center font-bold text-center ${big ? "w-28 h-16 md:w-36 md:h-20 text-sm" : "w-12 h-16 md:w-14 md:h-20 text-[10px] leading-tight"}`}>
@@ -313,17 +310,14 @@ function DeliveryPicture({ kind }: { kind: "room" | "tablet" }) {
 
 function LessonView({ lesson, slots, rooms, roomId, onRoom, starting, onStart, onOther }: {
   lesson: Lesson; slots: PlanSlot[]; rooms: Room[]; roomId: string; onRoom: (id: string) => void;
-  starting: "room" | "tablet" | null; onStart: (m: "room" | "tablet") => void; onOther: () => void;
+  starting: boolean; onStart: (m: "room" | "tablet") => void; onOther: () => void;
 }) {
   const minutes = lesson.estimated_duration_mins || totalMinutes(slots);
   const starts = startTimes(slots);
   const outcomes = lesson.ai_notes?.objectives ?? [];
-  const delivery = lesson.delivery ?? "room";
-  const modes: ("room" | "tablet")[] = delivery === "both" ? ["room", "tablet"] : [delivery];
-  const MODE = {
-    room: { title: "Immersive room", line: "The big screen and the 2 touch screens", button: "Start in the room" },
-    tablet: { title: "Tablets and phones", line: "The big screen, and every learner on a tablet or phone", button: "Start with tablets" },
-  } as const;
+  // Slides that will not work as planned once tablets join: a note, not a blocker.
+  const [touchScreens, setTouchScreens] = useState(false);
+  const tabletNote = tabletIssues(slots as unknown as CheckSlot[]).filter((x) => x.level !== "info");
 
   return (
     <div className="space-y-6">
@@ -362,22 +356,30 @@ function LessonView({ lesson, slots, rooms, roomId, onRoom, starting, onStart, o
         </section>
       )}
 
-      {/* How it runs, and Start */}
-      <section className={`grid gap-4 ${modes.length > 1 ? "md:grid-cols-2" : ""}`}>
-        {modes.map((m) => (
-          <div key={m} className="rounded-3xl border-2 border-[color:var(--cyan)] bg-[#0b1020]/90 p-6 md:p-8 flex flex-col items-center text-center gap-4">
-            <div className="text-sm uppercase tracking-[0.3em] text-[color:var(--cyan)]">Made for</div>
-            <DeliveryPicture kind={m} />
-            <div>
-              <div className="text-2xl md:text-3xl font-extrabold">{MODE[m].title}</div>
-              <div className="text-lg text-muted-foreground mt-1">{MODE[m].line}</div>
-            </div>
-            <Button onClick={() => onStart(m)} disabled={starting !== null}
-              className="mt-auto h-20 w-full max-w-md text-2xl md:text-3xl font-extrabold">
-              {starting === m ? "Starting…" : `▶ ${MODE[m].button}`}
-            </Button>
-          </div>
-        ))}
+      {/* How it runs, and Run: a tablet class unless the room's touch screens are ticked */}
+      <section className="rounded-3xl border-2 border-[color:var(--cyan)] bg-[#0b1020]/90 p-6 md:p-8 flex flex-col items-center text-center gap-4">
+        <DeliveryPicture kind={touchScreens ? "room" : "tablet"} />
+        <div className="text-lg text-muted-foreground max-w-2xl">
+          {touchScreens
+            ? "The big screen and the 2 touch screens. The big screen shows a code for each touch screen."
+            : "The big screen, and every learner on a tablet or phone. They join with the code on the big screen, even if they arrive late."}
+        </div>
+        <label className="inline-flex cursor-pointer items-center gap-3 text-lg font-bold">
+          <input type="checkbox" checked={touchScreens} onChange={(e) => setTouchScreens(e.target.checked)} className="h-6 w-6" />
+          Using the room's 2 touch screens
+        </label>
+        <Button onClick={() => onStart(touchScreens ? "room" : "tablet")} disabled={starting}
+          className="h-20 w-full max-w-md text-2xl md:text-3xl font-extrabold">
+          {starting ? "Starting…" : "▶ Run"}
+        </Button>
+        {!touchScreens && tabletNote.length > 0 && (
+          <details className="max-w-2xl text-left text-base text-muted-foreground">
+            <summary className="cursor-pointer">
+              {tabletNote.length === 1 ? "1 slide" : `${tabletNote.length} slides`} will not work as planned on tablets
+            </summary>
+            <p className="mt-2 whitespace-pre-line">{describeIssues(tabletNote)}</p>
+          </details>
+        )}
       </section>
 
       {outcomes.length > 0 && (

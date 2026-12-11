@@ -484,11 +484,43 @@ export function ModerationList({ roster }: { roster: Roster }) {
 /** Small panel on the Host while a tablet lesson runs. */
 export function TabletPanel({ roster, paused, onPause }: { roster: Roster; paused: boolean; onPause: (v: boolean) => void }) {
   const [open, setOpen] = useState(false);
+  // Late learners (Clark, 11 Dec 2026): the class code and QR, big over the slide,
+  // until closed. They join on the slide the class is on.
+  const [showCode, setShowCode] = useState(false);
+  const [origin, setOrigin] = useState("");
+  useEffect(() => setOrigin(publicOrigin()), []);
   const live = roster.people.filter((p) => !p.removed);
   const here = live.filter(isHere).length;
   return (
     <div className="fixed top-3 left-3 z-50 flex flex-col items-start gap-2">
+      {showCode && roster.code && (
+        <div className="fixed inset-0 z-[60] grid place-items-center bg-[rgba(1,10,30,0.85)] p-6" onClick={() => setShowCode(false)}>
+          <div className="flex flex-col items-center gap-5 rounded-3xl border-2 border-[color:var(--cyan)] bg-card p-8 text-center" onClick={(e) => e.stopPropagation()}>
+            <div className="text-2xl md:text-3xl font-extrabold">
+              Join at <span className="text-[color:var(--cyan)]">{(origin || `https://${SITE_HOST}`).replace(/^https?:\/\//, "")}/join</span>
+            </div>
+            <div className="font-mono font-extrabold text-[color:var(--cyan)] text-glow tracking-[0.15em] leading-none" style={{ fontSize: "min(14vw, 16vh)" }}>
+              {roster.code}
+            </div>
+            {origin && (
+              <div className="flex items-center gap-4">
+                <div className="bg-white rounded-2xl p-2 shrink-0">
+                  <QRCodeSVG value={`${origin}/join?code=${roster.code}`} size={200} />
+                </div>
+                <div className="text-xl font-bold text-left">Or scan<br />with a phone</div>
+              </div>
+            )}
+            {roster.locked && <div className="text-lg font-bold text-[color:var(--orange)]">Closed to new joiners: open it from 📱 first.</div>}
+            <Button size="lg" onClick={() => setShowCode(false)}>Close</Button>
+          </div>
+        </div>
+      )}
       <div className="flex gap-2">
+        {roster.code && (
+          <button type="button" onClick={() => setShowCode(true)} className="rounded-full bg-card/90 border border-border px-4 py-2 text-sm font-bold shadow-xl">
+            ＋ Join code
+          </button>
+        )}
         <button type="button" onClick={() => setOpen((o) => !o)} className="rounded-full bg-card/90 border border-border px-4 py-2 text-sm font-bold shadow-xl">
           📱 {here}/{live.length} here{roster.events.length ? ` · ⚠ ${roster.events.length} blocked` : ""}
         </button>

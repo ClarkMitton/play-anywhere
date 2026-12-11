@@ -19,7 +19,6 @@ import { RequireAccess, useSignedIn } from "@/components/RequireAccess";
 import { db, personName, readStaffRoom, signOut, STAFF_ROOM_KEY, startSession } from "@/lib/account";
 import { CATEGORIES } from "@/lib/categories";
 import type { Room } from "@/components/admin/RoomsTab";
-import { describeIssues, tabletIssues, type CheckSlot } from "@/lib/tabletCheck";
 import { fmtTime, type DayPlan } from "@/components/SessionHandover";
 import { ScreendHome, ScreendLogo } from "@/components/ScreendLogo";
 import type { ContentDef } from "@/types/slot";
@@ -157,26 +156,9 @@ function StaffHome() {
     }
   };
 
-  const run = async (lessonId: string, mode: "room" | "tablet" = "room") => {
-    if (mode === "tablet") {
-      // Warn about slides that will not work on tablets before the class sees them.
-      const { data: slots } = await db()
-        .from("slots")
-        .select("order_index, name, tablet_grouping, host_content, screen1_content, screen2_content")
-        .eq("lesson_id", lessonId)
-        .is("session_id", null)
-        .order("order_index");
-      const issues = tabletIssues((slots ?? []) as CheckSlot[]).filter((x) => x.level !== "info");
-      if (
-        issues.length &&
-        !window.confirm(`Some slides will not work as planned on tablets:
-
-${describeIssues(issues)}
-
-Run with tablets anyway?`)
-      )
-        return;
-    }
+  // One button (Clark, 11 Dec 2026): a tablet class unless "Using the room's 2
+  // touch screens" is ticked. The tablet check is a note in the sheet, not a stop.
+  const run = async (lessonId: string, mode: "room" | "tablet" = "tablet") => {
     setLaunching(lessonId);
     try {
       const s = await startSession(lessonId, "live", rooms.some((r) => r.id === roomId) ? roomId : null, mode);

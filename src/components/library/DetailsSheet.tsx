@@ -21,6 +21,7 @@ import { MadePages } from "@/components/create/MadePages";
 import type { MadePrintable } from "@/lib/printKit";
 import { ManagePane } from "./ManagePane";
 import { escapeHtml, printHtml } from "./print";
+import { describeIssues, tabletIssues, type CheckSlot } from "@/lib/tabletCheck";
 
 export type SheetLesson = {
   id: string;
@@ -67,6 +68,7 @@ export function DetailsSheet({
   isAdmin: boolean;
   launching: boolean;
   featuredCount?: number;
+  /** 'tablet' unless "Using the room's 2 touch screens" is ticked (Clark, 11 Dec 2026). */
   onRun: (mode: "room" | "tablet") => void;
   onClose: () => void;
   /** After a change in Manage; `deleted` when the lesson is gone. */
@@ -82,6 +84,8 @@ export function DetailsSheet({
   const [tab, setTab] = useState<Tab>("clock");
   const [step, setStep] = useState(0);
   const [version, setVersion] = useState(0);
+  // Begin starts a tablet class (open to any tablet or phone) unless this is ticked.
+  const [touchScreens, setTouchScreens] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -182,8 +186,9 @@ export function DetailsSheet({
     document.getElementById(`lib-tab-${tabs[next][0]}`)?.focus();
   };
 
-  const delivery = lesson?.delivery ?? "room";
   const title = lesson?.title ?? "";
+  // Slides that will not work as planned once tablets join: a note, never a blocker.
+  const tabletNote = useMemo(() => tabletIssues(slots as unknown as CheckSlot[]).filter((x) => x.level !== "info"), [slots]);
 
   return (
     <div
@@ -230,18 +235,39 @@ export function DetailsSheet({
           </div>
           {lesson && (
             <div className="flex flex-wrap items-center gap-2.5">
-              {/* Both ways are always offered, each saying where it runs (Clark, 11 Dec 2026: a
-                  session made for tablets started as a room session, because its only button
-                  said "Run"). The one the session was made for comes first; "both" has two equal buttons. */}
-              {(delivery === "tablet" ? (["tablet", "room"] as const) : (["room", "tablet"] as const)).map((m, i) => (
-                <button key={m} type="button" className={i === 0 || delivery === "both" ? btnGo : btnGhost} disabled={launching} onClick={() => onRun(m)}>
-                  ▶ {launching ? "Starting…" : m === "room" ? `${runWord} in the room (touch screens)` : `${runWord} with tablets or phones`}
-                </button>
-              ))}
+              {/* One button (Clark, 11 Dec 2026: "default can be fully open on tablets"): a tablet
+                  class, or the room's two touch screens when the box is ticked. */}
+              <button type="button" className={btnGo} disabled={launching} onClick={() => onRun(touchScreens ? "room" : "tablet")}>
+                ▶ {launching ? "Starting…" : runWord}
+              </button>
+              <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold">
+                <input
+                  type="checkbox"
+                  checked={touchScreens}
+                  onChange={(e) => setTouchScreens(e.target.checked)}
+                  className="h-5 w-5 accent-[#f44614]"
+                />
+                Using the room's 2 touch screens
+              </label>
               <a href={`/preview/${lesson.id}`} target="_blank" rel="noopener" className={btnGhost}>
                 Try it first
               </a>
             </div>
+          )}
+          {lesson && (
+            <p className="m-0 basis-full text-sm text-[#9fb0d6]">
+              {touchScreens
+                ? "The big screen shows a code for each touch screen."
+                : "Learners join on any tablet or phone with the code on the big screen."}
+            </p>
+          )}
+          {lesson && !touchScreens && tabletNote.length > 0 && (
+            <details className="m-0 basis-full text-sm text-[#9fb0d6]">
+              <summary className="cursor-pointer">
+                {tabletNote.length === 1 ? "1 slide" : `${tabletNote.length} slides`} will not work as planned on tablets
+              </summary>
+              <p className="m-0 mt-1.5 whitespace-pre-line">{describeIssues(tabletNote)}</p>
+            </details>
           )}
           {problem && (
             <p role="alert" className="m-0 basis-full font-semibold text-[#ff9a7a]">
