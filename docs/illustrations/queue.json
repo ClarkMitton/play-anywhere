@@ -436,5 +436,365 @@
   "ratio": "1:1",
   "scene": "A student in care tunic",
   "cast": "hijab"
+ },
+ {
+  "id": "s-high-street-a",
+  "ratio": "16:9",
+  "scene": "A Bradford city centre high street on a dry day, shop fronts, a few people far off, the street empty and calm",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-high-street-b",
+  "ratio": "16:9",
+  "scene": "A high street of small independent shops with awnings, a bus passing, a few people far off",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-bus-stop",
+  "ratio": "16:9",
+  "scene": "A bus stop with a timetable and a shelter on a quiet street, no people",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-shopping-centre-a",
+  "ratio": "16:9",
+  "scene": "A shopping centre concourse with a glass roof, benches and shop fronts, a few people far off",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-shopping-centre-b",
+  "ratio": "16:9",
+  "scene": "A shopping centre upper walkway with shop signs and a lift, a few people far off",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-corner-shop",
+  "ratio": "16:9",
+  "scene": "The front of a corner shop with a till visible through the window, no people",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-supermarket-a",
+  "ratio": "16:9",
+  "scene": "A supermarket aisle with shelves of tins and packets, one shopper far off",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-supermarket-b",
+  "ratio": "16:9",
+  "scene": "A supermarket checkout area with a conveyor belt and a card reader, no people",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-cafe-front",
+  "ratio": "16:9",
+  "scene": "The front of a small café on a street with outdoor tables and a sign, no people",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-park-a",
+  "ratio": "16:9",
+  "scene": "A park with a wide path, benches and trees in autumn, a few people far off",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-park-b",
+  "ratio": "16:9",
+  "scene": "A park pond with a bench and a footpath, no people",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-playground",
+  "ratio": "16:9",
+  "scene": "A playground with a climbing frame and a slide, no children",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-sports-field-a",
+  "ratio": "16:9",
+  "scene": "A sports field with white goal posts and marked lines, no people",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-sports-field-b",
+  "ratio": "16:9",
+  "scene": "A sports field edge with a running track and benches, one runner far off",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-gym",
+  "ratio": "16:9",
+  "scene": "A gym floor with weights, rowing machines and mirrors, no people",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-gp-waiting",
+  "ratio": "16:9",
+  "scene": "A GP surgery waiting room with chairs, a reception desk and a noticeboard, no people",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-library-college",
+  "ratio": "16:9",
+  "scene": "A college learning resource area with study tables, shelves and laptops, no people",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-kitchen-table-a",
+  "ratio": "16:9",
+  "scene": "A kitchen table with a cup of tea and a letter, morning light, no people",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-kitchen-table-b",
+  "ratio": "16:9",
+  "scene": "A kitchen table with a mug, a bowl and a newspaper, no people",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-phone-home",
+  "ratio": "16:9",
+  "scene": "A woman on the phone at a kitchen table, one adult, the other side of the room empty",
+  "cast": "one adult woman, mixed heritage"
+ },
+ {
+  "id": "s-diary-home",
+  "ratio": "16:9",
+  "scene": "A person at home with a phone and an open diary on a table, one adult",
+  "cast": "one adult, mixed heritage"
+ },
+ {
+  "id": "s-gift-tea",
+  "ratio": "16:9",
+  "scene": "A wrapped gift beside a cup of tea on a table, no people",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-terraced-street",
+  "ratio": "16:9",
+  "scene": "An old terraced street with brick walls and worn mortar, a few people far off",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-school-playground",
+  "ratio": "16:9",
+  "scene": "A primary school playground with a fence and a bench, no children in sight",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-cloakroom",
+  "ratio": "16:9",
+  "scene": "A school cloakroom with coat pegs and bags, no people",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-nursery-room-a",
+  "ratio": "16:9",
+  "scene": "An empty nursery room with low tables, books and a cot, no children",
+  "cast": "no people"
+ },
+ {
+  "id": "s-nursery-room-b",
+  "ratio": "16:9",
+  "scene": "A nursery room with floor cushions, a shelf of toys and a window, no children",
+  "cast": "no people"
+ },
+ {
+  "id": "s-clinic-room",
+  "ratio": "16:9",
+  "scene": "A practice clinic room with a desk, two chairs and a blood pressure cuff, no people",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-care-visit-a",
+  "ratio": "16:9",
+  "scene": "A care worker and an older client talking in a living room, the care worker mid-smile",
+  "cast": "one care worker woman, mixed heritage; one older client man, white"
+ },
+ {
+  "id": "s-care-visit-b",
+  "ratio": "16:9",
+  "scene": "A care worker helping an older client with a cup of tea in a bright room",
+  "cast": "one care worker man, Black; one older client woman, white"
+ },
+ {
+  "id": "s-nurse-listen",
+  "ratio": "16:9",
+  "scene": "A nurse listening to a patient at a desk, calm, the patient seated",
+  "cast": "one nurse woman, South Asian; one patient man, white"
+ },
+ {
+  "id": "s-interview-nervous-a",
+  "ratio": "16:9",
+  "scene": "An applicant at an interview desk with a manager, the applicant looking unsure",
+  "cast": "one applicant young woman, Black; one manager man, white"
+ },
+ {
+  "id": "s-interview-nervous-b",
+  "ratio": "16:9",
+  "scene": "An applicant at an interview desk, the manager reading a form, the applicant's hands clasped",
+  "cast": "one applicant young man, East Asian; one manager woman, white"
+ },
+ {
+  "id": "s-cafe-manager",
+  "ratio": "16:9",
+  "scene": "A café manager at the till with a new worker beside her, a friendly moment",
+  "cast": "one café manager woman, mixed heritage; one new worker man, South Asian"
+ },
+ {
+  "id": "s-workshop-bench",
+  "ratio": "16:9",
+  "scene": "A workshop bench with hand tools laid out and a clean surface, no people",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-bus-station",
+  "ratio": "16:9",
+  "scene": "A bus station platform with a shelter and departure boards, a few people far off",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-car-park",
+  "ratio": "16:9",
+  "scene": "A car park with marked bays and a pay machine, no people",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-laundrette",
+  "ratio": "16:9",
+  "scene": "A laundrette with washing machines and a counter, no people",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-allotment",
+  "ratio": "16:9",
+  "scene": "An allotment with raised beds and a shed, no people",
+  "cast": "no people, or only one or two far in the distance"
+ },
+ {
+  "id": "s-bank-counter",
+  "ratio": "16:9",
+  "scene": "A bank counter with a cashier and a short queue, the cashier smiling",
+  "cast": "one cashier woman, Black; one customer man, white, far off"
+ },
+ {
+  "id": "o-kettle",
+  "ratio": "1:1",
+  "scene": "A kettle on a worktop",
+  "cast": "none, no people, no hands"
+ },
+ {
+  "id": "o-toaster",
+  "ratio": "1:1",
+  "scene": "A toaster on a worktop",
+  "cast": "none, no people, no hands"
+ },
+ {
+  "id": "o-jigsaw",
+  "ratio": "1:1",
+  "scene": "A jigsaw puzzle with pieces on a table",
+  "cast": "none, no people, no hands"
+ },
+ {
+  "id": "o-money",
+  "ratio": "1:1",
+  "scene": "Pound coins and a five-pound note on a counter",
+  "cast": "none, no people, no hands"
+ },
+ {
+  "id": "o-till",
+  "ratio": "1:1",
+  "scene": "A till drawer with coins and notes",
+  "cast": "none, no people, no hands"
+ },
+ {
+  "id": "o-keys",
+  "ratio": "1:1",
+  "scene": "A set of keys on a hook",
+  "cast": "none, no people, no hands"
+ },
+ {
+  "id": "o-bus-ticket",
+  "ratio": "1:1",
+  "scene": "A bus ticket and a bank card on a table",
+  "cast": "none, no people, no hands"
+ },
+ {
+  "id": "o-shopping-bag",
+  "ratio": "1:1",
+  "scene": "A shopping bag with groceries",
+  "cast": "none, no people, no hands"
+ },
+ {
+  "id": "o-calendar",
+  "ratio": "1:1",
+  "scene": "A wall calendar with dates marked",
+  "cast": "none, no people, no hands"
+ },
+ {
+  "id": "o-letter",
+  "ratio": "1:1",
+  "scene": "An envelope and a letter on a mat",
+  "cast": "none, no people, no hands"
+ },
+ {
+  "id": "o-coffee-cup",
+  "ratio": "1:1",
+  "scene": "A cup of coffee on a table",
+  "cast": "none, no people, no hands"
+ },
+ {
+  "id": "o-clock",
+  "ratio": "1:1",
+  "scene": "A wall clock showing ten past nine",
+  "cast": "none, no people, no hands"
+ },
+ {
+  "id": "o-phone",
+  "ratio": "1:1",
+  "scene": "A mobile phone face up on a desk",
+  "cast": "none, no people, no hands"
+ },
+ {
+  "id": "o-map",
+  "ratio": "1:1",
+  "scene": "A folded street map on a table",
+  "cast": "none, no people, no hands"
+ },
+ {
+  "id": "o-umbrella",
+  "ratio": "1:1",
+  "scene": "An umbrella by a door",
+  "cast": "none, no people, no hands"
+ },
+ {
+  "id": "o-bike",
+  "ratio": "1:1",
+  "scene": "A bicycle leaning against a wall",
+  "cast": "none, no people, no hands"
+ },
+ {
+  "id": "o-trolley",
+  "ratio": "1:1",
+  "scene": "A supermarket trolley",
+  "cast": "none, no people, no hands"
+ },
+ {
+  "id": "o-tool-box",
+  "ratio": "1:1",
+  "scene": "A toolbox open on a bench",
+  "cast": "none, no people, no hands"
+ },
+ {
+  "id": "o-hairbrush",
+  "ratio": "1:1",
+  "scene": "A hairbrush and a comb on a salon shelf",
+  "cast": "none, no people, no hands"
+ },
+ {
+  "id": "o-recipe-card",
+  "ratio": "1:1",
+  "scene": "A recipe card propped against a mixing bowl",
+  "cast": "none, no people, no hands"
  }
 ]
