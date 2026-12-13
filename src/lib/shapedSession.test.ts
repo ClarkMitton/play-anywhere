@@ -728,3 +728,20 @@ test("tidyCreated removes the step's length from the words", () => {
   assert.equal((data.slots as { host: { text: string } }[])[0].host.text, "Sort the cards.");
   assert.ok(fixes.some((f) => f.includes("length")));
 });
+
+test("tidyCreated puts an imported deck's picture in by its id, never a made-up address", async () => {
+  const { setDeckPictures } = await import("./shapedSession");
+  setDeckPictures({ "deck:3": "https://x.supabase.co/storage/v1/object/public/lesson-media/lessons/a/3.jpg" });
+  const { data } = tidyCreated({
+    slots: [
+      { step: "E1", host: { type: "designed_slide", layout: "split", title: "A", image_search: "deck:3" }, screen1: {}, screen2: {} },
+      { step: "E2", host: { type: "designed_slide", layout: "split", title: "B", image_search: "deck:9" }, screen1: {}, screen2: {} },
+    ],
+  });
+  const hosts = (data.slots as { host: Record<string, unknown> }[]).map((s) => s.host);
+  assert.equal(hosts[0].image_url, "https://x.supabase.co/storage/v1/object/public/lesson-media/lessons/a/3.jpg");
+  assert.equal(hosts[0].image_search, undefined);
+  assert.equal(hosts[1].image_url, undefined);
+  assert.equal(hosts[1].image_search, undefined);
+  setDeckPictures({});
+});

@@ -254,7 +254,21 @@ function cleanCreateInput(raw: any): CreateInput | null {
   const topic = clip(raw?.topic, 300);
   const length = Number(raw?.length);
   if (topic.length < 3 || !LENGTHS.includes(length as SessionLength)) return null;
-  return { topic, level: clip(raw?.level, 40), length, printed: raw?.printed === true, notes: clip(raw?.notes, 600) || undefined };
+  return { topic, level: clip(raw?.level, 40), length, printed: raw?.printed === true, notes: clip(raw?.notes, 600) || undefined, deck: cleanDeck(raw?.deck) };
+}
+
+/** An imported deck (admins only; the handler drops it for anyone else): words capped, picture ids and descriptions. */
+// deno-lint-ignore no-explicit-any
+function cleanDeck(raw: any): CreateInput["deck"] {
+  const text = clip(raw?.text, 15000);
+  if (!raw || text.length < 40) return undefined;
+  const pictures = (Array.isArray(raw.pictures) ? raw.pictures : [])
+    .slice(0, 12)
+    // deno-lint-ignore no-explicit-any
+    .map((p: any) => ({ id: Math.round(Number(p?.id)), slide: Math.round(Number(p?.slide)) || 0, about: clip(p?.about, 300) }))
+    // deno-lint-ignore no-explicit-any
+    .filter((p: any) => Number.isInteger(p.id) && p.id > 0 && p.id < 100);
+  return { name: clip(raw.name, 120) || "Imported slides", text, slides: Math.max(0, Math.min(500, Math.round(Number(raw.slides)) || 0)), pictures };
 }
 
 const LOW_READING = /pre-?entry|entry/i;
@@ -413,6 +427,8 @@ async function handle(req: Request, body: any, emit?: (event: AgentEvent) => voi
     if ("error" in who) return who.error;
     const callerId = who.caller.id;
     const callerIsAdmin = "isAdmin" in who ? who.isAdmin : true;
+    // Importing a presentation is for admins only (Clark, 13 Dec 2026).
+    if (!callerIsAdmin && body?.input && typeof body.input === "object") delete body.input.deck;
 
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
     if (!apiKey) return json({ ok: false, error: "LOVABLE_API_KEY is not set on this project." }, 500);

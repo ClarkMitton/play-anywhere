@@ -86,6 +86,8 @@ import {
 } from "@/lib/createSession";
 import { groupSteps, QUICK_STEPS, writeSlides } from "@/lib/slideBatches";
 import { itemsShort, type MadePrintable } from "@/lib/printKit";
+import { deckPictureMap, forAgent, readDeck, type Deck } from "@/lib/deckImport";
+import { setDeckPictures } from "@/lib/shapedSession";
 
 /** Rule 7's fewest pictures on the big screen for these learners, counted as shapedSession.ts does. */
 function pictureFloor(steps: StepScreens[], flags: TopicFlags | undefined): number {
@@ -165,6 +167,23 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     topic: sample ? "Stopping cross-contamination in a kitchen" : "",
   }));
   const [outline, setOutline] = useState<SessionOutline | null>(null);
+  // An admin's own slides (lib/deckImport.ts): the deck decides what is taught, the shape how.
+  const [deck, setDeck] = useState<Deck | null>(null);
+  const [deckBusy, setDeckBusy] = useState<string | null>(null);
+  useEffect(() => setDeckPictures(deckPictureMap(deck)), [deck]);
+  const importDeck = async (file: File) => {
+    setError(null);
+    setDeckBusy("Opening the file");
+    try {
+      const d = await readDeck(file, setDeckBusy);
+      setDeck(d);
+      setInput((i) => ({ ...i, topic: i.topic.trim() ? i.topic : d.name }));
+    } catch (e) {
+      setError(`That file could not be used: ${e instanceof Error ? e.message : "unknown error"}`);
+    } finally {
+      setDeckBusy(null);
+    }
+  };
   const [aims, setAims] = useState<string[]>([]);
   const [setting, setSetting] = useState("");
   const [mistakes, setMistakes] = useState<string[]>([]);
@@ -252,7 +271,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     }
     stop.current = new AbortController();
     const res = await outlineSession(
-      { topic, level, length: input.length, printed: input.printed },
+      { topic, level, length: input.length, printed: input.printed, ...(deck ? { deck: forAgent(deck) } : {}) },
       undefined,
       stop.current.signal,
     );
@@ -281,7 +300,8 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
             return null;
           })
       : Promise.resolve([]);
-    const words = (res.outline.photo ?? "").trim();
+    // A deck with its own pictures needs no stock photo of the setting.
+    const words = deck?.pictures.length ? "" : (res.outline.photo ?? "").trim();
     earlyPhoto.current = words
       ? (async () => {
           const slide = { type: "designed_slide", image_search: words } as PhotoSlide;
@@ -373,7 +393,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     stop.current = new AbortController();
     const stopSignal = stop.current.signal;
     const base: CreateRequest = {
-      input: { topic: input.topic.trim(), level, length: input.length, printed: input.printed },
+      input: { topic: input.topic.trim(), level, length: input.length, printed: input.printed, ...(deck ? { deck: forAgent(deck) } : {}) },
       shape: mode,
       aims: aims
         .map((a) => a.trim())
@@ -1042,7 +1062,15 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
           </p>
         )}
 
-        {stage === "ask" && <Ask input={input} setInput={setInput} onGo={begin} error={error} />}
+        {stage === "ask" && (
+          <Ask
+            input={input}
+            setInput={setInput}
+            onGo={begin}
+            error={error}
+            deckTools={who.isAdmin && !sample ? { deck, busy: deckBusy, onFile: importDeck, onClear: () => setDeck(null) } : undefined}
+          />
+        )}
         {stage === "outlining" && (
           <Waiting
             title="Reading your topic"
@@ -1158,16 +1186,78 @@ function Steps({
   );
 }
 
+/**
+ * Admins only (Clark, 13 Dec 2026): start from your own slides, a Canva or PowerPoint deck as PDF
+ * or PPTX. Its words and pictures are read here; the session is built from them.
+ */
+function DeckBox({ deck, busy, onFile, onClear }: { deck: Deck | null; busy: string | null; onFile: (f: File) => void; onClear: () => void }) {
+  const pick = useRef<HTMLInputElement>(null);
+  if (busy)
+    return (
+      <div className="flex items-center gap-2 rounded-full bg-[#0a2456] px-4 py-2 text-[14px] text-[#f4f1ff]" aria-live="polite">
+        <i className="cr-pulse inline-block h-2 w-2 rounded-full bg-[#ffd30c]" />
+        {busy}…
+      </div>
+    );
+  if (deck)
+    return (
+      <div className="flex max-w-[760px] flex-wrap items-center justify-center gap-2 rounded-2xl bg-[#0a2456] px-4 py-2.5 text-[14px] text-[#f4f1ff]">
+        <span className="rounded-full bg-[#fd9404] px-2.5 py-0.5 text-[12px] font-bold text-[#021841]">Your slides</span>
+        <b className="max-w-[36ch] truncate">{deck.name}</b>
+        <span className="text-[#9fb0d6]">
+          {deck.slides} slide{deck.slides === 1 ? "" : "s"} · {deck.pictures.length} picture{deck.pictures.length === 1 ? "" : "s"} kept
+        </span>
+        {deck.flat && (
+          <p className="m-0 w-full text-[12.5px] text-[#ffcf86]">
+            This PDF's pages are flat pictures, so its words were read but no photos could be taken out. For its photos, download it from Canva as PPTX.
+          </p>
+        )}
+        <button type="button" onClick={onClear} className="rounded-full bg-[#c4307d] px-3 py-0.5 text-[12.5px] font-bold text-white">
+          Remove
+        </button>
+        <p className="m-0 w-full text-[12.5px] text-[#9fb0d6]">
+          The slides decide what is taught (their objectives, facts and pictures); SCREEN'D's shape decides how, with activities to swap on every step.
+        </p>
+      </div>
+    );
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <button
+        type="button"
+        onClick={() => pick.current?.click()}
+        className="cr-push rounded-full bg-[#1b4fb5] px-5 py-2 text-[14px] font-bold text-white"
+      >
+        Or start from your own slides (PDF or PowerPoint)
+      </button>
+      <span className="text-[12px] text-[#9fb0d6]">From Canva: Share, Download, then PDF or PPTX. Admins only.</span>
+      <input
+        ref={pick}
+        type="file"
+        accept=".pdf,.pptx,.ppt,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) onFile(f);
+        }}
+      />
+    </div>
+  );
+}
+
 function Ask({
   input,
   setInput,
   onGo,
   error,
+  deckTools,
 }: {
   input: Input;
   setInput: (i: Input) => void;
   onGo: () => void;
   error: string | null;
+  /** Admins only: start from their own slides. */
+  deckTools?: { deck: Deck | null; busy: string | null; onFile: (f: File) => void; onClear: () => void };
 }) {
   const set = (patch: Partial<Input>) => setInput({ ...input, ...patch });
   const entry = ESOL_LEVELS.includes(input.level);
@@ -1209,11 +1299,13 @@ function Ask({
         />
         <button
           type="submit"
-          className="cr-push rounded-[14px] bg-[#f44614] px-6 py-3 font-bold text-white"
+          disabled={!!deckTools?.busy}
+          className="cr-push rounded-[14px] bg-[#f44614] px-6 py-3 font-bold text-white disabled:opacity-50"
         >
           Make it
         </button>
       </form>
+      {deckTools && <DeckBox {...deckTools} />}
       <div className="flex flex-wrap justify-center gap-2">
         {EXAMPLES.map((ex) => (
           <button

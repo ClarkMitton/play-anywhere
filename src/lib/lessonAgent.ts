@@ -667,6 +667,7 @@ export function photosWanted(screens: (PhotoSlide | null | undefined)[]): PhotoS
       !!c &&
       (c.type === "designed_slide" || c.type === "whiteboard" || (c.type === "match_sort" && c.mode === "label")) &&
       !c.image_url &&
+      !/^deck:/i.test(String(c.image_search ?? "").trim()) &&
       !c.photo_missed &&
       !!c.image_search?.trim(),
   );

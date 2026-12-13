@@ -724,7 +724,43 @@ export type CreateInput = {
   length: number;
   printed: boolean;
   notes?: string;
+  /** An admin's own slides, imported on the Create page (lib/deckImport.ts). */
+  deck?: DeckInput;
 };
+
+/** An imported presentation: its words and a list of its pictures (stored by the page; the AI sees ids only). */
+export type DeckInput = { name: string; text: string; slides: number; pictures: { id: number; slide: number; about: string }[] };
+
+/**
+ * The deck decides WHAT is taught; the session's shape and rules decide HOW (Clark, 13 Dec 2026:
+ * "i also dont want it to get confused with our rules of how we build"). Every step still offers
+ * its activities to swap between, filled with the deck's content.
+ */
+export function deckBlock(d: DeckInput, printed: boolean): string {
+  const pics = d.pictures.length
+    ? d.pictures.map((p) => `- deck:${p.id} (slide ${p.slide}): ${p.about || "a picture from the deck"}`).join("\n")
+    : "- none";
+  return `THE TUTOR'S OWN SLIDES (an imported presentation, "${d.name}", ${d.slides} slides).
+The deck decides WHAT is taught; the session's shape and rules decide HOW. So:
+- Teach the deck's content: its facts, examples, key words, cases, names and order of ideas. Say
+  nothing that contradicts it, and add only what a learner needs to make sense of it.
+- Its stated learning objectives are the aims (already given as LEARNING AIMS when it has them).
+- Never copy a slide that only presents: turn its content into the shape's activities, chosen from
+  each step's menu as usual. The deck's own questions, scenarios, quizzes and tasks become the
+  matching activity (its quiz questions into the quiz, its scenario into the case, its key words
+  into a game or match). Every swap step still offers its swaps, written from the deck too.
+- More slides than the session can hold: keep what the aims need, in the deck's order, and leave the rest.
+${printed ? `- Printing is on: the deck's worksheets, question sheets, card sets and tasks become the printed
+  pieces (same items, in the print pieces' own format), where the step's activity prints.
+` : ""}- DECK PICTURES: put the deck's own pictures on the slides they suit, instead of stock photos. To use
+  one, write its id as the slide's image_search, exactly as listed (for example "deck:3"); never an
+  address. Each at most once, within rule 7's numbers. A step no deck picture suits keeps ordinary
+  image_search words.
+${pics}
+
+THE DECK'S WORDS, slide by slide:
+${d.text}`;
+}
 
 function inputBlock(i: CreateInput): string {
   return `TOPIC: ${i.topic}
@@ -813,7 +849,15 @@ Return ONLY JSON:
 }
 
 export function outlineUserMessage(i: CreateInput): string {
-  return `${inputBlock(i)}\n\nReturn only the JSON.`;
+  if (!i.deck) return `${inputBlock(i)}\n\nReturn only the JSON.`;
+  return `${inputBlock(i)}
+
+${deckBlock(i.deck, i.printed)}
+
+FROM THE DECK: the title is the deck's own. The aims are the deck's own learning objectives, word for
+word, when it states them (merge to three if it has more, keeping its words; still three). With no
+objectives in it, write three from its content. The setting and mistakes come from the deck where it
+has them. Return only the JSON.`;
 }
 
 // The rules for a Create session. Shorter than the agent's WAYS because there
@@ -927,6 +971,6 @@ ${mistakes.length ? mistakes.map((m) => `- ${m}`).join("\n") : "- the common mis
 
 VIDEOS:
 ${videos}
-
+${i.deck ? `\n${deckBlock(i.deck, i.printed)}\n` : ""}
 Write the session now. Return only the JSON.`;
 }

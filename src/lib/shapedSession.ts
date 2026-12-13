@@ -5,6 +5,7 @@
 // The shapes are in supabase/functions/_shared/sessionShapes.ts and the
 // activities they choose from in supabase/functions/_shared/activityBank.ts.
 
+import type { DeckForAgent } from "./deckImport";
 import { validateAgentBuild, type AgentDraft } from "./agentValidate";
 import { printableProblems } from "./printKit";
 import { gameProblem, isGame, type GameContent } from "./games";
@@ -79,7 +80,7 @@ export type SessionOutline = {
 
 /** What the page sends for call 2. */
 export type CreateRequest = {
-  input: { topic: string; level: string; length: SessionLength; printed: boolean; notes?: string };
+  input: { topic: string; level: string; length: SessionLength; printed: boolean; notes?: string; deck?: DeckForAgent };
   shape: ShapeId;
   aims: string[];
   flags: SessionOutline["flags"];
@@ -264,9 +265,27 @@ function offeredOf(s: RawStep): number {
  * and several questions where the closing question should be one. Returns a
  * tidied copy and a note for each fix.
  */
+/**
+ * The imported deck's pictures by id ("deck:3" → its stored address), set by the Create page
+ * while a deck is in use (lib/deckImport.ts). The AI names a deck picture by id, never by address.
+ */
+let deckPictures: Record<string, string> = {};
+export function setDeckPictures(map: Record<string, string>) {
+  deckPictures = { ...map };
+}
+
 export function tidyCreated(raw: unknown): { data: Raw; fixes: string[] } {
   const data = JSON.parse(JSON.stringify(raw ?? {})) as Raw;
   const fixes: string[] = [];
+  // A deck picture named by id goes in as its stored address; an id that is not in the deck becomes no picture.
+  const useDeckPicture = (c: unknown) => {
+    const s = c as Screen | undefined;
+    const want = String(s?.image_search ?? "").trim().toLowerCase();
+    if (!s || !/^deck:\s*\d+$/.test(want)) return;
+    const url = deckPictures[want.replace(/\s+/g, "")];
+    delete s.image_search;
+    if (url) s.image_url = url;
+  };
   const fixQuestion = (q: Screen | undefined, where: string) => {
     if (!q || (q.type !== "multiple_choice" && q.type !== "true_or_false")) return;
     if (!q.text && typeof q.question === "string") {
@@ -276,6 +295,7 @@ export function tidyCreated(raw: unknown): { data: Raw; fixes: string[] } {
     }
   };
   const slots = Array.isArray(data.slots) ? data.slots : [];
+  for (const s of slots) for (const holder of [s, ...altsOf(s)]) for (const k of SCREENS) useDeckPicture(holder[k]);
   for (const s of slots) {
     if (!s.alternatives && s.alternative) {
       s.alternatives = [s.alternative];
@@ -715,7 +735,7 @@ export function checkShapedSession(
     if (c.type === "youtube" && !allowed.has(youTubeId(c.url)))
       problems.push(`${where}: a YouTube clip that the search did not find (${c.url})`);
     if (NOT_IN_CREATE.includes(String(c.type))) problems.push(`${where}: ${c.type} is not used in Create`);
-    if (c.image_url) notes.push(`${where}: wrote an image address; it becomes a photo search`);
+    if (c.image_url && !String(c.image_url).includes("/lesson-media/")) notes.push(`${where}: wrote an image address; it becomes a photo search`);
   }
   // A clip was found and checked for this topic: some step (or swap) should play it.
   if (allowed.size && !everyScreen.some(([, c, own]) => !own && c.type === "youtube"))
