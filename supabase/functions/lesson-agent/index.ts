@@ -287,6 +287,8 @@ function cleanOutline(d: any) {
   const f = d?.flags ?? {};
   return {
     title: clip(d?.title, 120),
+    // Worked out from an imported deck (the admin does not pick a level for one).
+    level: /^(ESOL (Pre-Entry|Entry [123]|Level 1)|Pre-Entry|Entry [123]|Level [123])$/.test(clip(d?.level, 40)) ? clip(d?.level, 40) : undefined,
     aims,
     setting: clip(d?.setting, 160),
     mistakes: (Array.isArray(d?.mistakes) ? d.mistakes : []).map((m: unknown) => clip(m, 160)).filter(Boolean).slice(0, 3),

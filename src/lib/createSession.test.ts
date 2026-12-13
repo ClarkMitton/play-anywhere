@@ -261,3 +261,13 @@ test("ESOL Level 1 gets its own wording, Entry ESOL keeps the picture-per-word w
   assert.ok(!l1.includes("Every new word has a picture"));
   assert.ok(e2.includes("Every new word has a picture"));
 });
+
+test("splitLevel turns the outline's level for a deck back into a level and the ESOL tick", async () => {
+  const { splitLevel } = await import("./createSession");
+  const fb = { level: "Level 1" as const, esol: false };
+  assert.deepEqual(splitLevel("ESOL Entry 2", fb), { level: "Entry 2", esol: true });
+  assert.deepEqual(splitLevel("Level 3", fb), { level: "Level 3", esol: false });
+  assert.deepEqual(splitLevel("ESOL Level 3", fb), { level: "Level 3", esol: false });
+  assert.deepEqual(splitLevel("Year 9", fb), fb);
+  assert.deepEqual(splitLevel(undefined, fb), fb);
+});

@@ -764,7 +764,7 @@ ${d.text}`;
 
 function inputBlock(i: CreateInput): string {
   return `TOPIC: ${i.topic}
-LEVEL: ${i.level || "not given (assume Level 1 adult learners)"}${/esol/i.test(i.level) ? " (adults learning English)" : ""}
+LEVEL: ${i.level || (i.deck ? "not chosen: work it out from the deck" : "not given (assume Level 1 adult learners)")}${/esol/i.test(i.level) ? " (adults learning English)" : ""}
 LENGTH: ${i.length} minutes
 PRINTED RESOURCES: ${i.printed ? "yes" : "no"}${i.notes ? `\nANYTHING ELSE THE TUTOR SAID: ${i.notes}` : ""}`;
 }
@@ -854,7 +854,10 @@ export function outlineUserMessage(i: CreateInput): string {
 
 ${deckBlock(i.deck, i.printed)}
 
-FROM THE DECK: the title is the deck's own. The aims are the deck's own learning objectives, word for
+FROM THE DECK: the level is the learners' level the deck is written for (its qualification or unit,
+reading load and words): add "level" to the JSON, exactly one of "Pre-Entry", "Entry 1", "Entry 2",
+"Entry 3", "Level 1", "Level 2", "Level 3", or for adults learning English "ESOL Pre-Entry" to
+"ESOL Level 1". The title is the deck's own. The aims are the deck's own learning objectives, word for
 word, when it states them (merge to three if it has more, keeping its words; still three). With no
 objectives in it, write three from its content. The setting and mistakes come from the deck where it
 has them. Return only the JSON.`;

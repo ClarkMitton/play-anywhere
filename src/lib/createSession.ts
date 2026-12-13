@@ -428,6 +428,13 @@ export function levelText(level: CreateLevel, esol: boolean): string {
   return esol && ESOL_LEVELS.includes(level) ? `ESOL ${level}` : level;
 }
 
+/** "ESOL Entry 2" or "Level 2" back into a level and the ESOL tick; anything else gives `fallback`. */
+export function splitLevel(text: string | undefined, fallback: { level: CreateLevel; esol: boolean }): { level: CreateLevel; esol: boolean } {
+  const esol = /^ESOL /.test(text ?? "");
+  const level = (text ?? "").replace(/^ESOL /, "") as CreateLevel;
+  return CREATE_LEVELS.includes(level) ? { level, esol: esol && ESOL_LEVELS.includes(level) } : fallback;
+}
+
 /** The lessons table's level for a Create level. */
 export function lessonLevel(level: CreateLevel): string {
   return level;

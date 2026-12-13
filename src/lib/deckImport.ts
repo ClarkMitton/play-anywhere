@@ -20,6 +20,7 @@ import * as pdfjsLib from "pdfjs-dist";
 import { readDocument, type FoundPicture } from "@/lib/officeReader";
 import { shrinkPicture } from "@/lib/pictures";
 import { describeImages, newFolder, uploadToLessonMedia } from "@/lib/lessonAgent";
+import { supabase } from "@/integrations/supabase/client";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
 
@@ -66,6 +67,28 @@ export function forAgent(deck: Deck): DeckForAgent {
 /** "deck:3" → the stored address, for tidyCreated. */
 export function deckPictureMap(deck: Deck | null): Record<string, string> {
   return Object.fromEntries((deck?.pictures ?? []).map((p) => [`deck:${p.id}`, p.url]));
+}
+
+// ── Tidying up ──────────────────────────────────────────────────────────────
+// The presentation itself is never uploaded: it is read in the browser and forgotten. Only its
+// pictures are stored, and the ones a saved session does not use are deleted (Clark, 13 Dec 2026:
+// "should delete all the presentation once it has the images and its made").
+
+/** The deck's pictures that `kept` (a saved session's data) does not mention. */
+export function unusedDeckPictures(deck: Deck | null, kept: unknown): string[] {
+  const used = JSON.stringify(kept ?? null);
+  return (deck?.pictures ?? []).map((p) => p.url).filter((u) => !used.includes(u));
+}
+
+/** Delete deck pictures from lesson-media (admins may; an import is admin-only). Best effort. */
+export async function removeDeckPictures(urls: string[]): Promise<void> {
+  const paths = urls.map((u) => u.split("/lesson-media/")[1]).filter((p): p is string => !!p && p.startsWith("lessons/"));
+  if (!paths.length) return;
+  try {
+    await supabase.storage.from("lesson-media").remove(paths);
+  } catch {
+    /* left for a later tidy */
+  }
 }
 
 // ── Reading ─────────────────────────────────────────────────────────────────

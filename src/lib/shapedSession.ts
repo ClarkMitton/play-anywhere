@@ -56,6 +56,8 @@ export type ShapeFit = "good" | "ok" | "not_recommended";
 /** Call 1's answer. */
 export type SessionOutline = {
   title: string;
+  /** With an imported deck: the learners' level worked out from it ("Level 2", "ESOL Entry 3"). */
+  level?: string;
   aims: string[];
   /** Where these learners will really use this (rule 1). Older outlines have none. */
   setting?: string;

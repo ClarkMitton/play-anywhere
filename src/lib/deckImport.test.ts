@@ -24,3 +24,17 @@ test("forAgent sends words and picture ids, never the stored addresses", () => {
   assert.ok(!JSON.stringify(sent).includes("lesson-media"));
   assert.deepEqual(deckPictureMap(deck), { "deck:1": "https://x/lesson-media/a.jpg" });
 });
+
+test("unusedDeckPictures lists the deck pictures a saved session does not use", async () => {
+  const { unusedDeckPictures } = await import("./deckImport");
+  const deck: Deck = {
+    name: "D", text: "", slides: 2, links: [],
+    pictures: [
+      { id: 1, slide: 1, url: "https://x/lesson-media/lessons/a/1.jpg", about: "" },
+      { id: 2, slide: 2, url: "https://x/lesson-media/lessons/a/2.jpg", about: "" },
+    ],
+  };
+  const saved = { slots: [{ host: { image_url: "https://x/lesson-media/lessons/a/2.jpg" } }] };
+  assert.deepEqual(unusedDeckPictures(deck, saved), ["https://x/lesson-media/lessons/a/1.jpg"]);
+  assert.deepEqual(unusedDeckPictures(null, saved), []);
+});

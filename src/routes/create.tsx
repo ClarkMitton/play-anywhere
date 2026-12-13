@@ -66,6 +66,7 @@ import {
   CREATE_LEVELS,
   ESOL_LEVELS,
   levelText,
+  splitLevel,
   planToData,
   withPlanPhotos,
   printablesFor,
@@ -86,7 +87,7 @@ import {
 } from "@/lib/createSession";
 import { groupSteps, QUICK_STEPS, writeSlides } from "@/lib/slideBatches";
 import { itemsShort, type MadePrintable } from "@/lib/printKit";
-import { deckPictureMap, forAgent, readDeck, type Deck } from "@/lib/deckImport";
+import { deckPictureMap, forAgent, readDeck, removeDeckPictures, unusedDeckPictures, type Deck } from "@/lib/deckImport";
 import { setDeckPictures } from "@/lib/shapedSession";
 
 /** Rule 7's fewest pictures on the big screen for these learners, counted as shapedSession.ts does. */
@@ -171,8 +172,29 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
   const [deck, setDeck] = useState<Deck | null>(null);
   const [deckBusy, setDeckBusy] = useState<string | null>(null);
   useEffect(() => setDeckPictures(deckPictureMap(deck)), [deck]);
+  // Deck pictures no saved session uses are deleted: on Remove, on a new import, and on leaving the
+  // page unsaved. Saving deletes the ones the session did not use and keeps the rest.
+  const deckRef = useRef<Deck | null>(null);
+  const deckSaved = useRef(false);
+  deckRef.current = deck;
+  const dropDeck = () => {
+    if (deckRef.current && !deckSaved.current) void removeDeckPictures(deckRef.current.pictures.map((p) => p.url));
+    deckSaved.current = false;
+    setDeck(null);
+  };
+  useEffect(() => {
+    const leave = () => {
+      if (deckRef.current && !deckSaved.current) void removeDeckPictures(deckRef.current.pictures.map((p) => p.url));
+    };
+    window.addEventListener("pagehide", leave);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      leave();
+    };
+  }, []);
   const importDeck = async (file: File) => {
     setError(null);
+    if (deckRef.current) dropDeck();
     setDeckBusy("Opening the file");
     try {
       const d = await readDeck(file, setDeckBusy);
@@ -249,7 +271,9 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     window.scrollTo({ top: 0 });
   }, [stage]);
 
-  const level = levelText(input.level, input.esol);
+  // With the tutor's own slides, the level is worked out from them (the outline's level), not picked.
+  const picked = deck && outline?.level ? splitLevel(outline.level, { level: input.level, esol: input.esol }) : { level: input.level, esol: input.esol };
+  const level = levelText(picked.level, picked.esol);
 
   const begin = async () => {
     const topic = input.topic.trim();
@@ -271,7 +295,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
     }
     stop.current = new AbortController();
     const res = await outlineSession(
-      { topic, level, length: input.length, printed: input.printed, ...(deck ? { deck: forAgent(deck) } : {}) },
+      { topic, level: deck ? "" : level, length: input.length, printed: input.printed, ...(deck ? { deck: forAgent(deck) } : {}) },
       undefined,
       stop.current.signal,
     );
@@ -827,7 +851,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
         items: (p.items ?? []).map(String),
         need: itemsShort(p),
         topic: outline?.title ?? input.topic,
-        level: levelText(input.level, input.esol),
+        level,
         step_name: reply.plan.find((x) => x.id === p.step)?.label ?? String(p.step ?? ""),
       }).then((more) => {
         if (!more.length || buildNo.current !== build) return;
@@ -1006,8 +1030,8 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
         chosen,
         shape,
         topicType: outline?.topic_type ?? "judgement",
-        level: input.level,
-        esol: input.esol && ESOL_LEVELS.includes(input.level),
+        level: picked.level,
+        esol: picked.esol && ESOL_LEVELS.includes(picked.level),
         printables: printablesFor(reply.data, picks),
         userId: who.id,
         isAdmin: who.isAdmin,
@@ -1017,6 +1041,11 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
         clipNote: clipNote ?? undefined,
       });
       setSaved(res.id);
+      if (deck) {
+        // Keep the deck pictures this session uses (its slides and swaps); delete the rest.
+        void removeDeckPictures(unusedDeckPictures(deck, reply.data));
+        deckSaved.current = true;
+      }
       toast.success(
         who.isAdmin
           ? "Saved to the library."
@@ -1068,7 +1097,7 @@ function CreatePage({ who, sample = false }: { who: Who; sample?: boolean }) {
             setInput={setInput}
             onGo={begin}
             error={error}
-            deckTools={who.isAdmin && !sample ? { deck, busy: deckBusy, onFile: importDeck, onClear: () => setDeck(null) } : undefined}
+            deckTools={who.isAdmin && !sample ? { deck, busy: deckBusy, onFile: importDeck, onClear: dropDeck } : undefined}
           />
         )}
         {stage === "outlining" && (
@@ -1318,6 +1347,9 @@ function Ask({
           </button>
         ))}
       </div>
+      {deckTools?.deck ? (
+        <p className="m-0 mt-2 text-[13px] text-[#9fb0d6]">Level: worked out from your slides. Pick the length and printing.</p>
+      ) : (
       <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
         <Seg
           label="Level"
@@ -1339,6 +1371,7 @@ function Ask({
           </button>
         )}
       </div>
+      )}
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Seg
           label="Length"
