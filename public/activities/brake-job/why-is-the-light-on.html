@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Why is the light on?</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--mid:#021841;--roy:#1b4fb5;--fla:#f44614;--amb:#fd9404;--mag:#c4307d;--bulb:#ffd30c;--ok:#1f9d55;--cream:#f6efe0}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--mid);color:#fff;font-family:Lexend,system-ui,sans-serif;font-size:clamp(11px,2.1vmin,26px);line-height:1.3;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;gap:6px;padding:8px}
+.bar{flex:none;display:flex;align-items:center;gap:6px}
+.bar h1{font-size:1.15em;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.col{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;gap:6px}
+.pane{background:#0f1d4a;border-radius:12px;min-height:0;min-width:0;position:relative;overflow:hidden}
+.pane.fill{flex:1}
+svg{display:block;width:100%;height:100%;touch-action:none}
+.btn{font:600 .95em Lexend,system-ui,sans-serif;border:0;border-radius:.7em;padding:.45em .7em;min-height:2.5em;cursor:pointer;color:#fff;background:var(--roy);touch-action:manipulation;white-space:nowrap}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.m{background:#ffffff26}.btn.a{background:var(--amb);color:var(--mid)}.btn.g{background:var(--ok)}.btn.f{background:var(--fla)}.btn.r{background:#c42b2b}.btn.k{background:#25272d}.btn.sel{outline:.2em solid var(--bulb);outline-offset:-.1em}
+.row{display:flex;gap:6px;align-items:center;flex:none}
+.row>.btn{flex:1 1 0;min-width:0;padding-left:.3em;padding-right:.3em}
+.fb{flex:none;font-size:.95em;min-height:2.8em;background:#ffffff14;border-radius:.7em;padding:.35em .7em;display:flex;align-items:center}
+.fb.ok{background:#1f9d5566}.fb.bad{background:#f4461466}
+.lab{font-size:.8em;letter-spacing:.08em;text-transform:uppercase;color:var(--bulb);font-weight:800}
+.sheet{position:fixed;inset:0;background:#021841ee;display:grid;place-items:center;padding:10px;z-index:9}
+.sheetbox{background:var(--cream);color:var(--mid);border-radius:14px;padding:12px;width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px;font-size:.95em;overflow:hidden}
+.sheetbox h2{font-size:1.15em;font-weight:800}
+.sheetbox table{width:100%;border-collapse:collapse}.sheetbox td{padding:.25em 0;border-bottom:1px solid #02184122}.sheetbox td:last-child{text-align:right}
+.sheetbox p{margin:0}.sheetbox .btn.m{background:#02184122;color:var(--mid)}
+.sm{font-size:.85em;opacity:.75}
+.ok{color:#1f9d55}.no{color:#c4307d}
+
+.lamp{flex:none;display:inline-flex;align-items:center;gap:.5em;background:#3a1010;border-radius:.7em;padding:.3em .7em;font-weight:800;font-size:.85em}
+.lamp i{width:.9em;height:.9em;border-radius:50%;background:#ff3b1d;box-shadow:0 0 .8em #ff3b1d;display:block}
+.meter{flex:1;background:#e3e6ec}
+.plug{flex:0 0 24dvh;background:#e9ecf2}
+.ctl{flex:none;display:flex;flex-direction:column;gap:6px}
+.right{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.badge{position:absolute;top:6px;right:6px;z-index:2}
+@media (orientation:landscape) and (min-width:700px){
+  .body{flex-direction:row}
+  .meter{flex:0 0 34%}
+  .right{flex:1}
+  .plug{flex:1}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bar"><h1>Why is the light on?</h1><button class="btn m" id="hint">Hint</button><button class="btn m" id="snd">Sound off</button><button class="btn m" id="manual">Manual</button></div>
+  <div class="body">
+    <div class="pane meter"><svg id="msvg" viewBox="0 120 686 940" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="right">
+      <div class="pane plug"><svg id="psvg" viewBox="0 0 700 405" preserveAspectRatio="xMidYMid meet"></svg><span class="lamp badge"><i></i>Brake light ON</span></div>
+      <div class="ctl">
+        <div class="row"><button class="btn r sel" id="pr">Red probe</button><button class="btn k" id="pb">Black probe</button><button class="btn m" id="tog">Touch together</button><button class="btn m" id="lift">Lift</button></div>
+        <div class="row"><button class="btn g" data-d="ok">Sensor OK</button><button class="btn f" data-d="open">Sensor open</button><button class="btn a" data-d="meter">Meter faulty</button></div>
+        <div class="fb" id="fb"><div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="sheet" id="sheet" hidden><div class="sheetbox"><div id="sheetbody"></div><div class="row" id="sheetbtns"></div></div></div>
+
+<script>
+/* Shared by the three brake-job pages. When a lesson shows a page in a frame, report() tells the app how the learner did
+   (src/lib/activityReport.ts cleanReport). On its own the page does nothing extra. */
+var EMBEDDED = window.parent !== window;
+function report(activity, label, score, of) {
+  try { if (EMBEDDED) window.parent.postMessage({ dlp: 'activity', activity: activity, label: label, score: score, of: of }, location.origin); } catch (e) { /* not in a lesson */ }
+}
+var $ = function (s) { return document.querySelector(s); };
+function openSheet(html, btns) {
+  $('#sheetbody').innerHTML = html;
+  var b = $('#sheetbtns'); b.innerHTML = '';
+  btns.forEach(function (x) {
+    var e = document.createElement('button'); e.className = 'btn ' + (x.c || ''); e.textContent = x.t;
+    e.onclick = x.f || closeSheet; b.appendChild(e);
+  });
+  $('#sheet').hidden = false;
+}
+function closeSheet() { $('#sheet').hidden = true; }
+var soundOn = false, actx = null;
+function tone(f, d) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = f; g.gain.value = .12; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+  } catch (e) { /* no sound */ }
+}
+function svgPoint(svg, e) {
+  var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+
+var KC = [341, 723], KR = 158, LCD = [130, 148, 427, 201];
+var PINS = { top: [590, 129], bot: [590, 247] };
+var MODES = [{ k: 'off', lab: 'OFF', a: -135 }, { k: 'vdc', lab: 'V⎓', a: -81 }, { k: 'vac', lab: 'V∼', a: -27 }, { k: 'ohm', lab: 'Ω', a: 27 }, { k: 'cont', lab: '•))', a: 81 }, { k: 'amp', lab: 'A', a: 135 }];
+var CASES = ['intact', 'open', 'leads'];
+var mode = 'off', probe = 'red', red = null, blk = null, scen = CASES[Math.floor(Math.random() * CASES.length)], tested = false, pinsFirst = false, hintUsed = false, angle = -135, dragKnob = false;
+var SEG = { '0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg', '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g', 'O': 'abcdef', 'L': 'def', ' ': '' };
+function seg(str, x, y, h, col) {
+  var w = h * .55, t = h * .13, s = '', cx = x;
+  for (var i = 0; i < str.length; i++) {
+    var ch = str[i];
+    if (ch === '.') { s += '<rect x="' + (cx - t * .4) + '" y="' + (y + h - t * 1.5) + '" width="' + (t * 1.5) + '" height="' + (t * 1.5) + '" fill="' + col + '"/>'; cx += t * 1.8; continue; }
+    var on = SEG[ch] || '';
+    var R = function (n, rx, ry, rw, rh) { return '<rect x="' + (cx + rx) + '" y="' + (y + ry) + '" width="' + rw + '" height="' + rh + '" rx="' + (t * .35) + '" fill="' + col + '" opacity="' + (on.indexOf(n) >= 0 ? 1 : .07) + '"/>'; };
+    s += R('a', t, 0, w - 2 * t, t) + R('b', w - t, t, t, h / 2 - t * 1.4) + R('c', w - t, h / 2 + t * .4, t, h / 2 - t * 1.4) + R('d', t, h - t, w - 2 * t, t) + R('e', 0, h / 2 + t * .4, t, h / 2 - t * 1.4) + R('f', 0, t, t, h / 2 - t * 1.4) + R('g', t, h / 2 - t / 2, w - 2 * t, t);
+    cx += w + h * .2;
+  }
+  return s;
+}
+function loopOhms() {
+  if (red == null || blk == null) return null;
+  if (scen === 'leads') return null;
+  if (red === 'tog' && blk === 'tog') return 0.0;
+  if (red === 'tog' || blk === 'tog') return null;
+  if (red === blk) return 0.0;
+  return scen === 'intact' ? 0.5 : null;
+}
+function reading() {
+  if (mode === 'off') return { txt: '', unit: '', icon: '', beep: false };
+  if (mode === 'vdc') return { txt: '0.00', unit: 'V', icon: 'DC', beep: false };
+  if (mode === 'vac') return { txt: '0.00', unit: 'V', icon: 'AC', beep: false };
+  if (mode === 'amp') return { txt: '0.00', unit: 'A', icon: 'A', beep: false };
+  var r = loopOhms(), open = (r == null);
+  return { txt: open ? 'O.L' : (r === 0 ? '0.0' : r.toFixed(1)), unit: open ? '' : 'Ω', icon: mode === 'cont' ? '•))' : 'Ω', beep: mode === 'cont' && !open };
+}
+function probeSvg(which, where) {
+  var col = which === 'red' ? '#c42b2b' : '#1a1a1d', up = which === 'red', tx, ty;
+  if (where === 'tog') { tx = up ? 322 : 338; ty = up ? 322 : 338; }
+  else if (where === 'top' || where === 'bot') { tx = PINS[where][0] - 8; ty = PINS[where][1] + 1; }
+  else { tx = up ? 130 : 200; ty = up ? 320 : 345; }
+  var dy = up ? -1 : 1, bx = tx + 105, by = ty + dy * 66, ex = Math.min(690, tx + 140), ey = up ? -10 : 415;
+  return '<path d="M' + bx + ' ' + by + ' C' + (bx + 20) + ' ' + (by + dy * 50) + ',' + ex + ' ' + (ey - dy * 60) + ',' + ex + ' ' + ey + '" fill="none" stroke="' + col + '" stroke-width="11" stroke-linecap="round"/>' +
+    '<line x1="' + bx + '" y1="' + by + '" x2="' + (tx + 26) + '" y2="' + (ty + dy * 10) + '" stroke="' + col + '" stroke-width="28" stroke-linecap="round"/>' +
+    '<line x1="' + (bx - 5) + '" y1="' + (by - dy * 4) + '" x2="' + (tx + 34) + '" y2="' + (ty + dy * 15) + '" stroke="#fff" stroke-opacity=".25" stroke-width="5" stroke-linecap="round"/>' +
+    '<line x1="' + (tx + 26) + '" y1="' + (ty + dy * 10) + '" x2="' + tx + '" y2="' + (ty + dy * 2) + '" stroke="#d9dde5" stroke-width="7" stroke-linecap="round"/><circle cx="' + tx + '" cy="' + (ty + dy * 2) + '" r="3.5" fill="#fff"/>' +
+    (probe === which ? '<circle cx="' + tx + '" cy="' + (ty + dy * 2) + '" r="17" fill="none" stroke="#ffd30c" stroke-width="3"/>' : '');
+}
+function drawPlug() {
+  var s = '<image href="assets/plug-zoom.webp" x="0" y="0" width="700" height="405"/>';
+  ['top', 'bot'].forEach(function (k) {
+    s += '<g class="pin" data-p="' + k + '" style="cursor:pointer"><circle cx="' + PINS[k][0] + '" cy="' + PINS[k][1] + '" r="50" fill="transparent"/>' +
+      ((red === k || blk === k) ? '' : '<circle cx="' + PINS[k][0] + '" cy="' + PINS[k][1] + '" r="22" fill="none" stroke="#ffd30c" stroke-width="4" stroke-dasharray="6 6"/>') + '</g>';
+  });
+  s += probeSvg('black', blk) + probeSvg('red', red);
+  s += '<text x="12" y="26" font-size="20" font-weight="700" font-family="Lexend" fill="#334">Sensor plug: two pins</text>';
+  $('#psvg').innerHTML = s;
+  document.querySelectorAll('.pin').forEach(function (g) { g.addEventListener('pointerdown', function (e) { e.preventDefault(); place(g.dataset.p); }); });
+}
+function drawMeter() {
+  var R = reading(), l = LCD, ang = angle + 49.3;
+  var labels = MODES.map(function (m) {
+    var r = 202, a = m.a * Math.PI / 180, x = KC[0] + r * Math.sin(a), y = KC[1] - r * Math.cos(a), on = m.k === mode;
+    return '<g class="lab" data-k="' + m.k + '" style="cursor:pointer"><rect x="' + (x - 40) + '" y="' + (y - 28) + '" width="80" height="56" rx="14" fill="' + (on ? '#ffd30c' : '#1b1b1e') + '" stroke="' + (on ? '#fff' : '#777') + '" stroke-width="2"/>' +
+      '<text x="' + x + '" y="' + (y + 12) + '" text-anchor="middle" font-size="' + (m.k === 'off' ? 30 : 38) + '" font-weight="800" font-family="Lexend" fill="' + (on ? '#021841' : '#fff') + '">' + m.lab + '</text><rect x="' + (x - 48) + '" y="' + (y - 36) + '" width="96" height="72" fill="transparent"/></g>';
+  }).join('');
+  $('#msvg').innerHTML =
+    '<defs><clipPath id="mc"><rect x="0" y="120" width="686" height="940"/></clipPath></defs><g clip-path="url(#mc)">' +
+    '<image href="assets/meter-body.webp" x="0" y="0" width="686" height="1304"/>' +
+    (R.txt !== '' ? seg(R.txt.padStart(4, ' '), l[0] + 30, l[1] + 52, 110, '#1a2214') +
+      '<text x="' + (l[0] + l[2] - 20) + '" y="' + (l[1] + l[3] - 22) + '" text-anchor="end" font-size="44" font-weight="800" font-family="Lexend" fill="#1a2214">' + R.unit + '</text>' +
+      '<text x="' + (l[0] + 22) + '" y="' + (l[1] + 38) + '" font-size="30" font-weight="800" font-family="Lexend" fill="#1a2214">' + R.icon + '</text>' +
+      (R.beep ? '<text x="' + (l[0] + l[2] - 22) + '" y="' + (l[1] + 38) + '" text-anchor="end" font-size="28" font-weight="800" font-family="Lexend" fill="#1a2214">BEEP</text>' : '') : '') +
+    labels +
+    '<g transform="rotate(' + ang + ' ' + KC[0] + ' ' + KC[1] + ')" style="cursor:grab"><image href="assets/meter-knob.webp" x="' + (KC[0] - KR) + '" y="' + (KC[1] - KR) + '" width="' + (KR * 2) + '" height="' + (KR * 2) + '"/></g>' +
+    '<circle cx="' + KC[0] + '" cy="' + KC[1] + '" r="' + KR + '" fill="transparent" id="knobhit" style="cursor:grab"/></g>';
+  document.querySelectorAll('.lab').forEach(function (g) { g.addEventListener('pointerdown', function (e) { e.preventDefault(); setMode(g.dataset.k); }); });
+  var kh = $('#knobhit'); kh.addEventListener('pointerdown', function (e) { dragKnob = true; kh.setPointerCapture(e.pointerId); e.preventDefault(); });
+}
+var msvg = $('#msvg');
+msvg.addEventListener('pointermove', function (e) {
+  if (!dragKnob) return;
+  var q = svgPoint(msvg, e), a = Math.atan2(q.x - KC[0], -(q.y - KC[1])) * 180 / Math.PI;
+  a = Math.max(-135, Math.min(135, a));
+  var best = MODES[0]; MODES.forEach(function (m) { if (Math.abs(m.a - a) < Math.abs(best.a - a)) best = m; });
+  if (best.k !== mode) { mode = best.k; angle = best.a; update(); }
+});
+msvg.addEventListener('pointerup', function () { dragKnob = false; }); msvg.addEventListener('pointercancel', function () { dragKnob = false; });
+
+function setMode(k) { mode = k; angle = MODES.filter(function (m) { return m.k === k; })[0].a; update(); beep(); }
+function place(p) { if (!tested) pinsFirst = true; if (probe === 'red') red = p; else blk = p; update(); beep(); }
+function beep() { var R = reading(); if (R.beep) { tone(1000, .25); if (navigator.vibrate) navigator.vibrate(40); } }
+$('#pr').onclick = function () { probe = 'red'; this.classList.add('sel'); $('#pb').classList.remove('sel'); drawPlug(); };
+$('#pb').onclick = function () { probe = 'black'; this.classList.add('sel'); $('#pr').classList.remove('sel'); drawPlug(); };
+$('#tog').onclick = function () { red = 'tog'; blk = 'tog'; if (mode === 'cont' || mode === 'ohm') tested = true; update(); beep(); };
+$('#lift').onclick = function () { red = null; blk = null; update(); };
+$('#snd').onclick = function () { soundOn = !soundOn; this.textContent = 'Sound ' + (soundOn ? 'on' : 'off'); if (soundOn) tone(660, .08); };
+function onPins() { return red && blk && red !== 'tog' && blk !== 'tog' && red !== blk; }
+function setFb(h) { $('#fb').className = 'fb'; $('#fb').innerHTML = '<div>' + h + '</div>'; }
+function status() {
+  var m = MODES.filter(function (x) { return x.k === mode; })[0].lab;
+  var pl = function (w) { return w === 'top' ? 'pin 1' : w === 'bot' ? 'pin 2' : w === 'tog' ? 'together' : 'free'; };
+  return 'Dial <b>' + m + '</b> · Red probe <b>' + pl(red) + '</b> · Black probe <b>' + pl(blk) + '</b>';
+}
+function hintText() {
+  if (mode !== 'cont' && mode !== 'ohm') return 'Which dial setting checks that a wire is joined up all the way round?';
+  if (!tested) return 'How do you know the meter and its leads work before you trust them on the pad?';
+  if (!onPins()) return 'A loop has two ends. Where should the two probes go?';
+  return 'What does the display tell you about the loop? And can you trust the meter?';
+}
+function update() { drawMeter(); drawPlug(); setFb(status()); }
+$('#hint').onclick = function () { hintUsed = true; setFb('<b>Hint:</b> ' + hintText()); };
+document.querySelectorAll('[data-d]').forEach(function (b) {
+  b.onclick = function () {
+    var d = b.dataset.d, truth = scen === 'intact' ? 'ok' : scen === 'open' ? 'open' : 'meter', ok = d === truth;
+    var same = red && red === blk && red !== 'tog', rightMode = mode === 'cont' || mode === 'ohm', proved = tested && !pinsFirst;
+    var method = scen === 'leads' ? (tested && ok) : (onPins() && rightMode);
+    var score = (ok ? 1 : 0) + (proved ? 1 : 0) + (method ? 1 : 0);
+    if (hintUsed) score = Math.min(score, 2);
+    report('fault', 'Why is the light on?', score, 3);
+    var says = {
+      ok: 'The loop reads 0.5 Ω and the meter beeps: the sensor circuit is joined up, so the light is not coming from this pad.',
+      open: 'The display shows O.L (an open loop) and the meter was proved good: the wire in the pad has been cut through by wear. Replace the pad and its partner on that axle, and check the disc.',
+      meter: 'Touching the probes together should read 0.0 and beep. It showed O.L, so the meter or its leads are faulty. A test with them proves nothing: change the leads or battery and test again.'
+    };
+    var li = [(ok ? '<b>Right.</b> ' : '<b>Not right.</b> ') + says[truth]];
+    if (!ok && truth === 'ok' && d === 'open') li.push('You would have replaced a good pad.');
+    if (!ok && truth === 'open' && d === 'ok') li.push('You would have sent the car out with a worn-out pad.');
+    if (!ok && truth === 'meter') li.push(d === 'open' ? 'You would have replaced a good pad because of a faulty meter.' : 'You told the customer something you had not actually tested.');
+    if (!tested) li.push('You never proved the meter by touching the probes together.');
+    else if (pinsFirst) li.push('You put a probe on the pad before you had proved the meter.');
+    if (same) li.push('Both probes were on the <b>same pin</b>, which always reads 0.0 and beeps.');
+    if (!rightMode) li.push('The dial was not on continuity or ohms, which cannot test a loop.');
+    else if (scen !== 'leads' && !onPins() && !same) li.push('You had not put one probe on each pin.');
+    if (hintUsed) li.push('You used a hint, so the most you can score is 2 of 3.');
+    if (ok && truth === 'ok') li.push('<b>Say to your tutor: what two other things would you check?</b>');
+    openSheet('<h2>' + (ok ? 'Good call' : 'Check this again') + '</h2>' + li.map(function (x) { return '<p>' + x + '</p>'; }).join(''),
+      [{ t: 'Another car', c: 'a', f: nextCar }, { t: 'Close', c: 'm' }]);
+  };
+});
+function nextCar() {
+  var n; do { n = CASES[Math.floor(Math.random() * CASES.length)]; } while (n === scen);
+  scen = n; tested = false; pinsFirst = false; hintUsed = false; red = null; blk = null; mode = 'off'; angle = -135; closeSheet(); update();
+}
+$('#manual').onclick = function () {
+  openSheet('<h2>Workshop manual · Pad wear sensor (DEMO)</h2><p>A loop of wire is built into the pad. While there is friction material left the loop is joined up (under 5 Ω). When the pad wears right down the disc cuts the wire and the loop is broken, which lights the warning.</p>' +
+    '<p class="sm">Red lead in VΩ, black lead in COM. Test with the ignition off and the key out. Demo wording only: always check the manufacturer\'s data.</p>' +
+    '<img src="assets/sensor.webp" alt="A brake pad and its sensor wire" style="max-height:30dvh;object-fit:contain;border-radius:8px;align-self:center">', [{ t: 'Close', c: 'a' }]);
+};
+update();
+</script>
+</body>
+</html>

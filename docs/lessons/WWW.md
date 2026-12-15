@@ -12,6 +12,32 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 
 ---
 
+## Sam's Garage: The Brake Job
+
+- **Built:** 15 December 2026
+- **For:** Mechanics, Level 1 to 2, tutor led, room or tablets
+- **Length:** 60 minutes, 14 steps, three one-off activity pages (multimeter, caliper, torque)
+- **Source:** Clark's idea of an employer site day, designed here as a pack: no teacher material, so every case, picture and value is a stand-in
+- **Lesson file:** [brake-job.sql](brake-job.sql)
+- **Pages:** `public/activities/brake-job/` (embedded by relative address, so publish before running the embed steps). Pictures in `lesson-media` at `lessons/brake-job/`.
+
+### WWW in the build
+
+- Each activity gives every learner their own case (a random car, random near-limit parts, a faulty-meter case), shows no steps, hides the result until the learner has decided, and names the consequence of each mistake. The first versions told learners exactly what to do and taught little.
+- Clark's rule: no blatant wrong answers, because they get pressed for fun. Every vote and quiz option is something a real new starter might choose.
+- Photoreal Kling cut-outs and the realistic SVG were the only two instrument styles used.
+
+### Even better if (build)
+
+- All numbers are demo values. Sam's real figures, real photos and a real clip must replace them before a class sees it.
+- The Host sees only a score from each activity page, not which call was made.
+
+### WWW in the room
+
+*(to fill in after teaching)*
+
+---
+
 ## Digital Skills: Emails (Send It!)
 
 - **Built:** 11 December 2026

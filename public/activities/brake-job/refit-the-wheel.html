@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Refit the wheel</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--mid:#021841;--roy:#1b4fb5;--fla:#f44614;--amb:#fd9404;--mag:#c4307d;--bulb:#ffd30c;--ok:#1f9d55;--cream:#f6efe0}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--mid);color:#fff;font-family:Lexend,system-ui,sans-serif;font-size:clamp(11px,2.1vmin,26px);line-height:1.3;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;gap:6px;padding:8px}
+.bar{flex:none;display:flex;align-items:center;gap:6px}
+.bar h1{font-size:1.15em;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.col{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;gap:6px}
+.pane{background:#0f1d4a;border-radius:12px;min-height:0;min-width:0;position:relative;overflow:hidden}
+.pane.fill{flex:1}
+svg{display:block;width:100%;height:100%;touch-action:none}
+.btn{font:600 .95em Lexend,system-ui,sans-serif;border:0;border-radius:.7em;padding:.45em .7em;min-height:2.5em;cursor:pointer;color:#fff;background:var(--roy);touch-action:manipulation;white-space:nowrap}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.m{background:#ffffff26}.btn.a{background:var(--amb);color:var(--mid)}.btn.g{background:var(--ok)}.btn.f{background:var(--fla)}.btn.r{background:#c42b2b}.btn.k{background:#25272d}.btn.sel{outline:.2em solid var(--bulb);outline-offset:-.1em}
+.row{display:flex;gap:6px;align-items:center;flex:none}
+.row>.btn{flex:1 1 0;min-width:0;padding-left:.3em;padding-right:.3em}
+.fb{flex:none;font-size:.95em;min-height:2.8em;background:#ffffff14;border-radius:.7em;padding:.35em .7em;display:flex;align-items:center}
+.fb.ok{background:#1f9d5566}.fb.bad{background:#f4461466}
+.lab{font-size:.8em;letter-spacing:.08em;text-transform:uppercase;color:var(--bulb);font-weight:800}
+.sheet{position:fixed;inset:0;background:#021841ee;display:grid;place-items:center;padding:10px;z-index:9}
+.sheetbox{background:var(--cream);color:var(--mid);border-radius:14px;padding:12px;width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px;font-size:.95em;overflow:hidden}
+.sheetbox h2{font-size:1.15em;font-weight:800}
+.sheetbox table{width:100%;border-collapse:collapse}.sheetbox td{padding:.25em 0;border-bottom:1px solid #02184122}.sheetbox td:last-child{text-align:right}
+.sheetbox p{margin:0}.sheetbox .btn.m{background:#02184122;color:var(--mid)}
+.sm{font-size:.85em;opacity:.75}
+.ok{color:#1f9d55}.no{color:#c4307d}
+
+.steps .btn{font-size:.85em;pointer-events:none;background:#ffffff1a}
+.steps .btn.on{background:var(--bulb);color:var(--mid)}
+.steps .btn.done{opacity:.45}
+.wheel{flex:1}
+.col2{flex:none;display:flex;flex-direction:column;gap:6px}
+.wr{height:19dvh}
+.hold{flex:none;height:11dvh;min-height:3.2em;width:100%;font:800 1.5em Lexend,system-ui,sans-serif;border:0;border-radius:.6em;background:var(--fla);color:#fff;touch-action:none;user-select:none;cursor:pointer}
+.hold:disabled{opacity:.35;cursor:not-allowed}.hold.down{transform:scale(.985);background:#c93a0f}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.shake{animation:shake .25s 2}
+.pulse{animation:pl 1.2s infinite}@keyframes pl{0%,100%{opacity:.3}50%{opacity:1}}
+@media (orientation:landscape) and (min-width:700px){
+  .body{flex-direction:row}
+  .wheel{flex:1.1}
+  .col2{flex:1;min-width:0}
+  .wr{flex:1;height:auto}
+  .hold{height:18dvh}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bar"><h1>Refit the wheel</h1><button class="btn m" id="hintb">Hint</button><button class="btn m" id="snd">Sound off</button><button class="btn m" id="manual">Manual</button></div>
+  <div class="body">
+    <div class="pane wheel" id="wheelbox"><svg id="wsvg" viewBox="0 0 1100 1100" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="col2">
+      <div class="fb" id="fb"></div>
+      <div class="pane wr"><svg id="tsvg" viewBox="900 0 760 401" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <button class="hold" id="hold" disabled>Set the wrench first</button>
+    </div>
+  </div>
+</div>
+<div class="sheet" id="sheet" hidden><div class="sheetbox"><div id="sheetbody"></div><div class="row" id="sheetbtns"></div></div></div>
+
+<script>
+/* Shared by the three brake-job pages. When a lesson shows a page in a frame, report() tells the app how the learner did
+   (src/lib/activityReport.ts cleanReport). On its own the page does nothing extra. */
+var EMBEDDED = window.parent !== window;
+function report(activity, label, score, of) {
+  try { if (EMBEDDED) window.parent.postMessage({ dlp: 'activity', activity: activity, label: label, score: score, of: of }, location.origin); } catch (e) { /* not in a lesson */ }
+}
+var $ = function (s) { return document.querySelector(s); };
+function openSheet(html, btns) {
+  $('#sheetbody').innerHTML = html;
+  var b = $('#sheetbtns'); b.innerHTML = '';
+  btns.forEach(function (x) {
+    var e = document.createElement('button'); e.className = 'btn ' + (x.c || ''); e.textContent = x.t;
+    e.onclick = x.f || closeSheet; b.appendChild(e);
+  });
+  $('#sheet').hidden = false;
+}
+function closeSheet() { $('#sheet').hidden = true; }
+var soundOn = false, actx = null;
+function tone(f, d) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = f; g.gain.value = .12; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+  } catch (e) { /* no sound */ }
+}
+function svgPoint(svg, e) {
+  var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+
+var CARS = [{ n: 'Small hatchback', nm: 90 }, { n: 'Family saloon', nm: 110 }, { n: 'Panel van', nm: 140 }];
+var car = CARS[Math.floor(Math.random() * CARS.length)], SPEC = car.nm, STAR = [1, 3, 5, 2, 4];
+var NUT = { 1: [545, 450], 2: [642, 510], 3: [606, 620], 4: [496, 620], 5: [450, 510] };
+var LCD = [1148, 74, 321, 164], BTN = [[1545, 69], [1545, 139], [1545, 211]], BR = 36;
+var setv = 80, phase = 'set', snugI = 0, torqN = 0, sel = null, skew = 0, orderErr = 0, under = 0, over = 0, hold = false, tq = 0, timer = null, clicked = false, overAt = 0;
+var hintUsed = false, manualOpened = false, manualFirst = false, lastMsg = 'The wheel is back on the hub.', lastCls = '';
+var state = { 1: 'loose', 2: 'loose', 3: 'loose', 4: 'loose', 5: 'loose' }, tval = {};
+var SEG = { '0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg', '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', ' ': '' };
+function seg(str, x, y, h, col) {
+  var w = h * .55, t = h * .13, s = '', cx = x;
+  for (var i = 0; i < str.length; i++) {
+    var on = SEG[str[i]] || '';
+    var R = function (n, rx, ry, rw, rh) { return '<rect x="' + (cx + rx) + '" y="' + (y + ry) + '" width="' + rw + '" height="' + rh + '" rx="' + (t * .35) + '" fill="' + col + '" opacity="' + (on.indexOf(n) >= 0 ? 1 : .07) + '"/>'; };
+    s += R('a', t, 0, w - 2 * t, t) + R('b', w - t, t, t, h / 2 - t * 1.4) + R('c', w - t, h / 2 + t * .4, t, h / 2 - t * 1.4) + R('d', t, h - t, w - 2 * t, t) + R('e', 0, h / 2 + t * .4, t, h / 2 - t * 1.4) + R('f', 0, t, t, h / 2 - t * 1.4) + R('g', t, h / 2 - t / 2, w - 2 * t, t);
+    cx += w + h * .2;
+  }
+  return s;
+}
+function status() {
+  var done = Object.keys(state).filter(function (k) { return state[k] === 'good' || state[k] === 'over'; }).length;
+  return 'Job: <b>' + car.n + '</b> · Wrench <b>' + (phase === 'set' ? 'not set' : setv + ' Nm') + '</b> · Snug <b>' + snugI + '/5</b> · Torqued <b>' + done + '/5</b>';
+}
+function renderFb() { var f = $('#fb'); f.className = 'fb ' + lastCls; f.innerHTML = '<div><div>' + lastMsg + '</div><div style="opacity:.75;font-size:.82em;margin-top:2px">' + status() + '</div></div>'; }
+function say(h, cls) { lastMsg = h; lastCls = cls || ''; renderFb(); }
+
+function drawWrench() {
+  var l = LCD, ov = clicked && tq > setv * 1.25, atT = clicked && !ov;
+  var show = phase === 'set' ? setv : Math.round(tq || 0), col = ov ? '#a01a0a' : '#1d2616';
+  var s = '<image href="assets/wrench.webp" x="0" y="0" width="2408" height="401"/>' +
+    '<rect x="' + l[0] + '" y="' + l[1] + '" width="' + l[2] + '" height="' + l[3] + '" fill="#c8cdb6"/>' +
+    '<text x="' + (l[0] + 14) + '" y="' + (l[1] + 30) + '" font-size="24" font-weight="800" font-family="Lexend" fill="#2a3222">' + (phase === 'set' ? 'SET' : 'TORQUE') + '</text>' +
+    '<text x="' + (l[0] + l[2] - 14) + '" y="' + (l[1] + 30) + '" text-anchor="end" font-size="22" font-family="Lexend" fill="#2a3222">' + (phase === 'set' ? '' : 'target ' + setv) + '</text>' +
+    '<g>' + seg(String(show).padStart(3, ' '), l[0] + 34, l[1] + 46, 86, col) + '</g>' +
+    '<text x="' + (l[0] + l[2] - 16) + '" y="' + (l[1] + l[3] - 16) + '" text-anchor="end" font-size="30" font-weight="800" font-family="Lexend" fill="#2a3222">Nm</text>' +
+    '<rect x="' + l[0] + '" y="' + l[1] + '" width="' + l[2] + '" height="8" fill="' + (ov ? '#f44614' : atT ? '#1f9d55' : 'transparent') + '"/>';
+  BTN.forEach(function (b, i) {
+    s += '<g class="wb" data-b="' + i + '" style="cursor:pointer"><circle cx="' + b[0] + '" cy="' + b[1] + '" r="' + (BR + 1) + '" fill="#17191e" stroke="#2c303a" stroke-width="3"/>' +
+      '<text x="' + b[0] + '" y="' + (b[1] + (i === 0 ? 10 : 15)) + '" text-anchor="middle" font-size="' + (i === 0 ? 28 : 46) + '" font-weight="800" font-family="Lexend" fill="#fff">' + ['SET', '−', '+'][i] + '</text>' +
+      '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="64" fill="transparent"/></g>';
+  });
+  $('#tsvg').innerHTML = s;
+  document.querySelectorAll('.wb').forEach(function (g) {
+    var i = +g.dataset.b, rep = null, t0 = null;
+    function act() { if (i === 0) lockSet(); else adj(i === 1 ? -1 : 1); }
+    g.addEventListener('pointerdown', function (e) { e.preventDefault(); act(); if (i === 0) return; t0 = setTimeout(function () { rep = setInterval(function () { adj(i === 1 ? -5 : 5); }, 110); }, 420); });
+    function end() { clearTimeout(t0); clearInterval(rep); }
+    g.addEventListener('pointerup', end); g.addEventListener('pointerleave', end); g.addEventListener('pointercancel', end);
+  });
+}
+function adj(d) { if (phase !== 'set') return; setv = Math.max(10, Math.min(200, setv + d)); drawWrench(); }
+function lockSet() { if (phase !== 'set') return; manualFirst = manualOpened; phase = 'snug'; say('Wrench set to <b>' + setv + ' Nm</b>.'); refresh(); }
+
+var COL = { loose: '#ffffff', snug: '#4d8bff', good: '#1f9d55', under: '#fd9404', over: '#f44614' };
+function drawWheel() {
+  var s = '<g transform="translate(550 550) skewX(' + skew + ') translate(-550 -550)"><image href="assets/wheel.webp" x="0" y="0" width="1100" height="1100"/>';
+  for (var id = 1; id <= 5; id++) {
+    var x = NUT[id][0], y = NUT[id][1], st = state[id], bx = x + (id === 2 || id === 3 ? 46 : -46), by = y + (id === 1 ? -44 : id === 5 || id === 2 ? 0 : 44);
+    s += '<g class="nut" data-id="' + id + '" style="cursor:pointer"><circle cx="' + x + '" cy="' + y + '" r="48" fill="transparent"/>';
+    if (st !== 'loose') s += '<circle cx="' + x + '" cy="' + y + '" r="31" fill="none" stroke="' + COL[st] + '" stroke-width="7" opacity=".95"/>';
+    if (st === 'good') s += '<line x1="' + (x - 24) + '" y1="' + (y + 6) + '" x2="' + (x + 24) + '" y2="' + (y - 6) + '" stroke="#ff5b2e" stroke-width="5" stroke-linecap="round"/>';
+    if (sel === id && state[id] !== 'good' && state[id] !== 'over') s += '<circle cx="' + x + '" cy="' + y + '" r="42" fill="none" stroke="#ffd30c" stroke-width="6"/>';
+    s += '<circle cx="' + bx + '" cy="' + by + '" r="17" fill="#021841" opacity=".85"/><text x="' + bx + '" y="' + (by + 6) + '" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="Lexend">' + id + '</text>';
+    if (tval[id] !== undefined) s += '<text x="' + x + '" y="' + (y + (id >= 3 ? 76 : -58)) + '" text-anchor="middle" font-size="28" font-weight="800" fill="#021841" font-family="Lexend" stroke="#fff" stroke-width="5" paint-order="stroke">' + tval[id] + ' Nm</text>';
+    s += '</g>';
+  }
+  s += '</g>';
+  $('#wsvg').innerHTML = s;
+  document.querySelectorAll('.nut').forEach(function (g) { g.addEventListener('pointerdown', function (e) { e.preventDefault(); tapNut(+g.dataset.id); }); });
+}
+function refresh() {
+  drawWheel(); drawWrench(); renderFb();
+  var b = $('#hold'); b.disabled = !(phase === 'torque' && sel !== null);
+  b.textContent = phase === 'set' ? 'Set the wrench first' : phase === 'snug' ? 'Snug every nut first' : phase === 'torque' ? (sel ? 'HOLD to tighten nut ' + sel : 'Tap a nut, then hold') : 'Done';
+}
+function shake() { var e = $('#wheelbox'); e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); }
+function tapNut(id) {
+  if (phase === 'snug') {
+    var want = STAR[snugI]; if (state[id] !== 'loose') return;
+    if (id !== want) { orderErr++; skew = Math.min(5, skew + 1.6); shake(); say('<b>The wheel is pulling on crooked.</b>', 'bad'); refresh(); return; }
+    state[id] = 'snug'; snugI++;
+    if (snugI === 5) { phase = 'torque'; say('All five nuts are on by hand.', 'ok'); } else say('Nut ' + id + ' is snug.');
+    refresh();
+  } else if (phase === 'torque') {
+    if (state[id] === 'good' || state[id] === 'over') return;
+    sel = id; refresh();
+  }
+}
+$('#hintb').onclick = function () {
+  hintUsed = true;
+  say('<b>Hint:</b> ' + (phase === 'set' ? 'Which car is on your job card, and what does the manual say for that car?' : phase === 'snug' ? 'A star pattern: why jump across the wheel instead of going round it?' : phase === 'torque' ? 'Which nut comes next in the star order? Tap it, then hold.' : 'Is the setting right for this car? Did every nut go in order?'));
+};
+$('#snd').onclick = function () { soundOn = !soundOn; this.textContent = 'Sound ' + (soundOn ? 'on' : 'off'); if (soundOn) tone(660, .08); };
+
+function startHold() {
+  if (phase !== 'torque' || hold || sel === null) return;
+  hold = true; clicked = false; overAt = 0; tq = 0; $('#hold').classList.add('down');
+  var t0 = performance.now();
+  timer = setInterval(function () {
+    var dt = (performance.now() - t0) / 1000, raw = dt * 55;
+    if (!clicked && raw >= setv) { clicked = true; tq = setv; overAt = dt; tone(1100, .18); if (navigator.vibrate) navigator.vibrate(60); }
+    else if (clicked) tq = setv + Math.max(0, dt - overAt) * 35; else tq = raw;
+    drawWrench(); if (tq >= setv * 1.35) endHold();
+  }, 30);
+}
+function endHold() {
+  if (!hold) return; hold = false; clearInterval(timer); $('#hold').classList.remove('down');
+  var id = sel, v = Math.round(tq);
+  if (!clicked) { under++; state[id] = 'under'; tval[id] = v; say('<b>No beep.</b> You let go at ' + v + ' Nm, before the wrench clicked.', 'bad'); tq = 0; refresh(); return; }
+  var seq = id === STAR[torqN];
+  if (tq > setv * 1.25) { over++; state[id] = 'over'; tval[id] = v; say('<b>Pulled on after the beep:</b> ' + v + ' Nm.', 'bad'); }
+  else { state[id] = 'good'; tval[id] = Math.round(setv); say('<b>Beep.</b> Nut ' + id + ' at ' + Math.round(setv) + ' Nm.', 'ok'); }
+  if (!seq) { orderErr++; skew = Math.min(5, skew + 1.6); shake(); say('Nut ' + id + ' done, but <b>the wheel is sitting crooked.</b>', 'bad'); }
+  torqN++; sel = null; tq = 0; clicked = false; if (torqN === 5) finish(); refresh();
+}
+var hb = $('#hold');
+hb.addEventListener('pointerdown', function (e) { e.preventDefault(); hb.setPointerCapture(e.pointerId); startHold(); });
+hb.addEventListener('pointerup', endHold); hb.addEventListener('pointercancel', endHold);
+document.addEventListener('keydown', function (e) { if (e.code === 'Space' && !e.repeat && phase === 'torque') { e.preventDefault(); startHold(); } });
+document.addEventListener('keyup', function (e) { if (e.code === 'Space') endHold(); });
+
+function finish() {
+  phase = 'done'; refresh();
+  openSheet('<h2>Check your work</h2><p>All five nuts are tight. Before the car comes down, is it safe to release?</p>',
+    [{ t: 'Safe to lower', c: 'g', f: function () { judge(true); } }, { t: 'Not safe: redo', c: 'f', f: function () { judge(false); } }]);
+}
+function judge(said) {
+  var wrongSet = setv !== SPEC, safe = !wrongSet && !over && !orderErr, right = said === safe;
+  var pts = (manualFirst ? 1 : 0) + (wrongSet ? 0 : 1) + (orderErr ? 0 : 1) + (over ? 0 : 1) + (under ? 0 : 1) + (right ? 1 : 0);
+  if (hintUsed) pts = Math.min(pts, 5);
+  report('torque', 'Refit the wheel', pts, 6);
+  var li = [];
+  li.push(right ? '<b>You called it correctly:</b> ' + (safe ? 'safe to lower.' : 'not safe.') : '<b>You called it wrong.</b> It was ' + (safe ? 'safe to lower.' : 'not safe, and you said it was.'));
+  if (wrongSet) li.push('<b>The wrench was at ' + setv + ' Nm. The ' + car.n + ' needs ' + SPEC + ' Nm.</b> Every nut still beeped, so nothing on the wrench told you. ' + (setv < SPEC ? 'Under-tight nuts can work loose and the wheel can come off.' : 'Over-tight nuts stretch the studs, and one can snap at the next tyre change.'));
+  if (orderErr) li.push('<b>The nuts did not go in star order.</b> The wheel can seat crooked, and the customer comes back with a shake through the steering at speed.');
+  if (over) li.push('<b>' + over + ' nut' + (over > 1 ? 's were' : ' was') + ' pulled on after the beep.</b> Stretched studs may need replacing.');
+  if (under) li.push('You let go before the beep ' + under + ' time' + (under > 1 ? 's' : '') + '. Harmless here, because you tried again, but the nut would have been under-tight.');
+  if (!manualFirst) li.push('You set the wrench without opening the manual.');
+  if (hintUsed) li.push('You used a hint, so the most you can score is 5 of 6.');
+  if (safe && right) li.push('<b>Say to your tutor: what would you check again after lowering the car?</b>');
+  openSheet('<h2>' + (safe ? 'Safe to lower' : 'Not safe to release') + '</h2>' + li.map(function (x) { return '<p>' + x + '</p>'; }).join(''),
+    [{ t: 'Try again', c: 'a', f: function () { location.reload(); } }, { t: 'Close', c: 'm' }]);
+}
+$('#manual').onclick = function () {
+  manualOpened = true;
+  openSheet('<h2>Workshop manual · Wheel nuts (DEMO)</h2><table><tr><td>Small hatchback</td><td><b>90 Nm</b></td></tr><tr><td>Family saloon</td><td><b>110 Nm</b></td></tr><tr><td>Panel van</td><td><b>140 Nm</b></td></tr></table>' +
+    '<p class="sm">Fit the nuts by hand first. Then tighten them with a calibrated torque wrench, in a star (cross) pattern. The wrench beeps at its setting.</p><p class="sm">Demo numbers for testing the tool. Never teach these as real specs.</p>', [{ t: 'Close', c: 'a' }]);
+};
+refresh();
+</script>
+</body>
+</html>

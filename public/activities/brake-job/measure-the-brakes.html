@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Measure the brakes</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--mid:#021841;--roy:#1b4fb5;--fla:#f44614;--amb:#fd9404;--mag:#c4307d;--bulb:#ffd30c;--ok:#1f9d55;--cream:#f6efe0}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--mid);color:#fff;font-family:Lexend,system-ui,sans-serif;font-size:clamp(11px,2.1vmin,26px);line-height:1.3;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;gap:6px;padding:8px}
+.bar{flex:none;display:flex;align-items:center;gap:6px}
+.bar h1{font-size:1.15em;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.col{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;gap:6px}
+.pane{background:#0f1d4a;border-radius:12px;min-height:0;min-width:0;position:relative;overflow:hidden}
+.pane.fill{flex:1}
+svg{display:block;width:100%;height:100%;touch-action:none}
+.btn{font:600 .95em Lexend,system-ui,sans-serif;border:0;border-radius:.7em;padding:.45em .7em;min-height:2.5em;cursor:pointer;color:#fff;background:var(--roy);touch-action:manipulation;white-space:nowrap}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.m{background:#ffffff26}.btn.a{background:var(--amb);color:var(--mid)}.btn.g{background:var(--ok)}.btn.f{background:var(--fla)}.btn.r{background:#c42b2b}.btn.k{background:#25272d}.btn.sel{outline:.2em solid var(--bulb);outline-offset:-.1em}
+.row{display:flex;gap:6px;align-items:center;flex:none}
+.row>.btn{flex:1 1 0;min-width:0;padding-left:.3em;padding-right:.3em}
+.fb{flex:none;font-size:.95em;min-height:2.8em;background:#ffffff14;border-radius:.7em;padding:.35em .7em;display:flex;align-items:center}
+.fb.ok{background:#1f9d5566}.fb.bad{background:#f4461466}
+.lab{font-size:.8em;letter-spacing:.08em;text-transform:uppercase;color:var(--bulb);font-weight:800}
+.sheet{position:fixed;inset:0;background:#021841ee;display:grid;place-items:center;padding:10px;z-index:9}
+.sheetbox{background:var(--cream);color:var(--mid);border-radius:14px;padding:12px;width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px;font-size:.95em;overflow:hidden}
+.sheetbox h2{font-size:1.15em;font-weight:800}
+.sheetbox table{width:100%;border-collapse:collapse}.sheetbox td{padding:.25em 0;border-bottom:1px solid #02184122}.sheetbox td:last-child{text-align:right}
+.sheetbox p{margin:0}.sheetbox .btn.m{background:#02184122;color:var(--mid)}
+.sm{font-size:.85em;opacity:.75}
+.ok{color:#1f9d55}.no{color:#c4307d}
+
+.sel{flex:none;display:flex;flex-direction:column;gap:6px}
+.photo{position:relative;aspect-ratio:3/2;height:19dvh;align-self:center;border-radius:10px;overflow:hidden;background:#000}
+.photo img{width:100%;height:100%;display:block;object-fit:cover}
+.pin{position:absolute;width:2.6em;height:2.6em;margin:-1.3em 0 0 -1.3em;border-radius:50%;background:#ffd30ccc;border:.2em solid #fff;font:800 .85em Lexend;color:var(--mid);cursor:pointer;animation:pulse 1.6s infinite}
+.pin.on{background:var(--ok);color:#fff;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #ffd30caa}100%{box-shadow:0 0 0 1em #ffd30c00}}
+.chips .btn{font-size:.85em}
+.cal{flex:1;padding:4px}
+.dig{position:absolute;top:6px;right:8px;font:800 1em Lexend;background:#000;color:#7CFC8A;padding:.15em .6em;border-radius:.5em}
+.ctl{flex:none;display:flex;flex-direction:column;gap:6px}
+.val{font:800 1.3em Lexend;min-width:3.6em;text-align:center}
+input[type=range]{flex:1;min-width:0;accent-color:var(--amb);height:2.4em}
+.fine .btn{font-size:.85em}
+@media (orientation:landscape) and (min-width:700px){
+  .body{flex-direction:row}
+  .sel{flex:0 0 30%}
+  .photo{height:auto;width:100%}
+  .chips{flex-direction:column}
+  .chips .btn{flex:none}
+  .main2{flex:1}
+}
+.main2{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bar"><h1>Measure the brakes</h1><button class="btn m" id="hintb">Hint</button><button class="btn m" id="manual">Manual</button><button class="btn g" id="send" disabled>Tell the customer</button></div>
+  <div class="body">
+    <div class="sel">
+      <div class="photo"><img src="assets/pads.webp" alt="Used brake pads"><button class="pin" data-i="up" style="left:62%;top:33%">1</button><button class="pin" data-i="low" style="left:50%;top:70%">2</button></div>
+      <div class="row chips" id="chips"></div>
+    </div>
+    <div class="main2">
+      <div class="pane cal"><svg id="svg" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <div class="ctl">
+        <div class="row fine"><button class="btn m" id="m10">◀◀ 1 mm</button><button class="btn m" id="m1">◀ 0.1</button><button class="btn m" id="p1">0.1 ▶</button><button class="btn m" id="p10">1 mm ▶▶</button></div>
+        <div class="row" id="posRow" hidden><span class="sm" style="flex:none">Measure at:</span><button class="btn m sel" data-p="track">Swept track</button><button class="btn m" data-p="lip">Outer lip</button></div>
+        <div class="row"><button class="btn m" id="rm" style="flex:none;width:3em">−.1</button><input type="range" id="rr" min="0" max="30" step="0.1" value="0"><button class="btn m" id="rp" style="flex:none;width:3em">+.1</button><span class="val" id="rv">0.0</span><button class="btn a" id="chk" style="flex:none">Check</button></div>
+        <div class="row"><button class="btn g" data-v="Pass" disabled>Pass</button><button class="btn a" data-v="Advisory" disabled>Advisory</button><button class="btn f" data-v="Fail" disabled>Fail</button></div>
+        <div class="fb" id="fb"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="sheet" id="sheet" hidden><div class="sheetbox"><div id="sheetbody"></div><div class="row" id="sheetbtns"></div></div></div>
+
+<script>
+/* Shared by the three brake-job pages. When a lesson shows a page in a frame, report() tells the app how the learner did
+   (src/lib/activityReport.ts cleanReport). On its own the page does nothing extra. */
+var EMBEDDED = window.parent !== window;
+function report(activity, label, score, of) {
+  try { if (EMBEDDED) window.parent.postMessage({ dlp: 'activity', activity: activity, label: label, score: score, of: of }, location.origin); } catch (e) { /* not in a lesson */ }
+}
+var $ = function (s) { return document.querySelector(s); };
+function openSheet(html, btns) {
+  $('#sheetbody').innerHTML = html;
+  var b = $('#sheetbtns'); b.innerHTML = '';
+  btns.forEach(function (x) {
+    var e = document.createElement('button'); e.className = 'btn ' + (x.c || ''); e.textContent = x.t;
+    e.onclick = x.f || closeSheet; b.appendChild(e);
+  });
+  $('#sheet').hidden = false;
+}
+function closeSheet() { $('#sheet').hidden = true; }
+var soundOn = false, actx = null;
+function tone(f, d) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = f; g.gain.value = .12; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+  } catch (e) { /* no sound */ }
+}
+function svgPoint(svg, e) {
+  var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+
+var EPX = 20.3, EX0 = 72, EH = 353;
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+var PADV = [2.5, 2.6, 3.3, 3.4, 3.7, 4.3, 4.4], DISCV = [21.6, 21.7, 22.2, 22.3, 22.8, 22.9];
+var pu = pick(PADV), pl; do { pl = pick(PADV); } while (pl === pu);
+var dt = pick(DISCV), lx = pick([.7, .8, .9]);
+var PARTS = {
+  up:   { label: 'Upper pad', kind: 'pad',  t: pu, max: 9 },
+  low:  { label: 'Lower pad', kind: 'pad',  t: pl, max: 9 },
+  disc: { label: 'Brake disc', kind: 'disc', track: dt, lip: Math.round((dt + lx) * 10) / 10, max: 26 }
+};
+var KEYS = ['up', 'low', 'disc'];
+var cur = null, ck = null, pos = 'track', jaw = 9, reading = 0, mRead = null, results = {};
+var hintUsed = false, manualOpened = false, manualFirst = false, lastMsg = '', lastCls = '';
+var svg = $('#svg');
+function trueT() { return cur.kind === 'disc' ? cur[pos] : cur.t; }
+function verdict(v, kind) { return kind === 'pad' ? (v < 3 ? 'Fail' : v < 4 ? 'Advisory' : 'Pass') : (v < 22 ? 'Fail' : v < 22.5 ? 'Advisory' : 'Pass'); }
+function ticks(c, dx, dy, op, mx) {
+  var s = '';
+  for (var i = 0; i <= (mx + 1) * 2; i++) {
+    var mm = i / 2, x = EX0 + mm * EPX + dx, len = mm % 5 === 0 ? 26 : mm % 1 === 0 ? 17 : 9;
+    s += '<line x1="' + x + '" x2="' + x + '" y1="' + (168 + dy) + '" y2="' + (168 - len + dy) + '" stroke="' + c + '" stroke-width="' + (mm % 5 === 0 ? 2 : 1.2) + '" opacity="' + op + '"/>';
+    if (mm % 5 === 0) s += '<text x="' + x + '" y="' + (136 + dy) + '" text-anchor="middle" font-size="14" font-weight="700" fill="' + c + '" opacity="' + op + '" font-family="Lexend,sans-serif">' + mm + '</text>';
+  }
+  return s;
+}
+function draw() {
+  var mx = cur ? cur.max : 9, vx = EX0 - 48, vw = EX0 + mx * EPX + 170 - vx;
+  svg.setAttribute('viewBox', vx + ' 0 ' + vw + ' ' + EH);
+  var t = cur ? trueT() : 0, w = t * EPX, fx = EX0 + jaw * EPX, isPad = cur && cur.kind === 'pad';
+  svg.innerHTML =
+    '<defs><pattern id="eFr" patternUnits="userSpaceOnUse" width="130" height="114"><image href="assets/photo-friction.webp" width="130" height="114" preserveAspectRatio="none"/></pattern>' +
+    '<pattern id="eSt" patternUnits="userSpaceOnUse" width="200" height="100"><image href="assets/photo-steel.webp" width="200" height="100" preserveAspectRatio="none"/></pattern>' +
+    '<filter id="eSh" x="-5%" y="-10%" width="110%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity=".45"/></filter>' +
+    '<linearGradient id="eBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0f4"/><stop offset="1" stop-color="#d9dde5"/></linearGradient></defs>' +
+    '<rect x="-200" width="1600" height="' + EH + '" fill="url(#eBg)"/>' +
+    '<image href="assets/photo-base.webp" x="0" y="0" width="960" height="' + EH + '"/>' +
+    (cur ? '<g filter="url(#eSh)"><rect x="' + EX0 + '" y="226" width="' + w + '" height="86" fill="' + (isPad ? 'url(#eFr)' : 'url(#eSt)') + '" stroke="#1a1d26"/></g>' : '') +
+    ticks('#ffffff', .7, .7, .6, mx) + ticks('#14171f', 0, 0, 1, mx) +
+    '<g filter="url(#eSh)"><image href="assets/photo-slider.webp" x="' + (fx - 1.3) + '" y="45.5" width="246" height="307"/></g>' +
+    '<line x1="' + fx + '" x2="' + fx + '" y1="112" y2="176" stroke="#ff3b1d" stroke-width="2.4"/><path d="M' + (fx - 7) + ' 112 L' + (fx + 7) + ' 112 L' + fx + ' 122 Z" fill="#ff3b1d"/>' +
+    (cur && cur.kind === 'disc' ? '<text x="' + (EX0 + w + 14) + '" y="272" fill="#14171f" font-size="13" font-family="Lexend" font-weight="600">' + (pos === 'lip' ? 'unworn outer lip' : 'swept (worn) track') + '</text>' : '') +
+    '<rect class="grab" x="' + (fx - 20) + '" y="40" width="190" height="313" fill="transparent" style="cursor:grab"/>';
+}
+function setJaw(v) { jaw = Math.round(Math.max(cur ? trueT() : 0, Math.min(cur ? cur.max : 9, v)) * 100) / 100; draw(); }
+var drag = null;
+svg.addEventListener('pointerdown', function (e) { if (!e.target.classList.contains('grab')) return; drag = { off: svgPoint(svg, e).x - (EX0 + jaw * EPX) }; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
+svg.addEventListener('pointermove', function (e) { if (drag) setJaw((svgPoint(svg, e).x - drag.off - EX0) / EPX); });
+svg.addEventListener('pointerup', function () { drag = null; }); svg.addEventListener('pointercancel', function () { drag = null; });
+
+function status() {
+  var n = KEYS.filter(function (k) { return results[k]; }).length;
+  return 'Part: <b>' + (cur ? cur.label : 'none yet') + '</b>' + (cur && cur.kind === 'disc' ? ' (' + (pos === 'lip' ? 'outer lip' : 'swept track') + ')' : '') + ' · Calls recorded <b>' + n + '/3</b>';
+}
+function renderFb() { var f = $('#fb'); f.className = 'fb ' + lastCls; f.innerHTML = '<div>' + (lastMsg ? '<div>' + lastMsg + '</div>' : '') + '<div style="opacity:.75;font-size:.82em;margin-top:2px">' + status() + '</div></div>'; }
+function say(h, cls) { lastMsg = h; lastCls = cls || ''; renderFb(); }
+function chips() {
+  $('#chips').innerHTML = '';
+  KEYS.forEach(function (k) {
+    var r = results[k], b = document.createElement('button');
+    b.className = 'btn m' + (k === ck ? ' sel' : ''); b.dataset.i = k;
+    b.textContent = PARTS[k].label + (r ? ' ✔' : '');
+    b.onclick = function () { select(k); }; $('#chips').appendChild(b);
+  });
+  document.querySelectorAll('.pin').forEach(function (p) { p.classList.toggle('on', p.dataset.i === ck); });
+  $('#send').disabled = !KEYS.every(function (k) { return results[k]; });
+  renderFb();
+}
+function callsOff(off) { document.querySelectorAll('[data-v]').forEach(function (b) { b.disabled = off; }); }
+function select(k) {
+  ck = k; cur = PARTS[k]; pos = 'track'; jaw = cur.max; reading = 0; mRead = null;
+  $('#rr').max = cur.kind === 'disc' ? 30 : 10; $('#rr').value = 0; showR();
+  $('#posRow').hidden = cur.kind !== 'disc';
+  document.querySelectorAll('[data-p]').forEach(function (b) { b.classList.toggle('sel', b.dataset.p === 'track'); });
+  callsOff(true); lastMsg = ''; lastCls = ''; chips(); draw();
+}
+document.querySelectorAll('.pin').forEach(function (p) { p.onclick = function () { select(p.dataset.i); }; });
+document.querySelectorAll('[data-p]').forEach(function (b) {
+  b.onclick = function () {
+    if (!cur) return; pos = b.dataset.p;
+    document.querySelectorAll('[data-p]').forEach(function (x) { x.classList.toggle('sel', x === b); });
+    jaw = cur.max; mRead = null; callsOff(true); lastMsg = ''; lastCls = ''; renderFb(); draw();
+  };
+});
+function bump(d) { return function () { if (cur) setJaw(Math.round((jaw + d) * 100) / 100); }; }
+$('#m10').onclick = bump(-1); $('#m1').onclick = bump(-.1); $('#p1').onclick = bump(.1); $('#p10').onclick = bump(1);
+function showR() { $('#rv').textContent = reading.toFixed(1); $('#rr').value = reading; }
+$('#rr').oninput = function () { reading = parseFloat(this.value); $('#rv').textContent = reading.toFixed(1); };
+$('#rm').onclick = function () { reading = Math.max(0, Math.round((reading - 0.1) * 10) / 10); showR(); };
+$('#rp').onclick = function () { reading = Math.round((reading + 0.1) * 10) / 10; showR(); };
+$('#hintb').onclick = function () {
+  hintUsed = true;
+  var h = !cur ? 'Which part will you measure first, and where on it?' : jaw > trueT() + .05 ? 'Is the jaw gripping the part yet?' : mRead === null ? 'Is the hairline level with a tick or between two? Which tick is closest, and how far past it?' : cur.kind === 'disc' ? 'Is that the worn part of the disc? Where would the wear be?' : 'Where does your reading sit against the manual\'s minimum and advisory lines?';
+  say('<b>Hint:</b> ' + h);
+};
+$('#chk').onclick = function () {
+  if (!cur) { say('Pick a part first.'); return; }
+  var t = trueT();
+  if (jaw > t + 0.05) { say('The jaw is not closed on the part.', 'bad'); return; }
+  if (Math.abs(reading - t) <= 0.2) { mRead = reading; if (!results.__first) { results.__first = true; manualFirst = manualOpened; } say('Reading <b>' + reading.toFixed(1) + ' mm</b> recorded.', 'ok'); callsOff(false); }
+  else { mRead = null; say('<b>That does not match the scale.</b> Look straight on at the hairline.', 'bad'); callsOff(true); }
+};
+document.querySelectorAll('[data-v]').forEach(function (b) {
+  b.onclick = function () {
+    var disc = cur.kind === 'disc', truth = disc ? cur.track : cur.t, lip = disc && pos === 'lip';
+    results[ck] = { label: cur.label, kind: cur.kind, reading: mRead, truth: truth, call: b.dataset.v, right: b.dataset.v === verdict(truth, cur.kind) && !lip, lip: lip, said: verdict(truth, cur.kind) };
+    callsOff(true); say('Call recorded: <b>' + b.dataset.v + '</b>.'); chips();
+  };
+});
+$('#manual').onclick = function () {
+  manualOpened = true;
+  openSheet('<h2>Workshop manual · Front brakes (DEMO)</h2><table>' +
+    '<tr><td>Pad friction material: minimum</td><td><b>3.0 mm</b></td></tr><tr><td>Pad advisory below</td><td><b>4.0 mm</b></td></tr>' +
+    '<tr><td>Disc thickness: minimum</td><td><b>22.0 mm</b></td></tr><tr><td>Disc advisory below</td><td><b>22.5 mm</b></td></tr></table>' +
+    '<p class="sm">Replace pads in axle sets. Demo numbers for testing the tool. Never teach these as real specs.</p>', [{ t: 'Close', c: 'a' }]);
+};
+var SAYS = { none: 'No work needed today', pads: 'Replace the pads as an axle set', both: 'Replace the pads and the discs as an axle set', advise: 'Pass it today and advise booking pads or discs soon' };
+function best() {
+  var rank = { Pass: 0, Advisory: 1, Fail: 2 }, pv = [verdict(PARTS.up.t, 'pad'), verdict(PARTS.low.t, 'pad')], dv = verdict(PARTS.disc.track, 'disc');
+  if (dv === 'Fail') return 'both';
+  if (pv.indexOf('Fail') >= 0) return 'pads';
+  if (pv.indexOf('Advisory') >= 0 || dv === 'Advisory') return 'advise';
+  return 'none';
+}
+$('#send').onclick = function () {
+  openSheet('<h2>The customer asks: what needs doing?</h2><p>You have measured all three. What do you tell her?</p>',
+    Object.keys(SAYS).map(function (k) { return { t: SAYS[k], c: 'm', f: function () { finish(k); } }; }));
+};
+function consequence(r) {
+  var tv = r.said, mine = r.call;
+  if (r.lip) return 'You measured the unworn outer lip, which reads thicker than the swept track and hides the wear.';
+  if (mine === tv) return '';
+  var w = r.kind === 'pad' ? 'pad' : 'disc';
+  if (tv === 'Fail') return 'A ' + w + ' below minimum stays on the car' + (w === 'pad' ? ': longer stopping distance, and the backing plate can score the disc.' : ': it can overheat and crack under hard braking.');
+  if (tv === 'Pass') return 'The customer pays for a ' + w + ' that still had life.';
+  return mine === 'Pass' ? 'The customer is not warned that the ' + w + ' is close to the limit.' : mine === 'Fail' ? 'The customer pays early for a ' + w + ' that is not below minimum yet.' : 'The ' + w + ' is on the limit, not below it.';
+}
+function finish(choice) {
+  var ok = choice === best(), calls = KEYS.filter(function (k) { return results[k].right; }).length;
+  var pts = calls + (ok ? 1 : 0) + (manualFirst ? 1 : 0);
+  if (hintUsed) pts = Math.min(pts, 4);
+  report('measure', 'Measure the brakes', pts, 5);
+  var rows = KEYS.map(function (k) { var r = results[k]; return '<tr><td>' + r.label + '</td><td>' + r.reading.toFixed(1) + ' mm · ' + r.call + '</td><td>' + r.truth.toFixed(1) + ' · ' + r.said + '</td><td class="' + (r.right ? 'ok' : 'no') + '">' + (r.right ? '✔' : '✘') + '</td></tr>'; }).join('');
+  var why = KEYS.map(function (k) { var c = consequence(results[k]); return c ? results[k].label + ': ' + c : ''; }).filter(Boolean).map(function (x) { return '<p class="no">• ' + x + '</p>'; }).join('');
+  var expl = { none: 'Everything is above its advisory line, so there is nothing to do.', pads: 'A pad is below minimum, and pads go on in axle sets. Advise on anything that is close.', both: 'The disc is below minimum, so the discs and pads are replaced together as an axle set.', advise: 'Nothing is below minimum, but something is close to its limit. It passes today, and the customer is warned.' };
+  openSheet('<h2>' + pts + ' of 5</h2><table><tr><th></th><th>You said</th><th>True · call</th><th></th></tr>' + rows + '</table>' + why +
+    '<p>' + (ok ? '<b>Right: ' + SAYS[choice] + '.</b> ' : '<b>You said: ' + SAYS[choice] + '.</b> The best answer was <b>' + SAYS[best()] + '</b>. ') + expl[best()] + '</p>' +
+    (!manualFirst ? '<p class="sm">You measured before opening the manual.</p>' : '') + (hintUsed ? '<p class="sm">You used a hint, so the most you can score is 4 of 5.</p>' : '') +
+    (ok && calls === 3 ? '<p><b>Say to your tutor: which part was closest to its limit, and how sure are you of your reading?</b></p>' : ''),
+    [{ t: 'Another car', c: 'a', f: function () { location.reload(); } }, { t: 'Close', c: 'm' }]);
+}
+chips(); draw();
+</script>
+</body>
+</html>
