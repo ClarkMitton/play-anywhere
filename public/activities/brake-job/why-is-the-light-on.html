@@ -183,7 +183,7 @@ msvg.addEventListener('pointermove', function (e) {
   var best = MODES[0]; MODES.forEach(function (m) { if (Math.abs(m.a - a) < Math.abs(best.a - a)) best = m; });
   if (best.k !== mode) { mode = best.k; angle = best.a; update(); }
 });
-msvg.addEventListener('pointerup', function () { dragKnob = false; }); msvg.addEventListener('pointercancel', function () { dragKnob = false; });
+msvg.addEventListener('pointerup', function () { dragKnob = false; }); msvg.addEventListener('pointercancel', function () { dragKnob = false; }); window.addEventListener('pointerup', function () { dragKnob = false; }); window.addEventListener('blur', function () { dragKnob = false; });
 
 function setMode(k) { mode = k; angle = MODES.filter(function (m) { return m.k === k; })[0].a; update(); beep(); }
 function place(p) { if (!tested) pinsFirst = true; if (probe === 'red') red = p; else blk = p; update(); beep(); }

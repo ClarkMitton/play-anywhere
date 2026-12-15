@@ -159,7 +159,7 @@ function setJaw(v) { jaw = Math.round(Math.max(cur ? trueT() : 0, Math.min(cur ?
 var drag = null;
 svg.addEventListener('pointerdown', function (e) { if (!e.target.classList.contains('grab')) return; drag = { off: svgPoint(svg, e).x - (EX0 + jaw * EPX) }; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
 svg.addEventListener('pointermove', function (e) { if (drag) setJaw((svgPoint(svg, e).x - drag.off - EX0) / EPX); });
-svg.addEventListener('pointerup', function () { drag = null; }); svg.addEventListener('pointercancel', function () { drag = null; });
+svg.addEventListener('pointerup', function () { drag = null; }); svg.addEventListener('pointercancel', function () { drag = null; }); window.addEventListener('pointerup', function () { drag = null; }); window.addEventListener('blur', function () { drag = null; });
 
 function status() {
   var n = KEYS.filter(function (k) { return results[k]; }).length;

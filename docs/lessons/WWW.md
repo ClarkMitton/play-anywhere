@@ -16,7 +16,7 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 
 - **Built:** 15 December 2026
 - **For:** Mechanics, Level 1 to 2, tutor led, room or tablets
-- **Length:** 60 minutes, 14 steps, three one-off activity pages (multimeter, caliper, torque)
+- **Length:** 60 minutes, 17 steps, three one-off activity pages (multimeter, caliper, torque)
 - **Source:** Clark's idea of an employer site day, designed here as a pack: no teacher material, so every case, picture and value is a stand-in
 - **Lesson file:** [brake-job.sql](brake-job.sql)
 - **Pages:** `public/activities/brake-job/` (embedded by relative address, so publish before running the embed steps). Pictures in `lesson-media` at `lessons/brake-job/`.
@@ -26,6 +26,7 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 - Each activity gives every learner their own case (a random car, random near-limit parts, a faulty-meter case), shows no steps, hides the result until the learner has decided, and names the consequence of each mistake. The first versions told learners exactly what to do and taught little.
 - Clark's rule: no blatant wrong answers, because they get pressed for fun. Every vote and quiz option is something a real new starter might choose.
 - Photoreal Kling cut-outs and the realistic SVG were the only two instrument styles used.
+- Clark's rule for employer packs: the big screen is the learner's eyes. Every big-screen step is a first-person photo of where a mechanic would stand (forecourt, reception, the front of the car, by the wheel, the bench, the counter, back out), so the session feels like walking round the garage. Learner screens carry no photos, to save download. Designed slides only draw a photo in the cover, split and question layouts.
 
 ### Even better if (build)
 

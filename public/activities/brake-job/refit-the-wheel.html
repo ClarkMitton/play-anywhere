@@ -140,16 +140,25 @@ function drawWrench() {
       '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="64" fill="transparent"/></g>';
   });
   $('#tsvg').innerHTML = s;
-  document.querySelectorAll('.wb').forEach(function (g) {
-    var i = +g.dataset.b, rep = null, t0 = null;
-    function act() { if (i === 0) lockSet(); else adj(i === 1 ? -1 : 1); }
-    g.addEventListener('pointerdown', function (e) { e.preventDefault(); act(); if (i === 0) return; t0 = setTimeout(function () { rep = setInterval(function () { adj(i === 1 ? -5 : 5); }, 110); }, 420); });
-    function end() { clearTimeout(t0); clearInterval(rep); }
-    g.addEventListener('pointerup', end); g.addEventListener('pointerleave', end); g.addEventListener('pointercancel', end);
-  });
 }
+var wbRep = null, wbT0 = null;
+function wbStop() { clearTimeout(wbT0); clearInterval(wbRep); wbT0 = null; wbRep = null; }
+(function () {
+  var host = document.getElementById('tsvg');
+  host.addEventListener('pointerdown', function (e) {
+    var g = e.target.closest && e.target.closest('.wb'); if (!g) return;
+    e.preventDefault(); wbStop();
+    var i = +g.dataset.b;
+    if (i === 0) { lockSet(); return; }
+    var d = i === 1 ? -1 : 1; adj(d);
+    wbT0 = setTimeout(function () { wbRep = setInterval(function () { if (phase !== 'set') { wbStop(); return; } adj(d * 5); }, 110); }, 420);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { host.addEventListener(n, wbStop); });
+  window.addEventListener('pointerup', wbStop); window.addEventListener('blur', wbStop);
+  document.addEventListener('visibilitychange', wbStop);
+})();
 function adj(d) { if (phase !== 'set') return; setv = Math.max(10, Math.min(200, setv + d)); drawWrench(); }
-function lockSet() { if (phase !== 'set') return; manualFirst = manualOpened; phase = 'snug'; say('Wrench set to <b>' + setv + ' Nm</b>.'); refresh(); }
+function lockSet() { if (phase !== 'set') return; wbStop(); manualFirst = manualOpened; phase = 'snug'; say('Wrench set to <b>' + setv + ' Nm</b>.'); refresh(); }
 
 var COL = { loose: '#ffffff', snug: '#4d8bff', good: '#1f9d55', under: '#fd9404', over: '#f44614' };
 function drawWheel() {
