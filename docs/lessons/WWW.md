@@ -12,6 +12,35 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 
 ---
 
+## The Wardrobe: Lucy finds a snowy wood (Immersive Room booking, SEND, Entry 2)
+
+- **Built:** 16 December 2026
+- **For:** a class booked for 5 January 2027, about Entry 2 with picture support so Entry 1 can join in
+- **Length:** 60 minutes, 18 steps
+- **Source:** their email of ideas and a Twinkl reading sheet on Lucy looking into the wardrobe (the passage is not in the app: the tutor reads their own copy)
+- **Lesson file:** [wardrobe.sql](wardrobe.sql)
+- **Pictures:** `lesson-media/lessons/wardrobe/` (copies in `public/lessons/wardrobe/`), made in Canva: our own wardrobe, wood and lamppost, not the film's look or the book's art
+- **Activity pages:** `public/activities/wardrobe/` (jigsaw and word search)
+
+### WWW in the build
+
+- **Their ideas, their words.** Matching, sequencing, meanings, their sheet's questions, the door, spot the difference, drawing, jigsaw and word search are all in.
+- **One trip to the screens.** Six activities in a row at the touch screens, tables before and after, no printing.
+- **One sheet of pictures, eight cards.** Asking Canva for a grid of eight gave one matching style; a script cut it up.
+- **A spot the difference that is exact.** Canva edited its own picture, and only the five changed patches were pasted back onto the original, so nothing else differs.
+- **The door answers itself.** It starts shut with a glow and opens near the end, when learners draw what is behind their own.
+
+### Even better if (build)
+
+- Sixty minutes is our choice; their booking length is not known. The jigsaw and word search are the two to drop.
+- The clip is from the 2005 film on YouTube, not an official channel, so check it still plays on the day.
+
+### WWW in the room
+
+_(blank until taught)_
+
+---
+
 ## Sam's Garage: The Brake Job
 
 - **Built:** 15 December 2026

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word search: through the wardrobe</title>
+<style>
+  :root { --midnight:#021841; --royal:#1b4fb5; --amber:#fd9404; --bulb:#ffd30c; --right:#1f9d55; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; }
+  body { background:var(--midnight); color:#fff; font-family:Lexend,"Segoe UI",Arial,sans-serif; -webkit-tap-highlight-color:transparent; user-select:none; }
+  .app { height:100%; display:flex; flex-direction:column; align-items:center; gap:1.6vmin; padding:2vmin; }
+  h1 { margin:0; font-size:clamp(17px,3.8vmin,32px); }
+  p { margin:0; font-size:clamp(12px,2.2vmin,19px); opacity:.85; }
+  #grid { display:grid; grid-template-columns:repeat(9,1fr); gap:3px; touch-action:none; }
+  .cell { display:flex; align-items:center; justify-content:center; background:#fff; color:var(--midnight); font-weight:800; border-radius:6px; }
+  .cell.sel { background:var(--bulb); }
+  .cell.found { background:var(--right); color:#fff; }
+  #words { display:grid; grid-template-columns:repeat(4,auto); gap:1vmin; justify-content:center; }
+  .w { display:flex; align-items:center; gap:.8vmin; background:var(--royal); border-radius:10px; padding:.6vmin 1.4vmin; font-weight:800; font-size:clamp(11px,2.3vmin,20px); }
+  .w img { width:4.6vmin; height:4.6vmin; min-width:24px; min-height:24px; border-radius:5px; object-fit:cover; }
+  .w.found { background:var(--right); text-decoration:line-through; }
+  #done { font-weight:800; font-size:clamp(20px,4.6vmin,40px); color:var(--bulb); min-height:1.2em; }
+  @media (orientation:landscape) { .app { display:grid; grid-template-columns:auto auto; grid-template-rows:auto 1fr; justify-content:center; column-gap:5vmin; align-content:center; } .head { grid-column:1/3; text-align:center; } #words { grid-template-columns:repeat(2,auto); align-self:center; } #done { grid-column:1/3; text-align:center; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="head"><h1>Find the story words</h1><p>Slide your finger along a word. Words go across or down.</p></div>
+  <div id="grid"></div>
+  <div id="words"></div>
+  <div id="done"></div>
+</div>
+<script>
+(function () {
+  var BASE = "https://sxrhecwyhqwdwwfawojn.supabase.co/storage/v1/object/public/lesson-media/lessons/wardrobe/";
+  var ROWS = [
+    "WARDROBEK",
+    "BFSNOWJTP",
+    "LAMPPOSTM",
+    "DHKVGBFRC",
+    "OUMWOODEO",
+    "OQLBXZKEA",
+    "RJUDNHMPT",
+    "SECVFYTGW",
+    "KPYHBXZDQ"
+  ];
+  var CARD = { WARDROBE: "wardrobe", SNOW: "snow", LAMPPOST: "lamppost", COAT: "fur-coat", TREE: "branch", DOOR: "door", WOOD: "night", LUCY: "lucy" };
+  var WORDS = Object.keys(CARD);
+  var grid = document.getElementById("grid"), list = document.getElementById("words");
+  var cells = [], found = {}, start = null, path = [], reported = false;
+
+  ROWS.forEach(function (row, r) {
+    row.split("").forEach(function (ch, c) {
+      var d = document.createElement("div"); d.className = "cell"; d.textContent = ch;
+      d.dataset.r = r; d.dataset.c = c; grid.appendChild(d); cells.push(d);
+    });
+  });
+  WORDS.forEach(function (w) {
+    var d = document.createElement("div"); d.className = "w"; d.id = "w-" + w;
+    if (w !== "DOOR") { var i = new Image(); i.src = BASE + "card-" + CARD[w] + ".jpg"; i.alt = ""; d.appendChild(i); }
+    d.appendChild(document.createTextNode(w)); list.appendChild(d);
+  });
+
+  function size() {
+    var land = window.innerWidth > window.innerHeight;
+    var s = land ? Math.min(window.innerHeight * .78, window.innerWidth * .55) : Math.min(window.innerWidth * .94, window.innerHeight * .6);
+    var cell = Math.floor((s - 24) / 9);
+    grid.style.gridTemplateColumns = "repeat(9," + cell + "px)";
+    cells.forEach(function (d) { d.style.width = d.style.height = cell + "px"; d.style.fontSize = Math.round(cell * .55) + "px"; });
+  }
+  size(); window.addEventListener("resize", size);
+
+  function cellAt(x, y) { var el = document.elementFromPoint(x, y); return el && el.classList.contains("cell") ? el : null; }
+  function line(a, b) {
+    var r0 = +a.dataset.r, c0 = +a.dataset.c, r1 = +b.dataset.r, c1 = +b.dataset.c, out = [];
+    if (r0 === r1) for (var c = Math.min(c0, c1); c <= Math.max(c0, c1); c++) out.push(cells[r0 * 9 + c]);
+    else if (c0 === c1) for (var r = Math.min(r0, r1); r <= Math.max(r0, r1); r++) out.push(cells[r * 9 + c0]);
+    return out;
+  }
+  function show(p) { cells.forEach(function (d) { d.classList.remove("sel"); }); p.forEach(function (d) { d.classList.add("sel"); }); path = p; }
+
+  function tryWord() {
+    var s = path.map(function (d) { return d.textContent; }).join("");
+    if (WORDS.indexOf(s) < 0 || found[s]) return false;
+    found[s] = true;
+    path.forEach(function (d) { d.classList.add("found"); });
+    document.getElementById("w-" + s).classList.add("found");
+    if (Object.keys(found).length === WORDS.length && !reported) {
+      reported = true;
+      document.getElementById("done").textContent = "You found them all!";
+      try {
+        if (window.parent !== window)
+          window.parent.postMessage({ dlp: "activity", activity: "wordsearch", label: "Story word search", score: WORDS.length, of: WORDS.length }, location.origin);
+      } catch (e) { /* not in a lesson */ }
+    }
+    return true;
+  }
+
+  // Slide along the word, or tap the first letter and then the last letter.
+  var tapped = null;
+  grid.addEventListener("pointerdown", function (e) {
+    var d = cellAt(e.clientX, e.clientY); if (!d) return;
+    e.preventDefault(); grid.setPointerCapture(e.pointerId);
+    start = d;
+    if (!tapped) show([d]);
+  });
+  grid.addEventListener("pointermove", function (e) {
+    if (!start) return;
+    var d = cellAt(e.clientX, e.clientY);
+    if (d && d !== start) { tapped = null; var p = line(start, d); if (p.length) show(p); }
+  });
+  grid.addEventListener("pointerup", function (e) {
+    if (!start) return;
+    var d = cellAt(e.clientX, e.clientY);
+    if (d === start) {
+      if (tapped && tapped !== start) { show(line(tapped, start)); tryWord(); tapped = null; show([]); }
+      else { tapped = start; show([start]); }
+    } else { tryWord(); tapped = null; show([]); }
+    start = null;
+  });
+})();
+</script>
+</body>
+</html>
