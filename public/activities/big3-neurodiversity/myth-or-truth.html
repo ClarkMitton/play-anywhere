@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warm-up: myth or truth?</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#fff}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;background:url(https://c--83adc026-384c-46b1-b553-433912dce34c-prod.lovable.cloud/storage/v1/object/public/lesson-media/lessons/big3-neurodiversity/s03.jpg) 0 0/1920px 1080px no-repeat}
+button{position:absolute;border:0;padding:0;border-radius:22px;cursor:pointer;background-color:transparent;background-image:url(https://c--83adc026-384c-46b1-b553-433912dce34c-prod.lovable.cloud/storage/v1/object/public/lesson-media/lessons/big3-neurodiversity/s03-answers.jpg);background-size:1920px 1080px;background-repeat:no-repeat;opacity:0;transition:opacity .5s}
+button.on{opacity:1;cursor:default}
+button:focus-visible{opacity:.15;outline:6px solid #5b3fa6}
+button.on:focus-visible{opacity:1}
+</style>
+</head>
+<body>
+<div id="stage"><button type="button" aria-label="Reveal answer 1: Adults don&#39;t have ADHD: people grow out of it." style="left:86.4px;top:295.2px;width:553.4px;height:331.2px;background-position:-86.4px -295.2px"></button><button type="button" aria-label="Reveal answer 2: You can&#39;t spot dyslexia in someone who is still learning English." style="left:683.0px;top:295.2px;width:553.4px;height:331.2px;background-position:-683.0px -295.2px"></button><button type="button" aria-label="Reveal answer 3: Many autistic adults aren&#39;t diagnosed until later in life." style="left:1279.7px;top:295.2px;width:553.4px;height:331.2px;background-position:-1279.7px -295.2px"></button><button type="button" aria-label="Reveal answer 4: Autistic people don&#39;t feel empathy." style="left:86.4px;top:662.4px;width:553.4px;height:331.2px;background-position:-86.4px -662.4px"></button><button type="button" aria-label="Reveal answer 5: Dyslexia is about more than reading: memory and processing play a part." style="left:683.0px;top:662.4px;width:553.4px;height:331.2px;background-position:-683.0px -662.4px"></button><button type="button" aria-label="Reveal answer 6: If they can focus on a game for hours, it can&#39;t be ADHD." style="left:1279.7px;top:662.4px;width:553.4px;height:331.2px;background-position:-1279.7px -662.4px"></button></div>
+<script>
+var stage=document.getElementById("stage");
+function fit(){var k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform="scale("+k+") translate(-50%,-50%)";}
+addEventListener("resize",fit);fit();
+stage.addEventListener("click",function(e){if(e.target.tagName==="BUTTON")e.target.classList.add("on");});
+</script>
+</body>
+</html>

@@ -12,6 +12,27 @@ What proves itself here is collected in [WAYS-OF-WORKING.md](WAYS-OF-WORKING.md)
 
 ---
 
+## Different Minds, Shared Ambition (neurodiversity staff training)
+
+- **Built:** 16 December 2026
+- **For:** staff development, Adam Longden, Julie Hackett and Saika Bi's session
+- **Length:** about 60 minutes, 26 slides
+- **Source:** their PowerPoint, "Big 3 Training Session"
+
+**In the build**
+
+- Slides went in as pictures, unchanged and in order; speaker notes are the tutor notes. The two hidden slides stayed out.
+- The click-to-reveal warm-up is kept as a small page of its own (`public/activities/big3-neurodiversity/`).
+- One added slide: the Padlet, once, after the last case study, because tables discuss the cases at the same time.
+
+**Even better if:** case study 4 is missing from the deck (it goes 1, 2, 3, 5).
+
+**In the room**
+
+-
+
+---
+
 ## The Wardrobe: Lucy finds a snowy wood (Immersive Room booking, SEND, Entry 2)
 
 - **Built:** 16 December 2026
